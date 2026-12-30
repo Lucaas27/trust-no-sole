@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
-import { balances, EASY, EXTRA, GOAL, viewFor } from '@trust-no-sole/engine';
+import { balances, EASY, EXTRA, GOAL, viewFor, type Ending, type Player } from '@trust-no-sole/engine';
 
 import { newGame, next } from '../game/flow.ts';
-import { alibiGroups, dayFacts, endingWords, energyLine, energyNote, moveLine, onlyForYou, paceWorth, PACES, replayDay, suspectYou } from './words.ts';
+import { alibiGroups, dayFacts, endingWords, energyLine, energyNote, guessLine, moveLine, onlyForYou, paceWorth, PACES, replayDay, suspectYou } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, ways, howTo, PACE, LOSS })`, {}) as {
@@ -72,6 +72,25 @@ test('facts, suspicions and the private lines', () => {
   assert.deepEqual(onlyForYou({ ...mine, followed: true }, [], true).map(({ text }) => text), ['You were followed today', "You stayed, so you didn't see anyone."]);
 });
 
+test('the ending says so when the group named you', () => {
+  const players = [{ name: 'Lena' }, { name: 'Pip' }, { name: 'Otto' }] as unknown as Player[];
+  const about = (result: Ending['result'], named: number | null, spare: number) => endingWords({ result, named, spare } as Ending, players, 0)[1];
+  assert.equal(about('rome', 0, 40), 'You reached Rome, though the group named you.');
+  assert.equal(about('mole', 0, -1220), 'You were 1,220 km short, and the group named you.');
+  assert.equal(about('rome', 1, 40), 'You reached Rome, though you blamed the wrong player.');
+  assert.equal(about('mole', 1, -220), 'You were 220 km short, and you blamed Pip.');
+  assert.equal(about('rome', null, 40), 'You reached Rome, though a tie named nobody.');
+});
+
+test('your own guess in the replay, and nothing on a day without one', () => {
+  assert.equal(guessLine('sabotage'), 'Your guess: Sabotage.');
+  assert.equal(guessLine('falseTrail'), 'Your guess: Sabotage + False Trail.');
+  assert.equal(guessLine('coverStory'), 'Your guess: Sabotage + Cover Story.');
+  assert.equal(guessLine('nothing'), null);
+  // The mole has no guesses.
+  assert.equal(guessLine(undefined), null);
+});
+
 test('every ending and every replay day of a hundred games has words, and none says undefined', () => {
   const results = new Set<string>();
   for (let seed = 1; seed <= 100; seed++) {
@@ -79,7 +98,7 @@ test('every ending and every replay day of a hundred games has words, and none s
     while (game.at !== 'again') game = next(game, 0, game.pick === null);
     const { ending, players } = viewFor(game.trip, 0);
     results.add(ending!.result);
-    const text = [...endingWords(ending!, players), ...ending!.replay.map((day) => replayDay(day, players, ending!.mole).text)];
+    const text = [...endingWords(ending!, players, 0), ...ending!.replay.map((day) => replayDay(day, players, ending!.mole).text)];
     for (const line of text) assert.match(line, /^[A-Z].*\.$|^(A perfect win|You win|The mole wins)$/);
     assert.doesNotMatch(text.join(), /undefined|NaN|null|--/);
   }

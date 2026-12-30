@@ -3,7 +3,7 @@
 import { quickGame } from '@trust-no-sole/engine';
 import type * as Library from 'expo-router/testing-library';
 
-import { newGame, next, type Game, type Step } from './game/flow';
+import { chooseTurn, newGame, next, type Game, type Step } from './game/flow';
 import { pack } from './game/save';
 
 const mockDisk = new Map<string, string>();
@@ -295,6 +295,17 @@ test('a clip plays once, over a game that is already saved, and closing the app 
     expect(playing()).toBeUndefined();
     expect(mockDisk.get(KEY)).toBe(before);
   }
+});
+
+test('the replay shows your own guesses, on the days you made one', async () => {
+  let game = newGame(PLAYER, 11, 5);
+  while (game.at !== 'replay') {
+    if (game.at === 'turn' && game.trip.day === 2) game = chooseTurn(game, { row: 'falseTrail' });
+    game = next(game, 0, game.pick === null);
+  }
+  put(game);
+  await launch();
+  expect(lib.screen.getAllByText(/^Your guess/).map((one) => one.props.children)).toEqual(['Your guess: Sabotage + False Trail.']);
 });
 
 test('the mole is not on show under the unmasking, until the clip gets there', async () => {

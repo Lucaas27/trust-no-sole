@@ -1,4 +1,4 @@
-// The two plain pages after a night's Sole Suspect: the errand, once, and then the morning.
+// The two plain pages around a night's Sole Suspect: the errand before the first one, and the morning after each.
 import type { Seen } from '@/game/flow';
 import { useNext } from '@/game/show';
 import { tokens } from '@/theme';

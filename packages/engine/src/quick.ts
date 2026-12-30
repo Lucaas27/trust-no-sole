@@ -18,10 +18,12 @@ const BOTS: readonly { name: string; shoe: ShoeId }[] = [
   { name: 'Duchess', shoe: 'duchess' },
 ];
 
-/** A quick game: you in seat 0, and five bots at random in the shoes that are left. Seed and light are whole numbers picked by chance, separately. */
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** A quick game: you in seat 0, and five bots at random in the shoes that are left. None has your name. Seed and light are whole numbers picked by chance, separately. */
 export function quickGame({ seed, light, name, shoe, role }: { seed: number; light: number; name: string; shoe: ShoeId; role: Role }): Trip {
   const random = randomFrom(mix(seed, 3));
-  const bots = random.shuffle(BOTS.filter((bot) => bot.shoe !== shoe)).slice(0, 5);
+  const bots = random.shuffle(BOTS.filter((bot) => bot.shoe !== shoe && !same(bot.name, name))).slice(0, 5);
   const seats = [0, 1, 2, 3, 4, 5];
   return newTrip({
     seed,

@@ -1,7 +1,7 @@
 import { bridgeAt, bridgeLayers, headlineFrame, headlineLayers, kmCounted, NIGHT_AT, pictures } from '@trust-no-sole/art';
 import { Picture, SvgScene } from '@trust-no-sole/art/svg';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useAnimatedReaction, useDerivedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -20,6 +20,8 @@ import { StatusBar } from '@/ui/status-bar';
 import { Body, Display, Heading3 } from '@/ui/text';
 import { useHolding } from '@/use-holding';
 import { alibiGroups, onlyForYou, thousands, toRome } from '@/words/words';
+
+import { pictureHeight } from './headline-height';
 
 function Count({ n, what }: { n: number; what: string }) {
   return (
@@ -49,7 +51,7 @@ function Covered({ km, clip, size }: { km: number; clip: Playing; size: number }
 export function Headline({ game: { view }, clip: plays, last = false }: { game: Seen; clip: boolean; last?: boolean }) {
   const c = useColours();
   const night = useNight();
-  const { width, height, small, stacked, side, insets, display } = useLayout();
+  const { width, height, small, stacked, side, insets, display, body } = useLayout();
   const cover = useHolding('peek');
   const next = useNext(last ? 'last' : 'headline');
   const { players } = view;
@@ -57,8 +59,16 @@ export function Headline({ game: { view }, clip: plays, last = false }: { game: 
   const mine = view.you.days.at(-1)!;
   const struck = today.sabotage !== 'none';
   const share = last ? (small ? 0.27 : 0.31) : small ? 0.31 : 0.395;
-  const tall = stacked ? 270 : Math.round(height * share);
   const top = insets.top + (small ? 26 : 32);
+  // Measured before the page is first drawn, so the picture never jumps. A shut cover is the same height whatever it holds, and an open one lies over the page.
+  const words = useRef<ComponentRef<typeof View>>(null);
+  const foot = useRef<ComponentRef<typeof View>>(null);
+  const [{ below, buttons }, setRoom] = useState({ below: 0, buttons: 0 });
+  useLayoutEffect(() => {
+    const now = { below: words.current?.offsetHeight ?? 0, buttons: foot.current?.offsetHeight ?? 0 };
+    setRoom((before) => (before.below === now.below && before.buttons === now.buttons ? before : now));
+  }, [width, height, body, insets.bottom, today]);
+  const tall = stacked ? 270 : pictureHeight({ approved: Math.round(height * share), height, width, top, below, buttons });
   const big = Math.min(tokens.size.headlineDistance, (width * 0.135) / display);
   const scene = night ? tokens.colour.sceneNight : tokens.colour.sceneDay;
   const bridge = struck ? (night ? pictures.bridgeBlownNight : pictures.bridgeBlownDay) : night ? pictures.bridgeNight : pictures.bridgeDay;
@@ -82,6 +92,7 @@ export function Headline({ game: { view }, clip: plays, last = false }: { game: 
       <Timed id="page" style={StyleSheet.absoluteFill}>
         <Page
           scrollButtons={small}
+          foot={foot}
           buttons={
             <Timed id="foot" style={{ gap: small ? 7 : tokens.space.list }}>
               <PeekCover label="Only for you" holding={cover}>
@@ -96,7 +107,7 @@ export function Headline({ game: { view }, clip: plays, last = false }: { game: 
             <Display size={tokens.size.bar} line={1.1} center accessibilityRole="header" style={{ paddingTop: insets.top, paddingHorizontal: stacked ? 14 : 0 }}>{last ? 'The Last Headline' : `The Headline, day ${today.day}`}</Display>
             {!clip.on && <View style={{ position: 'absolute', right: 12, bottom: 12 }}><Question topic="headline" round /></View>}
           </View>
-          <View style={{ paddingHorizontal: side, paddingTop: 10, gap: 9 }}>
+          <View ref={words} style={{ paddingHorizontal: side, paddingTop: 10, gap: 9 }}>
             {last ? (
               <Timed id="question"><Display size={31} line={1.05} spacing={-0.03}>{view.left ? 'Did you make it?' : toRome(0)}</Display></Timed>
             ) : (

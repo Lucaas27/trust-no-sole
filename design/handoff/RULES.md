@@ -1,6 +1,6 @@
 # The design against GAMEPLAY.md
 
-*Made from rules.json by make.mjs. 70 rules: 55 fit, 0 conflict, 13 gaps, 2 have nothing to see. Checked by AI, by reading.*
+*Made from rules.json by make.mjs. 70 rules: 56 fit, 0 conflict, 12 gaps, 2 have nothing to see. Checked by AI, by reading.*
 
 ## Five conflicts, settled
 
@@ -61,7 +61,7 @@ Reported, not redrawn.
 | 6 | The Headline always says when there was a sabotage | Fits | Except day 1 of the guided first game, which never has one |
 | 6 | Suspicion: totals only, never who picked whom | Fits | Sole Suspect, morning |
 | 6 | If you skip, your last pick stands | Gap | True, but the screen doesn't say so. The picker opens on your last pick |
-| 7 | An errand each, after the first Headline, done by day 4 | Fits | Inside the panel. Left out before the first Headline |
+| 7 | An errand each, after the first Headline, done by day 4 | Fits | Inside the panel. Left out before the first Headline. Its page comes before the first Sole Suspect |
 | 8 | Statements: claim, ask, accuse, defend | Fits | Say something |
 | 8 | Answers depend on the question | Fits | Settled, see 4 |
 | 8 | Three statements a day. Answers and reactions are free | Fits |  |
@@ -83,7 +83,7 @@ Reported, not redrawn.
 | 10 | Set turn, what you saw and a free extra mile are covered everywhere | Fits | Notes included |
 | 10 | Bots and autopilot are always marked | Gap | Bots: yes, an antenna everywhere. Autopilot: settled, see 3. To design before Milestone 6 |
 | 10 | At the reveal: errands, suspicions, who followed whom | Gap | Settled, see 2. To design before Milestone 3 |
-| 10 | Your own guesses appear in your replay | Gap | Settled, see 2. To design before Milestone 3 |
+| 10 | Your own guesses appear in your replay | Fits | Under the day, only for you |
 | 10 | The replay leaves out cancelled plans | Fits | Lena's missed day 3 isn't mentioned |
 | 10 | By day the map moves without numbers | Fits | The number shown is last night's |
 | 10 | Shared cards show what you claim | Gap | No card has been drawn. Listed as missing artwork |

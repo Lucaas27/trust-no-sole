@@ -102,7 +102,7 @@ The same by day and night: `ink` #2A1238, `lilac` #CDB6F5, `tile` #AE92E6 (behin
 | Picture | Height, normal | Small |
 |---|---|---|
 | Main screen | 55% (44% when it says `short`) | 49% |
-| Headline | 39.5%. 31% on the Last Headline and on the first Headline of a first game. 26% with seven or eight travellers. **Never by what the private panel holds:** a long panel simply covers part of the picture. (`missed` is drawn at 31% only to show its panel open.) | 31%. 27% on those two |
+| Headline | 39.5%. 31% on the Last Headline and on the first Headline of a first game. 26% with seven or eight travellers. **Shorter when needed** (approved 30 December 2026), so that nobody's face ends up behind the buttons: it gives up what the page under it lacks, down to the bridge showing for 36% of the screen's width. If that isn't enough, the page scrolls. It has its height from the start of the clip. **Never by what the private panel holds:** a long panel simply covers part of the picture. (`missed` is drawn at 31% only to show its panel open.) | 31%. 27% on those two |
 
 Everything between the picture and the buttons scrolls. The buttons stay at the bottom with a 14-point fade above them. On a small phone the Headline's buttons scroll with the page instead.
 
@@ -242,16 +242,20 @@ Two Headlines have no clip of their own in Stage 4 (**G9**):
 
 ### The words at the end
 
-`†` marks words written in Stage 5, because no approved screen has that ending (**G12**).
+`†` marks words written in Stage 5, because no approved screen has that ending (**G12**). `‡` marks words approved on 30 December 2026.
 
 | Result | If you're innocent | If you're the mole |
 |---|---|---|
 | Rome, mole named | It was Magda. **A perfect win.** You reached Rome and named the mole. | They got you. **A perfect win for the group.** They reached Rome and named you. † |
 | Short, mole named | It was Otto. **You win.** You didn't reach Rome, but you named the mole. | They got you. **The group wins.** They fell short of Rome, but they named you. |
 | Rome, wrong name | It was Magda. **You win.** You reached Rome, though you blamed the wrong player. | It was you. **The group wins.** They reached Rome, but never knew it was you. † |
+| Rome, and the group named you | It was Magda. **You win.** You reached Rome, though the group named you. ‡ | |
 | Rome, tie | It was Magda. **You win.** You reached Rome, though a tie named nobody. † | As above |
 | Short, wrong name | It was Tom. **The mole wins.** You were 220 km short, and you blamed Pip. † | It was you. **You win.** They were 220 km short, and they blamed Pip. |
+| Short, and the group named you | It was Tom. **The mole wins.** You were 220 km short, and the group named you. ‡ | |
 | Short, tie | It was Tom. **The mole wins.** A tie names nobody, and you were 20 km short of Rome. | It was you. **You win.** A tie names nobody, and they were 20 km short of Rome. |
+
+**Your own guesses in the replay** (approved 30 December 2026). Under each day you made one, in the small text: "Your guess: Sabotage + False Trail." A day without a guess says nothing. Only you see it: another player's replay never has it.
 
 ## 10. Sound and vibration
 
@@ -344,7 +348,7 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 
 **A free extra mile** is a switch *inside* the role panel, as in `panel5`, never outside it as in Stage 1 `a23` (**G21**). Off at first. In a quick game it shows only on a *Goal* day, which it turns into an extra mile without using more energy. While it's on, the words outside and the picker become the *Extra mile* ones, which is safe only because nobody else is playing. In a walking trip nothing outside changes. Turning it off removes the second pick.
 
-**Errands.** GAMEPLAY.md lists them. The panel says the errand in one sentence, then "Finish by day 4 for a free extra mile." Later: "Done on day 2." or "Your errand has ended." The page that introduces it (Stage 1 `e16`, or `a10` in a first game) comes after the first Sole Suspect. Before that the panel has no "Your errand".
+**Errands.** GAMEPLAY.md lists them. The panel says the errand in one sentence, then "Finish by day 4 for a free extra mile." Later: "Done on day 2." or "Your errand has ended." The page that introduces it (Stage 1 `e16`, or `a10` in a first game) comes right after day 1's Headline, before the first Sole Suspect, so that errand 4 can always be done (changed on 30 December 2026). Before that the panel has no "Your errand". A guess marked on that page is for the next day.
 
 **Energy** (`energy`, sums in `paint()`). `r` is what's left after this choice, `d` the days after today. Opens on *Goal*, on *Easy* with no energy, and on *Extra mile* on the first day of a first game.
 
@@ -429,7 +433,7 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 
 **The number on the main screen and map is last Headline's.** The picture and the marker may move on during the day. The number doesn't.
 
-**Shoes.** No two travellers in a trip share one. Bots are picked at random from what is left, and the order of travellers is you, then the bots at random, fixed for the whole game (**G24**). Names are 10 characters at most. What a person sees when another *person* took their shoe needs a design before Milestone 6.
+**Shoes.** No two travellers in a trip share one. Bots are picked at random from what is left, and the order of travellers is you, then the bots at random, fixed for the whole game (**G24**). A bot with the player's own name is left out, whatever the capitals and the spaces around it. Names are 10 characters at most. What a person sees when another *person* took their shoe needs a design before Milestone 6.
 
 **Postcards** are earned at a Headline, after any loss is taken off, for each town the group has reached. One for each town and trip, in quick games too (**G17**). Every traveller is in the picture, always.
 
@@ -439,7 +443,7 @@ Screen ids from `screens.json`. Words that differ in a quick game are in Stage 1
 
 1. **First game ever:** until Milestone 4, `welcome` → `shoe` → role reveal → `role` → an ordinary game. **From Milestone 4, the guided first game:** the same start, then the guided five days in Stage 1 `a4` to `a20`. You're innocent. One new idea a day. **The bots follow the script, you don't have to** (**G25**): your choices are real, the distances are worked out, and a sentence about what you did appears only if you did it. If you pick Otto's or Juno's shoe, Stan or Duchess takes that part, name and all.
 2. **After that:** `home2` (`home` later) → `rolepick` → role reveal → `role` → `mybag`, only if you're the mole → day 1.
-3. **Days 1 to 4:** `energy`, with Notes and Your role → `turn` (not after Easy) → lacing clip → Headline clip → `headline` → `suspect` → the errand page, after day 1 → `talk` (Milestone 3) → `morning` as a plain page, Stage 1 `b7` → next day.
+3. **Days 1 to 4:** `energy`, with Notes and Your role → `turn` (not after Easy) → lacing clip → Headline clip → `headline` → the errand page, on day 1 → `suspect` → `talk` (Milestone 3) → `morning` as a plain page, Stage 1 `b7` → next day.
 4. **Day 5:** `energy` → `turn` → Last Headline clip → `last`, with Notes → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
    From Milestone 3 it's `last3` → `hour`, without the clock → `verdict`. Until then the Verdict's arrow goes back to `last`.
 5. **How to play:** `howto` opens from Home and from the question mark on any of these screens that has one, and goes back to the same place.

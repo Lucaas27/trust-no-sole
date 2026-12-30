@@ -166,7 +166,7 @@ Optional. After the Headline, privately pick who you suspect. The next morning e
 
 ## 7. Secret errands
 
-- Everyone, mole included, gets one errand after the first Headline. No two players get the same one.
+- Everyone, mole included, gets one errand right after the first Headline, before the first Sole Suspect. No two players get the same one.
 - It must be finished by the day 4 Headline.
 - **Reward:** one free extra mile, to use on a later day when you've reached your goal.
 - Failing costs nothing. A reward nobody uses is simply lost.
@@ -333,6 +333,7 @@ Bots know that a False Trail or Cover Story may be in play, so no single sightin
 | **Stan**, clog | Patient, dry | Goes the extra mile more than most, says little, votes well |
 | **Duchess**, fluffy mule | Aloof | Avoids questions, hard to read |
 
+- **No bot shares your name.** If you're called Otto, the bot Otto isn't in the game.
 - **Personality must never give away the role.** Pip is nervous in every game. A bot's habits may shift slightly as the mole, but never reliably.
 - **They remember you between games:** "Last time you framed me in Lyon." It flavours the talk and nudges first impressions. It never changes who is the mole.
 - **They speak in written lines** chosen to fit the situation, with recent lines avoided. No AI service is needed. AI-written dialogue is a later option.
