@@ -3,6 +3,7 @@ export * from './data.ts';
 export * from './headline-clip.ts';
 export * from './layers.ts';
 export * from './light-order.ts';
+export * from './road.ts';
 export * from './role-clip.ts';
 export * from './shapes.ts';
 export * from './slip-clip.ts';

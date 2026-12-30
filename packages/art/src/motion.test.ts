@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import vm from 'node:vm';
 
 import { bezier } from './curves.ts';
 import { headlineFrame, headlineLayers, bridgeLayers, kmCounted } from './headline-clip.ts';
@@ -8,6 +9,7 @@ import type { Frame, Layer } from './layers.ts';
 import { lightOrder } from './light-order.ts';
 import { ROLE_WAITS_AT, roleFrame, roleLayers } from './role-clip.ts';
 import { slipFrame, slipLayers } from './slip-clip.ts';
+import { kmOnMap, MAP_SECONDS, MAP_WAITS, roadAt, roadTo } from './road.ts';
 import { kmLeft, LIGHT, unmaskFrame, UNMASK_SECONDS, UNMASK_STILLS } from './unmask-frames.ts';
 import { unmaskScene } from './unmask-scene.ts';
 import { walkPose, WALKS } from './walk.ts';
@@ -166,3 +168,33 @@ for (const [name, { seconds, frame, layers }] of Object.entries(CLIPS)) {
     }
   });
 }
+
+test('the road on the map is the one in the design, at every distance', () => {
+  const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js'].map(design).join('\n')};({ at, cut })`, {}) as { at: (km: number) => number[]; cut: (km: number) => string };
+  const numbers = (d: string) => (d.match(/-?[\d.]+/g) ?? []).map(Number);
+  for (let km = 0; km <= 1680; km += 10) {
+    const [x, y] = D.at(km) as [number, number];
+    near(roadAt(km)[0], x, `${km} km, x`);
+    near(roadAt(km)[1], y, `${km} km, y`);
+    // The design rounds to a tenth.
+    const [mine, theirs] = [numbers(roadTo(km)), numbers(D.cut(km))];
+    assert.equal(mine.length, theirs.length);
+    for (let i = 0; i < mine.length; i++) assert.ok(Math.abs(mine[i]! - theirs[i]!) < 0.051, `${km} km: ${roadTo(km)}`);
+  }
+});
+
+test('the group waits, moves for 2 seconds, only forward, and stops exactly there', () => {
+  assert.equal(MAP_SECONDS - MAP_WAITS, 2);
+  for (const [from, to] of [[1680, 1120], [280, 0], [1120, 1120], [0, 0]] as const) {
+    assert.equal(kmOnMap(0, from, to), from);
+    assert.equal(kmOnMap(MAP_WAITS, from, to), from);
+    near(kmOnMap(MAP_WAITS + 1, from, to), (from + to) / 2, 'halfway');
+    assert.equal(kmOnMap(MAP_SECONDS, from, to), to);
+    let last = from as number;
+    for (let t = 0; t <= MAP_SECONDS; t += 0.01) {
+      const now = kmOnMap(t, from, to);
+      assert.ok(now <= last && now >= to);
+      last = now;
+    }
+  }
+});

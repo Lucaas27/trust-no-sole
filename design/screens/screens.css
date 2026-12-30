@@ -147,3 +147,6 @@
 @container (max-height:230px){.crew .g6>div{--s:min(20cqw,88cqh);left:calc(50% + var(--i)*15.800cqw - var(--s)/2);bottom:3px}}
 /* No room: no picture. */
 @container (max-height:75px){.crew .g6,.crew .bg{display:none}}
+/* The map that opens a new day. At stacked sizes and on a narrow phone the words sit above the map, not over it. */
+.nd{display:contents}.nd .k{display:block;font:400 calc(21px*var(--d))/1.15 var(--disp);margin-top:7px}.nd .mnew{max-width:11em;font-weight:700}
+.nd:is(.huge *,.small *) .mpt{position:relative;top:0;left:0;right:0;margin:4px 14px 10px;text-align:start}.nd:is(.huge *,.small *) .mnew{max-width:none;margin-left:0}.nd:is(.huge *,.small *) .mp{position:relative;inset:auto;flex:1 0 110cqw;overflow:hidden}.nd:is(.huge *,.small *) .mp>svg{position:absolute;left:12cqw;top:min(50% - 76.4cqw,-12.7cqw);width:76cqw;height:auto;overflow:visible}.nd:is(.huge *,.small *) .ft{background:none;position:static!important;margin:0;padding-top:12px}

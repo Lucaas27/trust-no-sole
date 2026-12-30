@@ -3,7 +3,7 @@
 import { EASY, EXTRA, GOAL, play, quickGame, viewFor, type Action, type Seat, type ShoeId, type Trip, type Turn, type View } from '@trust-no-sole/engine';
 
 export type Player = { name: string; shoe: ShoeId };
-export type Step = 'role' | 'energy' | 'turn' | 'headline' | 'early' | 'suspect' | 'errand' | 'finished' | 'morning' | 'last' | 'verdict' | 'unmask' | 'replay' | 'again';
+export type Step = 'role' | 'energy' | 'turn' | 'headline' | 'early' | 'suspect' | 'errand' | 'finished' | 'morning' | 'map' | 'last' | 'verdict' | 'unmask' | 'replay' | 'again';
 
 /** Everything about the game being played. Screens never get this: `trip` holds the mole. They get `seen`. */
 export type Game = {
@@ -32,14 +32,14 @@ export const STAYED: Turn = { move: 'stay', follow: [], alibi: 'stay', row: 'not
 export const BACK: Partial<Record<Step, Step>> = { turn: 'energy', suspect: 'headline', verdict: 'last' };
 
 const PHASE: Record<Step, View['phase']> = {
-  role: 'day', energy: 'day', turn: 'day', morning: 'day',
+  role: 'day', energy: 'day', turn: 'day', morning: 'day', map: 'day',
   headline: 'night', early: 'night', errand: 'night', finished: 'night', suspect: 'night',
   last: 'vote', verdict: 'vote',
   unmask: 'over', replay: 'over', again: 'over',
 };
 
-/** It's day while you choose a pace and a turn. Night runs from the Headline until the next pace. */
-export const isNight = (at: Step) => at !== 'energy' && at !== 'turn';
+/** It's day from the map, or day 1's pace, until your turn is done. Night runs from the Headline until the next map. */
+export const isNight = (at: Step) => at !== 'map' && at !== 'energy' && at !== 'turn';
 
 export function seen({ trip, ...rest }: Game): Seen {
   const view = viewFor(trip, YOU);
@@ -133,9 +133,12 @@ export function next(game: Game, now: number, skip = false): Game {
       return { ...game, ...fresh(trip), at: trip.day === 2 && !game.told ? 'errand' : 'morning' };
     }
     case 'morning':
-      return go(finished ? 'finished' : 'energy');
+      return go(finished ? 'finished' : 'map');
     case 'finished':
-      return { ...go(game.trip.phase === 'night' ? 'suspect' : 'energy'), cheered: true };
+      return { ...go(game.trip.phase === 'night' ? 'suspect' : 'map'), cheered: true };
+    // Each day but the first opens with where the group is now.
+    case 'map':
+      return go('energy');
     case 'last':
       return go('verdict');
     case 'verdict': {

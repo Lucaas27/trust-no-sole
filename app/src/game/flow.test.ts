@@ -4,7 +4,8 @@ import { test } from 'node:test';
 
 import { EASY, EXTRA, GOAL, quickGame, type Trip } from '@trust-no-sole/engine';
 
-import { BACK, canResume, choosePace, chooseTurn, newGame, next, seen, type Game, type Step } from './flow.ts';
+import { BACK, canResume, choosePace, chooseTurn, isNight, newGame, next, seen, type Game, type Step } from './flow.ts';
+import { newDay } from '../words/words.ts';
 import { EMPTY, pack, unpack, type Save } from './save.ts';
 
 const LENA = { name: 'Lena', shoe: 'rufus' } as const;
@@ -30,7 +31,7 @@ test('five days, in the approved order', () => {
   assert.deepEqual(steps.slice(0, 7 + (steps[4] === 'early' ? 1 : 0)), ['role', 'energy', 'turn', 'headline', ...(steps[4] === 'early' ? early : []), 'errand', 'suspect', 'morning']);
   // An Easy day has no turn.
   const second = steps.indexOf('morning') + 1;
-  assert.deepEqual(steps.slice(second, second + 2), ['energy', 'headline']);
+  assert.deepEqual(steps.slice(second, second + 3), ['map', 'energy', 'headline']);
   assert.deepEqual(steps.slice(-5), ['turn', 'last', 'verdict', 'unmask', 'replay']);
   assert.equal(steps.filter((at) => at === 'headline').length, 4);
 });
@@ -160,7 +161,7 @@ test('a finished errand gets a page of its own, once, at the right moment', () =
     const { trip } = games[i]!;
     const { errand } = seen(games[i]!).view.you.errand!;
     if ([3, 4, 6].includes(errand)) {
-      assert.deepEqual([games[i - 1]!.at, games[i + 1]!.at, trip.phase, trip.day], ['morning', 'energy', 'day', errandDone! + 1]);
+      assert.deepEqual([games[i - 1]!.at, games[i + 1]!.at, trip.phase, trip.day], ['morning', 'map', 'day', errandDone! + 1]);
       found.day++;
     } else {
       assert.ok(['headline', 'early'].includes(games[i - 1]!.at));
@@ -226,8 +227,74 @@ test('an errand finished before the update counts as shown, except on the page i
   assert.equal(day.pace, GOAL);
   const morning = reopened('unused', { at: 'morning', pace: GOAL });
   assert.equal(next(morning, 0).at, 'finished');
-  assert.equal(next(next(morning, 0), 0).at, 'energy');
-  assert.equal(next(reopened('used', { at: 'morning', pace: GOAL }), 0).at, 'energy');
+  assert.equal(next(next(morning, 0), 0).at, 'map');
+  assert.equal(next(reopened('used', { at: 'morning', pace: GOAL }), 0).at, 'map');
+});
+
+test('the map opens days 2 to 5, once each, right before Choose a pace and never on day 1', () => {
+  for (const games of played()) {
+    const maps = games.flatMap((game, i) => (game.at === 'map' ? [i] : []));
+    assert.deepEqual(maps.map((i) => games[i]!.trip.day), [2, 3, 4, 5]);
+    for (const i of maps) {
+      assert.equal(games[i + 1]!.at, 'energy');
+      assert.equal(games[i]!.trip.phase, 'day');
+      // Night ends before day begins: whatever comes in the morning comes first.
+      assert.ok(['morning', 'finished'].includes(games[i - 1]!.at));
+      assert.ok(isNight(games[i - 1]!.at) && !isNight('map'));
+      // It only looks: the game itself stays as it was.
+      assert.deepEqual({ ...games[i + 1]!, at: 'map' }, games[i]);
+    }
+  }
+});
+
+test('the map goes from one Headline to the next, with only what everyone was told', () => {
+  const found = { still: 0, fog: 0, rome: 0, romeLast: 0 };
+  for (let seed = 1; seed <= 150; seed++) {
+    const { games } = walk(seed, [EXTRA, EXTRA, GOAL, GOAL, EASY]);
+    let before = 1680;
+    for (const game of games.filter(({ at }) => at === 'map')) {
+      const { view } = seen(game);
+      const { title, from, to, line, fog } = newDay(view);
+      assert.deepEqual([from, to], [before, view.days.at(-1)!.left]);
+      assert.equal(title, view.day === 5 ? 'Last day' : `Day ${view.day} of 5`);
+      assert.equal(fog, view.day === 5 && to > 0);
+      if (!to) assert.equal(line, "Name the mole too, and it's a perfect win");
+      else if (fog) assert.equal(line, 'Fog hides the road ahead');
+      else if (from === to) assert.equal(line, 'No closer than yesterday');
+      else assert.match(line, /^Next town: (Paris|Lyon|Milan|Pisa|Rome)$/);
+      if (from === to && to && !fog) found.still++;
+      if (fog) found.fog++;
+      if (!to) found[view.day === 5 ? 'romeLast' : 'rome']++;
+      before = to;
+      // Another role, errand or secret turn changes nothing here.
+      const other = structuredClone(game);
+      other.trip.mole = 0;
+      other.trip.errands[0] = other.trip.errands[0] === 1 ? 2 : 1;
+      for (const { deeds } of other.trip.history) Object.assign(deeds[0]!, { follows: [], row: 'sabotage' });
+      assert.deepEqual(newDay(seen(other).view), newDay(view));
+    }
+  }
+  for (const [what, n] of Object.entries(found)) assert.ok(n > 0, what);
+});
+
+test('games saved before the map existed open where they were, and go on to the end', () => {
+  for (let seed = 1; seed <= 20; seed++)
+    for (const game of walk(seed, [GOAL, GOAL, EXTRA, GOAL, GOAL]).games) {
+      // That version had every step but this one.
+      if (game.at === 'map') continue;
+      let one = unpack(pack({ version: 1, player: LENA, game })).game!;
+      assert.equal(one.at, game.at);
+      const { day } = one.trip;
+      const maps: number[] = [];
+      for (let i = 0; one.at !== 'again'; i++) {
+        assert.ok(i < 60);
+        if (one.at === 'map') maps.push(one.trip.day);
+        one = next(one, 0, one.pick === null);
+      }
+      // The morning it was in still gets its map. A day that has begun doesn't.
+      const from = game.trip.phase === 'over' || game.trip.phase === 'vote' ? 6 : ['morning', 'finished'].includes(game.at) && game.trip.phase === 'day' ? day : day + 1;
+      assert.deepEqual(maps, [2, 3, 4, 5].filter((n) => n >= from), `${game.at}, day ${day}`);
+    }
 });
 
 test('the arrow only goes back to a screen of the same part of the day', () => {

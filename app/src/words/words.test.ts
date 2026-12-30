@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import { balances, EASY, EXTRA, GOAL, kmAdded, viewFor, type Ending, type ErrandView, type Move, type Player, type PrivateDay, type PublicDay } from '@trust-no-sole/engine';
 
 import { newGame, next } from '../game/flow.ts';
-import { alibiGroups, clues, dayFacts, endingWords, energyLine, energyNote, errandReward, errandStatus, errandTask, FINISH_ERRAND, KEEPS_OLD, NEXT_MILE, trackerWords, moveLine, MOLE_MUST, moveSpoken, onlyForYou, movedLines, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, saidLine, spyOn, suspectYou, toRome, TRAVELLED, whoDid, LEFT_TO_ROME, myDays, NO_DAYS, NOBODY_SEEN, nameAndShoe, ROLE, ROWS } from './words.ts';
+import { alibiGroups, clues, dayFacts, endingWords, energyLine, energyNote, errandReward, errandStatus, errandTask, FINISH_ERRAND, KEEPS_OLD, NEXT_MILE, trackerWords, moveLine, MOLE_MUST, moveSpoken, onlyForYou, movedLines, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, saidLine, spyOn, suspectYou, toRome, TRAVELLED, whoDid, LEFT_TO_ROME, myDays, newDay, NO_DAYS, NOBODY_SEEN, nameAndShoe, ROLE, ROWS } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, PACE, CARDS, LEAD, MOLE_MUST, LOSS, whoDid, means, clue, myDay, NO_DAYS, SCREENS })`, {}) as {
@@ -135,6 +135,23 @@ test('who could have done it', () => {
   assert.equal(whoDid(1), 'The only player who slipped away did it');
   for (const n of [1, 2, 5]) assert.equal(whoDid(n), D.whoDid(n));
   for (const id of ['headline', 'last']) assert.match(screen(id), /The mole blew up the bridge (One of the \d|The only player) who slipped away did it/);
+});
+
+test('the map that opens a new day', () => {
+  const said = (day: number, ...lefts: number[]) => {
+    const { title, to, line } = newDay({ day, balance: quick, days: lefts.map((left) => ({ left })), left: lefts.at(-1)! });
+    return `${title} ${toRome(to)} ${line} Continue`;
+  };
+  // The map's own words are the six towns.
+  const approved = (id: string) => screen(id).replace(/ Calais Paris Lyon Milan Pisa Rome /, ' ');
+  assert.equal(said(2, 1120), approved('newday'));
+  assert.equal(said(3, 1120, 1120), approved('newdaystay'));
+  assert.equal(said(5, 1120, 840, 280, 280), approved('newdayfog'));
+  assert.equal(said(4, 400, 60, 0), approved('newdayrome'));
+  // In the very town, the next one is ahead.
+  assert.match(said(2, 1400), /Next town: Lyon/);
+  assert.match(said(2, 1410), /Next town: Paris/);
+  assert.match(said(3, 1000, 10), /Next town: Rome/);
 });
 
 test('suspicions', () => {
