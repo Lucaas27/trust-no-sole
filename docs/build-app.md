@@ -2,7 +2,7 @@
 
 **Step 5 of 9: Foundation.** This is Milestone 1 in [ROADMAP.md](../ROADMAP.md), approved on 30 December 2026.
 
-**Waiting for:** runs 2 and 3 of the [drawing test, and the app switcher test](drawing-test.md), on a real iPhone. Run 1 passed, and the role screen's fix is confirmed on the phone. That finishes the phone testing for Milestone 1.
+**Waiting for:** runs 2 and 3 of the [drawing test](drawing-test.md) on a real iPhone. Run 1 and the app switcher test passed, and the role screen's fix is confirmed on the phone. That finishes the phone testing for Milestone 1.
 
 **Built so far:** the app shell, automatic checks, the drawing test, and four sample screens (`day`, `turn`, `headline` and `role`) by day and by night, with made-up players.
 

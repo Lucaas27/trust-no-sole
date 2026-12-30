@@ -42,7 +42,7 @@ On **Your role**, hold the shoe so the sole shows. Leave the app while still hol
 
 | Phone | SVG | Skia | App switcher |
 |---|---|---|---|
-| iPhone 13 Pro Max | Passes every clip, run 1 of 3 | Passes every clip, run 1 of 3 | Not tested on a phone |
+| iPhone 13 Pro Max | Passes every clip, run 1 of 3 | Passes every clip, run 1 of 3 | Passes, reported by hand |
 | Android | Not tested on a phone | Not tested on a phone | Not tested on a phone |
 
 ### iPhone 13 Pro Max, run 1 of 3
@@ -65,6 +65,10 @@ On **Your role**, hold the shoe so the sole shows. Leave the app while still hol
 | Second | 60.0, 0 late, slowest 17 ms | 60.0, 0 late, slowest 21 ms |
 
 On that build the role screen was confirmed fixed too: the whole shoe shows while it turns over.
+
+### iPhone 13 Pro Max, app switcher
+
+30 December 2026: iOS 27.3.1, build `21e9fbe`. The steps were 20 tries each on **Your role** and **Only for you**, by swiping up, locking and pulling down the notifications. The secret never showed. This was reported by hand, and nobody counted the tries separately.
 
 ### Simulated only
 
