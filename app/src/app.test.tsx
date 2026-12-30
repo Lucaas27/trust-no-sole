@@ -443,7 +443,7 @@ test('a finished errand: its page, then Done on the buttons, and the reward on C
   noSecrets();
   await press('Continue');
   expect(path()).toBe('/game/energy');
-  const reward = 'Fast, errand reward, 1 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.';
+  const reward = 'Fast, 160 kilometres, 1 energy, errand reward. Spy on up to 2 players.';
   expect(button(reward, 'radio').props.accessibilityState).toEqual({ checked: true });
   lib.screen.getByText('Errand reward');
   const { energy } = saved()!.trip.seats[0]!;
@@ -458,14 +458,14 @@ test('a finished errand: its page, then Done on the buttons, and the reward on C
   expect(saved()!.trip.seats[0]).toMatchObject({ energy: energy! - 1, freeUsed: true });
   while (saved()!.at !== 'energy') await playScreen();
   expect(lib.screen.queryByText('Errand reward')).toBeNull();
-  button(/^Fast, 2 energy/, 'radio');
+  button(/^Fast, 160 kilometres, 2 energy/, 'radio');
 });
 
 test('with 1 energy left, the reward still buys a Fast day', async () => {
   put(withErrand(gameAt('energy', 5), 1, { errandDone: 4, energy: 1 }, { cheered: true, pace: 20 }));
   await launch();
   await press(/^Steady/, 'radio');
-  await press(/^Fast, errand reward, 1 energy/, 'radio');
+  await press(/^Fast, 160 kilometres, 1 energy, errand reward/, 'radio');
   expect(saved()!.pace).toBe(20);
   expect(words().join(' ')).not.toMatch(/You have 1 energy left/);
 });
@@ -608,11 +608,56 @@ test('before each vote your errand stays in place under the clues, and there is 
   expect(scroller(/^Day 1: /).beside).toBe(0);
 });
 
-test('the distances are the same on the pace cards and on Your turn', async () => {
+test('the energy box comes and goes with the pace, is read out, and never moves the page', async () => {
+  let said: string[] = [];
+  const open = async (energy: number, pace: number) => {
+    const game = structuredClone(gameAt('energy', 4));
+    Object.assign(game.trip.seats[0]!, { energy, errandDone: null, freeUsed: false });
+    put({ ...game, pace });
+    await launch();
+    said = [];
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    jest.spyOn((require('react-native') as typeof import('react-native')).AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation((text) => void said.push(text));
+  };
+  /** The box's words, or null. Its space is there either way, and it lies on top of that. */
+  const box = () => {
+    lib.screen.getByTestId('energy-room', { includeHiddenElements: true });
+    const shown = lib.screen.queryByTestId('energy-box');
+    if (shown) expect(shown.props.style).toMatchObject({ position: 'absolute' });
+    return shown && words(shown as unknown as Tree).join('');
+  };
+  const spare = 'You have energy to spare, so you can go Fast.';
+  await open(3, 20);
+  expect(box()).toBeNull();
+  await press(/^Slow/, 'radio');
+  expect(box()).toBe(spare);
+  await press(/^Steady/, 'radio');
+  expect(box()).toBeNull();
+  expect(said).toEqual([spare]);
+
+  // Too expensive: the same message as before, and the chosen pace stays.
+  await open(1, 10);
+  expect(box()).toBe("You won't have energy to spy tomorrow.");
+  await press(/^Fast/, 'radio');
+  expect(saved()!.pace).toBe(10);
+  expect(box()).toBe('You have 1 energy left.');
+  await press(/^Slow/, 'radio');
+  expect(box()).toBeNull();
+  expect(said).toEqual(['You have 1 energy left.']);
+
+  // With no energy at all there's nothing to do about it, until you try.
+  await open(0, 5);
+  expect(box()).toBeNull();
+  await press(/^Steady/, 'radio');
+  expect(box()).toBe('You have no energy left.');
+});
+
+test('a pace card has one distance, the one for staying on Your turn', async () => {
   put(gameAt('energy', 2));
   await launch();
-  button('Steady, 1 energy. Stay, 80 kilometres. Spy on 1 player, 40 kilometres.', 'radio');
-  await press('Fast, 2 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.', 'radio');
+  button('Steady, 80 kilometres, 1 energy. Spy on 1 player.', 'radio');
+  expect(words().filter((text) => /^\d+ km$/.test(text))).toEqual(['40 km', '80 km', '160 km']);
+  await press('Fast, 160 kilometres, 2 energy. Spy on up to 2 players.', 'radio');
   await press('Continue');
   button('Stay with the group, 160 kilometres.', 'radio');
   lib.screen.getByText('Travel with the group. You move it 160 km today.');

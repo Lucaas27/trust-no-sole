@@ -99,15 +99,19 @@ export const PACES = [
   { pace: GOAL, name: 'Steady' },
   { pace: EXTRA, name: 'Fast' },
 ] as const;
-export const PACE_LEAD = "How far you'll move the group today. You choose to stay or spy on the next page.";
-/** What slipping away gives you at this pace. */
+const paceName = (pace: number) => PACES.find((one) => one.pace === pace)!.name;
+export const PACE_LEAD = "How far you'll move the group today.";
+/** After it, in bold. */
+export const PACE_HALVES = 'Spying on the next page halves it.';
+/** What slipping away gives you at this pace, on Your turn. */
 export const spyOn = (pace: number) => (pace === EASY ? 'No spying' : `Spy on ${pace === EXTRA ? '2 players' : '1 player'}`);
+/** The same on the pace's card. */
+export const spying = (pace: number) => (pace === EXTRA ? 'Spy on up to 2 players' : spyOn(pace));
+export const ERRAND_REWARD = 'Errand reward';
 const kilometres = (balance: Balance, players: number, pace: number, move: Move) => `${kmAdded(balance, players, pace, move)} kilometres`;
 /** A card on Choose a pace, for a screen reader. `reward` is an errand's, ready to use. */
-export function paceSpoken(pace: number, balance: Balance, players: number, reward = false) {
-  const spy = pace === EASY ? '' : `, ${kilometres(balance, players, pace, 'slip')}`;
-  return `${PACES.find((one) => one.pace === pace)!.name}${reward && pace === EXTRA ? ', errand reward' : ''}, ${costOf(pace, reward)} energy. Stay, ${kilometres(balance, players, pace, 'stay')}. ${spyOn(pace)}${spy}.`;
-}
+export const paceSpoken = (pace: number, balance: Balance, players: number, reward = false) =>
+  `${paceName(pace)}, ${kilometres(balance, players, pace, 'stay')}, ${costOf(pace, reward)} energy${reward && pace === EXTRA ? `, ${ERRAND_REWARD.toLowerCase()}` : ''}. ${spying(pace)}.`;
 /** In How to play. */
 export function paceWorth(pace: number, balance: Balance, players: number) {
   const [stay, slip] = [kmAdded(balance, players, pace, 'stay'), kmAdded(balance, players, pace, 'slip')];
@@ -119,19 +123,20 @@ export function energyLine(energy: number, day: number, { days }: Balance) {
   if (!energy) return 'No energy left';
   return `${energy} energy for today${day < days ? ` and ${plural(days - day, 'more day')}` : ', the last day'}`;
 }
-/** The box under the paces: the cost in bold, then what it leaves. */
-export function energyNote(energy: number, day: number, pace: number, balance: Balance, reward = false): [string, string] {
-  const bold = `${PACES.find((one) => one.pace === pace)!.name}: ${costOf(pace, reward)} energy.`;
-  const { left, daysAfter, easyDays, wasted, most } = energyAfter(balance, energy, day, pace, reward)!;
-  if (!energy) return [bold, "You can't spy on anyone today."];
-  if (!daysAfter) return [bold, wasted ? `${wasted} will be wasted.` : ''];
-  const then = easyDays
-    ? `You'll have to choose Slow on at least ${plural(easyDays, 'later day')}. You can't spy on anyone ${easyDays > 1 ? 'on those days' : 'that day'}.`
-    : wasted
-      ? `You can use at most ${most}, so ${wasted} will be wasted.`
-      : `That's enough to spy ${daysAfter === 1 ? 'that day' : pace === EASY ? 'on each of those days' : 'every day'}.`;
-  return [bold, `Leaves ${left} for ${plural(daysAfter, 'day')}. ${then}`];
+/** The box under the paces, or null. It only says what a different pace can change. */
+export function energyBox(energy: number, day: number, pace: number, balance: Balance, reward = false): string | null {
+  const { left, daysAfter, easyDays, wasted } = energyAfter(balance, energy, day, pace, reward)!;
+  if (wasted) {
+    const fastest = costOf(EXTRA, reward) <= energy ? EXTRA : GOAL;
+    return pace < fastest ? `You have energy to spare, so you can go ${paceName(fastest)}.` : null;
+  }
+  // Nothing is slower than Slow.
+  if (!easyDays || pace === EASY) return null;
+  if (left) return `You'll only have energy to spy on ${left} of the next ${daysAfter} days.`;
+  return daysAfter === 1 ? "You won't have energy to spy tomorrow." : `You won't have energy to spy on any of the next ${daysAfter} days.`;
 }
+/** The longest the box can say. Its space is kept, so nothing moves when it comes and goes. */
+export const LONGEST_BOX = "You won't have energy to spy on any of the next 3 days.";
 export const notEnough = (energy: number) => (energy ? `You have ${energy} energy left.` : 'You have no energy left.');
 
 export function moveLine(move: Move, pace: number, balance: Balance, players: number) {

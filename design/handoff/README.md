@@ -131,11 +131,11 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Cover, stay** | `hold(…, {stay: 1})` | Open, it replaces the button and hides the turn below it. Has a Hide button |
 | **Four rows** | `bag(mole, chosen, left)` | An innocent's are plain text under "What the mole can do", with nothing to tap. The mole's are buttons. Selected: 3-point outline inside. Never any other difference |
 | **Choice pair, big** | `.seg.big` | Quick games only. Each button has the choice, what it is ("With the group", "Spy on 1 player") and its distance in the display font. At stacked sizes they sit one above the other |
-| **Pace card** | `.pace` | The pace and its cost on top. Below, two distances side by side with a line between: *Stay*, and *Spy on 1 player* or *Spy on 2 players*. *Slow* says "No spying" on the right. At stacked sizes the distances sit one above the other, with the line across |
+| **Pace card** | `.pace` | On one line the pace, one distance (if you stay) in the display font, and the cost on the right. The distances line up under each other. Below, "No spying", "Spy on 1 player" or "Spy on up to 2 players". "Errand reward" goes under the cost |
 | **What you know** | `know` | One entry for each player you spied on, the newest day first: a face, "Day 2: Magda slipped away", and what it means |
 | **Your days** | `myday`, `trio` | Notes only: what you did, what you said and whether someone spied on you, then everyone you spied on that day |
 | **Tip** | `.tip` | Radius 18, padding 12 by 16. White by day, lilac with ink text by night |
-| **Energy note** | `.warn` | The same box in `soft`. Read out politely when it changes |
+| **Energy box** | `.warn` | The same box in `soft`, only when a different pace helps. Its space is kept without it, so nothing moves. Read out politely when it appears or changes |
 | **Switch** | `.sw` | 54 by 32 in a 44-high area. Off `mut`, on `on` |
 | **Goal lace** | `lace(p)` | Hidden, shown. Below the lace, two lines: "**Your goal: 4,340 steps**" with "45% there" or "Reached" on the right, and "**Extra mile: 7,130**" with "Optional, counts double" or "Reached, counts double". Nine eyelets: the bow at the sixth is the goal, the ninth is the extra mile. Walking trips only |
 | **Energy** | `energy(left, days, chosen)` | Seven soles: left after this choice `t`, used by this choice `line`, already spent `soft` |
@@ -399,22 +399,26 @@ The two choices are big buttons there, with the same distances as the pace card.
 - At the day 4 Headline, also: "Tomorrow is your last chance to use it." (`finished4`)
 - With no energy left: "A cheaper Fast day. But you have no energy left, so you can't use it in this game." (`finished0`)
 
-**The reward in a quick game** (`energyr`). Choose a pace opens on *Fast*, which says "Errand reward" and "1 energy" until it's used. It works with exactly 1 energy left, and it's used by itself. While it waits, the later days can use 1 energy less, so the note says "You can use at most 3" with two days left.
+**The reward in a quick game** (`energyr`). Choose a pace opens on *Fast*, which says "Errand reward" and "1 energy" until it's used. It works with exactly 1 energy left, and it's used by itself. While it waits, the later days can use 1 energy less, so the box says that there's energy to spare one earlier.
 
 **Energy** (`energy`, sums in `paint()`). `r` is what's left after this choice, `d` the days after today. Opens on *Steady*, on *Fast* while an errand's reward is ready, on *Slow* with no energy, and on *Fast* on the first day of a first game.
 
-| Case | Line above | Note below |
-|---|---|---|
-| Enough | "5 energy for today and 2 more days" | "**Steady: 1 energy.** Leaves 4 for 2 days. That's enough to spy every day." With *Slow* chosen: "…on each of those days." |
-| One day after today | "3 energy for today and 1 more day" | "Leaves 2 for 1 day. That's enough to spy that day." |
-| `r < d` | As above | "You'll have to choose Slow on at least 1 later day. You can't spy on anyone that day." For more: "…2 later days. You can't spy on anyone on those days." |
-| `r > 2d` | As above | "You can use at most 4, so 1 will be wasted." |
-| Last day (**G16**) | "1 energy for today, the last day" | "**Steady: 1 energy.**" and, if any is left over, "1 will be wasted." |
-| None left | "No energy left" | "**Slow: 0 energy.** You can't spy on anyone today." |
+The line above says "5 energy for today and 2 more days", "3 energy for today and 1 more day", "1 energy for today, the last day" (**G16**) or "No energy left".
 
-- *Slow* adds "You can't sabotage on a Slow day." Only the mole sees it. The words above were approved on 30 December 2026.
-- A pace you can't afford stays visible and looks the same. Tapping it doesn't select it, and the note becomes "You have 1 energy left.", or "You have no energy left.", until you choose again. The seven soles are the sneaker's print for everybody.
-- **The cards say what the pace is worth** (approved 30 December 2026). Above them: "How far you'll move the group today. You choose to stay or spy on the next page." Each has two distances, as in the parts list. They come from the rules, never typed in. A screen reader hears a card as one sentence: "Steady, 1 energy. Stay, 80 kilometres. Spy on 1 player, 40 kilometres."
+**The box below only appears when the player can do something about it** (approved 30 December 2026):
+
+| Case | Box |
+|---|---|
+| More left than the later days can use, and *Fast* can be paid for | "You have energy to spare, so you can go Fast." |
+| The same, but only *Steady* can be paid for | "You have energy to spare, so you can go Steady." |
+| `r < d`, on *Steady* or *Fast* | "You'll only have energy to spy on 1 of the next 2 days." |
+| `r = 0`, one day after today | "You won't have energy to spy tomorrow." |
+| `r = 0`, more days after today | "You won't have energy to spy on any of the next 2 days." |
+| Enough. Energy to spare on *Fast*. Too little on *Slow*. No energy | No box |
+
+- *Slow* adds "You can't sabotage on a Slow day.", also when there's nothing else to say. Only the mole sees it.
+- A pace you can't afford stays visible and looks the same. Tapping it doesn't select it, and the box says "You have 1 energy left.", or "You have no energy left.", until you choose again. The seven soles are the sneaker's print for everybody.
+- **The cards say what the pace is worth** (approved 30 December 2026). Above them: "How far you'll move the group today. **Spying on the next page halves it.**" Each has one distance, for staying. It comes from the rules, never typed in. A screen reader hears a card as one sentence: "Steady, 80 kilometres, 1 energy. Spy on 1 player.", or "Fast, 160 kilometres, 1 energy, errand reward. Spy on up to 2 players." Both distances are on Your turn.
 - **The page fits a 375 by 667 phone without scrolling.** Under 700 points high, the soles, gaps and cards are tighter.
 - The title is "Day 3 of 5", or "Last day". The back arrow goes Home. **A quick game is saved after every tap,** and Home then says Continue (**G22**).
 

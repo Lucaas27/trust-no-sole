@@ -117,12 +117,12 @@ const people = (l, c = 3, dim = []) => `<div class="pp" style="--c:${c}">${l.map
 const plain = (t, x, foot, art = '') => `<div class="in mid ctr">${art}<h1>${t}</h1>${x}</div>${ft(...foot)}`;
 // What each pace is worth, in How to play.
 const PACE = [['Slow', `You move the group ${KM(6, .5)}. You can't spy on anyone`], ['Steady', `You move the group ${KM(6, 1)}, or ${KM(6, .5).replace(' km', '')} if you spy on someone`], ['Fast', `You move the group ${KM(6, 2)}, or ${KM(6, 1).replace(' km', '')} if you spy on two players`]];
-// The cards on Choose a pace: the distance if you stay, and if you spy. Slipping away halves it, and Slow has no spying.
-const CARDS = [['Slow', KM(6, .5), 'No spying'], ['Steady', KM(6, 1), 'Spy on 1 player', KM(6, .5)], ['Fast', KM(6, 2), 'Spy on 2 players', KM(6, 1)]];
-const LEAD = 'How far you\'ll move the group today. You choose to stay or spy on the next page.';
+// The cards on Choose a pace: the distance if you stay, and the spying. Slipping away halves the distance, as the line above says.
+const CARDS = [['Slow', KM(6, .5), 'No spying'], ['Steady', KM(6, 1), 'Spy on 1 player'], ['Fast', KM(6, 2), 'Spy on up to 2 players']];
+const LEAD = 'How far you\'ll move the group today.', HALVES = 'Spying on the next page halves it.';
 // "rw": your errand's reward is ready, so a Fast day costs 1. The page opens on it.
 const costs = rw => [0, 1, rw ? 1 : 2];
-const energy = (left, days, sel, { mole, rw } = {}) => `<div class="in paces" data-energy="${left},${days}"${mole ? ' data-mole' : ''}${rw ? ' data-reward' : ''}><div class="pips" role="img"></div><p class="status el"></p><p class="lead">${LEAD}</p><div class="stack" data-one>${CARDS.map(([name, stay, what, spy], i) => `<button class="pace" data-c="${i}" aria-pressed="${name === sel}"><span class="h"><b>${name}</b>${rw && i === 2 ? ' <small>Errand reward</small> ' : ''}<i>${costs(rw)[i]} energy</i></span><span class="two"><span>Stay<b>${stay}</b></span>${spy ? `<span>${what}<b>${spy}</b></span>` : `<span class="no">${what}</span>`}</span></button>`).join('')}</div><p class="warn" aria-live="polite"></p></div>`;
+const energy = (left, days, sel, { mole, rw } = {}) => `<div class="in paces" data-energy="${left},${days}"${mole ? ' data-mole' : ''}${rw ? ' data-reward' : ''}><div class="pips" role="img"></div><p class="status el"></p><p class="lead">${LEAD} <b>${HALVES}</b></p><div class="stack" data-one>${CARDS.map(([name, stay, what], i) => `<button class="pace" data-c="${i}" aria-pressed="${name === sel}"><span class="h"><b>${name}</b><span class="k">${stay}</span><i>${costs(rw)[i]} energy</i></span><span class="s"><span>${what}</span>${rw && i === 2 ? '<small>Errand reward</small>' : ''}</span></button>`).join('')}</div><p class="warn" aria-live="polite"></p></div>`;
 const pacing = (title, tr, left, days, sel, o = {}) => `${nav(title, 'home', '', 'energy')}${energy(left, days, sel, o)}${ft(roleRow(roleSec(0, o.rw ? `${LIE}</p><p><b>Done.</b> ${NEXT_MILE}` : errand), { tr, open: o.open }), B('Continue', 'turn'))}`;
 // Your errand is done. The page itself says only that there is news.
 const finished = (day, reward, open) => `${nav(day, '')}<div class="in mid"><div class="you" aria-hidden="true">${shoe('rufus', 'neutral')}</div><h1>You have<br>private news</h1><p>Check nobody is looking.</p>${hold('Only for you', 'Hold, or tap twice', `${pt('Lena', 'big', 'laughing')}<h2 style="text-align:center">Errand done</h2><p style="text-align:center">${LIE}</p><h3 style="margin-top:9px">Your reward</h3><p>${reward}</p>`, { stay: 1, open })}</div>${ft(B('Continue', 'suspect'))}`;
@@ -309,13 +309,13 @@ function paint(el) {
   el.querySelector('.el').textContent = !left ? 'No energy left' : `${left} energy for today${days ? ` and ${plural(days, 'more day')}` : ', the last day'}`;
   el.querySelector('.warn').innerHTML = paceNote(left, days, at, el.hasAttribute('data-mole'), rw);
 }
-// The box under the paces. r is what's left after this choice, d the days after today.
+// The box under the paces, only when a different pace helps. Without one it's empty, and hidden. r is what's left after this choice, d the days after today.
 // With an errand's reward, the next Fast day costs 1, so the later days can use 1 less if it still waits.
 function paceNote(left, d, at, mole, rw) {
-  const c = costs(rw)[at], most = 2 * d - (rw && at < 2 && d ? 1 : 0), r = left - c, end = mole && !at ? ' <b>You can\'t sabotage on a Slow day.</b>' : '';
-  if (!left) return `<b>Slow: 0 energy.</b> You can't spy on anyone today.${end}`;
-  if (!d) return `<b>${PACE[at][0]}: ${c} energy.</b>${r ? ` ${r} will be wasted.` : ''}${end}`;
-  const miss = d - r, over = r - most;
-  const x = miss > 0 ? `You'll have to choose Slow on at least ${plural(miss, 'later day')}. You can't spy on anyone ${miss > 1 ? 'on those days' : 'that day'}.` : over > 0 ? `You can use at most ${most}, so ${over} will be wasted.` : `That's enough to spy ${d === 1 ? 'that day' : at ? 'every day' : 'on each of those days'}.`;
-  return `<b>${PACE[at][0]}: ${c} energy.</b> Leaves ${r} for ${plural(d, 'day')}. ${x}${end}`;
+  const c = costs(rw), r = left - c[at], most = 2 * d - (rw && at < 2 && d ? 1 : 0), top = c[2] <= left ? 2 : 1;
+  const x = r > most ? (at < top ? `You have energy to spare, so you can go ${PACE[top][0]}.` : '')
+    : !at || r >= d ? ''
+    : r ? `You'll only have energy to spy on ${r} of the next ${d} days.`
+    : d === 1 ? 'You won\'t have energy to spy tomorrow.' : `You won't have energy to spy on any of the next ${d} days.`;
+  return [x, mole && !at ? '<b>You can\'t sabotage on a Slow day.</b>' : ''].filter(Boolean).join(' ');
 }
