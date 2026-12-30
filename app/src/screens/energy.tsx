@@ -8,10 +8,13 @@ import type { Seen } from '@/game/flow';
 import { useNext } from '@/game/show';
 import { game as store } from '@/game/store';
 import { tokens, useColours, useLayout } from '@/theme';
-import { Button, Dock, Tap, TopBar } from '@/ui/controls';
+import { Button, NotesButton, Tap, TopBar } from '@/ui/controls';
+import { PeekCover } from '@/ui/cover';
 import { trackerLine } from '@/ui/errand';
 import { Content, Page } from '@/ui/page';
+import { RolePanel } from '@/ui/role-panel';
 import { Body, Km, Small } from '@/ui/text';
+import { useHolding } from '@/use-holding';
 import { dayTitle, energyLine, energyNote, notEnough, PACE_LEAD, PACES, paceSpoken, spyOn } from '@/words/words';
 
 const { box, plate, inside, treads } = prints.rufus;
@@ -48,12 +51,13 @@ export function Energy({ game }: { game: Seen }) {
   const { stacked, height } = useLayout();
   const tight = !stacked && height < TIGHT_UNDER;
   const next = useNext('energy');
+  const cover = useHolding('peek');
   // The pace that was tapped but costs too much. The chosen one stays.
   const [short, setShort] = useState(false);
   const { balance, day, players } = view;
   const energy = view.you.energy ?? 0;
   const all = balance.energy ?? 0;
-  // Your errand's reward makes the next Extra mile cheaper. It stays on its card until it's used.
+  // Your errand's reward makes the next Fast day cheaper. It stays on its card until it's used.
   const reward = view.you.free;
   const cost = (one: number) => costOf(one, reward);
   const left = energy - cost(pace);
@@ -62,7 +66,7 @@ export function Energy({ game }: { game: Seen }) {
     <Page
       buttons={
         <>
-          <Dock errand={trackerLine(game)} />
+          <PeekCover label="Your role" holding={cover} errand={trackerLine(game)} beside={<NotesButton short={tight} />} short={tight}><RolePanel game={game} /></PeekCover>
           <Button label="Continue" onPress={() => next()} />
         </>
       }>

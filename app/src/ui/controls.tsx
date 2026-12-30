@@ -7,7 +7,6 @@ import Svg, { Path } from 'react-native-svg';
 
 import { tokens, useColours, useLayout } from '@/theme';
 
-import { TrackerEnd, trackerSpoken, useTrackerBeside, type Line } from './errand';
 import { Body, Display, Small } from './text';
 
 /** Anything you can tap. It shrinks a little while the finger is down. */
@@ -68,24 +67,14 @@ export function TopBar({ title, back = true, help }: { title: string; back?: boo
   );
 }
 
-/** Table Talk joins these two in Milestone 3. `errand` is what Your role's end says about errands. */
-export function Dock({ errand }: { errand: Line }) {
+/** The small white button beside Your role, on Choose a pace. */
+export function NotesButton({ short }: { short?: boolean }) {
   const c = useColours();
-  const { stacked } = useLayout();
-  const beside = useTrackerBeside();
+  const height = short ? tokens.height.dock : tokens.height.button;
   return (
-    <View style={{ flexDirection: stacked ? 'column' : 'row', gap: tokens.space.pair }}>
-      {([['Notes', '/notes', null], ['Your role', '/panel', errand]] as const).map(([label, path, line]) => (
-        <Tap
-          key={label}
-          onPress={() => router.push(path)}
-          accessibilityLabel={line ? `${label}.${trackerSpoken(line)}` : undefined}
-          style={{ flexGrow: stacked ? 0 : line ? 1.9 : 1, flexBasis: stacked ? 'auto' : 0, flexDirection: beside ? 'row' : 'column', minHeight: tokens.height.dock, borderRadius: tokens.radius.dock, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', paddingHorizontal: line ? 14 : 8, paddingVertical: 4 }}>
-          <Body weight={700} size={tokens.size.small} center style={line && beside ? { flex: 1 } : undefined}>{label}</Body>
-          {line && <TrackerEnd line={line} colour={c.t} edge={c.line} />}
-        </Tap>
-      ))}
-    </View>
+    <Tap onPress={() => router.push('/notes')} style={{ flexGrow: 1, minWidth: 76, minHeight: height, borderRadius: height / 2, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 4 }}>
+      <Body weight={700} size={tokens.size.small} center>Notes</Body>
+    </Tap>
   );
 }
 

@@ -24,13 +24,13 @@ const ERRANDS: Record<ErrandId, string> = {
   5: 'Spy on the same person twice.',
   6: 'Suspect the same person as at least two others.',
   7: 'Have someone spy on you on a day you stayed.',
-  8: 'Go the extra mile on a day you slip away.',
+  8: 'Slip away on a Fast day.',
 };
 /** On Your shoe, while a game is in progress. */
 export const KEEPS_OLD = 'Your current game keeps your old name and shoe.';
 export const errandTask = (errand: ErrandId) => ERRANDS[errand];
-export const NEXT_MILE = 'Your next Extra mile costs 1 energy instead of 2.';
-export const FINISH_ERRAND = 'Finish by day 4 and your next Extra mile costs 1 energy instead of 2.';
+export const NEXT_MILE = 'Your next Fast day costs 1 energy instead of 2.';
+export const FINISH_ERRAND = 'Finish by day 4 and your next Fast day costs 1 energy instead of 2.';
 const either = (names: readonly string[]) => list(names).replace(/ and (?=[^ ]*$)/, ' or ');
 /** How far along it is: the first part in bold, then the rest. Only for inside a cover. */
 export function errandStatus({ errand, status, daysLeft, chances, soFar }: ErrandView, { free, energy }: { free: boolean; energy: number | null }, players: readonly Player[]): [string, string] {
@@ -58,7 +58,7 @@ export function errandStatus({ errand, status, daysLeft, chances, soFar }: Erran
 }
 /** The reward, on the finished errand's page. `last` is when only tomorrow is left. */
 export const errandReward = ({ free, last }: { free: boolean; last: boolean }) =>
-  !free ? "A cheaper Extra mile. But you have no energy left, so you can't use it in this game." : `${NEXT_MILE}${last ? ' Tomorrow is your last chance to use it.' : ''}`;
+  !free ? "A cheaper Fast day. But you have no energy left, so you can't use it in this game." : `${NEXT_MILE}${last ? ' Tomorrow is your last chance to use it.' : ''}`;
 /** At the end of a green button. */
 export const trackerWords = (tracker: 'open' | 'done' | 'up', daysLeft: number): [string, string] =>
   tracker === 'open' ? ['Errands', `${plural(daysLeft, 'day')} left`] : ['Errand', tracker === 'done' ? 'Done' : 'Time is up'];
@@ -86,17 +86,18 @@ export const arrival = (spare: number): [string, string] =>
 /** An innocent only reads these, the same on every day. */
 export const ROWS: readonly { name: string; what: string; left: string }[] = [
   { name: 'No sabotage', what: 'The mole does nothing today', left: '' },
-  { name: 'Sabotage', what: 'Destroys half the day, or all of it with an extra mile', left: '3 a trip' },
+  { name: 'Sabotage', what: 'Destroys half the day, or all of it if the mole went Fast', left: '3 a trip' },
   { name: 'Sabotage + False Trail', what: 'Someone else looks as if they slipped away', left: '1 a trip' },
   { name: 'Sabotage + Cover Story', what: 'The mole looks as if they stayed', left: '1 a trip' },
 ];
 
 /* ---------- a day ---------- */
 
+/** The names people read. The rules and saved games still say EASY, GOAL and EXTRA. */
 export const PACES = [
-  { pace: EASY, name: 'Easy' },
-  { pace: GOAL, name: 'Goal' },
-  { pace: EXTRA, name: 'Extra mile' },
+  { pace: EASY, name: 'Slow' },
+  { pace: GOAL, name: 'Steady' },
+  { pace: EXTRA, name: 'Fast' },
 ] as const;
 export const PACE_LEAD = "How far you'll move the group today. You choose to stay or spy on the next page.";
 /** What slipping away gives you at this pace. */
@@ -125,7 +126,7 @@ export function energyNote(energy: number, day: number, pace: number, balance: B
   if (!energy) return [bold, "You can't spy on anyone today."];
   if (!daysAfter) return [bold, wasted ? `${wasted} will be wasted.` : ''];
   const then = easyDays
-    ? `You'll have to choose Easy on at least ${plural(easyDays, 'later day')}. You can't spy on anyone ${easyDays > 1 ? 'on those days' : 'that day'}.`
+    ? `You'll have to choose Slow on at least ${plural(easyDays, 'later day')}. You can't spy on anyone ${easyDays > 1 ? 'on those days' : 'that day'}.`
     : wasted
       ? `You can use at most ${most}, so ${wasted} will be wasted.`
       : `That's enough to spy ${daysAfter === 1 ? 'that day' : pace === EASY ? 'on each of those days' : 'every day'}.`;

@@ -169,7 +169,7 @@ Optional. After the Headline, privately pick who you suspect. The next morning e
 - Everyone, mole included, gets one errand right after the first Headline, before the first Sole Suspect. No two players get the same one.
 - It must be finished by the day 4 Headline.
 - **Reward in a walking trip:** one free extra mile, to use on a later day when you've reached your goal.
-- **Reward in a quick game** *(decided on 30 December 2026)*: your next Extra mile costs 1 energy instead of 2. It's used by itself, once, and works with exactly 1 energy left. Bots get the same.
+- **Reward in a quick game** *(decided on 30 December 2026)*: your next Fast day costs 1 energy instead of 2. It's used by itself, once, and works with exactly 1 energy left. Bots get the same.
 - **You can always see how it's going,** behind a cover: how far along it is, and "This can't be finished now" as soon as that's certain. Outside the cover everyone sees the same number of days left.
 - Failing costs nothing. A reward nobody uses is simply lost.
 - The app checks every errand itself, at the Headline or when picks are counted in the morning.
@@ -183,7 +183,7 @@ Starting set *(Provisional)*:
 5. Spy on the same person twice.
 6. Suspect the same person as at least two others.
 7. Have someone spy on you on a day you stayed.
-8. Go the extra mile on a day you slip away.
+8. Go the extra mile on a day you slip away. In a quick game: slip away on a Fast day.
 
 About half should give people a reason to lie or look guilty. That is what stops a perfectly honest group from winning every time.
 
@@ -351,18 +351,20 @@ The same rules, with each day lasting about two to three minutes.
 
 | Pace | Energy | Counts as |
 |---|---|---|
-| Easy | 0 | Half a goal, no turn |
-| Goal | 1 | Goal |
-| Extra mile | 2 | Extra mile |
+| Slow | 0 | Half a goal, no turn |
+| Steady | 1 | Goal |
+| Fast | 2 | Extra mile |
 
-The choice needs a cost, or everyone would go the extra mile every day. There is no rest day in this format. A finished errand makes your next Extra mile cost 1 energy instead of 2.
+**Walking trips will use the same names from Milestone 5** *(decided on 30 December 2026)*, with the steps you need in place of the energy.
+
+The choice needs a cost, or everyone would go Fast every day. There is no rest day in this format. A finished errand makes your next Fast day cost 1 energy instead of 2.
 
 **The cost is always visible before you commit.**
 
 - **An energy bar** shows what's left, with the days still to come beside it.
-- **Each pace shows its cost and what it leaves:** *"Extra mile: 2 energy. Leaves 3 for 3 days."*
-- **A plain warning** appears if a choice means losing turns later: *"You'll have to choose Easy on at least 1 later day. You can't spy on anyone that day."*
-- **If you're the mole,** it adds: *"You can't sabotage on an Easy day."*
+- **Each pace shows its cost and what it leaves:** *"Fast: 2 energy. Leaves 3 for 3 days."*
+- **A plain warning** appears if a choice means losing turns later: *"You'll have to choose Slow on at least 1 later day. You can't spy on anyone that day."*
+- **If you're the mole,** it adds: *"You can't sabotage on a Slow day."*
 - **It never blocks you.** Spending everything early is a real strategy.
 - **Nothing is carried over.** If you have more energy than you can use, the bar says so.
 - You can change your pace until you end the day.
@@ -371,11 +373,11 @@ You need 1 energy for every turn, so your later turns can't be more than the ene
 
 | Your start | Energy left | What's left |
 |---|---|---|
-| Goal, goal | 5 for 3 days | A turn every day, and up to two extra miles |
-| Extra mile, goal | 4 for 3 days | A turn every day, and up to one extra mile |
-| Extra mile, extra mile | 3 for 3 days | A turn every day, but no extra mile unless you skip a turn |
-| Three extra miles | 1 for 2 days | **One turn at most** |
-| Easy, easy | 7 for 3 days | An extra mile every day, and 1 energy wasted |
+| Steady, Steady | 5 for 3 days | A turn every day, and up to two Fast days |
+| Fast, Steady | 4 for 3 days | A turn every day, and up to one Fast day |
+| Fast, Fast | 3 for 3 days | A turn every day, but no Fast day unless you skip a turn |
+| Three Fast days | 1 for 2 days | **One turn at most** |
+| Slow, Slow | 7 for 3 days | A Fast day every day, and 1 energy wasted |
 
 A mole who wants three full-strength sabotages needs 6 of the 7. It's possible, but it leaves almost nothing for blending in.
 
@@ -473,11 +475,11 @@ I checked the arithmetic in all three against the rules above. All have six play
 
 | Day | Your move | Headline | To Rome |
 |---|---|---|---|
-| 1 | Goal. Stay and look innocent | 560 km. One slipped away. Nobody lied | 1,120 |
-| 2 | **Extra mile. Sabotage.** Say you stayed | 520 km. Two slipped away. One lied. **All 520 lost** | 1,120 |
-| 3 | Goal. Stay | 600 km. One slipped away. One lied. No sabotage | 520 |
-| 4 | **Extra mile. Sabotage, with a False Trail on Pip** | 600 km. Two slipped away. One lied. **All 600 lost** | 520 |
-| 5 | Goal. Last sabotage, behind your Cover Story | Two slipped away. One lied. Sabotage | hidden |
+| 1 | Steady. Stay and look innocent | 560 km. One slipped away. Nobody lied | 1,120 |
+| 2 | **Fast. Sabotage.** Say you stayed | 520 km. Two slipped away. One lied. **All 520 lost** | 1,120 |
+| 3 | Steady. Stay | 600 km. One slipped away. One lied. No sabotage | 520 |
+| 4 | **Fast. Sabotage, with a False Trail on Pip** | 600 km. Two slipped away. One lied. **All 600 lost** | 520 |
+| 5 | Steady. Last sabotage, behind your Cover Story | Two slipped away. One lied. Sabotage | hidden |
 
 On day 3 the liar was Pip, doing an errand and sweating about it. On day 4 Bramble spied on Pip, "saw" Pip slip away, and never let it go. On day 5 Otto spied on both you and Pip. Both seemed to stay, and Otto said so. Bramble ignored it, because Bramble always does.
 
@@ -569,7 +571,7 @@ For automatic checks later. Each game lists everything that was chosen, then wha
 
 **How to read it**
 
-- **Levels:** 1 is goal, 2 is the extra mile, anything lower has no turn. In Game 1 a level of 0.5 is an easy day costing no energy.
+- **Levels:** 1 is goal, 2 is the extra mile, anything lower has no turn. In Game 1, a quick game, 1 is Steady, 2 is Fast and 0.5 is a Slow day costing no energy.
 - **Errand numbers** are from section 7.
 - **Distances** are in km. One goal is worth 80.
 - **Sole Suspects** are the picks made after each Headline.

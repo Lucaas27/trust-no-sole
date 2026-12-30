@@ -17,11 +17,12 @@ export function useTrackerBeside() {
   return useLayout().body <= BESIDE_UP_TO;
 }
 
-export function TrackerEnd({ line: [title, text], colour, edge }: { line: NonNullable<Line>; colour: string; edge: string }) {
+/** `hug` makes it only as wide as its words, for a button with little room. */
+export function TrackerEnd({ line: [title, text], colour, edge, hug }: { line: NonNullable<Line>; colour: string; edge: string; hug?: boolean }) {
   const { stacked } = useLayout();
   const beside = useTrackerBeside();
   return (
-    <View style={[{ borderColor: edge }, beside ? { minWidth: stacked ? undefined : 86, borderLeftWidth: 2, paddingLeft: 10 } : { alignSelf: 'stretch', borderTopWidth: 2, paddingTop: 5, marginTop: 5 }]}>
+    <View style={[{ borderColor: edge }, beside ? { minWidth: stacked || hug ? undefined : 86, borderLeftWidth: 2, paddingLeft: 10 } : { alignSelf: 'stretch', borderTopWidth: 2, paddingTop: 5, marginTop: 5 }]}>
       <Body size={13} line={1.2} weight={600} colour={colour} center={!beside}>{title}</Body>
       <Body size={14} line={1.2} weight={800} colour={colour} center={!beside}>{text}</Body>
     </View>

@@ -24,7 +24,7 @@ export function Errand({ game }: { game: Seen }) {
       <TopBar title="Your role" back={false} />
       <Content middle>
         <Display size={tokens.size.h1}>Everyone has a secret errand</Display>
-        <Body>Finish yours by day 4 and your next Extra mile costs 1 energy instead of 2. Nobody else sees it.</Body>
+        <Body>Finish yours by day 4 and your next Fast day costs 1 energy instead of 2. Nobody else sees it.</Body>
         <StayCover label="Your role" holding={cover}><RolePanel game={game} /></StayCover>
       </Content>
     </Page>

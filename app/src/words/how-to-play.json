@@ -86,7 +86,7 @@
         {
           "ul": [
             "Someone who slipped away isn't always the mole. They may have been spying on someone too.",
-            "On an Extra mile day, when you travel the furthest, you can spy on two players. You're told about each.",
+            "On a Fast day, when you travel the furthest, you can spy on two players. You're told about each.",
             "If someone spies on you, you're told, but not who or how many."
           ]
         }
@@ -105,31 +105,31 @@
         {
           "kv": [
             [
-              "Easy",
+              "Slow",
               "You move the group 40 km. You can't spy on anyone.",
               "0 energy"
             ],
             [
-              "Goal",
+              "Steady",
               "You move the group 80 km, or 40 if you spy on someone.",
               "1 energy"
             ],
             [
-              "Extra mile",
+              "Fast",
               "You move the group 160 km, or 80 if you spy on two players.",
               "2 energy"
             ]
           ]
         },
         {
-          "p": "Goal and Extra mile give you a **turn**: stay, or slip away to spy on someone. Slipping away halves how far you move the group. Easy has no turn. You stay, and everyone is told so."
+          "p": "Steady and Fast give you a **turn**: stay, or slip away to spy on someone. Slipping away halves how far you move the group. Slow has no turn. You stay, and everyone is told so."
         },
         {
-          "p": "Every player gets 7 energy for all five days. Five Extra miles would cost 10, so you can't travel far every day."
+          "p": "Every player gets 7 energy for all five days. Five Fast days would cost 10, so you can't travel far every day."
         },
         {
           "ul": [
-            "With no energy left, you can only choose Easy.",
+            "With no energy left, you can only choose Slow.",
             "Energy left at the end is wasted."
           ]
         }
@@ -146,7 +146,7 @@
           "kv": [
             [
               "Sabotage",
-              "The group loses half of that day's distance, or all of it if the mole travelled an Extra mile",
+              "The group loses half of that day's distance, or all of it if the mole went Fast",
               "3 uses"
             ]
           ]
@@ -224,7 +224,7 @@
         },
         {
           "ul": [
-            "Finish it by the day 4 Headline, and your next Extra mile costs 1 energy instead of 2.",
+            "Finish it by the day 4 Headline, and your next Fast day costs 1 energy instead of 2.",
             "Not finishing costs nothing."
           ]
         }

@@ -16,7 +16,7 @@ put('#fit', `I compared ${R.rules.length} rules with the design. ${n(R.rules, 2,
 [['turn', 'Stay', () => turn({})], ['turn', 'Slip away', null], ['day', 'Today\'s goal, after tapping Show', null], ['notes', 'Notes', null], ['notes5', 'Notes on the last day. Swipe the table', null]].forEach(([id, cap, html], i) => { const f = document.createElement('figure'); f.innerHTML = `<div></div><figcaption class="r5-cap">${cap}</figcaption>`; $('#chg').append(f); const el = f.firstChild; el.style.width = '390px'; const r = sealed(el, phone(html ? { ...scr(id), html } : scr(id)), { zoom: .76, css: '.ph{width:372px}' }); if (i === 2) r.querySelector('[data-goal]').click(); });
 
 // The five disagreements, each beside the approved screen it is about
-const SHOW = [['panelm', 'The mole\'s panel, opened'], ['replay', 'The replay'], ['auto', 'Autopilot, said once'], ['answer', 'Answering a question'], ['energy', 'Easy, seen by an innocent']];
+const SHOW = [['panelm', 'The mole\'s panel, opened'], ['replay', 'The replay'], ['auto', 'Autopilot, said once'], ['answer', 'Answering a question'], ['energy', 'Slow, seen by an innocent']];
 R.conflicts.forEach((c, i) => { const a = document.createElement('article'); a.className = 'r5-cf'; a.innerHTML = `<div><h3>${i + 1}. ${c[0]}</h3><p>${inl(c[1])}</p><div class="r5-rec"><p><b>Agreed:</b> ${inl(c[2])}</p></div><p class="r5-cap" style="text-align:left">Changes the ${c[3].toLowerCase()}. Needed by Milestone ${c[4]}.</p></div><figure><div></div><figcaption>${SHOW[i][1]}</figcaption></figure>`; $('#cf').append(a); const r = phoneIn(a.querySelector('figure div'), SHOW[i][0], .67); if (i === 4) r.querySelector('.pace').click(); });
 
 const A = H.assets, ul = l => `<ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>`;
@@ -46,10 +46,10 @@ const SPEC = N => [
   ['Choice list', opts([['Innocent', 'Reach Rome, or name the mole'], ['Mole', 'Stop them, and don\'t get named'], ['Surprise me', 'One chance in six of being the mole']], 2), ''],
   ['Portraits and Bot tag', `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">${pt('Lena', 's60')}${pt('Lena')}${pt('Lena', 's40')}${pt('Magda', 's60')}<b style="flex:none">Magda</b><span style="flex:none">${bt('Magda')}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">${Object.keys(MOOD).map(m => pt('Lena', '', m)).join('')}</div>`, '60, 44 and 40 wide. Then the moods.'],
   ['Today\'s goal: hidden, part way, reached, extra mile', goal(.45) + goal(.45, true) + goal(1, true) + goal(2, true), 'Walking trips only.'],
-  ['Energy: enough', energy(5, 2, 'Goal'), 'Try each pace.'],
-  ['Your turn in a quick game', `<p class="sub"><b>Goal</b></p><p>${ways({ pace: 1 }).stay}</p><p>${ways({ pace: 1 }).slip}</p><p class="sub"><b>Extra mile</b></p><p>${ways({ pace: 2 }).stay}</p><p>${ways({ pace: 2 }).slip}</p>`, 'The words under Stay and Slip away.'],
-  ['Energy: running short', energy(3, 2, 'Extra mile'), ''],
-  ['Energy: the mole picks Easy', energy(5, 2, 'Easy', { mole: 1 }), 'Only the mole sees the last sentence.'],
+  ['Energy: enough', energy(5, 2, 'Steady'), 'Try each pace.'],
+  ['Your turn in a quick game', `<p class="sub"><b>Steady</b></p><p>${ways({ pace: 1 }).stay}</p><p>${ways({ pace: 1 }).slip}</p><p class="sub"><b>Fast</b></p><p>${ways({ pace: 2 }).stay}</p><p>${ways({ pace: 2 }).slip}</p>`, 'The words under Stay and Slip away.'],
+  ['Energy: running short', energy(3, 2, 'Fast'), ''],
+  ['Energy: the mole picks Slow', energy(5, 2, 'Slow', { mole: 1 }), 'Only the mole sees the last sentence.'],
   ['Table Talk messages', say('Otto', 'I stayed yesterday.', 'Lena:' + Object.keys(MOOD).find(m => m !== 'neutral')) + say('Lena', 'I think Magda lied.', '', { me: 1 }) + say('Magda', 'Where were you on day 2?', '', { ask: 1 }), 'Plain, yours, and asking you.'],
   ['The Headline\'s facts', facts(2, 2) + part('headline', '.hl .boom', N) + '<div class="calm"><b>No sabotage today</b>940 km left to Rome</div>', 'Orange only after the mole strikes.'],
   ['Alibis', said(all(SIXN, ['Pip', 'Otto'])), ''],
