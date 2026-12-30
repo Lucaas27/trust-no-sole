@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trust No Sole: How to play</title>
+<meta name="claude:search" content="A mockup of the How to play screen for Trust No Sole, a social deduction phone game. A working phone opens the rules from Home and in the middle of a game, by day and by night. It also shows the main screen's buttons before Table Talk exists. Lilac and purple, with walking shoes that have faces.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="characters/motion.css"><link rel="stylesheet" href="screens/tokens.css"><link rel="stylesheet" href="screens/screens.css"><link rel="stylesheet" href="stage-4.css"><link rel="stylesheet" href="how-to-play.css">
+</head>
+<body>
+<main>
+<header class="w top" id="try"><div><div class="lg" id="lg"></div><h1>How to play</h1>
+<p><b>A mockup, waiting for approval.</b> 30 December 2026.</p>
+<p>All the rules of a quick game on one page. New players can read it from the top. In the middle of a turn, the question mark opens it at the rule for that screen.</p>
+<p>This phone works. Tap <b>How to play</b> or the question mark, then go back.</p>
+<div class="set" id="starts"></div><div class="set" id="time"></div><div class="set" id="text"></div><div class="set" id="size"></div>
+<p>On screen now: <b id="lname" aria-live="polite"></b></p>
+<nav aria-label="On this page"><a href="#full">The whole screen</a><a href="#ways">Ways in and back</a><a href="#dock">Without Table Talk</a><a href="#ask">To decide</a></nav></div>
+<div class="pv" id="live"></div></header>
+
+<section class="w pale" id="full"><h2>The whole screen</h2><p>Everything here is new. The short version comes first, then ten topics that open when you tap them. Swipe sideways to compare.</p>
+<div class="strip" id="s-full" tabindex="0" role="group" aria-label="How to play, by day and by night"></div>
+<h3 class="d">Every topic open, to read the words</h3><p>In the app you open only the ones you want. They close again when you leave.</p>
+<div class="strip" id="s-all" tabindex="0" role="group" aria-label="Every topic open, by day and by night"></div>
+<h3 class="d">Largest text and a small phone</h3>
+<div class="strip" id="s-big" tabindex="0" role="group" aria-label="Largest text and a small phone"></div></section>
+
+<section class="w white" id="ways"><h2>Ways in, and the way back</h2><p>A blue dashed line marks what is new on an approved screen. The line isn't part of the design. Nothing else on these screens moves.</p><div class="set" id="marks"></div>
+<h3 class="d">From Home</h3><p>One new row under the games.</p><div class="strip" id="s-home" tabindex="0" role="group" aria-label="From Home, by day and by night"></div>
+<h3 class="d">During a game</h3><p>A question mark in the top right corner, where the top bar was empty. The Headline and the main screen have no top bar, so there it sits on the picture. It looks the same for every role, and opens the page at that screen's topic.</p><div class="strip" id="s-game" tabindex="0" role="group" aria-label="During a game, by day and by night"></div>
+<h3 class="d">What opens, and the way back</h3><p>Opened from Your turn. The arrow and "Back to the game" both return you to the same screen, with your choices as you left them. Any green panel you had open is closed.</p><div class="strip" id="s-back" tabindex="0" role="group" aria-label="Opened during a game, by day and by night"></div></section>
+
+<section class="w pale" id="dock"><h2>Without Table Talk</h2><p>Table Talk stays hidden until Milestone 3. In Milestone 2 the main screen has Notes and Your role, sharing the row.</p>
+<div class="strip" id="s-dock" tabindex="0" role="group" aria-label="The main screen without Table Talk, by day and by night"></div>
+<p>The goal card and the 9:00 pm Headline belong to walking trips, in Milestone 5. They're here because this is the approved main screen.</p>
+<h3 class="d">Where a quick game needs the same two buttons</h3><p>The approved quick game goes from Choose a pace to Your turn, and never shows the main screen. So Notes would have no way in. This puts the two buttons on Choose a pace, which starts each day.</p>
+<div class="strip" id="s-pace" tabindex="0" role="group" aria-label="Choose a pace with Notes and Your role, by day and by night"></div>
+<h3 class="d">What else led to Table Talk</h3>
+<div class="tb"><table><thead><tr><th>Approved screen</th><th>In Milestone 2</th></tr></thead><tbody>
+<tr><td><b>The Last Headline</b><br>"Talk before you vote"</td><td>Left out. "Vote now" is the main button. The build notes already say this.</td></tr>
+<tr><td><b>The Verdict</b><br>Back arrow to the hour of talk</td><td>Goes back to the Last Headline.</td></tr>
+<tr><td><b>One hour to talk</b></td><td>Skipped.</td></tr>
+<tr><td><b>After Sole Suspect</b><br>Table Talk each evening</td><td>Skipped. The next morning follows.</td></tr>
+</tbody></table></div>
+<div class="strip" id="s-last" tabindex="0" role="group" aria-label="The Last Headline without Table Talk"></div></section>
+
+<section class="w dark" id="ask"><h2>To decide</h2><ol class="asks">
+<li><b>Approve How to play?</b> The screen, its words, the row on Home and the question mark.</li>
+<li><b>Put Notes and Your role on Choose a pace?</b> Recommended. Without it, a quick game has no way to open Notes.</li>
+<li><b>Add Notes to the Last Headline too?</b> Recommended, as the second button in place of "Talk before you vote". That is when people most want to look back. It isn't drawn here.</li>
+</ol></section>
+</main>
+<script src="characters/cast.js"></script><script src="characters/mole.js"></script><script src="characters/soles.js"></script><script src="brand/brand.js"></script><script src="scenes/scenes.js"></script><script src="screens/screens.js"></script><script src="how-to-play.js"></script>
+</body>
+</html>

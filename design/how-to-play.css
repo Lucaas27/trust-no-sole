@@ -1,0 +1,20 @@
+/* The new screen. It uses the approved tokens and parts from screens/, and adds only what they don't have. */
+.hp .nav{position:sticky;top:0;z-index:5;background:var(--bg)}.hp .nav::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:47px;background:var(--bg)}.hp h2{text-wrap:balance}
+.hp .short{gap:7px}.hp .wk{position:static;margin:0 -6px 4px}
+.hp .topics{padding-block:0;gap:0}.hp .topic+.topic{border-top:2px solid var(--soft)}
+.hp .tq{width:100%;min-height:50px;display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:12px;align-items:center;font-weight:700;font-size:1.0625em;line-height:1.2;padding:6px 0}
+.hp .tq svg{height:16px;transition:transform .2s}.hp .tq[aria-expanded=true] svg{transform:rotate(90deg)}
+.hp .ta{display:grid;gap:10px;padding:2px 0 18px}.hp .ta[hidden]{display:none}
+.hp .ta ul,.hp .ta ol{padding-inline-start:1.25em;display:grid;gap:6px;margin:0}.hp .ta ol{padding-inline-start:1.4em}.hp .ta li::marker{font-weight:800}
+.hp .ta h3{margin-top:4px}.hp .kv{border-color:var(--soft)}.hp .kv span b{display:block;text-align:start}.ph:not(.huge) .hp .kv>b{flex:none}.hp .kvs{border-block:2px solid var(--soft)}
+.huge .hp .tq{font-size:1em;grid-template-columns:minmax(0,1fr) 14px;gap:6px}.huge .hp .ta ul,.huge .hp .ta ol{padding-inline-start:.8em}
+/* The two ways in. */
+.nav .q>svg,.pic .q>svg{width:26px}.ph .pic .q{position:absolute;z-index:3;right:12px;bottom:12px;width:44px;height:44px;border-radius:22px;background:var(--card);display:grid;place-items:center}
+.sky .mapb.hlp{left:auto;right:12px}.huge .sky .mapb.hlp{width:44px;padding:0;justify-content:center}.huge .hlp span{display:none}
+.ph:not(.huge) .dock.two{grid-template-columns:1fr 1fr}
+/* The review page only. */
+.marks .isnew{outline:3px dashed #1C52B0;outline-offset:3px}.marks .night .isnew{outline-color:#8FC1FF}
+.w h3.d:not(.ph *){font-size:26px;margin:34px 0 10px}#full .strip,#ways .strip,#dock .strip{margin-top:14px}
+.strip .ph.whole .scr{overflow:hidden}.strip figure.auto{content-visibility:visible}
+.asks{margin:0;padding-left:24px;max-width:62ch;font-size:19px}.asks li{margin-bottom:14px}.top .set{margin-top:12px}
+@media(max-width:960px){.w.top{row-gap:14px}.top>div:first-child{display:contents}.top .pv{order:1}.top .set,.top .set~p,.top nav{order:2}.w.top h1,.w.top p:not(.ph *){margin-bottom:0}}
