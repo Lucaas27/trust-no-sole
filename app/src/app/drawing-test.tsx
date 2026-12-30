@@ -1,6 +1,6 @@
 // The first test of Milestone 1: do the drawings and clips run smoothly on a real phone, with SVG or with Skia?
 // See docs/drawing-test.md. A simulator can't answer it.
-import { facesFrame, facesScene, kmLeft, travellers, unmaskFrame, unmaskScene, UNMASK_SECONDS, walkFrame, walkScene, type Frame, type ShoeId } from '@trust-no-sole/art';
+import { facesFrame, facesScene, kmLeft, lightOrder, travellers, unmaskFrame, unmaskScene, UNMASK_SECONDS, walkFrame, walkScene, type Frame, type ShoeId } from '@trust-no-sole/art';
 import { SkiaScene } from '@trust-no-sole/art/skia';
 import { SvgScene } from '@trust-no-sole/art/svg';
 import { router } from 'expo-router';
@@ -26,7 +26,8 @@ type Way = 'SVG' | 'Skia';
 type Run = { clip: Clip; way: Way };
 const ALL: Run[] = (['walk', 'faces', 'unmask'] as const).flatMap((clip) => (['SVG', 'Skia'] as const).map((way) => ({ clip, way })));
 const SEATS: ShoeId[] = trip.everyone.map((p) => p.shoe);
-const MOLE = SEATS.indexOf('magda');
+// One fixed order, so that every run draws the same thing.
+const ORDER = lightOrder(1, SEATS.indexOf('magda'), SEATS.length);
 const VOTES = [['Magda', 3], ['Pip', 2], ['Bramble', 1]] as const;
 /** Building the pictures isn't part of the clip, so the first moments don't count. */
 const SETTLE_MS = 600;
@@ -117,7 +118,7 @@ function Playing({ run, onDone }: { run: Run; onDone: (gaps: number[]) => void }
   const frame = useDerivedValue<Frame>(() => {
     if (clip === 'walk') return walkFrame(t.get(), width);
     if (clip === 'faces') return facesFrame(t.get());
-    return unmaskFrame(t.get(), { w: width, h: height, short: false, mole: MOLE });
+    return unmaskFrame(t.get(), { w: width, h: height, short: false, order: ORDER });
   });
   const layers = useMemo(() => (clip === 'walk' ? walkScene(width, height) : clip === 'faces' ? facesScene(width, height) : unmaskScene(width, height, SEATS, false)), [clip, width, height]);
   const Scene = way === 'SVG' ? SvgScene : SkiaScene;

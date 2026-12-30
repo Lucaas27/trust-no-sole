@@ -223,7 +223,13 @@ Two Headlines have no clip of their own in Stage 4 (**G9**):
 
 **Slipping away, in order.** Your choices vanish at the first frame · 0.36 two green halves close · 0.75 laces cross · 0.95 your shoe looks left, right, and ducks · 2.5 the eyelet shuts · 2.7 a bow · 2.85 "Your plan is tied up. Nobody can see it. You can still change it." In a quick game leave out the last sentence, because saving ends the day (**G10**).
 
-**Unmasking, in order.** 0 to 3.7 everyone runs, fog clears, the distance counts down in tens · 3.7 "Rome!" or "20 km short" · 5.6 dark, "The mole was hiding in…" · 5.9 to 8.05 the light jumps between travellers, ten steps, slowing the same way each time · 8.6 one shoe alone, innocent face · 9.0 it shakes · 10.0 the mole climbs out and the page turns orange · 10.5 name · 11.3 votes · 12.3 who won · 12.7 button. The run stops at 62% of the road when they fall short.
+**Unmasking, in order.** 0 to 3.7 everyone runs, fog clears, the distance counts down in tens · 3.7 "Rome!" or "20 km short" · 5.6 dark, "The mole was hiding in…" · 5.9 to 8.05 the light glides between travellers, ten steps, slowing the same way each time, and each face turns nervous when the light arrives · 8.6 the last shoe and its light grow until they fill the screen, innocent face, while the others fade · 9.0 it shakes · 10.0 the mole climbs out and the page turns orange · 10.5 name · 11.3 votes · 12.3 who won · 12.7 button. The run stops at 62% of the road when they fall short.
+
+**The light, changed on 30 December 2026.** It used to jump, and the owner approved a glide instead. It also used to follow a fixed pattern, so the first shoe lit gave away the mole. That broke the rule for this clip and was fixed: only the last shoe is set by the mole now.
+- **Each trip gets its own number for this clip, picked by chance.** `lightOrder` in `moments.js` turns it into the order. Everyone on the trip gets the same number, and the replay uses it again.
+- **The number must never come from the mole, or from the game's own random seed.** Then a phone can have it early and learn nothing.
+- **Steps 1 to 8 don't use the mole at all:** every traveller once, then anyone but the shoe just lit. Step 9 also avoids the mole, because the light never visits a shoe twice in a row. So from 7.6 on, a sharp eye can rule out one shoe. At 8.05 it settles on the mole.
+- The layout has seats for six. Four, five, seven and eight need a design. The order itself works for all of them.
 
 - **Skip:** a tap anywhere jumps to the last frame and silences the rest. In the role reveal it jumps to the wait, never past it.
 - **Short version:** the two to four still pictures in `clips.json`, each held for its given time, fading in over 0.26 s with one light tap each. 

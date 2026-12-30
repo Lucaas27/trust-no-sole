@@ -1,5 +1,5 @@
 // The unmasking as a drawing of time: the same t always gives the same picture. From design/screens/moments.js.
-// Before 10.0 seconds nothing may hint at who the mole is. The light slows down the same way for everyone.
+// Before 10.0 seconds nothing may hint at who the mole is. The light moves with the same timing for everyone, in an order from light-order.ts.
 import { back, mix, out, part, smooth } from './curves.ts';
 
 export const UNMASK_SECONDS = 13.4;
@@ -9,11 +9,15 @@ export const UNMASK_STILLS = [[4.6, 1.8], [9.4, 1.5], [13.4, 0.1]] as const;
 /** Moved by x and y points, turned by degrees, stretched, then faded. */
 export type Place = readonly [x: number, y: number, turn: number, sx: number, sy: number, opacity: number];
 export type Frame = Record<string, Place>;
-export type UnmaskOptions = { w: number; h: number; short: boolean; mole: number };
+/** `order` is every shoe the light visits, from lightOrder(). The last one is the mole. */
+export type UnmaskOptions = { w: number; h: number; short: boolean; order: readonly number[] };
 
-const LIGHT = [5.9, 6.05, 6.2, 6.36, 6.54, 6.74, 6.98, 7.26, 7.6, 8.05];
+/** When the light arrives at each shoe. The steps get longer, so it slows down. */
+export const LIGHT = [5.9, 6.05, 6.2, 6.36, 6.54, 6.74, 6.98, 7.26, 7.6, 8.05];
+/** It sits still for this much of each step, then glides on. */
+const REST = 0.2;
 
-export function unmaskFrame(t: number, { w, h, short, mole }: UnmaskOptions): Frame {
+export function unmaskFrame(t: number, { w, h, short, order }: UnmaskOptions): Frame {
   'worklet';
   const f: Record<string, Place> = {};
   const show = (key: string, opacity: number) => {
@@ -39,23 +43,37 @@ export function unmaskFrame(t: number, { w, h, short, mole }: UnmaskOptions): Fr
   show('count', running ? 1 : 0);
   const arrive = back(part(t, 3.7, 4));
   f.arrive = [0, 0, 0, arrive, arrive, running ? 0 : 1];
-  // 2. The light visits everyone.
-  show('dark', t < 8.6 ? part(t, 5.6, 5.85) : 0);
-  let k = -1;
-  for (const at of LIGHT) if (t >= at) k++;
-  const lit = k < 0 ? -1 : (((mole - (9 - k) * 5) % 6) + 60) % 6;
-  f.light = [w * (0.2 + 0.3 * (Math.max(0, lit) % 3)), h * (0.4 + 0.2 * (lit > 2 ? 1 : 0)), 0, 1, 1, lit < 0 ? 0 : 1];
+  // 2. The light glides from shoe to shoe.
+  const last = LIGHT.length - 1;
+  const x = (seat: number) => w * (0.2 + 0.3 * (seat % 3));
+  const y = (seat: number) => h * (seat > 2 ? 0.6 : 0.4);
+  let k = 0;
+  for (let i = 1; i <= last; i++) if (t >= LIGHT[i]) k = i;
+  const from = order[k];
+  const to = order[Math.min(k + 1, last)];
+  const moved = k < last ? part(t, mix(LIGHT[k], LIGHT[k + 1], REST), LIGHT[k + 1]) : 0;
+  const go = smooth(moved);
+  const bloom = smooth(part(t, 5.8, LIGHT[0]));
+  const alone = t >= 8.6;
+  show('dark', part(t, 5.6, 5.85) * (1 - part(t, 8.6, 8.8)));
+  f.light = [mix(x(from), x(to), go), mix(y(from), y(to), go), 0, bloom, bloom, t < 5.8 || alone ? 0 : 1];
+  // A shoe looks nervous once the light has arrived, until the light is halfway to the next one.
+  const lit = t >= LIGHT[0] && moved < 0.5 ? from : -1;
   for (let i = 0; i < 6; i++) {
-    show(`seat${i}a`, i === lit ? 0 : 1);
-    show(`seat${i}b`, i === lit ? 1 : 0);
+    const gone = alone && i === from;
+    show(`seat${i}a`, i === lit || gone ? 0 : 1);
+    show(`seat${i}b`, i === lit && !gone ? 1 : 0);
   }
   show('hiding', part(t, 5.9, 6.2));
-  // 3. One shoe alone. It shakes.
-  show('alone', t >= 8.6 && t < 10 ? 1 : 0);
-  const pool = back(part(t, 8.6, 8.9));
-  f.pool = [0, 0, 0, pool, pool, 1];
+  // 3. The last shoe and its light grow from their seat until they fill the screen. Then it shakes.
+  show('alone', alone && t < 10 ? 1 : 0);
+  const grown = back(smooth(part(t, 8.6, 9)));
+  const [left, up] = [(x(order[last]) - w / 2) * (1 - grown), (y(order[last]) - h * 0.41) * (1 - grown)];
+  const pool = mix(0.41 / 0.92, 1, grown);
+  f.pool = [left, up, 0, pool, pool, 1];
   const shake = part(t, 9, 10);
-  f.one = [0, 0, Math.sin(t * 66) * 5 * shake, 1 + 0.1 * Math.sin(shake * Math.PI) - 0.06 * shake, 1 - 0.16 * shake, 1];
+  const one = mix(0.3 / 0.7, 1, grown);
+  f.one = [left, up + w * 0.02 * (1 - grown), Math.sin(t * 66) * 5 * shake, one * (1 + 0.1 * Math.sin(shake * Math.PI) - 0.06 * shake), one * (1 - 0.16 * shake), 1];
   // 4. The mole climbs out.
   show('caught', t >= 10 ? 1 : 0);
   show('orange', t >= 10.3 ? 1 : 0);

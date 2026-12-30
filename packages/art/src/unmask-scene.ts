@@ -85,6 +85,8 @@ export function unmaskScene(w: number, h: number, seats: readonly ShoeId[], shor
         })),
       ],
     },
+    // The last shoe's background sits behind the other shoes, so they show while they fade.
+    { id: 'floor', key: 'alone', ...full, colour: '#2A0B35' },
     {
       id: 'dark', key: 'dark', fades: true, ...full, colour: '#2A0B35',
       children: [
@@ -96,7 +98,7 @@ export function unmaskScene(w: number, h: number, seats: readonly ShoeId[], shor
       ],
     },
     {
-      id: 'alone', key: 'alone', ...full, colour: '#2A0B35',
+      id: 'alone', key: 'alone', ...full,
       children: [
         { id: 'pool', key: 'pool', x: (w - pool) / 2, y: h * 0.41 - pool / 2, w: pool, h: pool, colour: '#CDB6F5', round: true },
         { id: 'one', key: 'one', x: (w - one) / 2, y: h * 0.41 - w * 0.38, w: one, h: one, drawing: shoe('magda', 'innocent') },

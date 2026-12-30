@@ -173,7 +173,7 @@ Prices are what this project would pay. "Free" means no fee and no paid tier nee
 **Builder's notes**
 
 - **Art as data.** `packages/art` returns shapes and numbers, not SVG text. Two thin drawing layers, SVG and Skia, use the same data, so a change of mind is cheap. Never re-read an SVG string on every frame.
-- **Clips keep `draw(t)`:** one clock drives picture, sound and vibration. The cue player receives only the clip's name and, for the Headline and unmasking, the one public fact allowed. Text and buttons sit on top as ordinary views, because a screen reader sees a Skia drawing as one item.
+- **Clips keep `draw(t)`:** one clock drives picture, sound and vibration. The cue player receives only the clip's name and, for the Headline and unmasking, the one public fact allowed. The unmasking's picture also needs the trip's own number for the light's order: picked by chance, and never from the mole or the game's seed. Text and buttons sit on top as ordinary views, because a screen reader sees a Skia drawing as one item.
 - **Reduced motion:** Reanimated follows the phone's setting, but a clip on its own clock has to check it.
 - **`expo-audio` has two wrong defaults for us.** Set `playsInSilentMode` to false and `enableBackgroundPlayback` to false. Use `mixWithOthers` to keep people's music playing.
 - **Skia changed its name.** SDK 58 uses `@shopify/react-native-skia` 2.14. Later versions are called `react-native-skia`. Take the version Expo chooses, and expect a rename at the next upgrade.
