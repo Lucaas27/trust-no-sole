@@ -132,7 +132,7 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
   2. **Daily engagement:** time what a day really needs. The target is two minutes at most. The estimate of 75 seconds is only from words and taps. Also count how many days people open the app without being reminded.
 - **Done when:** both checks above are done, five-day games have been finished on both kinds of phone, at least three in all and by at least two people, movement arrives reliably, and step counts demonstrably never leave the device.
 - **Includes:** other ways to move, rest days, and pausing.
-- **How to play:** add the topic that explains how your real steps count in a walking trip. *It's drawn in the mockup, [design/how-to-play.html](design/how-to-play.html), and is waiting for approval with it.*
+- **How to play:** show the topic that explains how your real steps count in a walking trip. Showing it from this milestone was decided on 30 December 2026. *Its words are in the mockup, [design/how-to-play.html](design/how-to-play.html), and are waiting for approval with it.*
 
 > **Decision point 2.** Did anyone go for a walk *because of the game*? Is five days with bots enjoyable, or is accelerated the better solo game?
 
