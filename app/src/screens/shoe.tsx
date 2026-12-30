@@ -17,20 +17,28 @@ const LONGEST_NAME = 10;
 
 export function Shoe() {
   const c = useColours();
-  const { body, stacked } = useLayout();
+  const { body, insets, stacked } = useLayout();
   const show = useShow();
   const [shoe, setShoe] = useState<ShoeId>('rufus');
   const [name, setName] = useState('');
   const [missing, setMissing] = useState(false);
-  // The keyboard leaves little room, so the page moves up to its end: the name and the button.
+  // The page ends where the keyboard begins. A tall phone still shows the shoes, and a short one moves to the name and the button.
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const field = useRef<ComponentRef<typeof TextInput>>(null);
   const keepInSight = () => {
     if (field.current?.isFocused()) scroller.current?.scrollToEnd();
   };
   useEffect(() => {
-    const shown = Keyboard.addListener('keyboardDidShow', keepInSight);
-    return () => shown.remove();
+    let late: ReturnType<typeof setTimeout>;
+    // An iPhone scrolls to the field by itself as well, and stops a little short of the end.
+    const shown = Keyboard.addListener('keyboardDidShow', () => {
+      keepInSight();
+      late = setTimeout(keepInSight, 300);
+    });
+    return () => {
+      clearTimeout(late);
+      shown.remove();
+    };
   }, []);
   const at = SHOES.findIndex((one) => one.shoe === shoe);
   const { name: title, about } = SHOES[at]!;
@@ -41,12 +49,13 @@ export function Shoe() {
     show();
   };
   return (
-    // An iPhone makes room for the keyboard by itself.
-    <KeyboardAvoidingView behavior="padding" enabled={Platform.OS === 'android'} style={{ flex: 1, backgroundColor: c.bg }}>
+    // The keyboard covers the home bar, so an iPhone doesn't need the space kept for that below the button.
+    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={Platform.OS === 'ios' ? Math.min(0, 12 - insets.bottom) : 0} style={{ flex: 1, backgroundColor: c.bg }}>
       <Page
         scroller={scroller}
         onRoom={keepInSight}
         scrollButtons
+        shrinks
         buttons={
           <>
             {missing && <Missing>Enter your name.</Missing>}

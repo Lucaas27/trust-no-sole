@@ -1,11 +1,10 @@
 // Draws the same shapes with Skia, on one canvas. Only the drawing test uses this until Skia or SVG is chosen.
-import { Canvas, Circle, createPicture, FillType, Group, Paint, PaintStyle, Picture as Recorded, Rect, Skia, StrokeCap, StrokeJoin, type SkPicture } from '@shopify/react-native-skia';
+import { Canvas, createPicture, FillType, Group, Paint, PaintStyle, Picture as Recorded, Rect, rect, RoundedRect, rrect, Skia, StrokeCap, StrokeJoin, type SkPicture } from '@shopify/react-native-skia';
 import { memo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
+import type { Frame, Layer } from './layers.ts';
 import { place, type Drawing, type Fit } from './shapes.ts';
-import type { Frame } from './unmask-frames.ts';
-import type { Layer } from './unmask-scene.ts';
 
 const recorded = new WeakMap<Drawing, SkPicture>();
 
@@ -57,7 +56,7 @@ function Drawn({ drawing, w, h, fit }: { drawing: Drawing; w: number; h: number;
 }
 
 const LayerGroup = memo(function LayerGroup({ layer, frame }: { layer: Layer; frame: SharedValue<Frame> }) {
-  const { key, x, y, w, h, pivot, colour, round, fades, drawing, fit, children } = layer;
+  const { key, x, y, w, h, pivot, colour, round, clip, fades, drawing, fit, children } = layer;
   const transform = useDerivedValue(() => {
     const at = key ? frame.value[key] : undefined;
     if (!at) return [{ translateX: 0 }];
@@ -66,10 +65,11 @@ const LayerGroup = memo(function LayerGroup({ layer, frame }: { layer: Layer; fr
     return [{ translateX: at[0] }, { translateY: at[1] }, { rotate: (at[2] * Math.PI) / 180 }, { scaleX: at[3] }, { scaleY: at[4] }];
   });
   const opacity = useDerivedValue(() => (key ? (frame.value[key]?.[5] ?? 1) : 1));
+  const edge = round ? Math.min(w, h) / 2 : 0;
   return (
     <Group transform={[{ translateX: x }, { translateY: y }]}>
-      <Group transform={transform} origin={{ x: pivot?.[0] ?? w / 2, y: pivot?.[1] ?? h / 2 }} layer={fades ? <Paint opacity={opacity} /> : undefined}>
-        {colour && (round ? <Circle cx={w / 2} cy={h / 2} r={w / 2} color={colour} /> : <Rect x={0} y={0} width={w} height={h} color={colour} />)}
+      <Group transform={transform} clip={clip ? rrect(rect(0, 0, w, h), edge, edge) : undefined} origin={{ x: pivot?.[0] ?? w / 2, y: pivot?.[1] ?? h / 2 }} layer={fades ? <Paint opacity={opacity} /> : undefined}>
+        {colour && (round ? <RoundedRect x={0} y={0} width={w} height={h} r={edge} color={colour} /> : <Rect x={0} y={0} width={w} height={h} color={colour} />)}
         {drawing && <Drawn drawing={drawing} w={w} h={h} fit={fit} />}
         {children?.map((child) => <LayerGroup key={child.id} layer={child} frame={frame} />)}
       </Group>

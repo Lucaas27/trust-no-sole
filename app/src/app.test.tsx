@@ -13,7 +13,17 @@ jest.mock('expo-sqlite/kv-store', () => ({
   default: { getItemSync: (key: string) => mockDisk.get(key) ?? null, setItemSync: (key: string, value: string) => void mockDisk.set(key, value) },
 }));
 jest.mock('expo-crypto', () => ({ getRandomValues: (into: Uint32Array) => into.fill(mockLuck.shift() ?? 7) }));
-jest.mock('expo-haptics', () => ({ ImpactFeedbackStyle: { Light: 'light' }, impactAsync: () => Promise.resolve() }));
+/** Every new game gives you this role. Null leaves it to the game. */
+let mockRole: 'innocent' | 'mole' | null = null;
+jest.mock('@trust-no-sole/engine', () => {
+  const real = jest.requireActual<typeof import('@trust-no-sole/engine')>('@trust-no-sole/engine');
+  return { ...real, quickGame: (options: Parameters<typeof real.quickGame>[0]) => real.quickGame({ ...options, role: mockRole ?? options.role }) };
+});
+const mockFelt: string[] = [];
+jest.mock('expo-haptics', () => ({
+  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy', Soft: 'soft', Rigid: 'rigid' },
+  impactAsync: (style: string) => Promise.resolve(void mockFelt.push(style)),
+}));
 
 const KEY = 'trust-no-sole';
 const PLAYER = { name: 'Lena', shoe: 'rufus' } as const;
@@ -59,8 +69,24 @@ function gameAt(step: Step, day = 1, start = newGame(PLAYER, 11, 5)): Game {
   return game;
 }
 
+/** Is a clip playing? Then a tap anywhere ends it. */
+const playing = () => lib.screen.queryAllByRole('button', { name: 'Skip' }).at(-1);
+const skipClip = async () => {
+  const over = playing();
+  // The Sole Suspect screen has a Skip of its own.
+  if (over && saved()!.at !== 'suspect') await lib.fireEvent.press(over);
+};
+/** What the phone tells the app when you leave it and come back. */
+async function phone(state: 'inactive' | 'active') {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { AppState } = require('react-native') as typeof import('react-native');
+  const listeners = (AppState.addEventListener as jest.Mock).mock.calls.filter(([name]) => name === 'change').map(([, tell]) => tell as (state: string) => void);
+  await lib.act(async () => listeners.forEach((tell) => tell(state)));
+}
+
 /** Does what a player does on each screen, until its main button. */
 async function playScreen() {
+  await skipClip();
   const { at, trip, pick } = saved()!;
   switch (at) {
     case 'role':
@@ -75,7 +101,9 @@ async function playScreen() {
       await press(/^Done$/);
       lib.screen.getByText('Pick one player to follow.');
       await press(new RegExp(`^${trip.players[2]!.name}, bot`));
-      return press('Done');
+      await press('Done');
+      // The laces close, and then the Headline comes.
+      return skipClip();
     case 'suspect':
       if (trip.day === 3) return press('Skip');
       // It starts on the last pick, and a second tap would take that away.
@@ -96,6 +124,7 @@ jest.setTimeout(60_000);
 beforeEach(() => {
   mockDisk.clear();
   mockLuck.length = 0;
+  mockRole = null;
 });
 
 test('someone new plays a whole game, from the first opening to the replay and Home', async () => {
@@ -134,6 +163,7 @@ test('closing the app anywhere comes back to the same page, with every cover shu
   let pages = 0;
   while (saved()!.at !== 'again') {
     const { at } = saved()!;
+    await skipClip();
     const before = words();
     if (at !== 'unmask' && at !== 'replay') noSecrets();
     await launch();
@@ -226,10 +256,7 @@ test('a cover holds nothing until it opens, and shuts when you leave the page or
   noSecrets();
   await doubleTap(/^Only for you/);
   expect(words().join('\n')).toMatch(/You stayed/);
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { AppState } = require('react-native') as typeof import('react-native');
-  const listeners = (AppState.addEventListener as jest.Mock).mock.calls.filter(([name]) => name === 'change').map(([, tell]) => tell as (state: string) => void);
-  await lib.act(async () => listeners.forEach((tell) => tell('inactive')));
+  await phone('inactive');
   expect(words().join('\n')).not.toMatch(/Slip away one day to follow someone/);
 });
 
@@ -244,4 +271,98 @@ test('with every cover shut, the mole sees the same pages as everyone else', asy
     }
     expect(pages[1]).toBe(pages[0]);
   }
+});
+
+/** Plays from this step up to the start of the next clip. */
+const CLIPS = [
+  { name: 'the lacing', from: () => gameAt('turn', 2), start: 'Done', path: '/game/turn', then: '/game/headline' },
+  { name: 'the Last Headline', from: () => gameAt('turn', 5), start: 'Done', path: '/game/turn', then: '/game/last' },
+  { name: 'the unmasking', from: () => gameAt('verdict'), start: 'Cast my vote', path: '/game/unmask', then: '/game/unmask' },
+] as const;
+
+test('a clip plays once, over a game that is already saved, and closing the app during it loses nothing', async () => {
+  for (const clip of CLIPS) {
+    put(clip.from());
+    await launch();
+    if (clip.start === 'Cast my vote') await press(new RegExp(`^${saved()!.trip.players[2]!.name}, bot`));
+    await press(clip.start);
+    expect(playing()).toBeDefined();
+    expect(path()).toBe(clip.path);
+    expect(`/game/${saved()!.at}`).toBe(clip.then);
+    const before = mockDisk.get(KEY);
+    await launch();
+    expect(path()).toBe(clip.then);
+    expect(playing()).toBeUndefined();
+    expect(mockDisk.get(KEY)).toBe(before);
+  }
+});
+
+test('the mole is not on show under the unmasking, until the clip gets there', async () => {
+  put(gameAt('verdict'));
+  await launch();
+  await press(new RegExp(`^${saved()!.trip.players[2]!.name}, bot`));
+  await press('Cast my vote');
+  expect(playing()).toBeDefined();
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { StyleSheet } = require('react-native') as typeof import('react-native');
+  const shown = () => {
+    const name = lib.screen.getAllByText(/^It was /, { includeHiddenElements: true }).at(-1)!;
+    const opacities: number[] = [];
+    for (let one: typeof name | null = name; one; one = one.parent) {
+      const { style, jestAnimatedStyle } = one.props as { style?: object; jestAnimatedStyle?: { value?: object } };
+      for (const each of [style, jestAnimatedStyle?.value]) opacities.push((StyleSheet.flatten(each) as { opacity?: number } | undefined)?.opacity ?? 1);
+    }
+    return opacities.filter((opacity) => opacity === 0).length;
+  };
+  // Hidden once for its own entrance, and once more with everything around it.
+  expect(shown()).toBeGreaterThanOrEqual(2);
+});
+
+test('leaving the app ends a clip in silence, and it goes on only once you are back', async () => {
+  put(gameAt('turn', 2));
+  await launch();
+  await press('Done');
+  expect(playing()).toBeDefined();
+  mockFelt.length = 0;
+  await phone('inactive');
+  expect(path()).toBe('/game/turn');
+  await phone('active');
+  expect(path()).toBe('/game/headline');
+  // The Headline's own clip starts now that somebody is looking, and leaving ends that one too.
+  expect(playing()).toBeDefined();
+  await phone('inactive');
+  expect(playing()).toBeUndefined();
+  expect(path()).toBe('/game/headline');
+  expect(mockFelt).toEqual([]);
+});
+
+test('the choices are off the page before the laces move', async () => {
+  put(gameAt('turn', 2));
+  await launch();
+  await press('Slip away', 'radio');
+  await press(new RegExp(`^${saved()!.trip.players[2]!.name}, bot`));
+  await press('I stayed', 'radio');
+  await press('Done');
+  expect(words().join('\n')).not.toMatch(/I stayed|Slip away|, bot/);
+});
+
+test('the role reveal looks and feels the same for the mole, until the shoe is turned over', async () => {
+  const seen: string[][] = [];
+  for (const role of ['innocent', 'mole'] as const) {
+    mockRole = role;
+    mockFelt.length = 0;
+    put(null);
+    await launch('/shoe');
+    await lib.fireEvent.changeText(lib.screen.getByLabelText('Your name'), 'Lena');
+    await press('Continue');
+    expect(saved()!.trip.mole === 0).toBe(role === 'mole');
+    expect(path()).toBe('/game/role');
+    expect(playing()).toBeDefined();
+    noSecrets();
+    const during = JSON.stringify(lib.screen.toJSON());
+    await skipClip();
+    noSecrets();
+    seen.push([during, JSON.stringify(lib.screen.toJSON()), mockFelt.join()]);
+  }
+  expect(seen[1]).toEqual(seen[0]);
 });

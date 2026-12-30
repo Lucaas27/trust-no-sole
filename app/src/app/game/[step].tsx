@@ -1,5 +1,5 @@
 import { Redirect, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { BACK, isNight, type Seen, type Step } from '@/game/flow';
 import { useFillIn } from '@/game/show';
@@ -18,12 +18,16 @@ export default function StepRoute() {
   // The arrow, a swipe and Android's back button all end up here.
   useFocusEffect(useCallback(() => store.back(step), [step]));
 
+  // The clip in front of a screen plays once, as the game gets there.
+  const [clip] = useState(() => store.isArriving(step));
+  useEffect(() => store.arrived(), []);
+
   if (!shown) return <Redirect href="/" />;
   return (
     <NightContext value={isNight(step)}>
-      {/* The unmasking is orange, so its clock is dark. */}
-      <StatusBar night={isNight(step) && step !== 'unmask'} />
-      <GameScreen step={step} game={shown} />
+      {/* A clip goes from day to night, so these three set the clock's colour themselves. */}
+      {step !== 'headline' && step !== 'last' && step !== 'unmask' && <StatusBar night={isNight(step)} />}
+      <GameScreen step={step} game={shown} clip={clip} />
     </NightContext>
   );
 }

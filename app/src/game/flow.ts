@@ -83,7 +83,8 @@ export function next(game: Game, now: number, skip = false): Game {
       return go('energy');
     case 'energy': {
       const trip = act(game.trip, { type: 'pace', seat: YOU, tenths: game.pace });
-      return game.pace === EASY ? endDay(trip) : { ...go('turn'), trip };
+      // An Easy day has no turn screen, but a guess made there before still counts.
+      return game.pace === EASY ? endDay(act(trip, { type: 'turn', seat: YOU, turn: game.turn })) : { ...go('turn'), trip };
     }
     case 'turn':
       return endDay(act(game.trip, { type: 'turn', seat: YOU, turn: game.turn }));

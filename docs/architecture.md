@@ -1,6 +1,6 @@
 # Trust No Sole: how to build it
 
-*Architecture plan, 29 December 2026, updated 30 December. The public repository and the start of Milestone 1 were approved on 30 December 2026. The rest is recommended and follows the project rules. Milestone 1 is built, and its drawing and app switcher tests passed on a real iPhone. The rules and simple bots for Milestone 2 are built too, in `packages/engine`, but no screen uses them yet. It answers "For the architecture review" in [ROADMAP.md](../ROADMAP.md).*
+*Architecture plan, 29 December 2026, updated 30 December. The public repository and the start of Milestone 1 were approved on 30 December 2026. The rest is recommended and follows the project rules. Milestone 1 is built, and its drawing and app switcher tests passed on a real iPhone. The rules, simple bots, quick game and clips for Milestone 2 are built too. It answers "For the architecture review" in [ROADMAP.md](../ROADMAP.md).*
 
 ## Summary
 
@@ -281,7 +281,7 @@ The builder does the rest: `expo-updates`, the project link, the runtime version
 | The same example games inside the app on both phones, on a hidden developer page | The app itself | Milestone 2 |
 | Secrets and bot fairness, over thousands of random trips | Node's own test runner, with games made from seeds. No extra library | Milestone 2 |
 | Whole screens, and playing through a quick game | React Native Testing Library, Maestro on the Mac | Milestone 2 |
-| Clips: same picture at the same `t`, same cues whatever the secret | Vitest | Milestone 2 |
+| Clips: same picture at the same `t`, same cues whatever the secret | Node's own test runner | Milestone 2 |
 | Server: alarms, limits, two phones at once | Cloudflare's Vitest tools [[C]](https://developers.cloudflare.com/workers/testing/vitest-integration/) | Milestone 6 |
 
 ### What would start a charge

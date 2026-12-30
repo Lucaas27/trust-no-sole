@@ -1,8 +1,7 @@
 // The two small scenes of the drawing test: Rufus walking, and his six faces landing one after another.
 import { bezier, mix, part } from './curves.ts';
 import { travellers, type Mood } from './data.ts';
-import type { Frame } from './unmask-frames.ts';
-import type { Layer } from './unmask-scene.ts';
+import type { Frame, Layer } from './layers.ts';
 import { FEET, walkPose, WALKS } from './walk.ts';
 
 const FACES = ['shocked', 'suspicious', 'laughing', 'nervous', 'smug', 'innocent'] as const satisfies readonly Mood[];

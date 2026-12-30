@@ -9,7 +9,7 @@ const source = ['characters/cast.js', 'characters/mole.js', 'characters/soles.js
   .map((file) => readFileSync(new URL(file, design), 'utf8'))
   .join('\n');
 const D = vm.runInNewContext(
-  `${source}\n;({ CAST, CAUGHT, PLATE, DAY, NIGHT, P, shoe, face, parts, paw, moleTop, roleSole, PRINT, unmask, romeMap, logo, iconMole, place, bridge, bridgeScene, fogBank, INK })`,
+  `${source}\n;({ CAST, CAUGHT, PLATE, DAY, NIGHT, P, shoe, face, parts, paw, moleTop, roleSole, PRINT, romeMap, logo, iconMole, place, bridge, bridgeScene, fogBank, INK, TOWNS })`,
   {},
 );
 
@@ -105,7 +105,7 @@ const each = (names, make) => Object.fromEntries(names.map((name) => [name, make
 // Standing on the road, with room to move, and the framed portrait.
 const travellers = each(EIGHT, (id) => ({
   name: D.CAST[id].name,
-  stand: each(id === 'rufus' ? FACES : ['neutral', 'nervous', 'laughing', 'innocent'], (mood) => drawing(D.shoe(id, mood))),
+  stand: each(id === 'rufus' ? FACES : FACES.filter((mood) => mood !== 'smug'), (mood) => drawing(D.shoe(id, mood))),
   portrait: each(id === 'rufus' ? FACES : ['neutral'], (mood) => drawing(D.face(id, mood))),
 }));
 
@@ -125,9 +125,6 @@ const pictures = {
   romeDay: drawing(D.place('rome')),
   calaisDay: drawing(D.place('calais')),
 };
-
-/** Each shoe with the mole climbing out of it, as it stands at the end. */
-const caught = each(EIGHT, (id) => drawing(D.unmask(id)));
 
 // The map with everyone in Rome. Its words and the marker stay separate: the app writes them itself, with your own shoe.
 function map(km, o) {
@@ -186,10 +183,40 @@ const unmasking = {
   road: drawing(rome.road, [0, 360, 400, 60]),
   fog: drawing(D.fogBank(true), [-60, 120, 540, 260]),
   rays: { box: [0, 0, 1700, 1700], shapes: Array.from({ length: 36 }, (_, i) => wedge(i)) },
-  who: { magda: hidden('magda') },
+  who: each(EIGHT, hidden),
 };
 
-const files = { travellers, pictures, caught, maps, prints, unmasking };
+// The Headline clip: the towns on the way by day and by night, and the lace bridge in the parts that fly apart.
+const towns = Object.entries(D.TOWNS).map(([id, { km }]) => {
+  const side = (night) => {
+    const q = D.place(id, { night, layers: true });
+    const land = (mark, fog) => drawing(q.back + q.land + mark + q.near + fog + q.road, [0, 0, 400, 420]);
+    return { sky: drawing(q.sky, [0, 0, 400, 420]), sun: drawing(q.sun, [0, 0, 400, 420]), land: land(q.mark, ''), foggy: land('', D.fogBank(night)) };
+  };
+  return { id, km, day: side(false), night: side(true) };
+});
+const scene = D.bridgeScene({ night: true });
+const parts = D.bridge(true);
+const view = viewBox(scene);
+const inView = (svg) => drawing(svg, view);
+const tagged = (svg, tag, name) => svg.match(new RegExp(`<${tag} class="${name}"[^>]*/>`, 'g'));
+const bridge = {
+  // Everything behind the bridge: the whole scene without the bridge itself.
+  behind: inView(scene.replace(parts.now, parts.cliff)),
+  burst: inView(parts.boom.slice(0, parts.boom.indexOf('<g class="bits">'))),
+  bits: inView(parts.boom.slice(parts.boom.indexOf('<g class="bits">'))),
+  laces: inView(parts.deck.replace(/<rect class="plank"[^>]*\/>/g, '')),
+  planks: tagged(parts.deck, 'rect', 'plank').map((svg) => ({ drawing: inView(svg), x: Number(svg.match(/ x="([^"]+)"/)[1]) + 16.5, y: 151.5 })),
+  posts: inView(parts.posts),
+  loose: inView(parts.loose),
+};
+
+// Lacing up: the two drawings that belong to that clip only.
+const moments = readFileSync(new URL('screens/moments.js', design), 'utf8');
+const inClip = (name) => vm.runInNewContext(`\`${moments.match(new RegExp(`<div class="${name}">(<svg[\\s\\S]*?</svg>)`))[1]}\``, { P: D.P });
+const lacing = { bow: drawing(inClip('bow')), bush: drawing(inClip('bush')) };
+
+const files = { travellers, pictures, maps, prints, unmasking, towns, bridge, lacing };
 export { D, drawing, files };
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {

@@ -1,7 +1,7 @@
 import { covered, EXTRA, GOAL, groupTenths } from './balance.ts';
 import type { DayRecord, Deed, ErrandId, Move, Seat, Strike, Trip, Turn } from './types.ts';
 
-const STAYED: Turn = { move: 'stay', follow: [], alibi: 'stay', row: 'nothing', trail: null, free: false };
+export const STAYED: Turn = { move: 'stay', follow: [], alibi: 'stay', row: 'nothing', trail: null, free: false };
 
 /** The row counts only if it's still in the bag. A trick needs a sabotage to go with it. */
 export const inBag = ({ bag }: Trip, row: Turn['row']) => row === 'nothing' || (bag.sabotage > 0 && bag[row] > 0);

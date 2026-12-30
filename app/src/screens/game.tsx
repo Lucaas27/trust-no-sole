@@ -9,20 +9,20 @@ import { Role } from './role';
 import { Turn } from './turn';
 import { Vote } from './vote';
 
-/** The screen for each step. A clip goes in front of its step's screen, and the game is already saved by then. */
-export function GameScreen({ step, game }: { step: Step; game: Seen }) {
+/** The screen for each step. With `clip` its clip plays first. The game is already saved by then. */
+export function GameScreen({ step, game, clip }: { step: Step; game: Seen; clip: boolean }) {
   switch (step) {
-    case 'role': return <Role game={game} />;
+    case 'role': return <Role game={game} clip={clip} />;
     case 'energy': return <Energy game={game} />;
     case 'turn': return <Turn game={game} />;
-    case 'headline': return <Headline game={game} />;
-    case 'last': return <Headline game={game} last />;
+    case 'headline': return <Headline game={game} clip={clip} />;
+    case 'last': return <Headline game={game} clip={clip} last />;
     case 'early': return <Early game={game} />;
     case 'suspect':
     case 'verdict': return <Vote step={step} game={game} />;
     case 'errand': return <Errand game={game} />;
     case 'morning': return <Morning game={game} />;
-    case 'unmask': return <Unmask game={game} />;
+    case 'unmask': return <Unmask game={game} clip={clip} />;
     case 'replay': return <Replay game={game} />;
     case 'again': return <Again game={game} />;
   }

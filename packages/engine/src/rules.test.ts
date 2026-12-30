@@ -146,13 +146,29 @@ test('what a choice adds, in whole kilometres', () => {
   assert.deepEqual(added(5), [96, 48, 192, 96, 48]);
 });
 
-test('a slower pace takes away the second pick, and an easy one the whole turn', () => {
+test('a slower pace takes away the second pick, and an easy one all but the guess', () => {
   let trip = act(start(), { type: 'pace', seat: 1, tenths: 20 }, { type: 'turn', seat: 1, turn: slip([2, 3], { alibi: 'stay' }) });
   trip = act(trip, { type: 'pace', seat: 1, tenths: 10 });
   assert.deepEqual(viewFor(trip, 1).you.turn, slip([2], { alibi: 'stay' }));
   trip = act(trip, { type: 'pace', seat: 1, tenths: 5 });
   assert.equal(viewFor(trip, 1).you.turn, null);
   assert.equal(viewFor(act(trip, { type: 'pace', seat: 1, tenths: 10 }), 1).you.turn, null);
+  trip = act(trip, { type: 'pace', seat: 1, tenths: 20 }, { type: 'turn', seat: 1, turn: slip([2, 3], { row: 'falseTrail', trail: 4 }) }, { type: 'pace', seat: 1, tenths: 5 });
+  assert.deepEqual(viewFor(trip, 1).you.turn, { ...STAY, row: 'falseTrail' });
+});
+
+test('an easy day has no turn, only a row: a guess for an innocent player, and nothing for the mole', () => {
+  const easy = (seat: Seat, turn: Turn) => act(start(), { type: 'pace', seat, tenths: 5 }, { type: 'turn', seat, turn });
+  for (const seat of [0, 1]) {
+    for (const turn of [slip([2]), { ...STAY, alibi: 'slip' }, { ...STAY, free: true }, { ...STAY, row: 'falseTrail', trail: 2 }] as Turn[]) refuses('no-turn', () => easy(seat, turn));
+    easy(seat, { ...STAY, row: 'sabotage' });
+  }
+  const rows = { 0: { tenths: 5, turn: { ...STAY, row: 'sabotage' } }, 1: { tenths: 5, turn: { ...STAY, row: 'coverStory' } } } as const;
+  let trip = playDay(start(), rows);
+  assert.equal(viewFor(trip, 2).days[0]!.sabotage, 'none');
+  assert.deepEqual(viewFor(trip, 0).you.bag, balances.quick.bag);
+  trip = [2, 3, 4, 5].reduce((now) => playDay(playNight(now)), trip);
+  assert.deepEqual(viewFor(playVote(trip), 1).ending!.guesses, ['coverStory', 'nothing', 'nothing', 'nothing', 'nothing']);
 });
 
 test('turns that make no sense are refused', () => {

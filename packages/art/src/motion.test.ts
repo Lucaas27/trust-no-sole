@@ -3,13 +3,17 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { bezier } from './curves.ts';
+import { headlineFrame, headlineLayers, bridgeLayers, kmCounted } from './headline-clip.ts';
+import type { Frame, Layer } from './layers.ts';
 import { lightOrder } from './light-order.ts';
+import { ROLE_WAITS_AT, roleFrame, roleLayers } from './role-clip.ts';
+import { slipFrame, slipLayers } from './slip-clip.ts';
 import { kmLeft, LIGHT, unmaskFrame, UNMASK_SECONDS, UNMASK_STILLS } from './unmask-frames.ts';
-import { unmaskScene, type Layer } from './unmask-scene.ts';
+import { unmaskScene } from './unmask-scene.ts';
 import { walkPose, WALKS } from './walk.ts';
 
 const design = (file: string) => readFileSync(new URL(`../../../design/${file}`, import.meta.url), 'utf8');
-const size = { w: 390, h: 844, short: false };
+const size = { w: 390, h: 844, short: false, art: 1.8 };
 const MOLES = [0, 1, 2, 3, 4, 5];
 const at = (t: number, order: readonly number[]) => unmaskFrame(t, { ...size, order });
 const nervous = (t: number, order: readonly number[]) => MOLES.find((i) => at(t, order)[`seat${i}b`][5] === 1);
@@ -113,28 +117,52 @@ test('the light never leaps, and the last shoe grows from exactly where it was',
 });
 
 test('the distance counts down in whole tens', () => {
-  assert.equal(kmLeft(0, false), 290);
-  assert.equal(kmLeft(3.7, false), 0);
-  assert.equal(kmLeft(3.7, true), 20);
-  for (let t = 0; t < 4; t += 0.1) assert.equal(kmLeft(t, true) % 10, 0);
+  assert.equal(kmLeft(0, 290, 0), 290);
+  assert.equal(kmLeft(3.7, 290, 0), 0);
+  assert.equal(kmLeft(3.7, 290, 20), 20);
+  for (let t = 0; t < 4; t += 0.1) assert.equal(kmLeft(t, 290, 20) % 10, 0);
+  assert.equal(kmCounted(0, 480), 0);
+  assert.equal(kmCounted(3.4, 480), 480);
+  for (let t = 2; t < 4; t += 0.05) assert.equal(kmCounted(t, 390) % 10, 0);
 });
 
-test('only the layers marked as fading are ever half visible', () => {
-  const fades = new Set<string>();
-  const keys = new Set<string>();
-  const visit = (layers: readonly Layer[]) => {
-    for (const l of layers) {
-      if (l.key) keys.add(l.key);
-      if (l.key && l.fades) fades.add(l.key);
-      visit(l.children ?? []);
+const [W, H] = [390, 844];
+const SEATS = ['rufus', 'stan', 'bramble', 'pip', 'otto', 'magda'] as const;
+/** Every clip in every form it has: its length, its picture at a moment, and its layers. */
+const CLIPS: Record<string, { seconds: number; frame: (t: number) => Frame; layers: () => Layer[] }> = {
+  role: { seconds: ROLE_WAITS_AT, frame: (t) => roleFrame(t, W, H), layers: () => roleLayers(W, H, SEATS) },
+  slip: { seconds: 3.4, frame: (t) => slipFrame(t, W, H), layers: () => slipLayers(W, H, 'magda') },
+  ...Object.fromEntries([true, false].flatMap((struck) => [true, false].map((foggy) => [`headline, struck ${struck}, foggy ${foggy}`, {
+    seconds: 9,
+    frame: (t: number) => headlineFrame(t, { w: W, h: H, struck, bridge: 1 }),
+    layers: () => [...headlineLayers(W, H, SEATS, 900, foggy), ...bridgeLayers(W, 300, struck)],
+  }]))),
+  ...Object.fromEntries([true, false].map((short) => [`unmask, short ${short}`, {
+    seconds: UNMASK_SECONDS,
+    frame: (t: number) => unmaskFrame(t, { ...size, short, order: lightOrder(1, 5, 6) }),
+    layers: () => unmaskScene(W, H, SEATS, short, 'magda'),
+  }])),
+};
+const allLayers = (layers: readonly Layer[]): Layer[] => layers.flatMap((one) => [one, ...allLayers(one.children ?? [])]);
+
+for (const [name, { seconds, frame, layers }] of Object.entries(CLIPS)) {
+  test(`${name}: the same moment always gives the same picture, in any order`, () => {
+    const moments = times(0, seconds);
+    const forwards = moments.map(frame);
+    const backwards = moments.toReversed().map(frame).toReversed();
+    assert.deepEqual(backwards, forwards);
+    assert.deepEqual(layers(), layers());
+    for (const one of forwards) for (const place of Object.values(one)) for (const n of place) assert.ok(Number.isFinite(n));
+  });
+
+  test(`${name}: every moving layer has a place, and only the fading ones are ever half visible`, () => {
+    const moving = allLayers(layers()).filter(({ key }) => key);
+    for (const t of times(0, seconds)) {
+      const now = frame(t);
+      for (const { key, fades } of moving) {
+        const opacity = now[key!]?.[5];
+        assert.ok(fades ? opacity !== undefined : opacity === 0 || opacity === 1, `${key} at ${t} is ${opacity}`);
+      }
     }
-  };
-  visit(unmaskScene(390, 844, ['rufus', 'stan', 'bramble', 'pip', 'otto', 'magda'], false));
-  for (let t = 0; t <= UNMASK_SECONDS; t += 0.02) {
-    const frame = at(t, lightOrder(1, 5, 6));
-    for (const key of keys) {
-      const opacity = frame[key][5];
-      assert.ok(fades.has(key) || opacity === 0 || opacity === 1, `${key} at ${t.toFixed(2)} is ${opacity}`);
-    }
-  }
-});
+  });
+}

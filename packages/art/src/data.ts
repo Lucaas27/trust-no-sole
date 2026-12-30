@@ -1,7 +1,9 @@
-import caughtData from '../data/caught.json' with { type: 'json' };
+import bridgeData from '../data/bridge.json' with { type: 'json' };
+import lacingData from '../data/lacing.json' with { type: 'json' };
 import mapsData from '../data/maps.json' with { type: 'json' };
 import picturesData from '../data/pictures.json' with { type: 'json' };
 import printsData from '../data/prints.json' with { type: 'json' };
+import townsData from '../data/towns.json' with { type: 'json' };
 import travellersData from '../data/travellers.json' with { type: 'json' };
 import unmaskingData from '../data/unmasking.json' with { type: 'json' };
 import type { Box, Drawing, Matrix } from './shapes.ts';
@@ -16,8 +18,6 @@ type Hidden = { name: string; rim: readonly [number, number] } & Record<'behind'
 // TypeScript reads lists in a JSON file as number[], so each box and matrix needs its real type here.
 export const travellers = travellersData as unknown as Record<ShoeId, { name: string; stand: Moods; portrait: Moods }>;
 export const pictures = picturesData as unknown as Record<PictureId, Drawing>;
-/** Each shoe with the mole climbing out. */
-export const caught = caughtData as unknown as Record<ShoeId, Drawing>;
 export type MapPicture = { drawing: Drawing; here: readonly [number, number]; towns: { name: string; x: number; y: number; anchor: 'start' | 'middle' | 'end'; fill: string }[] };
 export const maps = mapsData as unknown as { romeNight: MapPicture };
 /** The underside. `inside` places the edge that cuts off the treads, which are drawn in the tread's colour when `on`. */
@@ -32,5 +32,11 @@ export const unmasking = unmaskingData as unknown as {
   road: Drawing;
   fog: Drawing;
   rays: Drawing;
-  who: { magda: Hidden };
+  /** Each shoe with the mole climbing out. */
+  who: Record<ShoeId, Hidden>;
 };
+type Side = Record<'sky' | 'sun' | 'land' | 'foggy', Drawing>;
+/** The towns on the way, from Calais to Rome. `km` is what's left when you get there. */
+export const towns = townsData as unknown as { id: string; km: number; day: Side; night: Side }[];
+export const bridge = bridgeData as unknown as Record<'behind' | 'burst' | 'bits' | 'laces' | 'posts' | 'loose', Drawing> & { planks: { drawing: Drawing; x: number; y: number }[] };
+export const lacing = lacingData as unknown as Record<'bow' | 'bush', Drawing>;

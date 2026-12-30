@@ -1,13 +1,15 @@
 // The first test of Milestone 1: do the drawings and clips run smoothly on a real phone, with SVG or with Skia?
 // See docs/drawing-test.md. A simulator can't answer it.
-import { facesFrame, facesScene, kmLeft, lightOrder, travellers, unmaskFrame, unmaskScene, UNMASK_SECONDS, walkFrame, walkScene, type Frame, type ShoeId } from '@trust-no-sole/art';
+import { facesFrame, facesScene, lightOrder, moleScale, travellers, unmaskFrame, unmaskScene, UNMASK_SECONDS, walkFrame, walkScene, type Frame, type ShoeId } from '@trust-no-sole/art';
 import { SkiaScene } from '@trust-no-sole/art/skia';
 import { SvgScene } from '@trust-no-sole/art/svg';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedReaction, useAnimatedStyle, useDerivedValue, useFrameCallback, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { useCallback, useMemo, useState } from 'react';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useDerivedValue, useFrameCallback, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { ChaseWords } from '@/clips/chase-words';
+import { FrameContext, Timed } from '@/clips/stage';
 import { passes, PASS_FPS, rate, type Rate } from '@/frame-rate';
 import { NightContext, tokens, useColours, useLayout } from '@/theme';
 import { Button, Card, TopBar } from '@/ui/controls';
@@ -31,60 +33,30 @@ const VOTES = [['Magda', 3, 'magda'], ['Pip', 2, 'pip'], ['Bramble', 1, 'bramble
 /** Building the pictures isn't part of the clip, so the first moments don't count. */
 const SETTLE_MS = 600;
 
-/** One line of words, faded and sized by the clip's clock. */
-function Timed({ frame, id, style, children }: { frame: SharedValue<Frame>; id: string; style: StyleProp<ViewStyle>; children?: ReactNode }) {
-  const moving = useAnimatedStyle(() => {
-    const at = frame.get()[id];
-    return at ? { opacity: at[5], transform: [{ scaleX: at[3] }, { scaleY: at[4] }] } : {};
-  });
-  return <Animated.View style={[styles.words, style, moving]}>{children}</Animated.View>;
-}
-
 // The words belong to the page, not to the drawing, so both ways use the same ones.
 function Words({ frame, t }: { frame: SharedValue<Frame>; t: SharedValue<number> }) {
-  const { width, height, insets } = useLayout();
-  const [km, setKm] = useState(290);
-  useAnimatedReaction(() => kmLeft(t.get(), false), (now, before) => {
-    if (now !== before) scheduleOnRN(setKm, now);
-  });
+  const { height } = useLayout();
   const ink = tokens.colour.unmasking.text;
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Timed frame={frame} id="road" style={StyleSheet.absoluteFill}>
-        <Timed frame={frame} id="count" style={{ left: 24, right: 24, top: insets.top + 14 }}>
-          <Display size={Math.min(60, width * 0.16)} line={1.05} spacing={-0.03} colour="#FFFFFF">{`${km} km`}</Display>
-          <Body weight={800} size={18} colour="#FFFFFF">to Rome</Body>
-        </Timed>
-        <Timed frame={frame} id="arrive" style={{ left: 24, right: 24, top: Math.max(insets.top + 8, height * 0.085) }}>
-          <Display size={Math.min(74, width * 0.19)} line={1.12} colour="#FFFFFF" center>Rome!</Display>
-          <Body weight={600} colour="#FFFFFF" center>With 10 km to spare</Body>
-        </Timed>
-      </Timed>
-      <Timed frame={frame} id="hiding" style={{ left: 24, right: 24, top: height * 0.16 }}>
-        <Dark frame={frame}><Display size={Math.min(27, width * 0.074)} line={1.12} colour="#FFFFFF" center>{'The mole was\nhiding in…'}</Display></Dark>
-      </Timed>
-      <Timed frame={frame} id="caught" style={{ left: 20, right: 20, top: 54 + height * 0.42, gap: 12 }}>
-        <Timed frame={frame} id="name" style={styles.inFlow}><Display size={tokens.size.h1} colour={ink} center>It was Magda</Display></Timed>
+    <FrameContext value={frame}>
+      <ChaseWords clip={{ t }} from={290} spare={10} />
+      <Timed id="caught" style={{ position: 'absolute', left: 20, right: 20, top: 54 + height * 0.42, gap: 12 }}>
+        <Timed id="name"><Display size={tokens.size.h1} colour={ink} center>It was Magda</Display></Timed>
         {VOTES.map(([name, votes, shoe], i) => (
-          <Timed frame={frame} key={name} id={`vote${i}`} style={styles.vote}>
+          <Timed key={name} id={`vote${i}`} style={styles.vote}>
             <Portrait player={{ shoe, bot: true }} />
             <Body weight={700} colour={ink} style={{ width: 74 }}>{name}</Body>
-            <View style={{ flex: 1 }}><Timed frame={frame} id={`bar${i}`} style={[styles.bar, { width: `${(votes / 3) * 100}%` }]}></Timed></View>
+            <View style={{ flex: 1 }}><Timed id={`bar${i}`} style={[styles.bar, { width: `${(votes / 3) * 100}%` }]} /></View>
             <Display size={19} colour={ink}>{votes}</Display>
           </Timed>
         ))}
-        <Timed frame={frame} id="result" style={styles.inFlow}>
+        <Timed id="result">
           <Display colour={ink} center>A perfect win</Display>
           <Body weight={600} colour={ink} center>You reached Rome and named the mole.</Body>
         </Timed>
       </Timed>
-    </View>
+    </FrameContext>
   );
-}
-
-function Dark({ frame, children }: { frame: SharedValue<Frame>; children: ReactNode }) {
-  const style = useAnimatedStyle(() => ({ opacity: frame.get().dark?.[5] ?? 0 }));
-  return <Animated.View style={style}>{children}</Animated.View>;
 }
 
 function Playing({ run, onDone }: { run: Run; onDone: (gaps: number[]) => void }) {
@@ -117,9 +89,9 @@ function Playing({ run, onDone }: { run: Run; onDone: (gaps: number[]) => void }
   const frame = useDerivedValue<Frame>(() => {
     if (clip === 'walk') return walkFrame(t.get(), width);
     if (clip === 'faces') return facesFrame(t.get());
-    return unmaskFrame(t.get(), { w: width, h: height, short: false, order: ORDER });
+    return unmaskFrame(t.get(), { w: width, h: height, short: false, order: ORDER, art: moleScale('magda', width, height * 0.42) });
   });
-  const layers = useMemo(() => (clip === 'walk' ? walkScene(width, height) : clip === 'faces' ? facesScene(width, height) : unmaskScene(width, height, SEATS, false)), [clip, width, height]);
+  const layers = useMemo(() => (clip === 'walk' ? walkScene(width, height) : clip === 'faces' ? facesScene(width, height) : unmaskScene(width, height, SEATS, false, 'magda')), [clip, width, height]);
   const Scene = way === 'SVG' ? SvgScene : SkiaScene;
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: clip === 'unmask' ? tokens.colour.night.bg : tokens.colour.day.bg }]}>
@@ -178,8 +150,6 @@ export default function DrawingTest() {
 }
 
 const styles = StyleSheet.create({
-  words: { position: 'absolute' },
-  inFlow: { position: 'relative' },
-  vote: { position: 'relative', flexDirection: 'row', alignItems: 'center', gap: 10 },
-  bar: { position: 'relative', height: 16, borderRadius: 8, backgroundColor: '#2A1238', transformOrigin: 'left' },
+  vote: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  bar: { height: 16, borderRadius: 8, backgroundColor: '#2A1238', transformOrigin: 'left' },
 });
