@@ -8,7 +8,7 @@
 
 **Tested on a real iPhone:** the [drawing test and the app switcher test](drawing-test.md) passed.
 
-**Built so far:** the app shell, automatic checks, the drawing test, the rules and simple bots, and the quick game from Home to the replay, saved on the phone after every tap. You always play as an innocent. The short clips between screens, smarter bots and sound come next.
+**Built so far:** the app shell, automatic checks, the drawing test, the rules and simple bots, and the quick game from Home to the replay, saved on the phone after every tap. You always play as an innocent. The clips are in: the role reveal, lacing up, both Headlines and the unmasking, with vibration, skipping and a short version for reduced motion. Table Talk and smarter bots (Milestone 3) and sound (Milestone 4) come next.
 
 **App ID:** `com.trustnosole.app`, for iPhone and Android. Registered with Apple on 30 December 2026, and it doesn't change. HealthKit gets added to it in Milestone 5. **App Store record:** made on 30 December 2026, as "Trust No Sole" in English (UK). **Signing keys for TestFlight** wait for step 8. **Opening splash:** the logo on lilac, approved on 30 December 2026. It's always the day version, because a splash can't know whether it's night in the game. **Before anyone else gets a build:** show the fonts' licences inside the app. **Before anyone gets an Android build:** pass the same two tests on a real Android phone. Until then Android is simulated only, and SVG and Skia both stay.
 
@@ -48,6 +48,6 @@
 
 ## Not proven
 
-- **Any real Android phone.** The emulator was slow, so the drawings and clips are unproven there.
-- **On a real iPhone:** vibration, sound, VoiceOver, and any model but the iPhone 13 Pro Max. Only the three clips in the drawing test have been measured.
+- **Any real Android phone.** On an emulator, two whole quick games worked with every clip, but the unmasking showed only about 10 pictures a second. The clips are unproven on Android until a real phone has run them.
+- **On a real iPhone:** vibration, sound, VoiceOver, and any model but the iPhone 13 Pro Max. Only the three clips in the drawing test have been measured. The quick game's clips have run on simulated iPhones only.
 - Real people, background step reporting and the 75-second day.

@@ -1,8 +1,14 @@
-import { pictures } from '@trust-no-sole/art';
-import { Picture } from '@trust-no-sole/art/svg';
+import { bridgeAt, bridgeLayers, headlineFrame, headlineLayers, kmCounted, NIGHT_AT, pictures } from '@trust-no-sole/art';
+import { Picture, SvgScene } from '@trust-no-sole/art/svg';
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useAnimatedReaction, useDerivedValue } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
+import { headlineClip } from '@/clips/book';
+import { Stage, Timed } from '@/clips/stage';
+import { useClip, useReached, type Playing } from '@/clips/use-clip';
 import type { Seen } from '@/game/flow';
 import { useNext } from '@/game/show';
 import { tokens, useColours, useLayout, useNight } from '@/theme';
@@ -10,6 +16,7 @@ import { Button, Question } from '@/ui/controls';
 import { PeekCover } from '@/ui/cover';
 import { Page } from '@/ui/page';
 import { Portrait, spoken } from '@/ui/players';
+import { StatusBar } from '@/ui/status-bar';
 import { Body, Display, Heading3 } from '@/ui/text';
 import { useHolding } from '@/use-holding';
 import { alibiGroups, onlyForYou, thousands, toRome } from '@/words/words';
@@ -23,8 +30,23 @@ function Count({ n, what }: { n: number; what: string }) {
   );
 }
 
+/** The day's distance. It counts up in the clip. */
+function Covered({ km, clip, size }: { km: number; clip: Playing; size: number }) {
+  const { t, on } = clip;
+  const [counted, setCounted] = useState(on ? 0 : km);
+  useAnimatedReaction(() => kmCounted(t.get(), km), (now, before) => {
+    if (now !== before) scheduleOnRN(setCounted, now);
+  });
+  return (
+    <Display size={size} line={1.05} spacing={-0.03}>
+      {`${thousands(on ? counted : km)} km `}
+      <Display size={size * 0.42} spacing={0}>today</Display>
+    </Display>
+  );
+}
+
 /** Each night's Headline, and the last one, which keeps every distance hidden until the vote. */
-export function Headline({ game: { view }, last = false }: { game: Seen; last?: boolean }) {
+export function Headline({ game: { view }, clip: plays, last = false }: { game: Seen; clip: boolean; last?: boolean }) {
   const c = useColours();
   const night = useNight();
   const { width, height, small, stacked, side, insets, display } = useLayout();
@@ -40,74 +62,94 @@ export function Headline({ game: { view }, last = false }: { game: Seen; last?: 
   const big = Math.min(tokens.size.headlineDistance, (width * 0.135) / display);
   const scene = night ? tokens.colour.sceneNight : tokens.colour.sceneDay;
   const bridge = struck ? (night ? pictures.bridgeBlownNight : pictures.bridgeBlownDay) : night ? pictures.bridgeNight : pictures.bridgeDay;
+
+  // The clip knows only what everybody is told: whether the mole struck, and the town they slept in the night before.
+  const clip = useClip(headlineClip(today), plays);
+  const { t } = clip;
+  const [withClip] = useState(plays);
+  const unit = bridgeAt(width, tall - top).scale;
+  const frame = useDerivedValue(() => headlineFrame(t.get(), { w: width, h: height, struck, bridge: unit }));
+  const before = view.days.at(-2)?.left ?? view.balance.rome;
+  const road = useMemo(() => headlineLayers(width, height, players.map(({ shoe }) => shoe), before, last), [width, height, players, before, last]);
+  const parts = useMemo(() => bridgeLayers(width, tall - top, struck), [width, tall, top, struck]);
+  const dark = useReached(clip, NIGHT_AT);
+  // Faces come in one after another, over both groups.
+  const groups = alibiGroups(today.alibis);
+  const order = groups.flatMap(({ seats }) => seats);
   return (
-    <Page
-      scrollButtons={small}
-      buttons={
-        <>
-          <PeekCover label="Only for you" holding={cover}>
-            {onlyForYou(mine, players, last).map(({ big: heading, text }) => (heading ? <Display key={text} size={tokens.size.h2InCover} colour={c.ink}>{text}</Display> : <Body key={text} colour={c.ink}>{text}</Body>))}
-          </PeekCover>
-          <Button label={last ? 'Vote now' : 'Continue'} onPress={() => next()} />
-          {last && <Button second label="Notes" onPress={() => router.push('/notes')} />}
-        </>
-      }>
-      <View style={{ height: tall, backgroundColor: scene.sky, overflow: 'hidden' }}>
-        <View style={{ position: 'absolute', top, left: 0 }}><Picture drawing={bridge} width={width} height={tall - top} fit="slice-top" /></View>
-        <Display size={tokens.size.bar} line={1.1} center accessibilityRole="header" style={{ paddingTop: insets.top, paddingHorizontal: stacked ? 14 : 0 }}>{last ? 'The Last Headline' : `The Headline, day ${today.day}`}</Display>
-        <View style={{ position: 'absolute', right: 12, bottom: 12 }}><Question topic="headline" round /></View>
-      </View>
-      <View style={{ paddingHorizontal: side, paddingTop: 10, gap: 9 }}>
-        {last ? (
-          <Display size={31} line={1.05} spacing={-0.03}>{view.left ? 'Did you make it?' : toRome(0)}</Display>
-        ) : (
-          <Display size={big} line={1.05} spacing={-0.03}>
-            {`${thousands(today.covered!)} km `}
-            <Display size={big * 0.42} spacing={0}>today</Display>
-          </Display>
-        )}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 26, rowGap: 2 }}>
-          <Count n={today.slippedAway} what="slipped away" />
-          <Count n={today.lied} what="lied" />
-        </View>
-        {struck ? (
-          <View style={{ backgroundColor: c.orange, borderRadius: tokens.radius.box, paddingVertical: 9, paddingHorizontal: 15, transform: [{ rotate: '-1.5deg' }] }}>
-            <Body weight={800} size={18} line={1.2} colour={c.ink}>The mole blew up the bridge</Body>
+    <Stage clip={clip} frame={withClip ? frame : null} colour={c.bg} cover={<SvgScene layers={road} frame={frame} width={width} height={height} />}>
+      <StatusBar night={dark} />
+      <Timed id="page" style={StyleSheet.absoluteFill}>
+        <Page
+          scrollButtons={small}
+          buttons={
+            <Timed id="foot" style={{ gap: small ? 7 : tokens.space.list }}>
+              <PeekCover label="Only for you" holding={cover}>
+                {onlyForYou(mine, players, last).map(({ big: heading, text }) => (heading ? <Display key={text} size={tokens.size.h2InCover} colour={c.ink}>{text}</Display> : <Body key={text} colour={c.ink}>{text}</Body>))}
+              </PeekCover>
+              <Button label={last ? 'Vote now' : 'Continue'} onPress={() => next()} />
+              {last && <Button second label="Notes" onPress={() => router.push('/notes')} />}
+            </Timed>
+          }>
+          <View style={{ height: tall, backgroundColor: scene.sky, overflow: 'hidden' }}>
+            <View style={{ position: 'absolute', top, left: 0 }}>{withClip ? <SvgScene layers={parts} frame={frame} width={width} height={tall - top} spills /> : <Picture drawing={bridge} width={width} height={tall - top} fit="slice-top" />}</View>
+            <Display size={tokens.size.bar} line={1.1} center accessibilityRole="header" style={{ paddingTop: insets.top, paddingHorizontal: stacked ? 14 : 0 }}>{last ? 'The Last Headline' : `The Headline, day ${today.day}`}</Display>
+            {!clip.on && <View style={{ position: 'absolute', right: 12, bottom: 12 }}><Question topic="headline" round /></View>}
+          </View>
+          <View style={{ paddingHorizontal: side, paddingTop: 10, gap: 9 }}>
             {last ? (
-              <Body weight={600} colour={c.ink}>How much was lost stays hidden for now</Body>
+              <Timed id="question"><Display size={31} line={1.05} spacing={-0.03}>{view.left ? 'Did you make it?' : toRome(0)}</Display></Timed>
             ) : (
-              <>
-                <View style={{ marginVertical: 2 }}><Display size={27} line={1.05} colour={c.ink}>{`${thousands(today.lost!)} km lost`}</Display></View>
-                <Body weight={600} colour={c.ink}>{toRome(today.left!)}</Body>
-              </>
+              <Covered km={today.covered!} clip={clip} size={big} />
             )}
-          </View>
-        ) : (
-          <View style={{ backgroundColor: c.card, borderRadius: tokens.radius.box, paddingVertical: 9, paddingHorizontal: 15 }}>
-            <Body weight={700}>No sabotage today</Body>
-            {!last && <Body>{toRome(today.left!)}</Body>}
-          </View>
-        )}
-        {/* An open cover hides what everyone said, so the two are never read together. */}
-        <View style={{ flexDirection: stacked ? 'column' : 'row', flexWrap: stacked ? 'nowrap' : 'wrap', gap: 16, opacity: cover.open && !stacked ? 0 : 1 }}>
-          {alibiGroups(today.alibis).map(({ title, seats }) => (
-            <View key={title} style={{ gap: 12 }}>
-              <Heading3>{title}</Heading3>
-              <View style={{ flexDirection: stacked ? 'column' : 'row', flexWrap: stacked ? 'nowrap' : 'wrap', columnGap: small ? 3 : 7, rowGap: 14 }}>
-                {seats.map((seat) => {
-                  const one = players[seat]!;
-                  return (
-                    <View key={seat} accessible accessibilityLabel={spoken(one)} style={stacked ? { flexDirection: 'row', alignItems: 'center', gap: 12 } : { width: small ? 45 : 47, alignItems: 'center', gap: 2 }}>
-                      <Portrait player={one} />
-                      <Body weight={600} size={tokens.size.headlineName} numberOfLines={stacked ? undefined : 1} style={stacked ? { flexShrink: 1 } : { width: 60, textAlign: 'center' }}>{one.name}</Body>
-                    </View>
-                  );
-                })}
-              </View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 26, rowGap: 2 }}>
+              <Timed id="slipped"><Count n={today.slippedAway} what="slipped away" /></Timed>
+              <Timed id="lied"><Count n={today.lied} what="lied" /></Timed>
             </View>
-          ))}
-        </View>
-      </View>
-    </Page>
+            <Timed id="box">
+              {struck ? (
+                <View style={{ backgroundColor: c.orange, borderRadius: tokens.radius.box, paddingVertical: 9, paddingHorizontal: 15, transform: [{ rotate: '-1.5deg' }] }}>
+                  <Body weight={800} size={18} line={1.2} colour={c.ink}>The mole blew up the bridge</Body>
+                  {last ? (
+                    <Body weight={600} colour={c.ink}>How much was lost stays hidden for now</Body>
+                  ) : (
+                    <>
+                      <View style={{ marginVertical: 2 }}><Display size={27} line={1.05} colour={c.ink}>{`${thousands(today.lost!)} km lost`}</Display></View>
+                      <Body weight={600} colour={c.ink}>{toRome(today.left!)}</Body>
+                    </>
+                  )}
+                </View>
+              ) : (
+                <View style={{ backgroundColor: c.card, borderRadius: tokens.radius.box, paddingVertical: 9, paddingHorizontal: 15 }}>
+                  <Body weight={700}>No sabotage today</Body>
+                  {!last && <Body>{toRome(today.left!)}</Body>}
+                </View>
+              )}
+            </Timed>
+            {/* An open cover hides what everyone said, so the two are never read together. */}
+            <View style={{ flexDirection: stacked ? 'column' : 'row', flexWrap: stacked ? 'nowrap' : 'wrap', gap: 16, opacity: cover.open && !stacked ? 0 : 1 }}>
+              {groups.map(({ title, seats }) => (
+                <View key={title} style={{ gap: 12 }}>
+                  <Timed id="said"><Heading3>{title}</Heading3></Timed>
+                  <View style={{ flexDirection: stacked ? 'column' : 'row', flexWrap: stacked ? 'nowrap' : 'wrap', columnGap: small ? 3 : 7, rowGap: 14 }}>
+                    {seats.map((seat) => {
+                      const one = players[seat]!;
+                      return (
+                        <Timed key={seat} id={`face${order.indexOf(seat)}`}>
+                          <View accessible accessibilityLabel={spoken(one)} style={stacked ? { flexDirection: 'row', alignItems: 'center', gap: 12 } : { width: small ? 45 : 47, alignItems: 'center', gap: 2 }}>
+                            <Portrait player={one} />
+                            <Body weight={600} size={tokens.size.headlineName} numberOfLines={stacked ? undefined : 1} style={stacked ? { flexShrink: 1 } : { width: 60, textAlign: 'center' }}>{one.name}</Body>
+                          </View>
+                        </Timed>
+                      );
+                    })}
+                  </View>
+                </View>
+              ))}
+            </View>
+          </View>
+        </Page>
+      </Timed>
+    </Stage>
   );
 }

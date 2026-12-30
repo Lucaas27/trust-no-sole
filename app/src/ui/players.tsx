@@ -4,6 +4,7 @@ import type { Player, Seat, ShoeId } from '@trust-no-sole/engine';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { Timed } from '@/clips/stage';
 import { pickNext } from '@/pick';
 import { tokens, useColours, useLayout } from '@/theme';
 import { ranked } from '@/words/words';
@@ -82,10 +83,11 @@ export function Votes({ players, counts, tile }: { players: readonly Player[]; c
   const most = Math.max(...counts);
   return (
     <View style={{ gap: 12, paddingTop: 6 }}>
-      {ranked(counts).map((seat) => {
-        const bar = <View style={{ flex: stacked ? undefined : 1, width: stacked ? '100%' : undefined }}><View style={{ height: 16, borderRadius: 8, minWidth: 10, width: `${(100 * counts[seat]!) / most}%`, backgroundColor: c.on }} /></View>;
+      {ranked(counts).map((seat, i) => {
+        const bar = <View style={{ flex: stacked ? undefined : 1, width: stacked ? '100%' : undefined }}><Timed id={`bar${i}`} style={{ height: 16, borderRadius: 8, minWidth: 10, width: `${(100 * counts[seat]!) / most}%`, backgroundColor: c.on, transformOrigin: 'left' }} /></View>;
         return (
-          <View key={seat} accessible accessibilityLabel={`${spoken(players[seat]!)}, ${counts[seat]}`} style={{ gap: 10 }}>
+          <Timed key={seat} id={`vote${i}`}>
+          <View accessible accessibilityLabel={`${spoken(players[seat]!)}, ${counts[seat]}`} style={{ gap: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Portrait player={players[seat]!} tile={tile} />
               <Body weight={700} style={stacked ? { flex: 1 } : { minWidth: 62 }}>{players[seat]!.name}</Body>
@@ -94,6 +96,7 @@ export function Votes({ players, counts, tile }: { players: readonly Player[]; c
             </View>
             {stacked && bar}
           </View>
+          </Timed>
         );
       })}
     </View>

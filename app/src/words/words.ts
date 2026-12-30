@@ -34,6 +34,20 @@ export const ROLE = {
   goal: 'Reach Rome together, or name the mole. Either wins.',
   guess: 'What will the mole do? Guess if you like.',
 } as const;
+
+/** What the clips say, from design/screens/moments.js. A quick game leaves out "You can still change it." */
+export const CLIP = {
+  become: 'One of you has just become the mole',
+  turnOver: 'Turn your shoe over',
+  holdIt: 'Hold it. Check nobody is looking.',
+  keep: 'Keep it to yourself',
+  tied: 'Your plan is tied up',
+  nobody: 'Nobody can see it.',
+  hiding: 'The mole was\nhiding in…',
+} as const;
+/** How the run to Rome ends. */
+export const arrival = (spare: number): [string, string] =>
+  spare >= 0 ? ['Rome!', `With ${thousands(spare)} km to spare`] : [`${thousands(-spare)} km short`, 'It all depends on the vote'];
 export const ROWS: readonly { row: Row; name: string; what: string; left: string }[] = [
   { row: 'nothing', name: 'No guess today', what: 'You never have to', left: '' },
   { row: 'sabotage', name: 'Sabotage', what: 'Destroys half the day, or all of it with an extra mile', left: '3 a trip' },

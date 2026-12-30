@@ -77,6 +77,13 @@ test('a smaller pace drops the second pick, and Easy drops the turn', () => {
   assert.deepEqual(choosePace(game, EASY).turn, { move: 'stay', alibi: 'stay', follow: [], row: 'sabotage', trail: null, free: false });
 });
 
+test('a guess made before changing to Easy is kept', () => {
+  let game = chooseTurn(next({ ...start(), at: 'energy' }, 0), { row: 'sabotage', move: 'slip', follow: [1] });
+  game = next(choosePace({ ...game, at: 'energy' }, EASY), 0);
+  while (game.at !== 'again') game = next(game, 0, game.pick === null);
+  assert.deepEqual(seen(game).view.ending!.guesses, ['sabotage', 'nothing', 'nothing', 'nothing', 'nothing']);
+});
+
 test('a free extra mile gives a second pick, and turning it off takes it away', () => {
   let game = chooseTurn({ ...start(), pace: GOAL }, { move: 'slip', free: true, follow: [1, 2] });
   assert.deepEqual(game.turn.follow, [1, 2]);

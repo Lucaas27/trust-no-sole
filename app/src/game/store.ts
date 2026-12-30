@@ -13,6 +13,8 @@ const KEY = 'trust-no-sole';
 type Open = { player: Player | null; game: Seen | null };
 let save: Save = unpack(Storage.getItemSync(KEY));
 let open: Open = show(save);
+/** The screen the game has just moved on to, until it shows. Only then does its clip play: it isn't saved, so opening the app again goes to the page itself. */
+let arriving: Step | null = null;
 const listeners = new Set<() => void>();
 
 function show({ player, game }: Save): Open {
@@ -45,7 +47,9 @@ export const game = {
   setPlayer: (player: Player) => write({ player }),
   /** The seed and the unmasking's light are picked separately, so seeing the light says nothing about the mole. */
   start: () => {
-    if (save.player) write({ game: newGame(save.player, chance(), chance()) });
+    if (!save.player) return;
+    write({ game: newGame(save.player, chance(), chance()) });
+    arriving = 'role';
   },
   finish: () => write({ game: null }),
   turned: () => change((one) => (one.turned ? one : { ...one, turned: true })),
@@ -54,7 +58,13 @@ export const game = {
   pick: (pick: Seat | null) => change((one) => ({ ...one, pick })),
   /** Only from the screen you're on, so a double tap can't jump over one. */
   next: (from: Step, skip?: boolean) => {
-    if (save.game?.at === from) change((one) => next(one, Date.now(), skip));
+    if (save.game?.at !== from) return;
+    change((one) => next(one, Date.now(), skip));
+    arriving = save.game.at;
+  },
+  isArriving: (at: Step) => arriving === at,
+  arrived: () => {
+    arriving = null;
   },
   /** You went back to this screen. */
   back: (to: Step) => {

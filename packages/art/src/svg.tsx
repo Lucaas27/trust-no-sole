@@ -4,9 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
+import type { Frame, Layer } from './layers.ts';
 import type { Drawing, Fit } from './shapes.ts';
-import type { Frame } from './unmask-frames.ts';
-import type { Layer } from './unmask-scene.ts';
 
 const FIT = { meet: 'xMidYMid meet', slice: 'xMidYMid slice', 'slice-top': 'xMidYMin slice', 'slice-bottom': 'xMidYMax slice' } as const;
 
@@ -44,7 +43,7 @@ export const Picture = memo(function Picture({ drawing, width, height, fit = 'me
 });
 
 const LayerView = memo(function LayerView({ layer, frame }: { layer: Layer; frame: SharedValue<Frame> }) {
-  const { key, x, y, w, h, pivot, colour, round, drawing, fit, children } = layer;
+  const { key, x, y, w, h, pivot, colour, round, clip, drawing, fit, children } = layer;
   const moving = useAnimatedStyle(() => {
     const at = key ? frame.value[key] : undefined;
     if (!at) return {};
@@ -57,7 +56,7 @@ const LayerView = memo(function LayerView({ layer, frame }: { layer: Layer; fram
     <Animated.View
       style={[
         styles.layer,
-        { left: x, top: y, width: w, height: h, transformOrigin: pivot ? [pivot[0], pivot[1], 0] : 'center', backgroundColor: colour, borderRadius: round ? w / 2 : 0 },
+        { left: x, top: y, width: w, height: h, transformOrigin: pivot ? [pivot[0], pivot[1], 0] : 'center', backgroundColor: colour, borderRadius: round ? Math.min(w, h) / 2 : 0, overflow: clip ? 'hidden' : 'visible' },
         moving,
       ]}>
       {drawing && <Picture drawing={drawing} width={w} height={h} fit={fit} />}
@@ -66,9 +65,10 @@ const LayerView = memo(function LayerView({ layer, frame }: { layer: Layer; fram
   );
 });
 
-export function SvgScene({ layers, frame, width, height }: { layers: readonly Layer[]; frame: SharedValue<Frame>; width: number; height: number }) {
+/** `spills` lets a picture that grows show outside its own space. */
+export function SvgScene({ layers, frame, width, height, spills }: { layers: readonly Layer[]; frame: SharedValue<Frame>; width: number; height: number; spills?: boolean }) {
   return (
-    <View style={{ width, height, overflow: 'hidden' }} pointerEvents="none">
+    <View style={{ width, height, overflow: spills ? 'visible' : 'hidden' }} pointerEvents="none">
       {layers.map((layer) => <LayerView key={layer.id} layer={layer} frame={frame} />)}
     </View>
   );
