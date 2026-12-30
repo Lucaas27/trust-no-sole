@@ -297,6 +297,57 @@ test('a clip plays once, over a game that is already saved, and closing the app 
   }
 });
 
+/** A finished day 2 whose distances are given. */
+function headline({ covered = 480, lost = 0, first = 400, at = 'headline' as Step }): Game {
+  const game = structuredClone(gameAt(at, at === 'last' ? 5 : 2));
+  Object.assign(game.trip.history[0]!, { covered: first, lost: 0 });
+  Object.assign(game.trip.history.at(-1)!, { covered, lost, strike: lost ? { strength: lost === covered ? 'all' : 'half', row: 'sabotage', trail: null } : null });
+  return game;
+}
+
+test('the Headline says how far you moved, and never on the last day', async () => {
+  for (const [options, said] of [
+    [{ lost: 240 }, ['480 km travelled today', '240 km lost', 'So you moved 240 km. 1,040 km left to Rome.']],
+    [{ lost: 480 }, ['480 km lost', 'So you moved 0 km. 1,280 km left to Rome.']],
+    [{}, ['480 km travelled today', 'No sabotage today', '800 km left to Rome']],
+    [{ lost: 240, first: 1680 }, ['So you moved 240 km. You\'re in Rome.']],
+    [{ first: 1680 }, ["You're in Rome"]],
+  ] as const) {
+    put(headline(options));
+    await launch();
+    const page = words();
+    for (const line of said) expect(page).toContain(line);
+  }
+  put(headline({ lost: 240, at: 'last' }));
+  await launch();
+  expect(words().join('\n')).not.toMatch(/\d km|moved|left to Rome|travelled/);
+});
+
+test('Notes starts with what you said, and never with what you did', async () => {
+  // Day 1: you slipped away and said you stayed. The other page is the same day, but it was Otto or another bot who did that.
+  const lied = next(chooseTurn(gameAt('turn'), { move: 'slip', follow: [2], alibi: 'stay' }), 0);
+  const { deeds } = lied.trip.history[0]!;
+  const honest = deeds.findIndex(({ move, alibi }, seat) => seat && seat !== lied.trip.mole && move === 'stay' && alibi === 'stay');
+  expect([deeds[0]!.move, deeds[0]!.alibi, honest > 0]).toEqual(['slip', 'stay', true]);
+  const swapped = structuredClone(lied);
+  const other = swapped.trip.history[0]!.deeds;
+  [other[0], other[honest]] = [other[honest]!, other[0]!];
+  const pages: string[] = [];
+  for (const game of [lied, swapped]) {
+    put(game);
+    await launch('/notes');
+    expect(path()).toBe('/notes');
+    lib.screen.getByText('What everyone said');
+    // The screen reader's words and the ones you see.
+    const said = [...new Set(words().filter((one) => /^(You|Lena|Day \d: Said .*)$/.test(one)))];
+    expect(said.slice(0, 2)).toEqual(['You', 'Day 1: Said you stayed']);
+    expect(said.filter((one) => /you|Lena/i.test(one))).toHaveLength(2);
+    expect(words().join('\n')).not.toMatch(/you slipped/i);
+    pages.push(JSON.stringify(lib.screen.toJSON()));
+  }
+  expect(pages[1]).toBe(pages[0]);
+});
+
 test('the replay shows your own guesses, on the days you made one', async () => {
   let game = newGame(PLAYER, 11, 5);
   while (game.at !== 'replay') {

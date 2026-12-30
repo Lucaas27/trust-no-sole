@@ -1,7 +1,7 @@
 // How much of the screen the Headline's picture gets.
 
-/** The least of the bridge to show, as a share of the width: what a small phone's Last Headline has shown all along. */
-const LEAST = 0.36;
+/** The least of the bridge to show, as a share of the width. A 390-point phone needs this little on a day with a sabotage and two groups of faces. */
+const LEAST = 0.32;
 
 /**
  * The approved height, or less when what everyone said would end up behind the buttons.

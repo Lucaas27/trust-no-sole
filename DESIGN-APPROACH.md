@@ -59,6 +59,8 @@ The kilometres are for six players and follow GAMEPLAY.md's Distance table.
 4. "Walk" and "steps" mean only real life. In the game you "travel", so the first screen says "Six of you are travelling to Rome."
 5. Home has no message from a bot until Milestone 3. In Milestone 2 it shows only the quick game and How to play, and grows from there. The six shoes stand in Calais in the space under the rows, as in `design/home-shoes.html`.
 6. Movement counts only if the phone or a watch measured it. The screen for saying so yourself is gone, and so is that choice on *How do you move?*
+7. Notes has a "You" row at the top of its second part, which is now called "What everyone said". It shows only what you told everyone.
+8. The Headline says what each distance is: "480 km travelled today", "So you moved 240 km. 800 km left to Rome."
 
 ## Rules for each part
 

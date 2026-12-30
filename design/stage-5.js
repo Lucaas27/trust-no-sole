@@ -51,7 +51,7 @@ const SPEC = N => [
   ['Energy: running short', energy(3, 2, 'Extra mile'), ''],
   ['Energy: the mole picks Easy', energy(5, 2, 'Easy', 1), 'Only the mole sees the last sentence.'],
   ['Table Talk messages', say('Otto', 'I stayed yesterday.', 'Lena:' + Object.keys(MOOD).find(m => m !== 'neutral')) + say('Lena', 'I think Magda lied.', '', { me: 1 }) + say('Magda', 'Where were you on day 2?', '', { ask: 1 }), 'Plain, yours, and asking you.'],
-  ['The Headline\'s facts', facts(2, 2) + part('headline', '.hl .boom', N) + '<div class="calm"><b>No sabotage today</b>940 km to Rome</div>', 'Orange only after the mole strikes.'],
+  ['The Headline\'s facts', facts(2, 2) + part('headline', '.hl .boom', N) + '<div class="calm"><b>No sabotage today</b>940 km left to Rome</div>', 'Orange only after the mole strikes.'],
   ['Alibis', said(all(SIXN, ['Pip', 'Otto'])), ''],
   ['Suspicion and votes', votes([['Otto', 3], ['Pip', 2], ['Bramble', 1]]), ''],
   ['Dock', dock(3) + dock(), 'Only Table Talk ever shows a count.'],
