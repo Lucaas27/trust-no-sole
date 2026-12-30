@@ -150,7 +150,7 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 
 ## 6. Text size
 
-The phone's own text size sets how the layout behaves. I measured the 66 screens of Stage 4 at nine sizes (in a browser, not on a phone). `howto`, `howto5`, `last3` and `home2` came later, and were checked only at normal and largest text:
+The phone's own text size sets how the layout behaves. I measured the 66 screens of Stage 4 at nine sizes (in a browser, not on a phone). `howto`, `howto5`, `last3`, `home2` and Home's shoes came later, and were checked only at normal and largest text:
 
 | Text size against normal | Layout |
 |---|---|
@@ -407,7 +407,21 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 | Five-day trip | Milestone 5 |
 | Trip with friends | Milestone 6 |
 
-With two rows, most of `home2` is empty. Nothing was redesigned to fill it: whether it should be is a question for the project owner.
+**The six shoes on Home** (approved 30 December 2026, shown in `../home-shoes.html`). They fill the space under the last row, down to the bottom edge, in `home2` and `home`. The code is `crew()`, with its sizes in `screens.css`.
+
+- **The scene** is `place('calais')`, by day or night, along the bottom edge. Its height is 90% of the space, but at least 105% and at most 130% of the screen's width. What doesn't fit goes behind the rows. The whole page takes the scene's sky colour, #CDB6F5 by day and #2A0B35 by night, in place of `bg`.
+- **The shoes**, left to right: Bramble, Pip and Magda at the back, then Rufus, Otto and Juno in front, overlapping them. All are the same size and in the `neutral` mood. Always these six, whoever is playing.
+- **The space left under the rows decides the layout.** Text size and new rows change it by themselves:
+
+| Space left | What shows |
+|---|---|
+| Over 230 | Two rows of three. Each shoe is 48% of the screen's width, or 56% of the space if that's smaller. The back row stands about half a shoe higher |
+| Over 75, up to 230 | One row on the road: Rufus, Bramble, Otto, Pip, Juno, Magda. Each is 20% of the width, or 88% of the space if that's smaller |
+| 75 or less | No scene and no shoes, only the sky colour, with at least 26 under the last row |
+
+- On a normal phone that means two rows of three in Milestones 2 and 4, then one row from Milestone 5. **The rows of buttons always come first:** the picture never squeezes one or makes the page scroll.
+- **Only decoration.** It can't be tapped, and screen readers skip it.
+- **Nothing moves,** so Reduce Motion looks the same. Nothing about it depends on a role or on the last game.
 
 **The bot's message on Home** (`home`) is left off until Milestone 3, when bots remember the last game. Nothing takes its place: the games move up. From then it shows only when there is a last game to refer to, with clearer words, such as "You framed me last time. I'm not sitting next to you." The final words get approved in Milestone 3. Decided on 30 December 2026.
 
