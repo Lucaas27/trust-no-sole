@@ -43,5 +43,6 @@ Run only what matches the change. GitHub runs everything on each pull request.
 - Orange means the mole struck. Green means "only for you".
 - Day and night belong to the game, not to the phone's dark mode.
 - Set the status bar with `app/src/ui/status-bar.tsx`: iPhone and Android need different handling.
+- Views that turn in 3D need their own flat layer (`collapsable={false}`), or an iPhone hides the half behind their neighbours.
 - Skia pictures ignore a group's opacity. Mark a layer that fades with `fades`.
 - Keep one copy of each native library: `packages/art` pins the app's exact versions. Don't run `npm audit fix`, which downgrades them.
