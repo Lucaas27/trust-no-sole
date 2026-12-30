@@ -11,7 +11,7 @@ export type Place = readonly [x: number, y: number, turn: number, sx: number, sy
 export type Frame = Record<string, Place>;
 export type UnmaskOptions = { w: number; h: number; short: boolean; mole: number };
 
-const LIGHT = [5.9, 6.05, 6.2, 6.36, 6.54, 6.74, 6.98, 7.26, 7.6, 8.05];
+export const LIGHT = [5.9, 6.05, 6.2, 6.36, 6.54, 6.74, 6.98, 7.26, 7.6, 8.05];
 
 export function unmaskFrame(t: number, { w, h, short, mole }: UnmaskOptions): Frame {
   'worklet';

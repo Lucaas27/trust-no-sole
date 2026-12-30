@@ -1,6 +1,6 @@
 // The first test of Milestone 1: do the drawings and clips run smoothly on a real phone, with SVG or with Skia?
 // See docs/drawing-test.md. A simulator can't answer it.
-import { facesFrame, facesScene, kmLeft, travellers, unmaskFrame, unmaskScene, UNMASK_SECONDS, walkFrame, walkScene, type Frame, type ShoeId } from '@trust-no-sole/art';
+import { facesFrame, facesScene, glideFrame, glideScene, kmLeft, travellers, unmaskFrame, unmaskScene, UNMASK_SECONDS, walkFrame, walkScene, type Frame, type ShoeId } from '@trust-no-sole/art';
 import { SkiaScene } from '@trust-no-sole/art/skia';
 import { SvgScene } from '@trust-no-sole/art/svg';
 import { router } from 'expo-router';
@@ -20,11 +20,15 @@ const CLIPS = {
   walk: { name: 'Rufus walking', seconds: 6 },
   faces: { name: 'His six faces', seconds: 6 },
   unmask: { name: 'The unmasking', seconds: UNMASK_SECONDS },
+  // A trial, kept out of the measured test.
+  glide: { name: 'The gliding light', seconds: UNMASK_SECONDS },
 } as const;
 type Clip = keyof typeof CLIPS;
 type Way = 'SVG' | 'Skia';
-type Run = { clip: Clip; way: Way };
-const ALL: Run[] = (['walk', 'faces', 'unmask'] as const).flatMap((clip) => (['SVG', 'Skia'] as const).map((way) => ({ clip, way })));
+/** `watch` plays a clip without measuring it. */
+type Run = { clip: Clip; way: Way; watch?: boolean };
+const MEASURED = ['walk', 'faces', 'unmask'] as const;
+const ALL: Run[] = MEASURED.flatMap((clip) => (['SVG', 'Skia'] as const).map((way) => ({ clip, way })));
 const SEATS: ShoeId[] = trip.everyone.map((p) => p.shoe);
 const MOLE = SEATS.indexOf('magda');
 const VOTES = [['Magda', 3], ['Pip', 2], ['Bramble', 1]] as const;
@@ -117,16 +121,38 @@ function Playing({ run, onDone }: { run: Run; onDone: (gaps: number[]) => void }
   const frame = useDerivedValue<Frame>(() => {
     if (clip === 'walk') return walkFrame(t.get(), width);
     if (clip === 'faces') return facesFrame(t.get());
-    return unmaskFrame(t.get(), { w: width, h: height, short: false, mole: MOLE });
+    return (clip === 'glide' ? glideFrame : unmaskFrame)(t.get(), { w: width, h: height, short: false, mole: MOLE });
   });
-  const layers = useMemo(() => (clip === 'walk' ? walkScene(width, height) : clip === 'faces' ? facesScene(width, height) : unmaskScene(width, height, SEATS, false)), [clip, width, height]);
+  const layers = useMemo(() => {
+    if (clip === 'walk') return walkScene(width, height);
+    if (clip === 'faces') return facesScene(width, height);
+    return (clip === 'glide' ? glideScene : unmaskScene)(width, height, SEATS, false);
+  }, [clip, width, height]);
+  const unmasking = clip === 'unmask' || clip === 'glide';
   const Scene = way === 'SVG' ? SvgScene : SkiaScene;
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: clip === 'unmask' ? tokens.colour.night.bg : tokens.colour.day.bg }]}>
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: unmasking ? tokens.colour.night.bg : tokens.colour.day.bg }]}>
       <Scene layers={layers} frame={frame} width={width} height={height} />
-      {clip === 'unmask' && <Words frame={frame} t={t} />}
-      {clip !== 'unmask' && <Small center style={{ position: 'absolute', bottom: 40, left: 0, right: 0 }}>{`${CLIPS[clip].name}, ${way}`}</Small>}
+      {unmasking && <Words frame={frame} t={t} />}
+      {!unmasking && <Small center style={{ position: 'absolute', bottom: 40, left: 0, right: 0 }}>{`${CLIPS[clip].name}, ${way}`}</Small>}
     </View>
+  );
+}
+
+function Results({ clip, results }: { clip: Clip; results: Partial<Record<string, Rate>> }) {
+  return (
+    <>
+      {(['SVG', 'Skia'] as const).map((way) => {
+        const r = results[`${clip} ${way}`];
+        return (
+          <View key={way} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: tokens.height.tap }}>
+            <Body weight={700} style={{ width: 48 }}>{way}</Body>
+            <Body style={{ flex: 1 }}>{r ? `${r.steady.toFixed(1)} out of 60. ${r.late} late, slowest ${Math.round(r.slowest)} ms. Screen: ${Math.round(r.fps)} a second` : 'Not measured yet'}</Body>
+            {r && <Body weight={800}>{passes(r) ? 'Pass' : 'Fail'}</Body>}
+          </View>
+        );
+      })}
+    </>
   );
 }
 
@@ -137,7 +163,7 @@ function Test() {
   const [results, setResults] = useState<Partial<Record<string, Rate>>>({});
   const run = queue[0];
   const done = useCallback((gaps: number[]) => {
-    if (run) setResults((all) => ({ ...all, [`${run.clip} ${run.way}`]: rate(gaps) }));
+    if (run && !run.watch) setResults((all) => ({ ...all, [`${run.clip} ${run.way}`]: rate(gaps) }));
     setQueue((all) => all.slice(1));
   }, [run]);
   if (run) return <><StatusBar hidden /><Playing key={`${run.clip} ${run.way}`} run={run} onDone={done} /></>;
@@ -149,19 +175,20 @@ function Test() {
         <Body>{`Plays three clips, each drawn two ways. It takes about a minute. Watch for any stutter. Each needs at least ${PASS_FPS} out of 60 frames a second.`}</Body>
         <Button label="Start the test" onPress={() => { setResults({}); setQueue(ALL); }} />
         {__DEV__ && <Body weight={700}>{"This is a development build, which runs slower. Its numbers don't count."}</Body>}
-        {(Object.keys(CLIPS) as Clip[]).map((clip) => (
+        <Card>
+          <Heading3>The light, two ways</Heading3>
+          <Body>A trial. Jump is the approved clip. Playing them measures nothing.</Body>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View style={{ flex: 1 }}><Button second label="Jump" onPress={() => setQueue([{ clip: 'unmask', way: 'SVG', watch: true }])} /></View>
+            <View style={{ flex: 1 }}><Button second label="Glide" onPress={() => setQueue([{ clip: 'glide', way: 'SVG', watch: true }])} /></View>
+          </View>
+          <Results clip="glide" results={results} />
+          <Button second label="Measure Glide" onPress={() => setQueue([{ clip: 'glide', way: 'SVG' }, { clip: 'glide', way: 'Skia' }])} />
+        </Card>
+        {MEASURED.map((clip) => (
           <Card key={clip}>
             <Heading3>{CLIPS[clip].name}</Heading3>
-            {(['SVG', 'Skia'] as const).map((way) => {
-              const r = results[`${clip} ${way}`];
-              return (
-                <View key={way} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: tokens.height.tap }}>
-                  <Body weight={700} style={{ width: 48 }}>{way}</Body>
-                  <Body style={{ flex: 1 }}>{r ? `${r.steady.toFixed(1)} out of 60. ${r.late} late, slowest ${Math.round(r.slowest)} ms. Screen: ${Math.round(r.fps)} a second` : 'Not measured yet'}</Body>
-                  {r && <Body weight={800}>{passes(r) ? 'Pass' : 'Fail'}</Body>}
-                </View>
-              );
-            })}
+            <Results clip={clip} results={results} />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {(['SVG', 'Skia'] as const).map((way) => <View key={way} style={{ flex: 1 }}><Button second label={`Play ${way}`} onPress={() => setQueue([{ clip, way }])} /></View>)}
             </View>
