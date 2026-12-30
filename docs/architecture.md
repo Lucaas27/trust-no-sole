@@ -115,8 +115,8 @@ Rules that keep both places identical:
 
 - iPhone won't tell us if permission was refused. It just shows no steps [[C]](https://developer.apple.com/documentation/healthkit/hkhealthstore/authorizationstatus(for:)). Say "We can't see any steps", never "You walked 0".
 - Android starts counting steps itself only after some app has asked for them [[C]](https://developer.android.com/health-and-fitness/health-connect/features/steps). A new player may have no history. The approved choice of 2,500, 5,000 or 7,500 covers it.
-- Wheelchair pushes and exercise minutes need an Apple Watch on iPhone, or another app on Android. Everyone else has "I've moved today".
-- On Android 13 and older, start with "I've moved today" only. Quick games work regardless.
+- Wheelchair pushes and exercise minutes need an Apple Watch on iPhone, or a suitable app on Android. Without one they can't be measured. Someone who can't count steps either can't join a walking trip yet. Quick games work for everyone.
+- On Android 13 and older, where Health Connect isn't built in, walking trips don't work yet. Quick games do.
 - **Step counts stay on the phone.** Keep the goal numbers in the phone's secure storage, set not to move to another device. Apple forbids health information in iCloud [[C]](https://developer.apple.com/app-store/review/guidelines/), and ordinary app data goes into iCloud Backup [[C]](https://developer.apple.com/documentation/foundation/optimizing-your-app-s-data-for-icloud-backup).
 
 **Alternatives:** the iPhone's pedometer keeps only 7 days [[C]](https://developer.apple.com/documentation/coremotion/cmpedometer/querypedometerdata(from:to:withhandler:)), too short for a 28-day usual day. Keep it as a fallback. Silent pushes to wake the app aren't guaranteed either [[C]](https://developer.apple.com/documentation/usernotifications/pushing-background-updates-to-your-app).

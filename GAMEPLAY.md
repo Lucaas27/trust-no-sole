@@ -51,8 +51,9 @@ Nothing above the extra mile counts, so nobody is pushed to overdo it.
 - **Not enough history?** Pick a usual day of 2,500, 5,000 or 7,500 steps.
 - **Upper limit:** goals stop rising at 10,000 steps and the extra mile at 15,000.
 - **Goals are fixed** once the game starts.
-- **Other ways to move:** steps, wheelchair pushes or active minutes. Or use the honest "I've moved today" button, where you choose goal or extra mile yourself. We trust people.
+- **Ways to move:** steps, wheelchair pushes or active minutes. **Movement counts only if your phone or watch measured it.** *(Changed on 30 December 2026: you can no longer say for yourself that you moved.)*
 - **Hand-typed steps don't count.**
+- **Nothing to measure with?** Then you can't join a walking trip yet. Quick games work for everyone. How to include people fairly is an open question for Milestone 5.
 - **Rest day:** once per game you can count as reaching your goal without moving. Nobody is told. It can't be combined with a free extra mile.
 - **Late data:** movement counts if your phone reports it before the Headline. A finished day never changes.
 

@@ -132,7 +132,8 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
   1. **On real phones, first thing:** does an iPhone and an Android phone report steps while the app is closed and the phone is locked? Planning ahead depends on it.
   2. **Daily engagement:** time what a day really needs. The target is two minutes at most. The estimate of 75 seconds is only from words and taps. Also count how many days people open the app without being reminded.
 - **Done when:** both checks above are done, five-day games have been finished on both kinds of phone, at least three in all and by at least two people, movement arrives reliably, and step counts demonstrably never leave the device.
-- **Includes:** other ways to move, rest days, and pausing.
+- **Includes:** wheelchair pushes and active minutes, rest days, and pausing.
+- **Open question:** how can someone who can't walk, or whose phone can't measure it, join a walking trip fairly, without letting people add anything they like? Since 30 December 2026 only measured movement counts.
 - **How to play:** show the topic that explains how your real steps count in a walking trip, the line about walking trips in *Following someone*, and the sentence about real steps in the card at the top. Showing them from this milestone was decided on 30 December 2026. *Its words were approved the same day: [design/how-to-play.html](design/how-to-play.html).*
 
 > **Decision point 2.** Did anyone go for a walk *because of the game*? Is five days with bots enjoyable, or is accelerated the better solo game?

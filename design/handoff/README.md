@@ -11,10 +11,10 @@
 | This page | Values, components, movement, sound, privacy, and the gaps filled in Stage 5 |
 | [tokens.json](tokens.json) | Every colour, size and font, read by script from the approved files. The app should read this same file |
 | [clips.json](clips.json) | The four big moments: length, every sound and vibration cue, still pictures for the short version |
-| [screens.json](screens.json) | All 69 screens: id, name, day or night, the milestone that first needs it, and the Stage 1 states it stands for |
+| [screens.json](screens.json) | All 68 screens: id, name, day or night, the milestone that first needs it, and the Stage 1 states it stands for |
 | [ASSETS.md](ASSETS.md) | Every asset for Milestones 1 to 4: size, status, source, licence |
 | [RULES.md](RULES.md) | The design checked against GAMEPLAY.md, with the five conflicts, now settled |
-| `../screens/screens.js`, `screens.css`, `tokens.css` | The 69 screens. `SCREENS` lists them by id. How to play's words are here too, in `howTo()` |
+| `../screens/screens.js`, `screens.css`, `tokens.css` | The 68 screens. `SCREENS` lists them by id. How to play's words are here too, in `howTo()` |
 | `../screens/moments.js`, `moments.css` | The clips. `draw(q, t, …)` gives the exact picture at any time `t` |
 | `../stage-1/screens.js` | The approved flows and their words. Look here for any state without its own Stage 4 picture |
 
@@ -150,7 +150,7 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 
 ## 6. Text size
 
-The phone's own text size sets how the layout behaves. I measured the first 66 screens at nine sizes (in a browser, not on a phone). `howto`, `howto5` and `last3` came later, and were checked only at normal and largest text:
+The phone's own text size sets how the layout behaves. I measured the 66 screens of Stage 4 at nine sizes (in a browser, not on a phone). `howto`, `howto5` and `last3` came later, and were checked only at normal and largest text:
 
 | Text size against normal | Layout |
 |---|---|
@@ -271,7 +271,7 @@ Assume a friend is sitting beside you. These rules are absolute.
 2. **Never vary these by role, plan, or missed goal:** clip length, sound, vibration, loading time, button labels, button order, page length, notifications, counts, greyed-out controls, what a screen reader says before opening.
 3. **An innocent's four rows never change.** "3 a trip", "1 a trip", on every day of every trip. Only the mole's say what is left. A mole's row with nothing left looks the same. Tapping it doesn't select it, and the small line under the word *Sabotage* says "None left", in quick games too. Tricks are also "None left" once the sabotages are gone.
 4. **These appear only inside a cover:** your role, errand, set turn, what you saw, that you were followed, how your plan went, your free extra mile.
-5. **Goal progress and both goal numbers start hidden,** open with Show, and hide again when you leave the app or the screen. Closed, the numbers aren't on the page at all, not even for a screen reader. So does "Did you move today?", which the Stage 4 picture shows open only to explain it.
+5. **Goal progress and both goal numbers start hidden,** open with Show, and hide again when you leave the app or the screen. Closed, the numbers aren't on the page at all, not even for a screen reader.
 6. **When the app stops being in front, close every cover first,** so the phone's app switcher never shows one (**G14**). Do it before the picture is taken, not after.
 7. **An open "stay" cover closes after 15 seconds without a touch.** With a screen reader, moving between items counts as a touch. On closing, the focus goes back to the green button. So does a "peek" cover opened with two taps.
 8. **Screen readers:** a closed cover says its two lines, such as "Your role. Hold, or tap twice", and that it's collapsed. The shoe says "Your role. Hold to turn your shoe over, or tap twice". What's inside must not exist for the reader until it opens. A double tap opens it, since holding isn't possible.
@@ -305,7 +305,6 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 |---|---|
 | Wheelchair pushes | "Reach your push goal to add 80 km." |
 | Active minutes | "Reach your active minutes goal to add 80 km." |
-| "I'll say so myself" | "Reach your goal to add 80 km." |
 | Extra mile, under the picker | "Reach the extra mile to follow your second pick too, and add 80 km." |
 
 **In a quick game** the words are these, for six (approved 30 December 2026). There's no step goal, because you've already paid with energy.
@@ -325,7 +324,7 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 - **One word for one action (approved 29 December 2026).** The action is always *follow*: on screens, in clips, in Table Talk, in what bots say and in the first game. Never spy, tail, watch, check on or investigate. Saying what following tells you is fine: "You followed Magda. Magda slipped away."
 - Where Stage 1 says "full distance", "half distance" or "find out what someone did", use these words. The code is `ways()` in `screens.js`.
 
-**The two targets** (approved 29 December 2026) are in the panel behind *Show*: "Your goal: 4,340 steps" and "Extra mile: 7,130", which is "Optional, counts double". They are 70% and 115% of your usual day, rounded to whole tens, and stop at 10,000 and 15,000 steps. Never add "only 900 to go" or a reminder: the extra mile is a choice. Pushes say "pushes", minutes say "active minutes". People who say so themselves have no number, so their panel keeps its question, "Did you move today?". On a rest day it still shows the numbers, with "Reached" beside the goal.
+**The two targets** (approved 29 December 2026) are in the panel behind *Show*: "Your goal: 4,340 steps" and "Extra mile: 7,130", which is "Optional, counts double". They are 70% and 115% of your usual day, rounded to whole tens, and stop at 10,000 and 15,000 steps. Never add "only 900 to go" or a reminder: the extra mile is a choice. Pushes say "pushes", minutes say "active minutes". **Movement counts only if the phone or a watch measured it** (approved 30 December 2026), so nobody can say for themselves that they moved. Someone whose phone measures none of the three can't join a walking trip yet. What `move` and `nosteps` should tell them needs a design before Milestone 5. On a rest day it still shows the numbers, with "Reached" beside the goal.
 
 **Notes** (approved 29 December 2026) keep facts and claims apart, because claims can be lies. Facts are exactly what the Headline told everyone: "2 slipped away", "2 lied" or "Nobody lied", then "Sabotage: half the distance lost", "Sabotage: all the distance lost" or "No sabotage". Before the reveal the last day says "Sabotage: loss still hidden". Kilometres never appear for the last day. What *you* saw stays behind *Only for you*.
 

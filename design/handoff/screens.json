@@ -643,15 +643,6 @@
    ]
   },
   {
-   "id": "moved",
-   "name": "Saying you've moved",
-   "usual": "day",
-   "milestone": 5,
-   "stage1": [
-    "i19 Saying you've moved"
-   ]
-  },
-  {
    "id": "rest",
    "name": "A rest day",
    "usual": "day",

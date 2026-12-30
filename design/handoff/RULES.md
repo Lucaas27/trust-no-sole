@@ -41,7 +41,7 @@ Reported, not redrawn.
 | 2 | A game day runs from one Headline to the next | Fits | Night starts at the Headline, not midnight |
 | 3 | Goal 70% and extra mile 115% of your usual day | Fits | 6,200 gives 4,340 and 7,130. Correct |
 | 3 | No history: choose 2,500, 5,000 or 7,500 | Gap | Words in Stage 1. No Stage 4 picture. Milestone 5 |
-| 3 | Steps, wheelchair pushes, active minutes, or say so yourself | Fits | Android needs "Health Connect" in place of "Apple Health" |
+| 3 | Steps, wheelchair pushes or active minutes, only if the phone or a watch measured them | Fits | Android needs "Health Connect" in place of "Apple Health" |
 | 3 | Nothing counts above the extra mile | Fits | The goal lace ends there |
 | 3 | One rest day, private, never with a free extra mile | Gap | Private, yes. The screen doesn't say the two can't be combined. Milestone 5 |
 | 3 | Distances rounded to 10 km | Fits | Every number on every screen |
@@ -77,7 +77,7 @@ Reported, not redrawn.
 | 10 | Your role: only you, until the reveal | Fits | Known limit: an open panel can be read from about a metre |
 | 10 | Step count never leaves your phone | Fits | Said before permission is asked |
 | 10 | A missed goal is never shown to anyone else | Fits | No screen, clip, message or postcard hints at it |
-| 10 | Goal progress starts hidden and hides again | Fits | Both goal numbers too. The "Did you move today?" picture is open only to explain it |
+| 10 | Goal progress starts hidden and hides again | Fits | Both goal numbers too. |
 | 10 | Turn screens look the same for everyone | Fits | Same size, words and order when closed |
 | 10 | An innocent's four rows never change | Fits | "3 a trip" on every day |
 | 10 | Set turn, what you saw and a free extra mile are covered everywhere | Fits | Notes included |
