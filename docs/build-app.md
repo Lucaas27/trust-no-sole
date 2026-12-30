@@ -8,7 +8,7 @@
 
 **Tested on a real iPhone:** the [drawing test and the app switcher test](drawing-test.md) passed.
 
-**Built so far:** the app shell, automatic checks, the drawing test, and four sample screens (`day`, `turn`, `headline` and `role`) by day and by night, with made-up players.
+**Built so far:** the app shell, automatic checks, the drawing test, the rules and simple bots, and the quick game from Home to the replay, saved on the phone after every tap. You always play as an innocent. The short clips between screens, smarter bots and sound come next.
 
 **App ID:** `com.trustnosole.app`, for iPhone and Android. Registered with Apple on 30 December 2026, and it doesn't change. HealthKit gets added to it in Milestone 5. **App Store record:** made on 30 December 2026, as "Trust No Sole" in English (UK). **Signing keys for TestFlight** wait for step 8. **Opening splash:** the logo on lilac, approved on 30 December 2026. It's always the day version, because a splash can't know whether it's night in the game. **Before anyone else gets a build:** show the fonts' licences inside the app. **Before anyone gets an Android build:** pass the same two tests on a real Android phone. Until then Android is simulated only, and SVG and Skia both stay.
 

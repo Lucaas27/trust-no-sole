@@ -1,3 +1,5 @@
+import * as Haptics from 'expo-haptics';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import { AppState, Platform, type GestureResponderEvent } from 'react-native';
 
@@ -22,6 +24,8 @@ export function useHolding(kind: Kind) {
     step({ type: 'close' });
   }, []);
   useLeavingApp(close);
+  // Leaving the screen shuts it too.
+  useFocusEffect(useCallback(() => close, [close]));
 
   /** Any touch inside an open cover starts its 15 seconds again. */
   const touched = useCallback(() => {
@@ -34,12 +38,18 @@ export function useHolding(kind: Kind) {
   }, [now.open, touched]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // One light tap when it opens, whatever is inside.
+  const open = now.open !== 'no';
+  useEffect(() => {
+    if (open) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+  }, [open]);
+
   const release = (e: GestureResponderEvent) => {
     clearTimeout(timer.current);
     step({ type: 'release', at: e.nativeEvent.timestamp });
   };
   return {
-    open: now.open !== 'no',
+    open,
     pressed: now.pressed,
     close,
     touched,

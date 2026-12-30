@@ -49,7 +49,8 @@
           "android": { "imageWidth": 168 }
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-sqlite"
     ],
     "experiments": { "typedRoutes": true }
   }

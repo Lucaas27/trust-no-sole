@@ -9,7 +9,7 @@ const source = ['characters/cast.js', 'characters/mole.js', 'characters/soles.js
   .map((file) => readFileSync(new URL(file, design), 'utf8'))
   .join('\n');
 const D = vm.runInNewContext(
-  `${source}\n;({ CAST, CAUGHT, PLATE, DAY, NIGHT, P, shoe, face, parts, paw, moleTop, roleSole, logo, iconMole, place, bridge, bridgeScene, fogBank, INK })`,
+  `${source}\n;({ CAST, CAUGHT, PLATE, DAY, NIGHT, P, shoe, face, parts, paw, moleTop, roleSole, PRINT, unmask, romeMap, logo, iconMole, place, bridge, bridgeScene, fogBank, INK })`,
   {},
 );
 
@@ -96,14 +96,14 @@ function shapes(svg) {
 const viewBox = (svg) => numbers(svg.match(/viewBox="([^"]*)"/)[1]);
 const drawing = (svg, box = viewBox(svg)) => ({ box: [...box].map(round), shapes: shapes(svg) });
 
-/* ---------- what Milestone 1 needs ---------- */
+/* ---------- what the app needs so far ---------- */
 
-const SIX = ['rufus', 'stan', 'bramble', 'pip', 'otto', 'magda'];
+const EIGHT = Object.keys(D.CAST);
 const FACES = ['neutral', 'shocked', 'suspicious', 'laughing', 'nervous', 'smug', 'innocent'];
 const each = (names, make) => Object.fromEntries(names.map((name) => [name, make(name)]));
 
 // Standing on the road, with room to move, and the framed portrait.
-const travellers = each(SIX, (id) => ({
+const travellers = each(EIGHT, (id) => ({
   name: D.CAST[id].name,
   stand: each(id === 'rufus' ? FACES : ['neutral', 'nervous', 'laughing', 'innocent'], (mood) => drawing(D.shoe(id, mood))),
   portrait: each(id === 'rufus' ? FACES : ['neutral'], (mood) => drawing(D.face(id, mood))),
@@ -122,6 +122,34 @@ const pictures = {
   bridgeNight: drawing(D.bridgeScene({ night: true })),
   bridgeBlownDay: drawing(D.bridgeScene({ night: false, blown: true })),
   bridgeBlownNight: drawing(D.bridgeScene({ night: true, blown: true })),
+  romeDay: drawing(D.place('rome')),
+  calaisDay: drawing(D.place('calais')),
+};
+
+/** Each shoe with the mole climbing out of it, as it stands at the end. */
+const caught = each(EIGHT, (id) => drawing(D.unmask(id)));
+
+// The map with everyone in Rome. Its words and the marker stay separate: the app writes them itself, with your own shoe.
+function map(km, o) {
+  const svg = D.romeMap(km, o);
+  const at = svg.indexOf('<g transform="translate(', svg.lastIndexOf('</text>'));
+  const words = [...svg.matchAll(/<text x="([^"]+)" y="([^"]+)" text-anchor="(\w+)" class="tn" fill="([^"]+)">([^<]+)<\/text>/g)];
+  return {
+    drawing: drawing(`${svg.slice(0, at).replace(/<text[^>]*>[^<]*<\/text>/g, '')}</svg>`),
+    here: numbers(svg.slice(at).match(/translate\(([^)]*)\)/)[1]),
+    towns: words.map(([, x, y, anchor, fill, name]) => ({ name, x: Number(x), y: Number(y), anchor, fill })),
+  };
+}
+const maps = { romeNight: map(0, { night: true, awake: true }) };
+
+// The sneaker's print, for the energy left. The treads are cut off at the edge of a smaller sole, and both colours change.
+const prints = {
+  rufus: {
+    box: [0, 0, 220, 440],
+    plate: D.PLATE,
+    inside: transform('translate(9 18) scale(.918)').map(round),
+    treads: shapes(`<svg>${D.PRINT.rufus.replace(/<path (d="[^"]*")\/>/g, '<path $1 fill="var(--k)"/>')}</svg>`).map(({ d, fill }) => ({ d, on: fill === 'var(--k)' })),
+  },
 };
 
 // The unmasking, in the parts that move by themselves. The same split as design/screens/moments.js.
@@ -161,7 +189,7 @@ const unmasking = {
   who: { magda: hidden('magda') },
 };
 
-const files = { travellers, pictures, unmasking };
+const files = { travellers, pictures, caught, maps, prints, unmasking };
 export { D, drawing, files };
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {

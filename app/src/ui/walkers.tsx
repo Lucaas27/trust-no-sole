@@ -3,9 +3,6 @@ import { Picture } from '@trust-no-sole/art/svg';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useFrameCallback, useReducedMotion, useSharedValue, type SharedValue } from 'react-native-reanimated';
 
-import type { Player } from '@/samples';
-import { useLayout } from '@/theme';
-
 /** Seconds since the walk began. Stands still when it shouldn't move. */
 export function useWalkClock(walking: boolean) {
   const reduced = useReducedMotion();
@@ -28,17 +25,16 @@ export function Walker({ shoe, size, seconds, moving }: { shoe: ShoeId; size: nu
   );
 }
 
-/** Everyone on the road. They rest at night. */
-export function Walkers({ players, walking }: { players: readonly Player[]; walking: boolean }) {
-  const { width } = useLayout();
+/** Shoes on the road, in a row. */
+export function Walkers({ shoes, walking, width }: { shoes: readonly ShoeId[]; walking: boolean; width: number }) {
   const { seconds, moving } = useWalkClock(walking);
-  const cell = (width - 6) / players.length;
+  const cell = width / shoes.length;
   const size = cell * 1.18;
   return (
-    <View style={{ position: 'absolute', left: 3, bottom: 9, flexDirection: 'row' }} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {players.map((p) => (
-        <View key={p.name} style={{ width: cell, height: size, alignItems: 'center' }}>
-          <View style={{ width: size }}><Walker shoe={p.shoe} size={size} seconds={seconds} moving={moving} /></View>
+    <View style={{ width, flexDirection: 'row' }} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {shoes.map((shoe) => (
+        <View key={shoe} style={{ width: cell, height: size, alignItems: 'center' }}>
+          <View style={{ width: size }}><Walker shoe={shoe} size={size} seconds={seconds} moving={moving} /></View>
         </View>
       ))}
     </View>

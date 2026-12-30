@@ -1,90 +1,55 @@
-import { router } from 'expo-router';
+import { EXTRA } from '@trust-no-sole/engine';
 import { useState } from 'react';
-import { View } from 'react-native';
 
-import { role, trip, turn } from '@/samples';
-import { tokens, useColours, useLayout, useNight } from '@/theme';
-import { Button, Pair, Picker, Tap, TopBar } from '@/ui/controls';
+import { mostFollows, type Seen } from '@/game/flow';
+import { useNext } from '@/game/show';
+import { game as store } from '@/game/store';
+import { Button, Missing, Pair, TopBar } from '@/ui/controls';
 import { StayCover } from '@/ui/cover';
-import { Page } from '@/ui/page';
-import { Body, Display, Heading3, Small } from '@/ui/text';
+import { Content, Page } from '@/ui/page';
+import { others, Picker } from '@/ui/players';
+import { RolePanel } from '@/ui/role-panel';
+import { Heading3, Small } from '@/ui/text';
 import { useHolding } from '@/use-holding';
+import { moveLine } from '@/words/words';
 
-/** The role, the errand and the same four rows for everybody. */
-function RolePanel({ row, onRow }: { row: number; onRow: (i: number) => void }) {
-  const c = useColours();
-  const { stacked } = useLayout();
-  return (
-    <>
-      <Display size={tokens.size.h2InCover} accessibilityRole="header">{role.title}</Display>
-      <Body>{role.goal}</Body>
-      <Heading3>Your errand</Heading3>
-      <Body>{role.errand}</Body>
-      <Heading3>Sabotage</Heading3>
-      <Small>What will the mole do? Guess if you like.</Small>
-      {role.rows.map(([name, what, left], i) => (
-        <Tap key={name} onPress={() => onRow(i)} accessibilityRole="radio" accessibilityState={{ checked: i === row }} style={{ minHeight: 48, borderRadius: 14, backgroundColor: c.bg, paddingVertical: 6, paddingHorizontal: 9, borderWidth: 3, borderColor: i === row ? c.t : 'transparent' }}>
-          <View style={{ flexDirection: stacked ? 'column' : 'row', justifyContent: 'space-between', columnGap: 10 }}>
-            <Body weight={700} style={{ flexShrink: 1 }}>{name}</Body>
-            {left !== '' && <Body weight={700} size={15}>{left}</Body>}
-          </View>
-          <Body size={15} line={1.25}>{what}</Body>
-        </Tap>
-      ))}
-    </>
-  );
-}
+const MOVES = ['stay', 'slip'] as const;
 
-export function Turn() {
-  const c = useColours();
-  const night = useNight();
-  const { side } = useLayout();
+export function Turn({ game }: { game: Seen }) {
   const cover = useHolding('stay');
-  const [row, setRow] = useState(0);
-  const [slip, setSlip] = useState(1);
-  const [say, setSay] = useState(0);
-  const [following, setFollowing] = useState<string[]>(turn.following);
+  const next = useNext('turn');
   const [missing, setMissing] = useState(false);
-  const change = (then: () => void) => {
+  const { view, turn } = game;
+  const slip = turn.move === 'slip';
+  // A free extra mile makes this Goal day an extra mile.
+  const pace = turn.free ? EXTRA : game.pace;
+  const change = (to: Partial<typeof turn>) => {
     setMissing(false);
-    then();
+    store.turn(to);
   };
-  const save = () => (slip && following.length === 0 ? setMissing(true) : router.back());
   return (
     <Page
       buttons={
         <>
-          {missing && <Body accessibilityLiveRegion="assertive" accessibilityRole="alert">Pick one player to follow.</Body>}
-          <Button label="Save plan" onPress={save} />
+          {missing && <Missing>Pick one player to follow.</Missing>}
+          <Button label="Done" onPress={() => (slip && !turn.follow.length ? setMissing(true) : next())} />
         </>
       }>
-      <TopBar title="Your turn" onBack={router.back} />
-      <View style={{ paddingHorizontal: side, gap: tokens.space.block }}>
-        <View style={{ backgroundColor: night ? c.lilac : c.card, borderRadius: tokens.radius.card, paddingVertical: 12, paddingHorizontal: 16 }}>
-          <Body colour={c.ink}>{turn.rule}</Body>
-        </View>
-        <StayCover label="Your role" holding={cover}><RolePanel row={row} onRow={setRow} /></StayCover>
+      <TopBar title="Your turn" help="energy" />
+      <Content>
+        <StayCover label="Your role" holding={cover}><RolePanel game={game} /></StayCover>
         {!cover.open && (
           <>
             <Heading3>{"What you'll do"}</Heading3>
-            <Pair
-              options={['Stay', 'Slip away']}
-              chosen={slip}
-              // The words go back to the truth, so nobody lies by accident.
-              onChoose={(i) => change(() => { setSlip(i); setSay(i); })}
-            />
-            <Small>{slip ? turn.slip : turn.stay}</Small>
-            {slip === 1 && (
-              <>
-                <Picker players={trip.others} chosen={following} onChoose={(names) => change(() => setFollowing(names))} />
-                <Small accessibilityLiveRegion="polite">{turn.second}</Small>
-              </>
-            )}
+            {/* What you'll say goes back to the truth, so nobody lies by accident. */}
+            <Pair options={['Stay', 'Slip away']} chosen={slip ? 1 : 0} onChoose={(i) => change({ move: MOVES[i], alibi: MOVES[i] })} />
+            <Small>{moveLine(turn.move, pace, view.balance, view.players.length)}</Small>
+            {slip && <Picker choices={others(view.players, view.seat)} chosen={turn.follow} max={mostFollows(game.pace, turn.free)} onChoose={(follow) => change({ follow })} />}
             <Heading3>{"What you'll tell everyone"}</Heading3>
-            <Pair options={['I stayed', 'I slipped away']} chosen={say} onChoose={(i) => change(() => setSay(i))} />
+            <Pair options={['I stayed', 'I slipped away']} chosen={turn.alibi === 'slip' ? 1 : 0} onChoose={(i) => change({ alibi: MOVES[i] })} />
           </>
         )}
-      </View>
+      </Content>
     </Page>
   );
 }

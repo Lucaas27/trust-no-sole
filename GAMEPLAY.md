@@ -177,7 +177,7 @@ Starting set *(Provisional)*:
 1. Slip away and say you stayed.
 2. Stay and say you slipped away.
 3. Be the top suspect one morning. A tie counts.
-4. Pick a different suspect three nights in a row, starting tonight.
+4. Suspect a different player on each of the first three nights.
 5. Follow the same person twice.
 6. Suspect the same person as at least two others.
 7. Get followed on a day you stayed.

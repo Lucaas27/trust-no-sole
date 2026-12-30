@@ -3,16 +3,15 @@
 import { facesFrame, facesScene, kmLeft, lightOrder, travellers, unmaskFrame, unmaskScene, UNMASK_SECONDS, walkFrame, walkScene, type Frame, type ShoeId } from '@trust-no-sole/art';
 import { SkiaScene } from '@trust-no-sole/art/skia';
 import { SvgScene } from '@trust-no-sole/art/svg';
-import { router } from 'expo-router';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedReaction, useAnimatedStyle, useDerivedValue, useFrameCallback, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { passes, PASS_FPS, rate, type Rate } from '@/frame-rate';
-import { trip } from '@/samples';
 import { NightContext, tokens, useColours, useLayout } from '@/theme';
-import { Button, Card, Portrait, TopBar } from '@/ui/controls';
+import { Button, Card, TopBar } from '@/ui/controls';
+import { Portrait } from '@/ui/players';
 import { StatusBar } from '@/ui/status-bar';
 import { Body, Display, Heading3, Small } from '@/ui/text';
 
@@ -25,10 +24,10 @@ type Clip = keyof typeof CLIPS;
 type Way = 'SVG' | 'Skia';
 type Run = { clip: Clip; way: Way };
 const ALL: Run[] = (['walk', 'faces', 'unmask'] as const).flatMap((clip) => (['SVG', 'Skia'] as const).map((way) => ({ clip, way })));
-const SEATS: ShoeId[] = trip.everyone.map((p) => p.shoe);
+const SEATS: ShoeId[] = ['rufus', 'stan', 'bramble', 'pip', 'otto', 'magda'];
 // One fixed order, so that every run draws the same thing.
 const ORDER = lightOrder(1, SEATS.indexOf('magda'), SEATS.length);
-const VOTES = [['Magda', 3], ['Pip', 2], ['Bramble', 1]] as const;
+const VOTES = [['Magda', 3, 'magda'], ['Pip', 2, 'pip'], ['Bramble', 1, 'bramble']] as const;
 /** Building the pictures isn't part of the clip, so the first moments don't count. */
 const SETTLE_MS = 600;
 
@@ -66,9 +65,9 @@ function Words({ frame, t }: { frame: SharedValue<Frame>; t: SharedValue<number>
       </Timed>
       <Timed frame={frame} id="caught" style={{ left: 20, right: 20, top: 54 + height * 0.42, gap: 12 }}>
         <Timed frame={frame} id="name" style={styles.inFlow}><Display size={tokens.size.h1} colour={ink} center>It was Magda</Display></Timed>
-        {VOTES.map(([name, votes], i) => (
+        {VOTES.map(([name, votes, shoe], i) => (
           <Timed frame={frame} key={name} id={`vote${i}`} style={styles.vote}>
-            <Portrait player={trip.everyone.find((p) => p.name === name)!} />
+            <Portrait player={{ shoe, bot: true }} />
             <Body weight={700} colour={ink} style={{ width: 74 }}>{name}</Body>
             <View style={{ flex: 1 }}><Timed frame={frame} id={`bar${i}`} style={[styles.bar, { width: `${(votes / 3) * 100}%` }]}></Timed></View>
             <Display size={19} colour={ink}>{votes}</Display>
@@ -145,7 +144,7 @@ function Test() {
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
       <StatusBar />
-      <TopBar title="Drawing test" onBack={router.back} />
+      <TopBar title="Drawing test" />
       <View style={{ paddingHorizontal: side, gap: tokens.space.block }}>
         <Body>{`Plays three clips, each drawn two ways. It takes about a minute. Watch for any stutter. Each needs at least ${PASS_FPS} out of 60 frames a second.`}</Body>
         <Button label="Start the test" onPress={() => { setResults({}); setQueue(ALL); }} />

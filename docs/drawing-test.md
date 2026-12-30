@@ -24,7 +24,7 @@ After the iPhone test and before the Android one, iPhone screens use SVG whereve
 
 1. Install a release build. A development build is slower, and the test says so.
 2. Turn off Low Power Mode, and on an iPhone **Limit Frame Rate** too (Settings, Accessibility, Motion). Close other apps. Let a hot phone cool down.
-3. Open **Drawing test** and tap **Start the test**. It takes about a minute. Keep the phone awake and watch for stutter.
+3. Open the link `trustnosole://drawing-test` and tap **Start the test**. It takes about a minute. Keep the phone awake and watch for stutter.
 4. Take a screenshot of the results. Run it twice more.
 5. Write down anything that jerked, even if the numbers passed. The numbers count when the phone was asked for each picture, and a picture can still arrive late.
 

@@ -23,7 +23,7 @@ export type Box = readonly [number, number, number, number];
 export type Drawing = { box: Box; shapes: readonly Shape[] };
 
 /** How a drawing fills its space. `slice` covers it and cuts off the rest. */
-export type Fit = 'meet' | 'slice-top' | 'slice-bottom';
+export type Fit = 'meet' | 'slice' | 'slice-top' | 'slice-bottom';
 
 /** Where the drawing lands in a space of w by h. */
 export function place(box: Box, w: number, h: number, fit: Fit = 'meet') {
