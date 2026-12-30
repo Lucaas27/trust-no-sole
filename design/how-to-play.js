@@ -51,9 +51,10 @@ const G = {
   headline: ['The Headline', 'night', n => headQ(headline(n, { day: 2, cov: 440, s: 2, l: 2, lost: 220, left: 940, said: all(TEAM), foot: [only('<h2>Magda slipped away</h2><h2>Pip stayed</h2>'), B('Continue', 'suspect')] })), '6:43', 'headline'],
   suspect: ['Sole Suspect', 'night', () => withQ(swap(approved('suspect').html(), pick(LENA, ['Magda'], { c: 3 }), pick(BOTS5, ['Magda'], { c: 3 })).replaceAll('data-to="evening"', 'data-to="pace"')), '6:44', 'vote'],
   day: ['The main screen', 'day', n => swap(main(n, { ...D2, body: goal(.45), foot: [dock2, B('Choose your turn', 'turn')] }), '</button></div><div class="in"', `</button>${pill}</div><div class="in"`), '1:20'],
-  last: ['The Last Headline', 'night', n => headQ(`<div class="tight" style="display:contents">${headline(n, { last: 1, s: 1, l: 1, lost: 1, said: all(TEAM), foot: [only('<h2>You were followed today</h2><p>You stayed, so you didn\'t see anyone.</p>'), B('Vote now', 'verdict')] })}</div>`), '6:50', 'headline'],
+  last: ['The Last Headline', 'night', n => headQ(`<div class="tight" style="display:contents">${headline(n, { last: 1, s: 1, l: 1, lost: 1, said: all(TEAM), foot: [only('<h2>You were followed today</h2><p>You stayed, so you didn\'t see anyone.</p>'), B('Vote now', 'verdict'), B('Notes', 'notes5', 'two isnew')] })}</div>`), '6:50', 'headline'],
   verdict: ['The Verdict', 'night', () => withQ(swap(swap(approved('verdict').html(), 'data-to="hour"', 'data-to="last"'), pick(LENA, ['Magda'], { c: 3 }), pick(BOTS5, ['Magda'], { c: 3 }))), '6:51', 'vote'],
   notes: ['Notes', 'day', () => withQ(swap(notes([2, 1], [[2, 2, 'half'], [1, 0, 'no']], [['Bramble', 'Stayed', 'Stayed'], ['Pip', 'Stayed', 'Stayed'], ['Otto', 'Stayed', 'Away'], ['Juno', 'Stayed', 'Stayed'], ['Magda', 'Stayed', 'Stayed']], ft(hold('Only for you', 'Hold, or tap twice', '<h3>What you saw</h3><p>Day 2: Magda slipped away. Pip stayed.</p>'))), 'data-to="day"', 'data-to="up"')), '6:41'],
+  notes5: ['Notes, last day', 'night', () => withQ(swap(notes([5, 4, 3, 2, 1], [[1, 1, 'hidden'], [2, 1, 'half'], [1, 0, 'no'], [2, 2, 'half'], [1, 0, 'no']], [['Bramble', 'Stayed', 'Away', 'Stayed', 'Stayed', 'Stayed'], ['Pip', 'Stayed', 'Stayed', 'Stayed', 'Stayed', 'Stayed'], ['Otto', 'Stayed', 'Stayed', 'Stayed', 'Stayed', 'Away'], ['Juno', 'Stayed', 'Stayed', 'Away', 'Stayed', 'Stayed'], ['Magda', 'Stayed', 'Stayed', 'Stayed', 'Stayed', 'Stayed']], ft(hold('Only for you', 'Hold, or tap twice', '<h3>What you saw</h3><p>Day 2: Magda slipped away. Pip stayed.</p>'))), 'data-to="day"', 'data-to="up"')), '6:50'],
   panel: ['Your role', 'day', () => withQ(`${nav('Your role', 'up')}<div class="in">${hold('Your role', 'Hold, or tap twice', roleSec(0), { stay: 1 })}</div>${ft(B('Done', 'up'))}`), '6:41'],
 };
 const TOPIC = Object.fromEntries(Object.entries(G).map(([k, g]) => [k, g[4]]));
@@ -77,7 +78,7 @@ const go = id => {
   if (id === 'tie') id = 'headline';
   const el = $('#live .ph');
   if (id !== 'help' && !G[id]) return put('#lname', 'That button leads to a screen that isn\'t in this mockup.');
-  if (['help', 'notes', 'panel'].includes(id)) { const top = $('.scr', el).scrollTop; shut(el); kept.push({ id: cur, el, top }); }
+  if (['help', 'notes', 'notes5', 'panel'].includes(id)) { const top = $('.scr', el).scrollTop; shut(el); kept.push({ id: cur, el, top }); }
   else kept = [];
   if (id !== 'help') return show(id, 1);
   const from = cur, game = from !== 'home', topic = TOPIC[from]; cur = 'help';
