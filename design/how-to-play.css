@@ -1,6 +1,6 @@
 /* The new screen. It uses the approved tokens and parts from screens/, and adds only what they don't have. */
 .hp .nav{position:sticky;top:0;z-index:5;background:var(--bg)}.hp .nav::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:47px;background:var(--bg)}.hp h2{text-wrap:balance}
-.hp .short{gap:7px}.hp .wk{position:static;margin:0 -6px 4px}
+.hp .short{gap:5px}.hp .wk{position:static;margin:0 -6px 4px}
 .hp .topics{padding-block:0;gap:0}.hp .topic+.topic{border-top:2px solid var(--soft)}
 .hp .tq{width:100%;min-height:50px;display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:12px;align-items:center;font-weight:700;font-size:1.0625em;line-height:1.2;padding:6px 0}
 .hp .tq svg{height:16px;transition:transform .2s}.hp .tq[aria-expanded=true] svg{transform:rotate(90deg)}
