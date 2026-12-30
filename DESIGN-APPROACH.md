@@ -68,6 +68,7 @@ The kilometres are for six players and follow GAMEPLAY.md's Distance table.
 13. Home has a *Name and shoe* row, last, until Settings arrives in Milestone 4.
 14. The distance left says "left to Rome" everywhere.
 15. An innocent no longer guesses the mole's move. The four rows stay, as "What the mole can do", with nothing to tap.
+16. Your days, as in Notes, are also behind *Only for you* on a quick game's Your turn and on the Headline, from day 2.
 8. The Headline says what each distance is: "480 km travelled today", "So you moved 240 km. 800 km left to Rome."
 
 ## Rules for each part

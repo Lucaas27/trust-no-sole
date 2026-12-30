@@ -36,14 +36,14 @@ const OLD_NAMES = /extra mile|\b(Goal|Easy)\b/i;
 
 let lib: typeof Library;
 /** Starts the app with nothing but what is saved, as after closing it. */
-async function launch(url = '/', calm?: 'isReduceMotionEnabled' | 'isScreenReaderEnabled', fontScale?: number) {
+async function launch(url = '/', calm?: 'isReduceMotionEnabled' | 'isScreenReaderEnabled', fontScale?: number, [width, height] = [390, 844]) {
   await lib?.cleanup();
   jest.resetModules();
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   if (calm) jest.spyOn((require('react-native') as typeof import('react-native')).AccessibilityInfo, calm).mockResolvedValue(true);
   // The pretend phone has large text, unless a test asks for another size.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  if (fontScale) (require('react-native') as typeof import('react-native')).Dimensions.set({ window: { width: 390, height: 844, scale: 3, fontScale } });
+  if (fontScale) (require('react-native') as typeof import('react-native')).Dimensions.set({ window: { width, height, scale: 3, fontScale } });
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   lib = require('expo-router/testing-library');
   await lib.renderRouter('./src/app', { initialUrl: url });
@@ -359,10 +359,10 @@ test('a cover holds nothing until it opens, and shuts when you leave the page or
 });
 
 test('with every cover shut, the mole sees the same pages as everyone else', async () => {
-  for (const step of ['role', 'energy', 'turn', 'errand'] as const) {
+  for (const [step, day] of [['role', 1], ['energy', 1], ['turn', 1], ['turn', 3], ['errand', 1]] as const) {
     const pages: string[] = [];
     for (const role of ['innocent', 'mole'] as const) {
-      const game = gameAt(step, 1, { ...newGame(PLAYER, 11, 5), trip: quickGame({ seed: 11, light: 5, ...PLAYER, role }) });
+      const game = gameAt(step, day, { ...newGame(PLAYER, 11, 5), trip: quickGame({ seed: 11, light: 5, ...PLAYER, role }) });
       put(game);
       await launch();
       pages.push(JSON.stringify(lib.screen.toJSON()));
@@ -405,7 +405,7 @@ test('before the page that gives out the errands, no button mentions them', asyn
 });
 
 test('your errand and how far along it is are inside every cover that has the clock', async () => {
-  for (const [step, day, url, cover] of [['turn', 2, '/', /^Your role\. Hold/], ['headline', 2, '/', /^Only for you/], ['suspect', 2, '/', /^What you know/], ['morning', 3, '/', /^Only for you/], ['energy', 3, '/notes', /^Only for you/], ['energy', 3, '/', /^Your role\. Hold/], ['last', 5, '/', /^Only for you/], ['verdict', 5, '/', /^What you know/]] as const) {
+  for (const [step, day, url, cover] of [['turn', 2, '/', /^Your role\. Hold/], ['turn', 2, '/', /^Only for you/], ['headline', 2, '/', /^Only for you/], ['suspect', 2, '/', /^What you know/], ['morning', 3, '/', /^Only for you/], ['energy', 3, '/notes', /^Only for you/], ['energy', 3, '/', /^Your role\. Hold/], ['last', 5, '/', /^Only for you/], ['verdict', 5, '/', /^What you know/]] as const) {
     put(withErrand(gameAt(step, day), 7));
     await launch(url);
     noSecrets();
@@ -606,6 +606,166 @@ test('before each vote your errand stays in place under the clues, and there is 
   await doubleTap(/^What you know\. Hold/);
   expect(lib.screen.queryByText('Your errand')).toBeNull();
   expect(scroller(/^Day 1: /).beside).toBe(0);
+});
+
+/** The days inside an open cover, in the order they are read. */
+const daysShown = () => lib.screen.queryAllByText(/^Day \d$/).map((one) => words(one.toJSON() as Tree).join(''));
+const style = (one: { props: object }) => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { StyleSheet } = require('react-native') as typeof import('react-native');
+  return StyleSheet.flatten((one.props as { style?: object }).style) as { minHeight?: number };
+};
+
+test('Your turn has your days behind a second green button from day 2, which then has the clock', async () => {
+  put(gameAt('turn'));
+  await launch();
+  expect(lib.screen.queryByRole('button', { name: /^Only for you/ })).toBeNull();
+  for (const fontScale of [1, 1.6]) {
+    put(withErrand(spied(gameAt('turn', 4)), 7));
+    await launch('/', undefined, fontScale);
+    noSecrets();
+    expect(button(/^Your role/).props.accessibilityLabel).toBe('Your role. Hold, or tap twice');
+    expect(button(/^Only for you/).props.accessibilityLabel).toBe('Only for you. Hold, or tap twice. Errands, 1 day left.');
+    await doubleTap(/^Only for you/);
+    expect(daysShown()).toEqual(['Day 3', 'Day 2', 'Day 1']);
+    lib.screen.getByText('Your errand');
+    // At ordinary text sizes the errand stays in place under the days.
+    if (fontScale === 1) {
+      const { inside, beside } = scroller(/^Day 1$/);
+      expect(inside).not.toContain('Your errand');
+      expect(beside).toBe(1);
+    }
+    await doubleTap(/^Only for you/);
+    noSecrets();
+  }
+});
+
+test('looking at your days on Your turn keeps your choices, and opening one green view shuts the other', async () => {
+  put({ ...gameAt('turn', 4), pace: 20 });
+  await launch('/', undefined, 1);
+  const { players } = saved()!.trip;
+  await press(/^Slip away\. /, 'radio');
+  await press(new RegExp(`^${players[2]!.name}, bot`));
+  await press(new RegExp(`^${players[3]!.name}, bot`));
+  await press('I stayed', 'radio');
+  const before = words();
+  const disk = mockDisk.get(KEY);
+  await doubleTap(/^Only for you/);
+  // The page behind it stays as it was.
+  expect(words()).toEqual(expect.arrayContaining(before));
+  expect(daysShown()).toHaveLength(3);
+
+  await doubleTap(/^Your role/);
+  lib.screen.getByText('You are innocent');
+  expect(daysShown()).toEqual([]);
+  await doubleTap(/^Only for you/);
+  expect(daysShown()).toHaveLength(3);
+  expect(lib.screen.queryByText('You are innocent')).toBeNull();
+  await doubleTap(/^Only for you/);
+  expect(words()).toEqual(before);
+  expect(mockDisk.get(KEY)).toBe(disk);
+
+  // Leaving the page or the app shuts it too.
+  await doubleTap(/^Only for you/);
+  await phone('inactive');
+  expect(words()).toEqual(before);
+});
+
+test('Done shuts both green views before the laces start', async () => {
+  for (const cover of [/^Your role/, /^Only for you/]) {
+    put(gameAt('turn', 3));
+    await launch();
+    await doubleTap(cover);
+    expect(words().join('\n')).toMatch(/Your errand/);
+    await press('Done');
+    expect(playing()).toBeDefined();
+    noSecrets();
+  }
+});
+
+test('what is missing on Your turn is said between the green button and Done', async () => {
+  put(gameAt('turn', 2));
+  await launch('/', undefined, 1);
+  await press(/^Slip away\. /, 'radio');
+  await press('Done');
+  const page = words();
+  const at = (line: RegExp) => page.findLastIndex((one) => line.test(one));
+  expect(at(/^Only for you/)).toBeGreaterThan(-1);
+  expect(at(/^Only for you/)).toBeLessThan(at(/^Pick one player to spy on\.$/));
+  expect(at(/^Pick one player to spy on\.$/)).toBeLessThan(at(/^Done$/));
+});
+
+test('Your turn is tighter on a phone under 700 points high, and nowhere else', async () => {
+  for (const [size, green, done] of [[[375, 667], 46, 48], [[390, 844], 54, 54], [[428, 926], 54, 54]] as const) {
+    put(gameAt('turn', 4));
+    await launch('/', undefined, 1, [...size]);
+    expect([/^Your role/, /^Only for you/, 'Done'].map((name) => style(button(name)).minHeight)).toEqual([green, green, done]);
+  }
+});
+
+test('the Headline has your earlier days under tonight\'s news, and says nothing twice', async () => {
+  for (const [step, day] of [['headline', 1], ['headline', 3], ['last', 5]] as const) {
+    for (const fontScale of [1, 1.6]) {
+      const game = withErrand(spied(gameAt(step, day)), 7);
+      put(game);
+      await launch('/', undefined, fontScale);
+      noSecrets();
+      const shut = JSON.stringify(lib.screen.toJSON());
+      await doubleTap(/^Only for you/);
+      expect(daysShown()).toEqual(Array.from({ length: day - 1 }, (_, i) => `Day ${day - 1 - i}`));
+      // Tonight's news comes first, in the words it always had.
+      const { who, saw } = game.trip.history.at(-1)!.deeds[0]!.follows[0]!;
+      const page = words();
+      const news = page.indexOf(`${game.trip.players[who]!.name} ${saw === 'slip' ? 'slipped away' : 'stayed'}`);
+      expect(news).toBeGreaterThan(-1);
+      if (day > 1) {
+        expect(news).toBeLessThan(page.indexOf(`Day ${day - 1}`));
+        lib.screen.getByText('Your errand');
+      } else expect(lib.screen.queryByText('Your errand')).toBeNull();
+      expect(lib.screen.queryByText(/Your days will show/)).toBeNull();
+      if (fontScale === 1 && day > 1) {
+        const { inside, beside } = scroller(/^Day 1$/);
+        expect(inside[0]).toBe(page[news]);
+        expect(inside).not.toContain('Your errand');
+        expect(beside).toBe(1);
+      }
+      await doubleTap(/^Only for you/);
+      expect(JSON.stringify(lib.screen.toJSON())).toBe(shut);
+    }
+  }
+});
+
+test('the last Headline keeps every distance hidden, also inside its cover', async () => {
+  const game = headline({ lost: 240, at: 'last' });
+  // A bridge blown up on an earlier day, which everyone was told about.
+  Object.assign(game.trip.history[1]!, { covered: 480, lost: 480, strike: { strength: 'all', row: 'sabotage', trail: null } });
+  put(withErrand(spied(game), 7));
+  await launch();
+  await doubleTap(/^Only for you/);
+  expect(daysShown()).toEqual(['Day 4', 'Day 3', 'Day 2', 'Day 1']);
+  expect(words().join('\n')).toMatch(/The bridge blew up/);
+  expect(words().join('\n')).not.toMatch(/\d km|moved|left to Rome|travelled|\blost\b(?! stays hidden)/);
+});
+
+test('a game saved by an earlier version opens your days on Your turn and on the Headline', async () => {
+  const { turn } = require('./game/old-guesses.json') as { turn: { game: Game } };
+  mockDisk.set(KEY, JSON.stringify(turn));
+  await launch();
+  if (path() === '/') await press(/^Continue/);
+  expect(path()).toBe('/game/turn');
+  const { day } = saved()!.trip;
+  expect(day).toBeGreaterThan(1);
+  await doubleTap(/^Only for you/);
+  expect(daysShown()).toHaveLength(day - 1);
+  await doubleTap(/^Only for you/);
+  // It was saved with its choices made.
+  await press('Done');
+  // The laces, then the Headline's own clip.
+  await skipClip();
+  await skipClip();
+  expect(path()).toBe('/game/headline');
+  await doubleTap(/^Only for you/);
+  expect(daysShown()).toHaveLength(day - 1);
 });
 
 test('the energy box comes and goes with the pace, is read out, and never moves the page', async () => {

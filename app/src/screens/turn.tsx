@@ -1,5 +1,5 @@
 import { kmAdded } from '@trust-no-sole/engine';
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { Lacing } from '@/clips/lacing';
@@ -9,7 +9,7 @@ import { game as store } from '@/game/store';
 import { tokens, useColours, useLayout } from '@/theme';
 import { Button, Missing, Pair, Tap, Tick, TopBar } from '@/ui/controls';
 import { StayCover } from '@/ui/cover';
-import { trackerLine } from '@/ui/errand';
+import { OnlyForYou } from '@/ui/know';
 import { Content, Page } from '@/ui/page';
 import { others, Picker } from '@/ui/players';
 import { RolePanel } from '@/ui/role-panel';
@@ -50,7 +50,18 @@ function Moves({ chosen, pace, view: { balance, players }, onChoose }: { chosen:
 }
 
 export function Turn({ game }: { game: Seen }) {
-  const cover = useHolding('stay');
+  const { tight } = useLayout();
+  const role = useHolding('stay');
+  const days = useHolding('peek');
+  // Opening one green view shuts the other, before both are ever seen.
+  const { open: roleOpen, close: closeRole } = role;
+  const { open: daysOpen, close: closeDays } = days;
+  useLayoutEffect(() => {
+    if (roleOpen) closeDays();
+  }, [roleOpen, closeDays]);
+  useLayoutEffect(() => {
+    if (daysOpen) closeRole();
+  }, [daysOpen, closeRole]);
   const show = useShow();
   // The day is over and saved. The laces hide the way to the Headline.
   const [tying, setTying] = useState(false);
@@ -63,7 +74,8 @@ export function Turn({ game }: { game: Seen }) {
   };
   const done = () => {
     if (slip && !turn.follow.length) return setMissing(true);
-    cover.close();
+    closeRole();
+    closeDays();
     store.next('turn');
     setTying(true);
   };
@@ -72,15 +84,17 @@ export function Turn({ game }: { game: Seen }) {
       <Page
         buttons={
           <>
+            {/* On day 1 there is no day to look back on. */}
+            {view.day > 1 && <OnlyForYou game={game} holding={days} short={tight} />}
             {missing && <Missing>Pick one player to spy on.</Missing>}
-            <Button label="Done" onPress={done} />
+            <Button label="Done" short={tight} onPress={done} />
           </>
         }>
         <TopBar title="Your turn" help="energy" />
-        <Content>
-          <StayCover label="Your role" holding={cover} errand={trackerLine(game)}><RolePanel game={game} /></StayCover>
+        <Content gap={tight ? tokens.space.list : undefined}>
+          <StayCover label="Your role" holding={role} short={tight}><RolePanel game={game} /></StayCover>
           {/* The choices go before anything moves, so nobody can read them during the clip. */}
-          {!cover.open && !tying && (
+          {!roleOpen && !tying && (
             <>
               <Heading3>{"What you'll do"}</Heading3>
               {/* What you'll say goes back to the truth, so nobody lies by accident. */}

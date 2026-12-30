@@ -364,13 +364,18 @@ The two choices are big buttons there, with the same distances as the pace card.
 - The pace is already known: one pick at *Steady*, two at *Fast*, and no line under the picker. The rule at the top about reaching your goal is left out, and so is "Miss your goal and nothing is used up." in the mole's panel. **"This only works if you slip away." still appears there** while *Stay* is set and a sabotage is chosen. Otherwise that line is empty but keeps its height, one line, so the rows below don't move. Tapping a row with nothing left puts "None left" there, as in a walking trip.
 - The button says **Done**. The title stays *Your turn*.
 - The back arrow returns to the pace, which can change until Done. Dropping to *Steady* removes the second pick (**G20**). Stage 1's pace row isn't used.
+- **From day 2, a second green button, *Only for you*, sits just above *Done*** (approved 30 December 2026). Behind it are *your days* and your errand, exactly as in Notes. The errands' clock is then on that button and not on *Your role*. What *Your role* shows stays the same. Day 1 has nothing to look back on, so there is no button.
+  - Your choices stay as they were after looking. Opening one green view shuts the other, and *Done* shuts both before the laces start.
+  - "Pick one player to spy on." goes between the green button and *Done*.
+  - Under 700 points high the page is tighter: 9-point gaps, green buttons of 46 points and *Done* of 48. It then fits a 375 by 667 phone without scrolling, except while that line shows.
+  - A walking trip's *Your turn* doesn't have it yet. Ask before Milestone 5.
 - A *Slow* day has no turn and goes straight to the Headline, with "I stayed" as the alibi (**G15**).
 
 **A free extra mile, in walking trips only,** is a switch *inside* the role panel, as in `panel5`, never outside it as in Stage 1 `a23` (**G21**). Off at first. Nothing outside changes. Turning it off removes the second pick. **A quick game has no switch** (approved 30 December 2026): the next Fast day simply costs 1 energy, once, as below.
 
 **Errands.** GAMEPLAY.md lists them. The panel says the errand in one sentence, then "Finish by day 4 and your next Fast day costs 1 energy instead of 2.", and then how far along it is. The page (`errand`) that introduces it (Stage 1 `e16`, or `a10` in a first game) comes right after day 1's Headline, before the first Sole Suspect, so that errand 4 can always be done (changed on 30 December 2026). Before that the panel has no "Your errand".
 
-**The clock on the buttons** (approved 30 December 2026). Every green button that has an errand inside says at its end how long the errands have left: Your turn, both Headlines, Sole Suspect, the Verdict, Who the group suspects and Notes. *Your role* on Choose a pace has it too.
+**The clock on the buttons** (approved 30 December 2026). These green buttons say at their end how long the errands have left: *Only for you* on Your turn, both Headlines, Sole Suspect, the Verdict, Who the group suspects and Notes. *Your role* on Choose a pace has it too.
 - "Errands", "2 days left", for everyone, whatever their errand is. It counts Headlines, so an errand that can only finish in a morning shows the same.
 - "Errand", "Done", only once the page for your finished errand has been shown. Until then nothing outside a cover may differ.
 - "Errand", "Time is up", from the day 4 Headline. For one more page that includes someone who finished it at that Headline.
@@ -378,7 +383,7 @@ The two choices are big buttons there, with the same distances as the pace card.
 - It fits in the button's empty end, so the button never gets taller. At the largest text sizes it goes under the button's words.
 - A screen reader hears it after the button: "Only for you. Hold, or tap twice. Errands, 2 days left."
 
-**Inside those covers** (`er()`) is the errand, then how far along it is. In Notes, and in *What you know* on Sole Suspect and the Verdict, it stays in place at the bottom while the rest scrolls.
+**Inside those covers** (`er()`) is the errand, then how far along it is. In *Only for you* on Notes, Your turn and the Headlines, and in *What you know* on Sole Suspect and the Verdict, it stays in place at the bottom while the rest scrolls.
 
 | Errand | Words |
 |---|---|
@@ -433,8 +438,11 @@ The line above says "5 energy for today and 2 more days", "3 energy for today an
 | How the plan went | "Your plan: done in full", and so on |
 | The mole chose a sabotage but stayed | "Your plan: no sabotage", then "You stayed, so the sabotage didn't happen and wasn't used up." With a trick: "You stayed, so the sabotage and False Trail didn't happen and weren't used up." (or "Cover Story"). It takes the place of the row above. If the goal was missed too, show the ordinary cancelled result instead. Quick games show it as well |
 | Your Cover Story was used | "Your Cover Story was on, so they saw you stay." Only after "Someone spied on you today" |
-| Your errand | Always last, under a line: the errand and how far along it is, as under *Errands*. Not on day 1, before it's given out |
+| Your earlier days | From day 2, the last one included (approved 30 December 2026): *your days*, below, newest first and without tonight, so nothing is said twice |
+| Your errand | Always last, under a line: the errand and how far along it is, as under *Errands*. It stays in place while the rest scrolls. Not on day 1, before it's given out |
 | Nothing else to say | "You stayed", and "Slip away one day to spy on someone." The last day leaves out the second sentence |
+
+An open panel lies over the Headline, which never moves or changes size. The picture's height is measured with the button shut. The last Headline hides every distance until the vote, and the earlier days have none.
 
 **What a result means** (approved 30 December 2026). It uses only what everyone was told about that night.
 
@@ -451,7 +459,7 @@ The line above says "5 energy for today and 2 more days", "3 energy for today an
 - *Your errand* sits at the bottom of the panel and stays in place while the entries scroll (approved 30 December 2026). At stacked sizes the whole page scrolls, so there it comes last. Before the errands are given out there is no line and no empty space for it.
 - **The mole gets no meanings,** because they know who the mole is. Their own words aren't written yet, so for now a mole's open panel is shorter. The closed button is the same.
 
-**Your days** (`myDays()`, approved 30 December 2026) are inside *Only for you* in Notes, the newest day first.
+**Your days** (`myDays()`, approved 30 December 2026) are inside *Only for you* in Notes, on a quick game's Your turn from day 2, and under tonight's news on the Headline. The newest day comes first.
 - **Three answers for each day:** *You did* ("Stayed" or "Slipped away"), *You said*, with a "Lie" label when they differ, and *Spied on you* ("Someone" or "Nobody"). At stacked sizes they sit one above the other.
 - **Then each player you spied on,** with the words above but no "Day 2:", because the day is the heading. With none: "You didn't spy on anyone."
 - Before the first Headline: "Your days will show here after each Headline."

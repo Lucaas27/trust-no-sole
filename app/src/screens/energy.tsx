@@ -32,14 +32,10 @@ function Sole({ colour, height }: { colour: string; height: number }) {
   );
 }
 
-/** Up to this height, the page needs tighter spacing to show everything without scrolling. It's a 4.7-inch iPhone. */
-const TIGHT_UNDER = 700;
-
 export function Energy({ game }: { game: Seen }) {
   const { view, pace } = game;
   const c = useColours();
-  const { body, stacked, height } = useLayout();
-  const tight = !stacked && height < TIGHT_UNDER;
+  const { body, tight } = useLayout();
   const next = useNext('energy');
   const cover = useHolding('peek');
   // The pace that was tapped but costs too much. The chosen one stays.

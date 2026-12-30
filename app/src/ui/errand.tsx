@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import type { Seen } from '@/game/flow';
-import { useColours, useLayout } from '@/theme';
+import { useLayout } from '@/theme';
 import { errandStatus, errandTask, FINISH_ERRAND, trackerWords } from '@/words/words';
 
 import { Body, Heading3 } from './text';
@@ -30,14 +30,13 @@ export function TrackerEnd({ line: [title, text], colour, edge, hug }: { line: N
 }
 
 /** Your errand and how far along it is. For the inside of a green cover, and nowhere else. `explain` adds what finishing it is for. */
-export function ErrandBox({ game: { tracker, view }, divided, explain }: { game: Seen; divided?: boolean; explain?: boolean }) {
-  const c = useColours();
+export function ErrandBox({ game: { tracker, view }, explain }: { game: Seen; explain?: boolean }) {
   const { errand } = view.you;
   // Until the page that gives it out, only that page says what it is.
   if (!errand || !(tracker || explain)) return null;
   const [bold, rest] = errandStatus(errand, view.you, view.players);
   return (
-    <View style={[{ gap: 3 }, divided && { borderTopWidth: 2, borderColor: c.soft, paddingTop: 10, marginTop: 3 }]}>
+    <View style={{ gap: 3 }}>
       <Heading3>Your errand</Heading3>
       <Body>{errandTask(errand.errand)}{explain && errand.status === 'open' && ` ${FINISH_ERRAND}`}</Body>
       <Body><Body weight={800}>{bold}</Body>{rest && ` ${rest}`}</Body>

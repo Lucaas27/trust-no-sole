@@ -17,6 +17,9 @@ export function useColours() {
 }
 export type Colours = ReturnType<typeof useColours>;
 
+/** Under this height, a page with many choices needs tighter spacing to show everything without scrolling. It's a 4.7-inch iPhone. */
+const TIGHT_UNDER = 700;
+
 /** How far each kind of text grows, from the phone's text size. See section 6 of the build notes. */
 export function textScale(fontScale: number, small: boolean) {
   const t = tokens.textScale;
@@ -30,5 +33,6 @@ export function useLayout() {
   const insets = useSafeAreaInsets();
   const small = width < tokens.smallPhone.widthUnder || height < tokens.smallPhone.heightUnder;
   const scale = textScale(fontScale, small);
-  return { width, height, insets, small, ...scale, side: scale.stacked ? tokens.space.sideStacked : tokens.space.side };
+  const tight = !scale.stacked && height < TIGHT_UNDER;
+  return { width, height, insets, small, tight, ...scale, side: scale.stacked ? tokens.space.sideStacked : tokens.space.side };
 }
