@@ -61,21 +61,25 @@ function Shoe({ holding, height }: { holding: ReturnType<typeof useHolding>; hei
   return (
     <View style={{ width: screen, height }}>
       <Svg style={middle(pool, poolHeight)} width={pool} height={poolHeight}><Ellipse cx={pool / 2} cy={poolHeight / 2} rx={pool / 2} ry={poolHeight / 2} fill={tokens.colour.always.lilac} /></Svg>
-      {!open && <Svg style={middle(ring, ring)} width={ring} height={ring} viewBox="0 0 300 300"><Circle cx={150} cy={150} r={146} fill="none" stroke={tokens.colour.always.ink} strokeWidth={5} strokeDasharray={[3, 14]} strokeLinecap="round" opacity={0.55} /></Svg>}
-      <Animated.View style={[middle(width, height), styles.face, front]}>
-        <Animated.View style={shake}><Picture drawing={travellers.rufus.stand.neutral} width={shoe} height={shoe} /></Animated.View>
-      </Animated.View>
-      {soleShown && (
-        <Animated.View style={[middle(width, height), styles.face, back]}>
-          <Picture drawing={pictures.roleInnocent} width={width} height={height} />
-          {!stacked && (
-            <View style={{ position: 'absolute', top: '49%', left: small ? '24%' : '26%', right: small ? '24%' : '26%', gap: 6 }}>
-              <Display size={small ? 13.5 : words * 1.14} line={1.12} colour="#FFFFFF" center>{role.title}</Display>
-              <Body size={words} line={1.28} colour="#FFFFFF" center>{role.onSole}</Body>
-            </View>
-          )}
+      {/* Always on the page: drawing the ring again as the shoe turns back costs a frame. */}
+      <View style={[middle(ring, ring), { opacity: open ? 0 : 1 }]}><Svg width={ring} height={ring} viewBox="0 0 300 300"><Circle cx={150} cy={150} r={146} fill="none" stroke={tokens.colour.always.ink} strokeWidth={5} strokeDasharray={[3, 14]} strokeLinecap="round" opacity={0.55} /></Svg></View>
+      {/* The turning faces need a flat layer of their own. As neighbours of the pool, an iPhone hides the half that turns behind it. */}
+      <View collapsable={false} style={StyleSheet.absoluteFill}>
+        <Animated.View style={[middle(width, height), styles.face, front]}>
+          <Animated.View style={shake}><Picture drawing={travellers.rufus.stand.neutral} width={shoe} height={shoe} /></Animated.View>
         </Animated.View>
-      )}
+        {soleShown && (
+          <Animated.View style={[middle(width, height), styles.face, back]}>
+            <Picture drawing={pictures.roleInnocent} width={width} height={height} />
+            {!stacked && (
+              <View style={{ position: 'absolute', top: '49%', left: small ? '24%' : '26%', right: small ? '24%' : '26%', gap: 6 }}>
+                <Display size={small ? 13.5 : words * 1.14} line={1.12} colour="#FFFFFF" center>{role.title}</Display>
+                <Body size={words} line={1.28} colour="#FFFFFF" center>{role.onSole}</Body>
+              </View>
+            )}
+          </Animated.View>
+        )}
+      </View>
       <View {...holding.touch} accessible accessibilityRole="button" accessibilityLabel="Your role. Hold to turn your shoe over, or tap twice" accessibilityState={{ expanded: open }} style={middle(Math.max(width, 200), height)} />
     </View>
   );
