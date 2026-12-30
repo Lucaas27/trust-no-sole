@@ -25,6 +25,8 @@ const ERRANDS: Record<ErrandId, string> = {
   7: 'Have someone spy on you on a day you stayed.',
   8: 'Go the extra mile on a day you slip away.',
 };
+/** On Your shoe, while a game is in progress. */
+export const KEEPS_OLD = 'Your current game keeps your old name and shoe.';
 export const errandTask = (errand: ErrandId) => ERRANDS[errand];
 export const NEXT_MILE = 'Your next Extra mile costs 1 energy instead of 2.';
 export const FINISH_ERRAND = 'Finish by day 4 and your next Extra mile costs 1 energy instead of 2.';

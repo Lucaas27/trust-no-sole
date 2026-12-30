@@ -573,6 +573,27 @@ test('Name and shoe changes the next game and never the one you are in, from Hom
   }
 });
 
+test('Your shoe says that a game in progress keeps the old name and shoe, and only then', async () => {
+  const line = 'Your current game keeps your old name and shoe.';
+  put(gameAt('energy', 3));
+  await launch('/shoe');
+  lib.screen.getByText('Save');
+  // A screen reader reaches it too.
+  expect(lib.screen.getByText(line, { includeHiddenElements: false })).toBeTruthy();
+
+  // Played before, but no game now.
+  mockDisk.set(KEY, JSON.stringify({ ...(JSON.parse(mockDisk.get(KEY)!) as object), game: null }));
+  await launch('/shoe');
+  lib.screen.getByText('Save');
+  expect(lib.screen.queryByText(line)).toBeNull();
+
+  // The first time, from Welcome.
+  mockDisk.clear();
+  await launch('/shoe');
+  lib.screen.getByText('Continue');
+  expect(lib.screen.queryByText(line)).toBeNull();
+});
+
 test('what the mole can do is only something to read, and an old guess shows nowhere', async () => {
   const saves = require('./game/old-guesses.json') as Record<'turn' | 'replay', object>;
   mockDisk.set(KEY, JSON.stringify(saves.turn));

@@ -487,7 +487,7 @@ The two choices are big buttons there, with the same distances as the pace card.
 | Five-day trip | Milestone 5 |
 | Trip with friends | Milestone 6 |
 
-**Name and shoe** (approved 30 December 2026, `myshoe`) is the last row on Home, with the ones you have now under it, such as "Lena, sneaker". It opens *Your shoe* with both filled in. The button says *Save* and goes back to Home. The arrow changes nothing. **It never starts, ends or replaces a game:** a game in progress keeps the name and shoe it started with, and the new ones apply from the next. The link `trustnosole://shoe` does the same once you've played. The first time, from Welcome, the button is *Continue* and starts the first game.
+**Name and shoe** (approved 30 December 2026, `myshoe`) is the last row on Home, with the ones you have now under it, such as "Lena, sneaker". It opens *Your shoe* with both filled in. The button says *Save* and goes back to Home. The arrow changes nothing. **It never starts, ends or replaces a game:** a game in progress keeps the name and shoe it started with, and the new ones apply from the next. While a game is in progress, a small line under the name says so: "Your current game keeps your old name and shoe." It's never there without a game, or from Welcome. The link `trustnosole://shoe` does the same once you've played. The first time, from Welcome, the button is *Continue* and starts the first game.
 
 **The six shoes on Home** (approved 30 December 2026, shown in `../home-shoes.html`). They fill the space under the last row, down to the bottom edge, in `home2` and `home`. The code is `crew()`, with its sizes in `screens.css`.
 

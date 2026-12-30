@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import { balances, EASY, EXTRA, GOAL, kmAdded, viewFor, type Ending, type ErrandView, type Move, type Player, type PrivateDay, type PublicDay } from '@trust-no-sole/engine';
 
 import { newGame, next } from '../game/flow.ts';
-import { alibiGroups, clues, dayFacts, endingWords, energyLine, energyNote, errandReward, errandStatus, errandTask, FINISH_ERRAND, NEXT_MILE, trackerWords, moveLine, MOLE_MUST, moveSpoken, onlyForYou, movedLines, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, saidLine, spyOn, suspectYou, toRome, TRAVELLED, whoDid, LEFT_TO_ROME, myDays, NO_DAYS, NOBODY_SEEN, nameAndShoe, ROLE, ROWS } from './words.ts';
+import { alibiGroups, clues, dayFacts, endingWords, energyLine, energyNote, errandReward, errandStatus, errandTask, FINISH_ERRAND, KEEPS_OLD, NEXT_MILE, trackerWords, moveLine, MOLE_MUST, moveSpoken, onlyForYou, movedLines, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, saidLine, spyOn, suspectYou, toRome, TRAVELLED, whoDid, LEFT_TO_ROME, myDays, NO_DAYS, NOBODY_SEEN, nameAndShoe, ROLE, ROWS } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, PACE, CARDS, LEAD, MOLE_MUST, LOSS, whoDid, means, clue, myDay, NO_DAYS, SCREENS })`, {}) as {
@@ -248,6 +248,12 @@ test('the errand on the green buttons gives nothing away about which one it is',
   assert.ok(screen('energy').includes(`Your role ${trackerWords('open', 2).join(' ')}`));
   assert.ok(screen('suspects').includes(`Only for you Hold, or tap twice ${trackerWords('open', 2).join(' ')}`));
   assert.ok(screen('last').includes(`Only for you Hold, or tap twice ${trackerWords('done', 0).join(' ')}`));
+});
+
+test('Your shoe has the approved line about a game in progress, and only when changing them', () => {
+  assert.equal(KEEPS_OLD, 'Your current game keeps your old name and shoe.');
+  assert.ok(screen('myshoe').includes(KEEPS_OLD));
+  assert.ok(!screen('shoe').includes(KEEPS_OLD));
 });
 
 test('no screen of a quick game mentions a free extra mile', () => {
