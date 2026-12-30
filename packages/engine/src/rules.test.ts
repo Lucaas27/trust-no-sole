@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { apply, balances, energyAfter, kmAdded, newTrip, RuleError, settle, viewFor } from './index.ts';
+import { apply, balances, costOf, energyAfter, kmAdded, newTrip, RuleError, settle, viewFor } from './index.ts';
 import type { Action, ErrandId, Row, Seat, Trip, Turn } from './index.ts';
 
 const STAY: Turn = { move: 'stay', follow: [], alibi: 'stay', row: 'nothing', trail: null, free: false };
@@ -132,10 +132,10 @@ test('energy: seven for five days, and never more than you have', () => {
 
 test('what a pace leaves, as in the table in GAMEPLAY.md', () => {
   const quick = balances.quick;
-  assert.deepEqual(energyAfter(quick, 5, 3, 10), { left: 4, daysAfter: 2, easyDays: 0, wasted: 0 });
-  assert.deepEqual(energyAfter(quick, 3, 3, 20), { left: 1, daysAfter: 2, easyDays: 1, wasted: 0 });
-  assert.deepEqual(energyAfter(quick, 7, 2, 5), { left: 7, daysAfter: 3, easyDays: 0, wasted: 1 });
-  assert.deepEqual(energyAfter(quick, 2, 5, 10), { left: 1, daysAfter: 0, easyDays: 0, wasted: 1 });
+  assert.deepEqual(energyAfter(quick, 5, 3, 10), { left: 4, daysAfter: 2, easyDays: 0, most: 4, wasted: 0 });
+  assert.deepEqual(energyAfter(quick, 3, 3, 20), { left: 1, daysAfter: 2, easyDays: 1, most: 4, wasted: 0 });
+  assert.deepEqual(energyAfter(quick, 7, 2, 5), { left: 7, daysAfter: 3, easyDays: 0, most: 6, wasted: 1 });
+  assert.deepEqual(energyAfter(quick, 2, 5, 10), { left: 1, daysAfter: 0, easyDays: 0, most: 0, wasted: 1 });
   assert.equal(energyAfter(quick, 1, 2, 20), null);
 });
 
@@ -187,7 +187,8 @@ test('turns that make no sense are refused', () => {
 test('the errand appears after the first Headline', () => {
   const trip = start();
   assert.equal(viewFor(trip, 1).you.errand, null);
-  assert.deepEqual(viewFor(playDay(trip), 1).you.errand, { errand: 2, doneOn: null, ended: false });
+  const { errand: id, doneOn, ended } = viewFor(playDay(trip), 1).you.errand!;
+  assert.deepEqual([id, doneOn, ended], [2, null, false]);
 });
 
 test("an unfinished errand ends at the day 4 Headline", () => {
@@ -243,22 +244,79 @@ test('errand 7: be followed on a day you stayed', () => {
 });
 test('errand 8: the extra mile on a day you slip away', () => assert.equal(errand(8, [{}, { choices: { 1: { tenths: 20, turn: slip([2]) } } }]), 2));
 
-test('a free extra mile: from the day after, once, on a goal day, for no energy', () => {
-  let trip = dayAndNight(start({ errands: [2, 1, 3, 4, 5, 6] }));
-  trip = act(trip, { type: 'pace', seat: 1, tenths: 10 });
-  refuses('no-free-mile', () => act(trip, { type: 'turn', seat: 1, turn: { ...STAY, free: true } }));
-  trip = playDay(trip, LIE.choices);
-  assert.deepEqual([viewFor(trip, 1).you.free, viewFor(trip, 1).you.days[1]!.errandDone], [true, true]);
+/** Seat 1 finishes errand 1 on day 2, after going this far on days 1 and 2. It's the morning of day 3. */
+const rewarded = (first = 10, second = 10) => dayAndNight(dayAndNight(start({ errands: [2, 1, 3, 4, 5, 6] }), { 1: { tenths: first } }), { 1: { ...LIE.choices[1], tenths: second } });
+const you = (trip: Trip) => viewFor(trip, 1).you;
+
+test('quick games: after your errand, the next Extra mile costs 1 energy, once and by itself', () => {
+  let trip = playDay(dayAndNight(start({ errands: [2, 1, 3, 4, 5, 6] })), LIE.choices);
+  assert.deepEqual([you(trip).free, you(trip).days[1]!.errandDone], [true, true]);
   trip = playNight(trip);
-  refuses('no-free-mile', () => act(trip, { type: 'pace', seat: 1, tenths: 20 }, { type: 'turn', seat: 1, turn: { ...STAY, free: true } }));
-  const using = act(trip, { type: 'pace', seat: 1, tenths: 10 }, { type: 'turn', seat: 1, turn: slip([2, 3], { free: true }) });
-  const pace = (tenths: number) => viewFor(act(using, { type: 'pace', seat: 1, tenths }), 1).you.turn;
-  assert.deepEqual([pace(10), pace(20), pace(5)], [slip([2, 3], { free: true }), slip([2, 3]), null]);
-  trip = playDay(trip, { 1: { turn: slip([2, 3], { free: true }) } });
-  const view = viewFor(trip, 1);
-  assert.equal(view.days[2]!.covered, 480);
-  assert.equal(view.you.days[2]!.saw.length, 2);
-  assert.deepEqual([view.you.energy, view.you.free], [4, false]);
+  assert.deepEqual([you(trip).energy, you(trip).free], [5, true]);
+  trip = dayAndNight(trip, { 1: { tenths: 20, turn: slip([2, 3]) } });
+  assert.deepEqual([you(trip).energy, you(trip).free], [4, false]);
+  assert.equal(you(dayAndNight(trip, { 1: { tenths: 20, turn: slip([2, 3]) } })).energy, 2);
+});
+
+test('quick games: the reward waits through Easy and Goal days', () => {
+  const trip = dayAndNight(dayAndNight(rewarded()), { 1: { tenths: 5 } });
+  assert.deepEqual([you(trip).energy, you(trip).free], [4, true]);
+  assert.deepEqual([you(playDay(trip, { 1: { tenths: 20 } })).energy, you(playDay(trip, { 1: { tenths: 20 } })).free], [3, false]);
+});
+
+test('quick games: the reward allows an Extra mile with exactly 1 energy left, and never with none', () => {
+  const last = dayAndNight(dayAndNight(rewarded(20, 20)));
+  assert.deepEqual([you(last).energy, you(last).free], [1, true]);
+  assert.equal(you(playDay(last, { 1: { tenths: 20 } })).energy, 0);
+  // Without the reward it takes 2.
+  const plain = [20, 20, 10, 10].reduce((now, tenths) => dayAndNight(now, { 2: { tenths } }), start());
+  refuses('no-energy', () => act(plain, { type: 'pace', seat: 2, tenths: 20 }));
+  const spent = [20, 20, 20, 10].reduce((now, tenths, i) => dayAndNight(now, { 1: { tenths, turn: i === 3 ? slip([2], { alibi: 'stay' }) : undefined } }), start({ errands: [2, 1, 3, 4, 5, 6] }));
+  assert.deepEqual([you(spent).energy, you(spent).errand!.doneOn, you(spent).free], [0, 4, false]);
+  refuses('no-energy', () => act(spent, { type: 'pace', seat: 1, tenths: 20 }));
+});
+
+test('quick games: a rewarded Extra mile is worth as much as a full one', () => {
+  const trip = rewarded();
+  const day = (now: Trip) => viewFor(now, 1).days[2]!;
+  assert.equal(day(playDay(trip, { 1: { tenths: 20 } })).covered, 560);
+  const away = playDay(trip, { 1: { tenths: 20, turn: slip([2, 3]) } });
+  assert.deepEqual([day(away).covered, you(away).days[2]!.saw.length], [480, 2]);
+  const mole = start({ mole: 1, errands: [2, 1, 3, 4, 5, 6] });
+  const ready = dayAndNight(dayAndNight(mole), LIE.choices);
+  assert.equal(day(playDay(ready, { 1: { tenths: 20, turn: slip([2, 3], { row: 'sabotage' }) } })).sabotage, 'all');
+});
+
+test('quick games: changing your mind before the Headline keeps the reward', () => {
+  const trip = act(rewarded(), { type: 'pace', seat: 1, tenths: 20 }, { type: 'pace', seat: 1, tenths: 10 });
+  assert.deepEqual([you(trip).free, you(playDay(trip)).free, you(playDay(trip)).energy], [true, true, 4]);
+});
+
+test('what a pace leaves with the reward: it costs 1, and only 1 is saved for later', () => {
+  const quick = balances.quick;
+  assert.equal(costOf(20, true), 1);
+  assert.deepEqual([costOf(20), costOf(10, true), costOf(5, true)], [2, 1, 0]);
+  assert.deepEqual(energyAfter(quick, 3, 3, 20, true), { left: 2, daysAfter: 2, easyDays: 0, most: 4, wasted: 0 });
+  assert.deepEqual(energyAfter(quick, 5, 3, 10, true), { left: 4, daysAfter: 2, easyDays: 0, most: 3, wasted: 1 });
+  assert.deepEqual(energyAfter(quick, 1, 5, 20, true), { left: 0, daysAfter: 0, easyDays: 0, most: 0, wasted: 0 });
+  assert.deepEqual(energyAfter(quick, 1, 5, 5, true), { left: 1, daysAfter: 0, easyDays: 0, most: 0, wasted: 1 });
+  assert.equal(energyAfter(quick, 0, 5, 20, true), null);
+});
+
+test('walking: a free extra mile is still chosen, from the day after, once, on a goal day', () => {
+  let trip = start({ walking: true, errands: [2, 1, 3, 4, 5, 6] });
+  const walk = (tenths: number, turn?: Turn) => (trip = act(trip, { type: 'pace', seat: 1, tenths }, ...(turn ? [{ type: 'turn', seat: 1, turn } as const] : [])));
+  const to = (now: number) => (trip = settle(trip, now));
+  to(20);
+  refuses('no-free-mile', () => apply(trip, { type: 'turn', seat: 1, turn: { ...STAY, free: true } }, 20));
+  trip = apply(apply(trip, { type: 'pace', seat: 1, tenths: 10 }, 20), { type: 'turn', seat: 1, turn: slip([2], { alibi: 'stay' }) }, 20);
+  to(40);
+  assert.equal(you(trip).free, true);
+  walk(20, slip([2, 3]));
+  assert.equal(you(settle(trip, 50)).free, true, 'going the extra mile by yourself keeps it');
+  walk(10, slip([2, 3], { free: true }));
+  const used = you(settle(trip, 50));
+  assert.deepEqual([used.free, used.days[2]!.saw.length], [false, 2]);
 });
 
 test('suspicions show as totals the next morning, and a skipped night keeps the last pick', () => {

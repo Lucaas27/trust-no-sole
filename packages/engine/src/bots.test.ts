@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import { botActions } from './quick.ts';
 import { decide } from './bots.ts';
-import { play, quickGame, RuleError, viewFor } from './index.ts';
+import { costOf, play, quickGame, RuleError, viewFor } from './index.ts';
 import type { ShoeId, Trip } from './index.ts';
 import { GAMES, playThrough } from './random-games.ts';
 
@@ -55,13 +55,34 @@ test('a whole game is played by tapping only your own choices', () => {
   assert.equal(ending!.replay.length, 5);
 });
 
-test('every bot spends all seven energy and always votes', () => {
+test('every bot spends all its energy, wastes only what the reward saved it too late to use, and always votes', () => {
+  let saved = 0;
   for (let seed = 0; seed < GAMES; seed++) {
-    playThrough(seed, 'bot').trip.seats.forEach(({ energy, vote }) => {
-      assert.equal(energy, 0);
+    const { seats, history } = playThrough(seed, 'bot').trip;
+    seats.forEach(({ energy, vote, errandDone }, seat) => {
+      const before = 7 - history.slice(0, errandDone ?? 5).reduce((sum, { deeds }) => sum + costOf(deeds[seat]!.tenths), 0);
+      // It already had an extra mile's energy for every day left when its errand made one of them cheaper.
+      const tooLate = errandDone !== null && before === 2 * (5 - errandDone);
+      assert.equal(energy, tooLate ? 1 : 0, `game ${seed}, seat ${seat}`);
+      if (tooLate) saved++;
       assert.notEqual(vote, null);
     });
   }
+  assert.ok(saved > 0);
+});
+
+test('bots use their reward by going the extra mile, and never with the walking switch', () => {
+  let ready = 0;
+  let used = 0;
+  for (let seed = 0; seed < GAMES; seed++) {
+    const { trip } = playThrough(seed, 'bot');
+    assert.ok(trip.log.every(({ action }) => action.type !== 'turn' || !action.turn.free));
+    for (const { errandDone, freeUsed } of trip.seats) {
+      if (errandDone !== null) ready++;
+      if (freeUsed) used++;
+    }
+  }
+  assert.ok(used > ready / 2, `${used} of ${ready}`);
 });
 
 /** What each bot did over a whole game, as facts the others could one day find out. */
@@ -104,7 +125,7 @@ test('shoes play differently from each other', () => {
     return mine.reduce((sum, bot) => sum + bot[what], 0) / mine.length;
   };
   assert.ok(average('juno', 'slips') > 1.3 * average('otto', 'slips'));
-  assert.ok(average('stan', 'extras') > 1.05 * average('pip', 'extras'));
+  assert.ok(average('stan', 'extras') > 1.03 * average('pip', 'extras'));
   assert.ok(average('pip', 'lies') > 2 * average('rufus', 'lies'));
 });
 

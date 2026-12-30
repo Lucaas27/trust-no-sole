@@ -59,6 +59,8 @@ function twin(trip: Trip, seat: Seat, random: Random): Trip {
 test('changing what a seat may not know changes nothing it sees, and nothing a bot there does', () => {
   let views = 0;
   let moles = 0;
+  /** Every errand, at every stage it can be at, so its tracker is proven too. */
+  const tracked = new Set<string>();
   for (let seed = 0; seed < GAMES; seed++) {
     const random = randomFrom(seed);
     for (const trip of mixedGame(seed).moments) {
@@ -69,11 +71,14 @@ test('changing what a seat may not know changes nothing it sees, and nothing a b
         views++;
         if (other.mole !== trip.mole) moles++;
         const [now, then] = [viewFor(trip, seat), viewFor(other, seat)];
+        if (now.you.errand && !now.ending) tracked.add(`${now.you.errand.errand} ${now.you.errand.status}`);
         assert.equal(JSON.stringify(then), JSON.stringify(now), `game ${seed}, day ${trip.day}, ${trip.phase}, seat ${seat}`);
         assert.deepEqual(botActions(other, seat), botActions(trip, seat));
       }
     }
   }
+  // Errands 1, 2 and 7 can't be ruled out early in a quick game: three days can't use up 7 energy.
+  assert.equal(tracked.size, 8 * 5 - 3, [...tracked].sort().join(', '));
   assert.ok(views > 100_000 && moles > views / 2, `${views} views, ${moles} with another mole`);
 });
 
@@ -103,6 +108,8 @@ test('a view holds only these things, so nothing new slips in unnoticed', () => 
   const expected = {
     view: 'balance day days ending left light phase players seat you',
     you: 'bag days done energy errand free mole suspect tenths turn vote',
+    errand: 'chances daysLeft doneOn ended errand soFar status',
+    soFar: 'day who',
     day: 'alibis covered day left lied lost sabotage slippedAway suspected',
     mine: 'covered day errandDone followed move noSabotage saw suspect',
     saw: 'saw who',
@@ -116,6 +123,8 @@ test('a view holds only these things, so nothing new slips in unnoticed', () => 
   const shape = (view: View): Record<string, (string | null)[]> => ({
     view: [keys(view)],
     you: [keys(view.you)],
+    errand: [keys(view.you.errand)],
+    soFar: view.you.errand?.soFar.map(keys) ?? [],
     day: view.days.map(keys),
     mine: view.you.days.map(keys),
     saw: view.you.days.flatMap(({ saw }) => saw.map(keys)),

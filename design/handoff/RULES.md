@@ -1,6 +1,6 @@
 # The design against GAMEPLAY.md
 
-*Made from rules.json by make.mjs. 69 rules: 55 fit, 0 conflict, 12 gaps, 2 have nothing to see. Checked by AI, by reading.*
+*Made from rules.json by make.mjs. 71 rules: 57 fit, 0 conflict, 12 gaps, 2 have nothing to see. Checked by AI, by reading.*
 
 ## Five conflicts, settled
 
@@ -80,7 +80,9 @@ Reported, not redrawn.
 | 10 | Goal progress starts hidden and hides again | Fits | Both goal numbers too. |
 | 10 | Turn screens look the same for everyone | Fits | Same size, words and order when closed |
 | 10 | An innocent's four rows never change | Fits | "3 a trip" on every day |
-| 10 | Set turn, what you saw and a free extra mile are covered everywhere | Fits | Notes included |
+| 7 | In a quick game, a finished errand makes the next Extra mile cost 1 energy | Fits | On its card, until it's used |
+| 7 | How far along your errand is, only for you | Fits | Inside every cover that has the days left on its button |
+| 10 | Set turn, what you saw and a walking trip's free extra mile are covered everywhere | Fits | Notes included |
 | 10 | Bots and autopilot are always marked | Gap | Bots: yes, an antenna everywhere. Autopilot: settled, see 3. To design before Milestone 6 |
 | 10 | At the reveal: errands, suspicions, who spied on whom | Gap | Settled, see 2. To design before Milestone 3 |
 | 10 | The replay leaves out cancelled plans | Fits | Lena's missed day 3 isn't mentioned |

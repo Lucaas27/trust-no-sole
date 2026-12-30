@@ -3,7 +3,7 @@
 import { EASY, EXTRA, GOAL, play, quickGame, viewFor, type Action, type Seat, type ShoeId, type Trip, type Turn, type View } from '@trust-no-sole/engine';
 
 export type Player = { name: string; shoe: ShoeId };
-export type Step = 'role' | 'energy' | 'turn' | 'headline' | 'early' | 'suspect' | 'errand' | 'morning' | 'last' | 'verdict' | 'unmask' | 'replay' | 'again';
+export type Step = 'role' | 'energy' | 'turn' | 'headline' | 'early' | 'suspect' | 'errand' | 'finished' | 'morning' | 'last' | 'verdict' | 'unmask' | 'replay' | 'again';
 
 /** Everything about the game being played. Screens never get this: `trip` holds the mole. They get `seen`. */
 export type Game = {
@@ -17,9 +17,13 @@ export type Game = {
   pick: Seat | null;
   /** The errand page has been shown. Missing in games saved when it still came after the first Sole Suspect. */
   told?: boolean;
+  /** The page for your finished errand has been shown. Missing in games saved before it existed. */
+  cheered?: boolean;
 };
+/** What the green buttons say about errands. Null until they're given out. Only 'done' is about yours, and only once its page has been shown. */
+export type Tracker = 'open' | 'done' | 'up' | null;
 /** All a screen may know. */
-export type Seen = Omit<Game, 'trip'> & { view: View };
+export type Seen = Omit<Game, 'trip'> & { view: View; tracker: Tracker };
 
 const YOU: Seat = 0;
 export const STAYED: Turn = { move: 'stay', follow: [], alibi: 'stay', row: 'nothing', trail: null, free: false };
@@ -29,7 +33,7 @@ export const BACK: Partial<Record<Step, Step>> = { turn: 'energy', suspect: 'hea
 
 const PHASE: Record<Step, View['phase']> = {
   role: 'day', energy: 'day', turn: 'day', morning: 'day',
-  headline: 'night', early: 'night', errand: 'night', suspect: 'night',
+  headline: 'night', early: 'night', errand: 'night', finished: 'night', suspect: 'night',
   last: 'vote', verdict: 'vote',
   unmask: 'over', replay: 'over', again: 'over',
 };
@@ -37,31 +41,57 @@ const PHASE: Record<Step, View['phase']> = {
 /** It's day while you choose a pace and a turn. Night runs from the Headline until the next pace. */
 export const isNight = (at: Step) => at !== 'energy' && at !== 'turn';
 
-export const seen = ({ trip, ...rest }: Game): Seen => ({ ...rest, view: viewFor(trip, YOU) });
+export function seen({ trip, ...rest }: Game): Seen {
+  const view = viewFor(trip, YOU);
+  return { ...rest, view, tracker: tracker(rest, view) };
+}
+function tracker({ told, cheered }: Omit<Game, 'trip'>, { day, you: { errand } }: View): Tracker {
+  if (!errand || !(told || day > 1)) return null;
+  // While your finished errand still waits for its page, this stays the same as for everyone else.
+  return cheered ? 'done' : errand.daysLeft ? 'open' : 'up';
+}
 
 /** A saved game this version can go on with. */
-export const canResume = ({ at, trip }: Game) => trip.version === 1 && (PHASE[at] === trip.phase || (at === 'errand' && trip.phase === 'day'));
+export const canResume = ({ at, trip }: Game) => trip.version === 1 && (PHASE[at] === trip.phase || ((at === 'errand' || at === 'finished') && trip.phase === 'day'));
 
-const fresh = (trip: Trip) => ({ trip, pace: trip.seats[YOU]!.energy ? GOAL : EASY, turn: STAYED, pick: trip.seats[YOU]!.suspect });
+/** Brings a game saved before the errand's reward changed up to date. */
+export function upgrade(game: Game): Game {
+  let { trip, pace, turn, cheered } = game;
+  if (cheered === undefined) {
+    const { errandDone, freeUsed } = trip.seats[YOU]!;
+    // These pages come before the errand's own page, so it still comes.
+    cheered = errandDone !== null && (freeUsed || !['headline', 'early', 'morning'].includes(game.at));
+  }
+  // The free extra mile used to be a switch on a Goal day. It costs the same as the Extra mile it now is.
+  if (turn.free && trip.phase === 'day') {
+    pace = EXTRA;
+    turn = { ...turn, free: false };
+    if (game.at === 'turn') trip = play(trip, { type: 'pace', seat: YOU, tenths: EXTRA }, 0);
+  }
+  return { ...game, trip, pace, turn, cheered };
+}
+
+/** A new day opens on Goal, or on Extra mile while an errand's reward makes it as cheap. */
+const fresh = (trip: Trip) => ({ trip, pace: !trip.seats[YOU]!.energy ? EASY : viewFor(trip, YOU).you.free ? EXTRA : GOAL, turn: STAYED, pick: trip.seats[YOU]!.suspect });
 
 export function newGame(player: Player, seed: number, light: number): Game {
   // You always play as an innocent for now.
-  return { ...fresh(quickGame({ seed, light, ...player, role: 'innocent' })), at: 'role', turned: false, told: false };
+  return { ...fresh(quickGame({ seed, light, ...player, role: 'innocent' })), at: 'role', turned: false, told: false, cheered: false };
 }
 
 /** How many players a turn can follow. */
-export const mostFollows = (pace: number, free: boolean) => (pace === EXTRA || free ? 2 : 1);
+export const mostFollows = (pace: number) => (pace === EXTRA ? 2 : 1);
 
 export function choosePace(game: Game, pace: number): Game {
   const { turn } = game;
   // An Easy day has no turn.
   if (pace === EASY) return { ...game, pace, turn: STAYED };
-  return { ...game, pace, turn: fit({ ...turn, free: turn.free && pace === GOAL }, pace) };
+  return { ...game, pace, turn: fit(turn, pace) };
 }
 
 export const chooseTurn = (game: Game, change: Partial<Turn>): Game => ({ ...game, turn: fit({ ...game.turn, ...change }, game.pace) });
 
-const fit = (turn: Turn, pace: number): Turn => ({ ...turn, follow: turn.move === 'stay' ? [] : turn.follow.slice(0, mostFollows(pace, turn.free)) });
+const fit = (turn: Turn, pace: number): Turn => ({ ...turn, follow: turn.move === 'stay' ? [] : turn.follow.slice(0, mostFollows(pace)) });
 
 /** Did the group get to Rome at this Headline, and not before? */
 const justArrived = ({ trip }: Game) => {
@@ -75,8 +105,9 @@ export function next(game: Game, now: number, skip = false): Game {
   const go = (to: Step): Game => ({ ...game, at: to });
   const act = (trip: Trip, ...actions: Action[]) => actions.reduce((one, action) => play(one, action, now), trip);
   const done: Action = { type: 'done', seat: YOU };
+  const finished = game.trip.seats[YOU]!.errandDone !== null && !game.cheered;
   // The errand comes first on day 1, because one of them starts with that night's suspect.
-  const evening = () => go(game.trip.day === 1 ? 'errand' : 'suspect');
+  const evening = () => go(game.trip.day === 1 ? 'errand' : finished ? 'finished' : 'suspect');
   const endDay = (trip: Trip): Game => {
     const after = act(trip, done);
     return { ...game, ...fresh(after), at: after.phase === 'vote' ? 'last' : 'headline' };
@@ -102,7 +133,9 @@ export function next(game: Game, now: number, skip = false): Game {
       return { ...game, ...fresh(trip), at: trip.day === 2 && !game.told ? 'errand' : 'morning' };
     }
     case 'morning':
-      return go('energy');
+      return go(finished ? 'finished' : 'energy');
+    case 'finished':
+      return { ...go(game.trip.phase === 'night' ? 'suspect' : 'energy'), cheered: true };
     case 'last':
       return go('verdict');
     case 'verdict': {

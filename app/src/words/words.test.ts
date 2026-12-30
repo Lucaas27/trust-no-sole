@@ -4,14 +4,15 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
-import { balances, EASY, EXTRA, GOAL, kmAdded, viewFor, type Ending, type Move, type Player, type PrivateDay, type PublicDay } from '@trust-no-sole/engine';
+import { balances, EASY, EXTRA, GOAL, kmAdded, viewFor, type Ending, type ErrandView, type Move, type Player, type PrivateDay, type PublicDay } from '@trust-no-sole/engine';
 
 import { newGame, next } from '../game/flow.ts';
-import { alibiGroups, clues, dayFacts, endingWords, energyLine, energyNote, errandLine, moveLine, MOLE_MUST, moveSpoken, onlyForYou, movedLines, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, saidLine, spyOn, suspectYou, toRome, TRAVELLED, whoDid, LEFT_TO_ROME, myDays, NO_DAYS, NOBODY_SEEN, nameAndShoe, ROLE, ROWS } from './words.ts';
+import { alibiGroups, clues, dayFacts, endingWords, energyLine, energyNote, errandReward, errandStatus, errandTask, FINISH_ERRAND, NEXT_MILE, trackerWords, moveLine, MOLE_MUST, moveSpoken, onlyForYou, movedLines, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, saidLine, spyOn, suspectYou, toRome, TRAVELLED, whoDid, LEFT_TO_ROME, myDays, NO_DAYS, NOBODY_SEEN, nameAndShoe, ROLE, ROWS } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
-const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, ways, howTo, PACE, CARDS, LEAD, MOLE_MUST, LOSS, whoDid, means, clue, myDay, NO_DAYS, SCREENS })`, {}) as {
-  paceNote: (left: number, days: number, cost: number) => string;
+const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, PACE, CARDS, LEAD, MOLE_MUST, LOSS, whoDid, means, clue, myDay, NO_DAYS, SCREENS })`, {}) as {
+  paceNote: (left: number, days: number, pace: number, mole?: boolean, reward?: boolean) => string;
+  er: (what: string, bold: string, rest: string) => string;
   ways: (o: { pace: number }) => { stay: string; slip: string };
   howTo: (o: { rules: number; open: 'all' }) => string;
   PACE: [string, string][];
@@ -39,6 +40,8 @@ test('the paces: their cards, their distances, and what a screen reader says', (
   assert.equal(paceSpoken(EASY, quick, 6), 'Easy, 0 energy. Stay, 40 kilometres. No spying.');
   assert.equal(paceSpoken(GOAL, quick, 6), 'Goal, 1 energy. Stay, 80 kilometres. Spy on 1 player, 40 kilometres.');
   assert.equal(paceSpoken(EXTRA, quick, 6), 'Extra mile, 2 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.');
+  assert.equal(paceSpoken(EXTRA, quick, 6, true), 'Extra mile, errand reward, 1 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.');
+  assert.equal(paceSpoken(GOAL, quick, 6, true), paceSpoken(GOAL, quick, 6));
   assert.deepEqual(PACES.map(({ pace, name }) => [name, paceWorth(pace, quick, 6)]), Array.from(D.PACE, ([name, worth]) => [name, worth]));
 });
 
@@ -49,6 +52,13 @@ test('the note under the paces, for every energy and day', () => {
         if (cost > energy) return;
         assert.equal(energyNote(energy, day, pace, quick).join(' ').trim(), plain(D.paceNote(energy, 5 - day, cost)), `${energy} energy on day ${day}, ${cost}`);
       });
+  for (let day = 2; day <= 5; day++)
+    for (let energy = 1; energy <= 7; energy++)
+      PACES.forEach(({ pace }, i) => assert.equal(energyNote(energy, day, pace, quick, true).join(' ').trim(), plain(D.paceNote(energy, 5 - day, i, false, true)), `with the reward: ${energy} energy on day ${day}, ${i}`));
+  // The reward makes one Extra mile cheaper, so less energy can be used.
+  assert.equal(energyNote(6, 3, GOAL, quick, true).join(' '), 'Goal: 1 energy. Leaves 5 for 2 days. You can use at most 3, so 2 will be wasted.');
+  assert.equal(energyNote(3, 3, EXTRA, quick, true).join(' '), "Extra mile: 1 energy. Leaves 2 for 2 days. That's enough to spy every day.");
+  assert.deepEqual(energyNote(1, 5, EXTRA, quick, true), ['Extra mile: 1 energy.', '']);
   assert.equal(energyLine(5, 3, quick), '5 energy for today and 2 more days');
   assert.equal(energyLine(3, 4, quick), '3 energy for today and 1 more day');
   assert.equal(energyLine(1, 5, quick), '1 energy for today, the last day');
@@ -185,10 +195,63 @@ test('the distance left has the same words everywhere', () => {
   for (const id of ['day', 'evening', 'map', 'mapfog', 'off']) assert.match(screen(id), /\d km left to Rome/);
 });
 
-test('the errands say "spy on"', () => {
-  const line = (errand: 5 | 7) => errandLine({ errand, doneOn: null, ended: false });
-  assert.match(line(5), /^Spy on the same person twice\./);
-  assert.match(line(7), /^Have someone spy on you on a day you stayed\./);
+const going = (errand: ErrandView['errand'], change: Partial<ErrandView> = {}): ErrandView => ({ errand, doneOn: null, ended: false, status: 'open', daysLeft: 2, chances: 2, soFar: [], ...change });
+const CAST = ['Lena', 'Otto', 'Magda', 'Pip'].map((name) => ({ name })) as unknown as Player[];
+
+test('how far along each errand is', () => {
+  const said = (errand: ErrandView, you: { free: boolean; energy: number | null } = { free: false, energy: 3 }) => errandStatus(errand, you, CAST).join(' ').trim();
+  for (const errand of [1, 2, 7, 8] as const) assert.equal(said(going(errand)), 'Not done yet. 2 days left.');
+  assert.equal(said(going(1, { daysLeft: 1, chances: 1 })), 'Not done yet. 1 day left.');
+  assert.equal(said(going(3)), 'Not done yet. 2 mornings left.');
+  assert.equal(said(going(6, { chances: 1 })), 'Not done yet. 1 night left.');
+  assert.equal(said(going(4, { chances: 3 })), '0 of 3 nights done. 3 nights left.');
+  assert.equal(said(going(4, { soFar: [{ day: 1, who: 1 }] })), "1 of 3 nights done. Tonight, don't pick Otto again.");
+  assert.equal(said(going(4, { chances: 1, soFar: [{ day: 1, who: 1 }, { day: 2, who: 2 }] })), "2 of 3 nights done. Tonight is the last. Don't pick Otto or Magda again.");
+  assert.equal(said(going(5, { daysLeft: 3, chances: 3 })), '0 of 2. 3 days left.');
+  assert.equal(said(going(5, { soFar: [{ day: 2, who: 2 }, { day: 2, who: 3 }] })), '1 of 2. You spied on Magda and Pip on day 2. 2 days left.');
+  assert.equal(said(going(5, { daysLeft: 1, chances: 1, soFar: [{ day: 2, who: 3 }, { day: 3, who: 1 }] })), '1 of 2. You spied on Pip on day 2 and Otto on day 3. 1 day left.');
+  assert.equal(said(going(4, { status: 'blocked' })), "This can't be finished now.");
+  assert.equal(said(going(1, { status: 'missed', daysLeft: 0 })), 'Not finished. Time is up. It costs you nothing.');
+  assert.equal(said(going(1, { status: 'done' }), { free: true, energy: 3 }), 'Done. Your next Extra mile costs 1 energy instead of 2.');
+  assert.equal(said(going(1, { status: 'done' }), { free: false, energy: 0 }), "Done. You have no energy left, so you can't use your reward.");
+  // The last day is over, so there is no next Extra mile.
+  assert.equal(said(going(1, { status: 'done' })), 'Done.');
+  assert.equal(said(going(1, { status: 'used' })), 'Done. You used your reward.');
+});
+
+test('the errand is in the approved words on every screen that shows it', () => {
+  const box = (errand: ErrandView, free = false) => plain(D.er(errandTask(errand.errand), ...errandStatus(errand, { free, energy: 3 }, CAST)));
+  for (const id of ['notes', 'suspect', 'found', 'suspects']) assert.ok(screen(id).includes(box(going(1, { status: id === 'suspects' ? 'open' : 'done' }), true)), id);
+  for (const id of ['last', 'verdict', 'notes5']) assert.ok(screen(id).includes(box(going(1, { status: 'used' }))), id);
+  assert.ok(screen('panel').includes(`${errandTask(1)} ${FINISH_ERRAND}`));
+  assert.ok(screen('errand').includes('Finish yours by day 4 and your next Extra mile costs 1 energy instead of 2. Nobody else sees it.'));
+  assert.ok(screen('energyr').includes('Extra mile Errand reward 1 energy'));
+  // The task itself says "spy on".
+  assert.equal(errandTask(5), 'Spy on the same person twice.');
+  assert.equal(errandTask(7), 'Have someone spy on you on a day you stayed.');
+});
+
+test('the page for a finished errand', () => {
+  assert.equal(NEXT_MILE, 'Your next Extra mile costs 1 energy instead of 2.');
+  assert.equal(errandReward({ free: true, last: false }), NEXT_MILE);
+  assert.equal(errandReward({ free: true, last: true }), `${NEXT_MILE} Tomorrow is your last chance to use it.`);
+  assert.equal(errandReward({ free: false, last: true }), "A cheaper Extra mile. But you have no energy left, so you can't use it in this game.");
+  assert.match(screen('finished'), /^Day 2 of 5 You have private news Check nobody is looking\. Only for you Hold, or tap twice /);
+  for (const [id, words] of [['finished', errandReward({ free: true, last: false })], ['finished4', errandReward({ free: true, last: true })], ['finished0', errandReward({ free: false, last: true })]] as const) assert.ok(screen(id).includes(`Errand done ${errandTask(1)} Your reward ${words}`), id);
+});
+
+test('the errand on the green buttons gives nothing away about which one it is', () => {
+  assert.deepEqual(trackerWords('open', 3), ['Errands', '3 days left']);
+  assert.deepEqual(trackerWords('open', 1), ['Errands', '1 day left']);
+  assert.deepEqual(trackerWords('done', 3), ['Errand', 'Done']);
+  assert.deepEqual(trackerWords('up', 0), ['Errand', 'Time is up']);
+  assert.ok(screen('energy').includes(`Your role ${trackerWords('open', 2).join(' ')}`));
+  assert.ok(screen('suspects').includes(`Only for you Hold, or tap twice ${trackerWords('open', 2).join(' ')}`));
+  assert.ok(screen('last').includes(`Only for you Hold, or tap twice ${trackerWords('done', 0).join(' ')}`));
+});
+
+test('no screen of a quick game mentions a free extra mile', () => {
+  for (const id of ['headline', 'found', 'notes', 'notes5', 'panel', 'last', 'suspect', 'verdict', 'howto', 'errand', 'finished']) assert.doesNotMatch(screen(id), /free extra mile/i, id);
 });
 
 test('nothing a player reads says "follow", or "spy" as a person', () => {

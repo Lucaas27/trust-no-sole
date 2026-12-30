@@ -6,7 +6,7 @@ export const STAYED: Turn = { move: 'stay', follow: [], alibi: 'stay', row: 'not
 /** The row counts only if it's still in the bag. A trick needs a sabotage to go with it. */
 export const inBag = ({ bag }: Trip, row: Turn['row']) => row === 'nothing' || (bag.sabotage > 0 && bag[row] > 0);
 
-/** An errand's reward. Errands finish at a Headline or in the morning, so the next turn is always on a later day. */
+/** An errand's reward, not used yet. Errands finish at a Headline or in the morning, so the next turn is always on a later day. */
 export const hasFree = ({ seats }: Trip, seat: Seat) => seats[seat]!.errandDone !== null && !seats[seat]!.freeUsed;
 
 /** What a follower is told. The mole is never fooled by their own False Trail, and can't follow themselves. */
@@ -24,7 +24,9 @@ export function workOutDay(trip: Trip): DayRecord {
     const reached = tenths ?? 0;
     // Without the goal the whole plan is cancelled: they stayed, and that's what everyone is told.
     const plan = reached >= GOAL && turn ? turn : STAYED;
-    const free = plan.free && reached < EXTRA && hasFree(trip, seat);
+    // Quick games use the reward by themselves on the next extra mile. Games saved before that rule may still ask for it on a goal day, for the same energy.
+    const quick = trip.seats[seat]!.energy !== null;
+    const free = hasFree(trip, seat) && (reached < EXTRA ? plan.free : quick);
     return { ...plan, free, tenths: free ? EXTRA : reached };
   });
   const { row, trail, move, tenths } = plans[mole]!;
