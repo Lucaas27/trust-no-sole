@@ -376,7 +376,7 @@ The two choices are big buttons there, with the same distances as the pace card.
 - It fits in the button's empty end, so the button never gets taller. At the largest text sizes it goes under the button's words.
 - A screen reader hears it after the button: "Only for you. Hold, or tap twice. Errands, 2 days left."
 
-**Inside those covers** (`er()`) is the errand, then how far along it is. In Notes it stays in place at the bottom while the days scroll.
+**Inside those covers** (`er()`) is the errand, then how far along it is. In Notes, and in *What you know* on Sole Suspect and the Verdict, it stays in place at the bottom while the rest scrolls.
 
 | Errand | Words |
 |---|---|
@@ -442,6 +442,7 @@ The two choices are big buttons there, with the same distances as the pace card.
 - If they told everyone the opposite, it starts "Magda said the opposite, so that was a lie." After a sabotage it says "probably a lie", because a trick can change what you see.
 - The button is there for everyone, every day. With nothing to show, it says "Slip away one day to spy on someone.", or "You stayed" at the Verdict.
 - Up to eight entries. The list scrolls inside the panel when it doesn't fit.
+- *Your errand* sits at the bottom of the panel and stays in place while the entries scroll (approved 30 December 2026). At stacked sizes the whole page scrolls, so there it comes last. Before the errands are given out there is no line and no empty space for it.
 - **The mole gets no meanings,** because they know who the mole is. Their own words aren't written yet, so for now a mole's open panel is shorter. The closed button is the same.
 
 **Your days** (`myDays()`, approved 30 December 2026) are inside *Only for you* in Notes, the newest day first.

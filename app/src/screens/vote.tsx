@@ -20,7 +20,7 @@ const VERDICT: Words = { bar: 'The Verdict', title: 'Who is the mole?', about: "
 
 /** Sole Suspect each night, and the Verdict on the last. The button never names anyone. */
 export function Vote({ step, game }: { step: 'suspect' | 'verdict'; game: Seen }) {
-  const { view, pick } = game;
+  const { view, pick, tracker } = game;
   const next = useNext(step);
   const cover = useHolding('peek');
   const [missing, setMissing] = useState(false);
@@ -29,9 +29,8 @@ export function Vote({ step, game }: { step: 'suspect' | 'verdict'; game: Seen }
     <Page
       buttons={
         <>
-          <PeekCover label="What you know" holding={cover} errand={trackerLine(game)}>
+          <PeekCover label="What you know" holding={cover} errand={trackerLine(game)} foot={tracker && <ErrandBox game={game} />}>
             <Know view={view} />
-            <ErrandBox game={game} divided />
           </PeekCover>
           {missing && <Missing>Pick one player.</Missing>}
           <Button label={button} onPress={() => (pick === null ? setMissing(true) : next())} />

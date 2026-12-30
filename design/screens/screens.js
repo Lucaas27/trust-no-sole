@@ -77,7 +77,7 @@ const MY2 = [[2, 'slip', 'stay', 1, [['Magda', 'slip', 1, 1], ['Pip', 'stay', 1]
 const MY5 = [[5, 'stay', 'stay', 1, []], [4, 'stay', 'stay', 0, []], [3, 'stay', 'stay', 0, []], ...MY2];
 const KNOW2 = [[2, 'Magda', 'slip', 1, 1], [2, 'Pip', 'stay', 1]];
 // On Sole Suspect and the Verdict. The same button for everyone, whatever is inside.
-const KNOWING = (e, tr) => hold('What you know', 'Hold, or tap twice', know(KNOW2) + e, { tr });
+const KNOWING = (e, tr) => hold('What you know', 'Hold, or tap twice', know(KNOW2), { tr, pin: e });
 const F2 = saw1('Magda', 'slip', 1) + saw1('Pip', 'stay', 1) + ER.done;
 
 // The panel behind "Your role". The same four kinds of row, in the same order and colours, for all.

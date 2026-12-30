@@ -33,11 +33,14 @@ const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Find the mole\./
 
 let lib: typeof Library;
 /** Starts the app with nothing but what is saved, as after closing it. */
-async function launch(url = '/', calm?: 'isReduceMotionEnabled' | 'isScreenReaderEnabled') {
+async function launch(url = '/', calm?: 'isReduceMotionEnabled' | 'isScreenReaderEnabled', fontScale?: number) {
   await lib?.cleanup();
   jest.resetModules();
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   if (calm) jest.spyOn((require('react-native') as typeof import('react-native')).AccessibilityInfo, calm).mockResolvedValue(true);
+  // The pretend phone has large text, unless a test asks for another size.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  if (fontScale) (require('react-native') as typeof import('react-native')).Dimensions.set({ window: { width: 390, height: 844, scale: 3, fontScale } });
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   lib = require('expo-router/testing-library');
   await lib.renderRouter('./src/app', { initialUrl: url });
@@ -476,6 +479,43 @@ test('What you know is behind a cover before each vote, and shut it looks the sa
     }
     expect(shut[1]).toBe(shut[0]);
   }
+});
+
+/** A game in which you spied on two players every day so far, so there is a lot to read. */
+function spied(game: Game): Game {
+  const other = structuredClone(game);
+  other.trip.history.forEach(({ deeds }, i) =>
+    Object.assign(deeds[0]!, { move: 'slip', alibi: 'slip', follows: [1 + (i % 5), 1 + ((i + 1) % 5)].map((who) => ({ who, saw: deeds[who]!.move })) }),
+  );
+  return other;
+}
+/** The part that scrolls around these words: what is in it, and how many things sit beside it. */
+function scroller(text: RegExp) {
+  let up = lib.screen.getAllByText(text)[0]!.parent;
+  while (up && !/ScrollView/.test(String(up.type))) up = up.parent;
+  return { inside: words(up!.toJSON() as Tree), beside: up!.parent!.children.length - 1 };
+}
+
+test('before each vote your errand stays in place under the clues, and there is no room for it before the errands are given out', async () => {
+  for (const [step, day] of [['suspect', 4], ['verdict', 5]] as const) {
+    put(withErrand(spied(gameAt(step, day)), 7));
+    await launch('/', undefined, 1);
+    noSecrets();
+    await doubleTap(/^What you know\. Hold/);
+    lib.screen.getByText('Your errand');
+    const { inside, beside } = scroller(/^Day 1: /);
+    expect(inside.filter((one) => /^Day \d: \w+ (stayed|slipped away)$/.test(one)).length).toBeGreaterThanOrEqual(8);
+    expect(inside).not.toContain('Your errand');
+    expect(beside).toBe(1);
+    await doubleTap(/^What you know\. Hold/);
+    noSecrets();
+  }
+  // A game saved when the errand still came after the first Sole Suspect.
+  put({ ...spied(gameAt('suspect', 1)), told: false });
+  await launch('/', undefined, 1);
+  await doubleTap(/^What you know\. Hold/);
+  expect(lib.screen.queryByText('Your errand')).toBeNull();
+  expect(scroller(/^Day 1: /).beside).toBe(0);
 });
 
 test('the distances are the same on the pace cards and on Your turn', async () => {
