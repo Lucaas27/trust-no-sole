@@ -4,7 +4,7 @@ import { Early } from './early';
 import { Again, Replay, Unmask } from './end';
 import { Energy } from './energy';
 import { Headline } from './headline';
-import { Errand, Morning } from './night';
+import { Errand, Finished, Morning } from './night';
 import { Role } from './role';
 import { Turn } from './turn';
 import { Vote } from './vote';
@@ -21,6 +21,7 @@ export function GameScreen({ step, game, clip }: { step: Step; game: Seen; clip:
     case 'suspect':
     case 'verdict': return <Vote step={step} game={game} />;
     case 'errand': return <Errand game={game} />;
+    case 'finished': return <Finished game={game} />;
     case 'morning': return <Morning game={game} />;
     case 'unmask': return <Unmask game={game} clip={clip} />;
     case 'replay': return <Replay game={game} />;

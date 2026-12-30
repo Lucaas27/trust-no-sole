@@ -1,4 +1,5 @@
 import { GOAL } from './balance.ts';
+import { trackErrand } from './errand.ts';
 import { byNight, countPicks, hasFree, wasFollowed } from './headline.ts';
 import type { Deed, Ending, PrivateDay, PublicDay, ReplayDay, Seat, Trip, View } from './types.ts';
 
@@ -28,8 +29,8 @@ export function viewFor(trip: Trip, seat: Seat): View {
       done: mine.done,
       suspect: mine.suspect,
       vote: mine.vote,
-      errand: history.length ? { errand: trip.errands[seat]!, doneOn: mine.errandDone, ended: mine.errandDone === null && history.length >= balance.errandsBy } : null,
-      free: (phase === 'day' || phase === 'night') && hasFree(trip, seat),
+      errand: history.length ? trackErrand(trip, seat) : null,
+      free: (phase === 'day' || phase === 'night') && mine.energy !== 0 && hasFree(trip, seat),
       days: history.map((_, i) => privateDay(trip, seat, i)),
     },
     ending: phase === 'over' ? ending(trip) : null,

@@ -1,4 +1,4 @@
-import { EXTRA, kmAdded } from '@trust-no-sole/engine';
+import { kmAdded } from '@trust-no-sole/engine';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { game as store } from '@/game/store';
 import { tokens, useColours, useLayout } from '@/theme';
 import { Button, Missing, Pair, Tap, Tick, TopBar } from '@/ui/controls';
 import { StayCover } from '@/ui/cover';
+import { trackerLine } from '@/ui/errand';
 import { Content, Page } from '@/ui/page';
 import { others, Picker } from '@/ui/players';
 import { RolePanel } from '@/ui/role-panel';
@@ -54,10 +55,8 @@ export function Turn({ game }: { game: Seen }) {
   // The day is over and saved. The laces hide the way to the Headline.
   const [tying, setTying] = useState(false);
   const [missing, setMissing] = useState(false);
-  const { view, turn } = game;
+  const { view, turn, pace } = game;
   const slip = turn.move === 'slip';
-  // A free extra mile makes this Goal day an extra mile.
-  const pace = turn.free ? EXTRA : game.pace;
   const change = (to: Partial<typeof turn>) => {
     setMissing(false);
     store.turn(to);
@@ -79,7 +78,7 @@ export function Turn({ game }: { game: Seen }) {
         }>
         <TopBar title="Your turn" help="energy" />
         <Content>
-          <StayCover label="Your role" holding={cover}><RolePanel game={game} /></StayCover>
+          <StayCover label="Your role" holding={cover} errand={trackerLine(game)}><RolePanel game={game} /></StayCover>
           {/* The choices go before anything moves, so nobody can read them during the clip. */}
           {!cover.open && !tying && (
             <>
@@ -88,7 +87,7 @@ export function Turn({ game }: { game: Seen }) {
               <Moves chosen={turn.move} pace={pace} view={view} onChoose={(move) => change({ move, alibi: move })} />
               <Small>{moveLine(turn.move, pace, view.balance, view.players.length)}</Small>
               {slip && <Small style={{ marginBottom: 4 }}>{MOLE_MUST}</Small>}
-              {slip && <Picker choices={others(view.players, view.seat)} chosen={turn.follow} max={mostFollows(game.pace, turn.free)} onChoose={(follow) => change({ follow })} />}
+              {slip && <Picker choices={others(view.players, view.seat)} chosen={turn.follow} max={mostFollows(pace)} onChoose={(follow) => change({ follow })} />}
               <Heading3>{"What you'll tell everyone"}</Heading3>
               <Pair options={['I stayed', 'I slipped away']} chosen={turn.alibi === 'slip' ? 1 : 0} onChoose={(i) => change({ alibi: MOVES[i] })} />
             </>

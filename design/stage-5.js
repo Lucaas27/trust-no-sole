@@ -49,7 +49,7 @@ const SPEC = N => [
   ['Energy: enough', energy(5, 2, 'Goal'), 'Try each pace.'],
   ['Your turn in a quick game', `<p class="sub"><b>Goal</b></p><p>${ways({ pace: 1 }).stay}</p><p>${ways({ pace: 1 }).slip}</p><p class="sub"><b>Extra mile</b></p><p>${ways({ pace: 2 }).stay}</p><p>${ways({ pace: 2 }).slip}</p>`, 'The words under Stay and Slip away.'],
   ['Energy: running short', energy(3, 2, 'Extra mile'), ''],
-  ['Energy: the mole picks Easy', energy(5, 2, 'Easy', 1), 'Only the mole sees the last sentence.'],
+  ['Energy: the mole picks Easy', energy(5, 2, 'Easy', { mole: 1 }), 'Only the mole sees the last sentence.'],
   ['Table Talk messages', say('Otto', 'I stayed yesterday.', 'Lena:' + Object.keys(MOOD).find(m => m !== 'neutral')) + say('Lena', 'I think Magda lied.', '', { me: 1 }) + say('Magda', 'Where were you on day 2?', '', { ask: 1 }), 'Plain, yours, and asking you.'],
   ['The Headline\'s facts', facts(2, 2) + part('headline', '.hl .boom', N) + '<div class="calm"><b>No sabotage today</b>940 km left to Rome</div>', 'Orange only after the mole strikes.'],
   ['Alibis', said(all(SIXN, ['Pip', 'Otto'])), ''],

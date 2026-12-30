@@ -29,7 +29,7 @@ const KEY = 'trust-no-sole';
 const PLAYER = { name: 'Lena', shoe: 'rufus' } as const;
 
 /** What only you may see, and only inside an open cover. */
-const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Find the mole\./, /Someone spied on you/, /Day \d: (?!Said|Nobody|\d)/, /probably isn't|could (still )?be the mole|tell you much|said the opposite/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/];
+const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Find the mole\./, /Someone spied on you/, /Day \d: (?!Said|Nobody|\d)/, /probably isn't|could (still )?be the mole|tell you much|said the opposite/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|cheaper Extra mile/, /next Extra mile costs 1 energy instead of 2\.$/m];
 
 let lib: typeof Library;
 /** Starts the app with nothing but what is saved, as after closing it. */
@@ -215,7 +215,7 @@ test('Notes, Your role and How to play go back to the same page, with its choice
   await launch();
   await press(/^Extra mile/, 'radio');
   const before = words();
-  for (const [name, at, out] of [['Notes', '/notes', 'Back'], ['Your role', '/panel', 'Done'], ['How to play', '/howto', 'Back to the game'], ['How to play', '/howto', 'Back']] as const) {
+  for (const [name, at, out] of [['Notes', '/notes', 'Back'], [/^Your role\. Errands/, '/panel', 'Done'], ['How to play', '/howto', 'Back to the game'], ['How to play', '/howto', 'Back']] as const) {
     await press(name);
     expect(path()).toBe(at);
     noSecrets();
@@ -246,6 +246,7 @@ test('a cover holds nothing until it opens, and shuts when you leave the page or
   await doubleTap(/^Your role\. Hold/);
   lib.screen.getByText('You are innocent');
   lib.screen.getByText('Your errand');
+  expect(words().join('\n')).toMatch(/Finish by day 4 and your next Extra mile costs 1 energy instead of 2\./);
   await press('How to play');
   noSecrets();
   await press('Back');
@@ -271,6 +272,114 @@ test('with every cover shut, the mole sees the same pages as everyone else', asy
     }
     expect(pages[1]).toBe(pages[0]);
   }
+});
+
+/** The same game with your errand going some other way. Everything but that stays. */
+function withErrand(game: Game, errand: number, seat: Partial<Game['trip']['seats'][0]> = {}, rest: Partial<Game> = {}): Game {
+  const other = structuredClone(game);
+  other.trip.errands[0] = errand as (typeof other.trip.errands)[0];
+  Object.assign(other.trip.seats[0]!, { errandDone: null, freeUsed: false, ...seat });
+  return { ...other, cheered: false, ...rest };
+}
+
+test('the clock on the green buttons is the same whatever your errand is, and whether or not it can still be done', async () => {
+  for (const [step, day, url, left] of [['energy', 2, '/', '3 days left'], ['energy', 2, '/notes', '3 days left'], ['turn', 3, '/', '2 days left'], ['headline', 3, '/', '1 day left'], ['suspect', 1, '/', '3 days left'], ['morning', 4, '/', '1 day left'], ['headline', 4, '/', 'Time is up'], ['last', 5, '/', 'Time is up'], ['verdict', 5, '/', 'Time is up']] as const) {
+    const pages = new Set<string>();
+    for (const errand of [1, 3, 4, 5, 6, 7, 8]) {
+      put(withErrand(gameAt(step, day), errand));
+      await launch(url);
+      noSecrets();
+      lib.screen.getByText(left);
+      pages.add(JSON.stringify(lib.screen.toJSON()));
+    }
+    expect(pages.size).toBe(1);
+  }
+});
+
+test('before the page that gives out the errands, no button mentions them', async () => {
+  for (const step of ['energy', 'turn', 'headline', 'errand'] as const) {
+    put(gameAt(step));
+    await launch();
+    expect(words().join('\n')).not.toMatch(/Errands?\b.*(left|Done|up)|days? left/);
+  }
+  await launch('/notes');
+  await doubleTap(/^Only for you/);
+  expect(lib.screen.queryByText('Your errand')).toBeNull();
+});
+
+test('your errand and how far along it is are inside every cover that has the clock', async () => {
+  for (const [step, day, url, cover] of [['turn', 2, '/', /^Your role\. Hold/], ['headline', 2, '/', /^Only for you/], ['suspect', 2, '/', /^What you know/], ['morning', 3, '/', /^Only for you/], ['energy', 3, '/notes', /^Only for you/], ['energy', 3, '/panel', /^Your role\. Hold/], ['last', 5, '/', /^Only for you/], ['verdict', 5, '/', /^What you know/]] as const) {
+    put(withErrand(gameAt(step, day), 7));
+    await launch(url);
+    noSecrets();
+    await doubleTap(cover);
+    lib.screen.getByText('Your errand');
+    expect(words().join(' ').replace(/ +/g, ' ')).toMatch(day === 5 ? /Not finished\. Time is up\. It costs you nothing\./ : /Not done yet\. \d days? left\./);
+  }
+  // Certain, though the clock outside still runs.
+  put(withErrand(gameAt('energy', 4), 3));
+  await launch('/notes');
+  lib.screen.getByText('1 day left');
+  await doubleTap(/^Only for you/);
+  expect(words().join(' ')).toMatch(/This can't be finished now\./);
+});
+
+test('a finished errand: its page, then Done on the buttons, and the reward on Choose a pace until it is used', async () => {
+  put(withErrand(gameAt('headline', 2), 1, { errandDone: 2 }));
+  await launch();
+  // The Headline gives nothing away outside its cover.
+  lib.screen.getByText('2 days left');
+  expect(words()).not.toContain('Done');
+  await press('Continue');
+  expect(path()).toBe('/game/finished');
+  lib.screen.getByText('You have private news');
+  noSecrets();
+  await doubleTap(/^Only for you/);
+  for (const line of ['Errand done', 'Slip away and say you stayed.', 'Your reward', 'Your next Extra mile costs 1 energy instead of 2.']) lib.screen.getByText(line);
+  await press('Continue');
+  expect(path()).toBe('/game/suspect');
+  lib.screen.getByText('Done');
+  await press('Skip');
+  expect(path()).toBe('/game/morning');
+  await press('Continue');
+  expect(path()).toBe('/game/energy');
+  const reward = 'Extra mile, errand reward, 1 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.';
+  expect(button(reward, 'radio').props.accessibilityState).toEqual({ checked: true });
+  lib.screen.getByText('Errand reward');
+  const { energy } = saved()!.trip.seats[0]!;
+  lib.screen.getByLabelText(`${energy} of 7 energy left. This uses 1.`);
+  await press('Continue');
+  // No switch, on any page.
+  await doubleTap(/^Your role\. Hold/);
+  expect(lib.screen.queryAllByRole('switch')).toHaveLength(0);
+  await press('Hide');
+  await press('Done');
+  await skipClip();
+  expect(saved()!.trip.seats[0]).toMatchObject({ energy: energy! - 1, freeUsed: true });
+  while (saved()!.at !== 'energy') await playScreen();
+  expect(lib.screen.queryByText('Errand reward')).toBeNull();
+  button(/^Extra mile, 2 energy/, 'radio');
+});
+
+test('with 1 energy left, the reward still buys an Extra mile', async () => {
+  put(withErrand(gameAt('energy', 5), 1, { errandDone: 4, energy: 1 }, { cheered: true, pace: 20 }));
+  await launch();
+  await press(/^Goal/, 'radio');
+  await press(/^Extra mile, errand reward, 1 energy/, 'radio');
+  expect(saved()!.pace).toBe(20);
+  expect(words().join(' ')).not.toMatch(/You have 1 energy left/);
+});
+
+test('an errand settled in the morning gets its page after Who the group suspects', async () => {
+  put(withErrand(gameAt('morning', 3), 6, { errandDone: 2 }));
+  await launch();
+  lib.screen.getByText('2 days left');
+  await press('Continue');
+  expect(path()).toBe('/game/finished');
+  lib.screen.getByText('Day 3 of 5');
+  await press('Continue');
+  expect(path()).toBe('/game/energy');
+  lib.screen.getByText('Done');
 });
 
 /** Plays from this step up to the start of the next clip. */
@@ -462,6 +571,27 @@ test('Name and shoe changes the next game and never the one you are in, from Hom
     expect(you).toEqual({ name: 'Pip', shoe: 'otto', bot: false });
     expect(bots.map(({ name }) => name)).not.toContain('Pip');
   }
+});
+
+test('Your shoe says that a game in progress keeps the old name and shoe, and only then', async () => {
+  const line = 'Your current game keeps your old name and shoe.';
+  put(gameAt('energy', 3));
+  await launch('/shoe');
+  lib.screen.getByText('Save');
+  // A screen reader reaches it too.
+  expect(lib.screen.getByText(line, { includeHiddenElements: false })).toBeTruthy();
+
+  // Played before, but no game now.
+  mockDisk.set(KEY, JSON.stringify({ ...(JSON.parse(mockDisk.get(KEY)!) as object), game: null }));
+  await launch('/shoe');
+  lib.screen.getByText('Save');
+  expect(lib.screen.queryByText(line)).toBeNull();
+
+  // The first time, from Welcome.
+  mockDisk.clear();
+  await launch('/shoe');
+  lib.screen.getByText('Continue');
+  expect(lib.screen.queryByText(line)).toBeNull();
 });
 
 test('what the mole can do is only something to read, and an old guess shows nowhere', async () => {

@@ -77,7 +77,7 @@ export function apply(before: Trip, action: Action, now: number): Trip {
         return save({ tenths });
       }
       need(PACES.includes(tenths), 'no-pace');
-      need(costOf(tenths) <= mine.energy, 'no-energy');
+      need(costOf(tenths, hasFree(trip, seat)) <= mine.energy, 'no-energy');
       return save({ tenths, turn: mine.turn && fit(mine.turn, tenths) });
     }
     case 'turn':
@@ -147,7 +147,7 @@ function endDay(trip: Trip): Trip {
     },
     seats: trip.seats.map((one, seat) => ({
       ...one,
-      energy: one.energy === null ? null : one.energy - costOf(one.tenths ?? 0),
+      energy: one.energy === null ? null : one.energy - costOf(one.tenths ?? 0, today.deeds[seat]!.free),
       tenths: null,
       turn: null,
       done: false,

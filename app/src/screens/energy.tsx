@@ -1,5 +1,5 @@
 import { prints } from '@trust-no-sole/art';
-import { costOf, EASY, kmAdded } from '@trust-no-sole/engine';
+import { costOf, EASY, EXTRA, kmAdded } from '@trust-no-sole/engine';
 import { useId, useState } from 'react';
 import { View } from 'react-native';
 import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
@@ -9,6 +9,7 @@ import { useNext } from '@/game/show';
 import { game as store } from '@/game/store';
 import { tokens, useColours, useLayout } from '@/theme';
 import { Button, Dock, Tap, TopBar } from '@/ui/controls';
+import { trackerLine } from '@/ui/errand';
 import { Content, Page } from '@/ui/page';
 import { Body, Km, Small } from '@/ui/text';
 import { dayTitle, energyLine, energyNote, notEnough, PACE_LEAD, PACES, paceSpoken, spyOn } from '@/words/words';
@@ -41,7 +42,8 @@ function Distance({ what, km }: { what: string; km: number }) {
   );
 }
 
-export function Energy({ game: { view, pace } }: { game: Seen }) {
+export function Energy({ game }: { game: Seen }) {
+  const { view, pace } = game;
   const c = useColours();
   const { stacked, height } = useLayout();
   const tight = !stacked && height < TIGHT_UNDER;
@@ -51,19 +53,22 @@ export function Energy({ game: { view, pace } }: { game: Seen }) {
   const { balance, day, players } = view;
   const energy = view.you.energy ?? 0;
   const all = balance.energy ?? 0;
-  const left = energy - costOf(pace);
-  const [bold, rest] = energyNote(energy, day, pace, balance);
+  // Your errand's reward makes the next Extra mile cheaper. It stays on its card until it's used.
+  const reward = view.you.free;
+  const cost = (one: number) => costOf(one, reward);
+  const left = energy - cost(pace);
+  const [bold, rest] = energyNote(energy, day, pace, balance, reward);
   return (
     <Page
       buttons={
         <>
-          <Dock />
+          <Dock errand={trackerLine(game)} />
           <Button label="Continue" onPress={() => next()} />
         </>
       }>
       <TopBar title={dayTitle(day, balance)} help="energy" />
       <Content gap={tight ? 9 : undefined}>
-        <View accessible accessibilityRole="image" accessibilityLabel={`${energy} of ${all} energy left. This uses ${costOf(pace)}.`} style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', maxWidth: tight ? 200 : 267 }}>
+        <View accessible accessibilityRole="image" accessibilityLabel={`${energy} of ${all} energy left. This uses ${cost(pace)}.`} style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', maxWidth: tight ? 200 : 267 }}>
           {Array.from({ length: all }, (_, i) => <Sole key={i} height={tight ? 40 : 58} colour={i < left ? c.t : i < energy ? c.line : c.soft} />)}
         </View>
         <Body weight={800} size={17}>{energyLine(energy, day, balance)}</Body>
@@ -75,17 +80,18 @@ export function Energy({ game: { view, pace } }: { game: Seen }) {
               <Tap
                 key={one.pace}
                 onPress={() => {
-                  const enough = costOf(one.pace) <= energy;
+                  const enough = cost(one.pace) <= energy;
                   setShort(!enough);
                   if (enough) store.pace(one.pace);
                 }}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
-                accessibilityLabel={paceSpoken(one.pace, balance, players.length)}
+                accessibilityLabel={paceSpoken(one.pace, balance, players.length, reward)}
                 style={{ borderRadius: tokens.radius.card, backgroundColor: c.card, borderWidth: 3, borderColor: on ? c.t : c.card, gap: tight ? 3 : 7, paddingTop: tight ? 4 : 7, paddingBottom: tight ? 5 : 8, paddingHorizontal: tight ? 10 : 11 }}>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 8 }}>
-                  <Body weight={800} size={17}>{one.name}</Body>
-                  <Body weight={800}>{`${costOf(one.pace)} energy`}</Body>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8 }}>
+                  <Body weight={800} size={17} style={{ flexGrow: 1 }}>{one.name}</Body>
+                  {reward && one.pace === EXTRA && <View style={{ backgroundColor: c.on, borderRadius: 14, paddingHorizontal: 8, paddingVertical: 1 }}><Body weight={700} size={13} line={1.3} colour={c.ont}>Errand reward</Body></View>}
+                  <Body weight={800}>{`${cost(one.pace)} energy`}</Body>
                 </View>
                 {/* Side by side, and one above the other at large text sizes. The line is only between two distances. */}
                 <View style={{ flexDirection: stacked ? 'column' : 'row', gap: stacked ? 8 : 0 }}>

@@ -124,7 +124,7 @@ You can choose before reaching your goal. *(Approved in Stage 1.)*
 | Neither | **The whole plan is cancelled.** You stayed, and everyone is told "I stayed", whatever you had planned to say. So it's never a lie |
 
 - **A cancelled plan uses nothing up:** no sabotage, no trick and no free extra mile. It doesn't count towards an errand either.
-- **A free extra mile** is only used if you reach your goal and don't reach the extra mile by yourself.
+- **A free extra mile** (walking trips) is only used if you reach your goal and don't reach the extra mile by yourself.
 - **A rest day** counts as reaching your goal, so the plan goes ahead.
 - **A False Trail with nobody chosen** isn't used. The sabotage still happens.
 - **A plan lasts one day.** It never carries over.
@@ -168,7 +168,9 @@ Optional. After the Headline, privately pick who you suspect. The next morning e
 
 - Everyone, mole included, gets one errand right after the first Headline, before the first Sole Suspect. No two players get the same one.
 - It must be finished by the day 4 Headline.
-- **Reward:** one free extra mile, to use on a later day when you've reached your goal.
+- **Reward in a walking trip:** one free extra mile, to use on a later day when you've reached your goal.
+- **Reward in a quick game** *(decided on 30 December 2026)*: your next Extra mile costs 1 energy instead of 2. It's used by itself, once, and works with exactly 1 energy left. Bots get the same.
+- **You can always see how it's going,** behind a cover: how far along it is, and "This can't be finished now" as soon as that's certain. Outside the cover everyone sees the same number of days left.
 - Failing costs nothing. A reward nobody uses is simply lost.
 - The app checks every errand itself, at the Headline or when picks are counted in the morning.
 
@@ -260,7 +262,7 @@ Day 5 ends an hour early, to leave time for the vote. With a 9pm Headline:
 | Your alibi | Yes | Yes, at the Headline | Yes |
 | Whom you spied on, and what you saw | Yes | Only if you say so | Yes |
 | Being spied on | "Someone spied on you" | No | Yes |
-| Your errand, and whether you have a free extra mile | Yes | No | Yes |
+| Your errand, how far along it is, and whether you have its reward | Yes | No | Yes |
 | Your Sole Suspect | Yes | Group totals only | Yes |
 | That you opted out of being the mole | Yes | Never | Never |
 | Mole's tricks used | Mole only | No | Yes |
@@ -272,7 +274,7 @@ During the day the map moves forward without showing numbers, and updates only a
 
 **An innocent's panel never reacts to the game.** It shows the same four rows with the fixed rules ("3 a trip", "1 a trip"), and is identical on every day of every trip. It never shows how many are left, and nothing in it is ever switched off, hidden or restyled. Only the mole sees what is left.
 
-**Anything that gives away your turn is covered,** on every screen: your set turn, what you saw (in Notes too), and your free extra mile.
+**Anything that gives away your turn is covered,** on every screen: your set turn, what you saw (in Notes too), your errand, and in a walking trip your free extra mile. In a quick game nobody else is playing, so Choose a pace shows the errand's reward openly.
 
 **An innocent has nothing to choose there.** *(Decided on 30 December 2026.)* Their four rows are a plain explanation, under "What the mole can do". An earlier version let them guess the mole's move, but the guess had no effect and nobody else saw it.
 
@@ -353,7 +355,7 @@ The same rules, with each day lasting about two to three minutes.
 | Goal | 1 | Goal |
 | Extra mile | 2 | Extra mile |
 
-The choice needs a cost, or everyone would go the extra mile every day. There is no rest day in this format. A free extra mile from an errand upgrades a Goal day without using more energy.
+The choice needs a cost, or everyone would go the extra mile every day. There is no rest day in this format. A finished errand makes your next Extra mile cost 1 energy instead of 2.
 
 **The cost is always visible before you commit.**
 

@@ -7,6 +7,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { tokens, useColours, useLayout } from '@/theme';
 
+import { TrackerEnd, trackerSpoken, useTrackerBeside, type Line } from './errand';
 import { Body, Display, Small } from './text';
 
 /** Anything you can tap. It shrinks a little while the finger is down. */
@@ -67,18 +68,21 @@ export function TopBar({ title, back = true, help }: { title: string; back?: boo
   );
 }
 
-/** Table Talk joins these two in Milestone 3. */
-export function Dock() {
+/** Table Talk joins these two in Milestone 3. `errand` is what Your role's end says about errands. */
+export function Dock({ errand }: { errand: Line }) {
   const c = useColours();
   const { stacked } = useLayout();
+  const beside = useTrackerBeside();
   return (
     <View style={{ flexDirection: stacked ? 'column' : 'row', gap: tokens.space.pair }}>
-      {([['Notes', '/notes'], ['Your role', '/panel']] as const).map(([label, path]) => (
+      {([['Notes', '/notes', null], ['Your role', '/panel', errand]] as const).map(([label, path, line]) => (
         <Tap
           key={label}
           onPress={() => router.push(path)}
-          style={{ flexGrow: stacked ? 0 : 1, flexBasis: stacked ? 'auto' : 0, minHeight: tokens.height.dock, borderRadius: tokens.radius.dock, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 4 }}>
-          <Body weight={700} size={tokens.size.small}>{label}</Body>
+          accessibilityLabel={line ? `${label}.${trackerSpoken(line)}` : undefined}
+          style={{ flexGrow: stacked ? 0 : line ? 1.9 : 1, flexBasis: stacked ? 'auto' : 0, flexDirection: beside ? 'row' : 'column', minHeight: tokens.height.dock, borderRadius: tokens.radius.dock, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', paddingHorizontal: line ? 14 : 8, paddingVertical: 4 }}>
+          <Body weight={700} size={tokens.size.small} center style={line && beside ? { flex: 1 } : undefined}>{label}</Body>
+          {line && <TrackerEnd line={line} colour={c.t} edge={c.line} />}
         </Tap>
       ))}
     </View>
@@ -128,23 +132,6 @@ export function LinkRow({ title, about, onPress }: { title: string; about: strin
       <Body weight={700} size={17}>{title}</Body>
       <Small>{about}</Small>
     </Tap>
-  );
-}
-
-export function Switch({ label, about, on, onChange }: { label: string; about?: string; on: boolean; onChange: (on: boolean) => void }) {
-  const c = useColours();
-  return (
-    <View style={{ minHeight: tokens.height.tap, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14 }}>
-      <View style={{ flex: 1 }}>
-        <Body weight={700}>{label}</Body>
-        {about && <Small>{about}</Small>}
-      </View>
-      <Tap onPress={() => onChange(!on)} accessibilityRole="switch" accessibilityLabel={label} accessibilityHint={about} accessibilityState={{ checked: on }} style={{ width: 54, height: tokens.height.tap, justifyContent: 'center' }}>
-        <View style={{ height: 32, borderRadius: 16, backgroundColor: on ? c.on : c.mut, padding: 3, alignItems: on ? 'flex-end' : 'flex-start' }}>
-          <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: on ? c.ont : c.white }} />
-        </View>
-      </Tap>
-    </View>
   );
 }
 

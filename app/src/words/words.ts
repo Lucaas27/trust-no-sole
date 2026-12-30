@@ -1,5 +1,5 @@
 // The approved words that depend on the game. Most come from design/screens/screens.js, and words.test.ts compares them.
-import { costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, type Balance, type Ending, type ErrandId, type Move, type Player, type PrivateDay, type PublicDay, type ReplayDay, type Seat, type ShoeId } from '@trust-no-sole/engine';
+import { costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, type Balance, type Ending, type ErrandId, type ErrandView, type Move, type Player, type PrivateDay, type PublicDay, type ReplayDay, type Seat, type ShoeId } from '@trust-no-sole/engine';
 
 export const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
@@ -25,8 +25,42 @@ const ERRANDS: Record<ErrandId, string> = {
   7: 'Have someone spy on you on a day you stayed.',
   8: 'Go the extra mile on a day you slip away.',
 };
-export const errandLine = ({ errand, doneOn, ended }: { errand: ErrandId; doneOn: number | null; ended: boolean }) =>
-  doneOn !== null ? `Done on day ${doneOn}.` : ended ? 'Your errand has ended.' : `${ERRANDS[errand]} Finish by day 4 for a free extra mile.`;
+/** On Your shoe, while a game is in progress. */
+export const KEEPS_OLD = 'Your current game keeps your old name and shoe.';
+export const errandTask = (errand: ErrandId) => ERRANDS[errand];
+export const NEXT_MILE = 'Your next Extra mile costs 1 energy instead of 2.';
+export const FINISH_ERRAND = 'Finish by day 4 and your next Extra mile costs 1 energy instead of 2.';
+const either = (names: readonly string[]) => list(names).replace(/ and (?=[^ ]*$)/, ' or ');
+/** How far along it is: the first part in bold, then the rest. Only for inside a cover. */
+export function errandStatus({ errand, status, daysLeft, chances, soFar }: ErrandView, { free, energy }: { free: boolean; energy: number | null }, players: readonly Player[]): [string, string] {
+  const name = (seat: Seat) => players[seat]!.name;
+  const days = `${plural(daysLeft, 'day')} left.`;
+  switch (status) {
+    case 'used':
+      return ['Done.', 'You used your reward.'];
+    case 'done':
+      return ['Done.', free ? NEXT_MILE : energy === 0 ? "You have no energy left, so you can't use your reward." : ''];
+    case 'missed':
+      return ['Not finished.', 'Time is up. It costs you nothing.'];
+    case 'blocked':
+      return ["This can't be finished now.", ''];
+  }
+  if (errand === 4) {
+    const again = either(soFar.map(({ who }) => name(who)));
+    return [`${soFar.length} of 3 nights done.`, !again ? `${plural(chances, 'night')} left.` : chances === 1 ? `Tonight is the last. Don't pick ${again} again.` : `Tonight, don't pick ${again} again.`];
+  }
+  if (errand === 5) {
+    const spied = [...new Set(soFar.map(({ day }) => day))].map((day) => `${list(soFar.filter((one) => one.day === day).map(({ who }) => name(who)))} on day ${day}`);
+    return [`${spied.length ? 1 : 0} of 2.`, `${spied.length ? `You spied on ${list(spied)}. ` : ''}${days}`];
+  }
+  return ['Not done yet.', errand === 3 ? `${plural(chances, 'morning')} left.` : errand === 6 ? `${plural(chances, 'night')} left.` : days];
+}
+/** The reward, on the finished errand's page. `last` is when only tomorrow is left. */
+export const errandReward = ({ free, last }: { free: boolean; last: boolean }) =>
+  !free ? "A cheaper Extra mile. But you have no energy left, so you can't use it in this game." : `${NEXT_MILE}${last ? ' Tomorrow is your last chance to use it.' : ''}`;
+/** At the end of a green button. */
+export const trackerWords = (tracker: 'open' | 'done' | 'up', daysLeft: number): [string, string] =>
+  tracker === 'open' ? ['Errands', `${plural(daysLeft, 'day')} left`] : ['Errand', tracker === 'done' ? 'Done' : 'Time is up'];
 
 export const ROLE = {
   title: 'You are innocent',
@@ -67,10 +101,10 @@ export const PACE_LEAD = "How far you'll move the group today. You choose to sta
 /** What slipping away gives you at this pace. */
 export const spyOn = (pace: number) => (pace === EASY ? 'No spying' : `Spy on ${pace === EXTRA ? '2 players' : '1 player'}`);
 const kilometres = (balance: Balance, players: number, pace: number, move: Move) => `${kmAdded(balance, players, pace, move)} kilometres`;
-/** A card on Choose a pace, for a screen reader. */
-export function paceSpoken(pace: number, balance: Balance, players: number) {
+/** A card on Choose a pace, for a screen reader. `reward` is an errand's, ready to use. */
+export function paceSpoken(pace: number, balance: Balance, players: number, reward = false) {
   const spy = pace === EASY ? '' : `, ${kilometres(balance, players, pace, 'slip')}`;
-  return `${PACES.find((one) => one.pace === pace)!.name}, ${costOf(pace)} energy. Stay, ${kilometres(balance, players, pace, 'stay')}. ${spyOn(pace)}${spy}.`;
+  return `${PACES.find((one) => one.pace === pace)!.name}${reward && pace === EXTRA ? ', errand reward' : ''}, ${costOf(pace, reward)} energy. Stay, ${kilometres(balance, players, pace, 'stay')}. ${spyOn(pace)}${spy}.`;
 }
 /** In How to play. */
 export function paceWorth(pace: number, balance: Balance, players: number) {
@@ -84,15 +118,15 @@ export function energyLine(energy: number, day: number, { days }: Balance) {
   return `${energy} energy for today${day < days ? ` and ${plural(days - day, 'more day')}` : ', the last day'}`;
 }
 /** The box under the paces: the cost in bold, then what it leaves. */
-export function energyNote(energy: number, day: number, pace: number, balance: Balance): [string, string] {
-  const bold = `${PACES.find((one) => one.pace === pace)!.name}: ${costOf(pace)} energy.`;
-  const { left, daysAfter, easyDays, wasted } = energyAfter(balance, energy, day, pace)!;
+export function energyNote(energy: number, day: number, pace: number, balance: Balance, reward = false): [string, string] {
+  const bold = `${PACES.find((one) => one.pace === pace)!.name}: ${costOf(pace, reward)} energy.`;
+  const { left, daysAfter, easyDays, wasted, most } = energyAfter(balance, energy, day, pace, reward)!;
   if (!energy) return [bold, "You can't spy on anyone today."];
   if (!daysAfter) return [bold, wasted ? `${wasted} will be wasted.` : ''];
   const then = easyDays
     ? `You'll have to choose Easy on at least ${plural(easyDays, 'later day')}. You can't spy on anyone ${easyDays > 1 ? 'on those days' : 'that day'}.`
     : wasted
-      ? `You can use at most ${2 * daysAfter}, so ${wasted} will be wasted.`
+      ? `You can use at most ${most}, so ${wasted} will be wasted.`
       : `That's enough to spy ${daysAfter === 1 ? 'that day' : pace === EASY ? 'on each of those days' : 'every day'}.`;
   return [bold, `Leaves ${left} for ${plural(daysAfter, 'day')}. ${then}`];
 }
@@ -143,7 +177,6 @@ export function onlyForYou(mine: PrivateDay, today: PublicDay, players: readonly
   });
   if (mine.followed) lines.push({ big: true, text: 'Someone spied on you today' });
   if (mine.followed && mine.move === 'stay') lines.push({ big: false, text: "You stayed, so you didn't see anyone." });
-  if (mine.errandDone) lines.push({ big: false, text: 'Errand done. You have a free extra mile.' });
   if (lines.length) return lines;
   return [{ big: true, text: 'You stayed' }, ...(last ? [] : [{ big: false, text: SPY_ONE_DAY }])];
 }

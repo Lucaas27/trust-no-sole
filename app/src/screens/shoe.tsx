@@ -11,7 +11,7 @@ import { Button, Card, Missing, TopBar } from '@/ui/controls';
 import { Content, Page } from '@/ui/page';
 import { Picker } from '@/ui/players';
 import { Body, Small } from '@/ui/text';
-import { SHOES } from '@/words/words';
+import { KEEPS_OLD, SHOES } from '@/words/words';
 
 const CHOICES = SHOES.map(({ shoe }, id) => ({ id, shoe, name: travellers[shoe].name }));
 const LONGEST_NAME = 10;
@@ -22,7 +22,7 @@ export function Shoe() {
   const { body, insets, stacked } = useLayout();
   const show = useShow();
   // As the page opened, so it never turns into the other one while it's closing.
-  const [before] = useState(() => game.now().player);
+  const [{ player: before, game: playing }] = useState(game.now);
   const [shoe, setShoe] = useState<ShoeId>(before?.shoe ?? 'rufus');
   const [name, setName] = useState(before?.name ?? '');
   const [missing, setMissing] = useState(false);
@@ -97,6 +97,7 @@ export function Shoe() {
               selectionColor={c.t}
               style={{ minHeight: tokens.height.button, borderRadius: tokens.radius.box, backgroundColor: c.card, color: c.t, paddingHorizontal: 16, paddingVertical: 8, fontFamily: 'Figtree-SemiBold', fontSize: 17 * body }}
             />
+            {before && playing && <Small>{KEEPS_OLD}</Small>}
           </View>
         </Content>
       </Page>

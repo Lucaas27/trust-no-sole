@@ -39,8 +39,9 @@ function byChance(trip: Trip, seat: Seat, random: Random): Action[] {
   const others = random.shuffle(players.map((_, i) => i).filter((i) => i !== seat));
   const done: Action = { type: 'done', seat };
   if (phase !== 'day') return random.chance(30) ? [done] : [{ type: phase === 'night' ? 'suspect' : 'vote', seat, who: others[0]! }, done];
-  const tenths = random.pick(PACES.filter((pace) => costOf(pace) <= you.energy!));
+  const tenths = random.pick(PACES.filter((pace) => costOf(pace, you.free) <= you.energy!));
   if (tenths < GOAL || random.chance(10)) return [{ type: 'pace', seat, tenths }, done];
+  // Only games saved by an older version still do this.
   const free = you.free && tenths < EXTRA && random.chance(50);
   const slips = random.chance(60);
   const rows = (['nothing', 'sabotage', 'falseTrail', 'coverStory'] as Row[]).filter((row) => row === 'nothing' || !you.bag || (you.bag.sabotage > 0 && you.bag[row] > 0));

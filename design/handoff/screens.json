@@ -145,7 +145,7 @@
   },
   {
    "id": "panel5",
-   "name": "Your role, last day",
+   "name": "Your role, last day of a walking trip",
    "usual": "day",
    "milestone": 5,
    "stage1": [
@@ -502,6 +502,50 @@
     "b4 Day 2: choose a pace",
     "i11 Out of energy"
    ]
+  },
+  {
+   "id": "energyr",
+   "name": "Choose a pace, with the errand's reward",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "errand",
+   "name": "Everyone has a secret errand",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "e16 Something new for everyone"
+   ]
+  },
+  {
+   "id": "finished",
+   "name": "Your errand is done",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "finished4",
+   "name": "Your errand is done, one chance left",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "finished0",
+   "name": "Your errand is done, with no energy left",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "suspects",
+   "name": "Who the group suspects",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
   },
   {
    "id": "mybag",

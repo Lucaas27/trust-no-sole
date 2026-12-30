@@ -7,6 +7,7 @@ import { game as store } from '@/game/store';
 import { tokens } from '@/theme';
 import { Button, Missing, TextButton, TopBar } from '@/ui/controls';
 import { PeekCover } from '@/ui/cover';
+import { ErrandBox, trackerLine } from '@/ui/errand';
 import { Know } from '@/ui/know';
 import { Content, Page } from '@/ui/page';
 import { others, Picker } from '@/ui/players';
@@ -18,7 +19,8 @@ const SUSPECT: Words = { bar: 'Sole Suspect', title: 'Who do you suspect?', abou
 const VERDICT: Words = { bar: 'The Verdict', title: 'Who is the mole?', about: "Whoever gets the most votes is named. A tie names nobody. If you don't vote, the last player you suspected counts, if there is one.", button: 'Cast my vote' };
 
 /** Sole Suspect each night, and the Verdict on the last. The button never names anyone. */
-export function Vote({ step, game: { view, pick } }: { step: 'suspect' | 'verdict'; game: Seen }) {
+export function Vote({ step, game }: { step: 'suspect' | 'verdict'; game: Seen }) {
+  const { view, pick } = game;
   const next = useNext(step);
   const cover = useHolding('peek');
   const [missing, setMissing] = useState(false);
@@ -27,7 +29,10 @@ export function Vote({ step, game: { view, pick } }: { step: 'suspect' | 'verdic
     <Page
       buttons={
         <>
-          <PeekCover label="What you know" holding={cover}><Know view={view} /></PeekCover>
+          <PeekCover label="What you know" holding={cover} errand={trackerLine(game)}>
+            <Know view={view} />
+            <ErrandBox game={game} divided />
+          </PeekCover>
           {missing && <Missing>Pick one player.</Missing>}
           <Button label={button} onPress={() => (pick === null ? setMissing(true) : next())} />
           {step === 'suspect' && <TextButton label="Skip" onPress={() => next(true)} />}

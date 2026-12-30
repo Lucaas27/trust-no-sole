@@ -10,11 +10,11 @@ const turnAt = k => { let h = turn({ pace: k, slip: 1, follow: k === 2 ? ['Magda
 let pace = 1, rules = 5;
 const G = {
   home: ['Home', 'day', n => homeAt(n, rules), '6:20'],
-  pace: ['Choose a pace', 'day', () => pacing('Day 3 of 5', 4, 2, 'Goal'), '6:41'],
+  pace: ['Choose a pace', 'day', () => pacing('Day 3 of 5', 0, 4, 2, 'Goal'), '6:41'],
   turn: ['Your turn', 'day', () => turnAt(pace), '6:42'],
   headline: ['The Headline', 'night', n => headline(n, { day: 2, cov: 440, s: 2, l: 2, lost: 220, left: 940, said: all(TEAM), foot: [only(saw1('Magda', 'slip', 1) + saw1('Pip', 'stay', 1)), B('Continue', 'suspect')] }), '6:43'],
   suspect: ['Sole Suspect', 'night', () => swap(real('suspect').html(), pick(LENA, ['Magda'], { c: 3 }), pick(BOTS5, ['Magda'], { c: 3 })).replaceAll('data-to="evening"', 'data-to="pace"'), '6:44'],
-  day: ['The main screen', 'day', n => main(n, { ...D2, body: goal(.45), foot: [dock2, B('Choose your turn', 'turn')] }), '1:20'],
+  day: ['The main screen', 'day', n => main(n, { ...D2, body: goal(.45), foot: [dock2(), B('Choose your turn', 'turn')] }), '1:20'],
   last: ['The Last Headline', 'night', n => `<div class="tight" style="display:contents">${headline(n, { last: 1, s: 1, l: 1, lost: 1, said: all(TEAM), foot: [only('<h2>Someone spied on you today</h2><p>You stayed, so you didn\'t see anyone.</p>'), B('Vote now', 'verdict'), B('Notes', 'notes5', 'two')] })}</div>`, '6:50'],
   verdict: ['The Verdict', 'night', () => swap(swap(real('verdict').html(), 'data-to="hour"', 'data-to="last"'), pick(LENA, ['Magda'], { c: 3 }), pick(BOTS5, ['Magda'], { c: 3 })), '6:51'],
   notes: ['Notes', 'day', () => notes([2, 1], [[2, 2, 'half', 220], [1, 0, 'no']], [['You', 'Stayed', 'Stayed'], ['Bramble', 'Stayed', 'Stayed'], ['Pip', 'Stayed', 'Stayed'], ['Otto', 'Stayed', 'Away'], ['Juno', 'Stayed', 'Stayed'], ['Magda', 'Stayed', 'Stayed']], ft(hold('Only for you', 'Hold, or tap twice', myDays(MY2)))), '6:41'],
@@ -75,7 +75,7 @@ put('#wtab', [['The first screen', 'Six of you are walking to Rome.', 'Six of yo
 const CASES = [['Enough left', 4, 2, 1, 'That\'s enough for a turn every day.'], ['Enough left, on an Easy day', 4, 2, 0, 'That\'s enough for a turn every day.'], ['One day after today', 3, 1, 1, 'That\'s enough for a turn every day.'], ['Not enough for every day', 3, 2, 2, 'You\'ll have to take it easy on at least 1 later day. No turn that day.'], ['More than you can use', 5, 2, 0], ['Last day, with energy to spare', 2, 0, 1], ['No energy left', 0, 0, 0, 'No turn today.']];
 const text1 = x => x.replace(/<\/?b>/g, '');
 put('#btab', [...CASES.map(([n, l, d, c, o]) => [n, o, text1(paceNote(l, d, c))]), ['The mole only, on an Easy day', 'No turn means no sabotage.', 'You can\'t sabotage on an Easy day.']].map(([n, o, w]) => `<tr><td><b>${n}</b></td><td>${o || 'The same'}</td><td><b>${w}</b></td></tr>`).join(''));
-put('#s-w-box', CASES.slice(1).filter(q => q[4]).map(([n, l, d, c]) => pair('pace', pacing(d ? `Day ${5 - d} of 5` : 'Last day', l, d, PACE[c][0]), n)).join(''));
+put('#s-w-box', CASES.slice(1).filter(q => q[4]).map(([n, l, d, c]) => pair('pace', pacing(d ? `Day ${5 - d} of 5` : 'Last day', 0, l, d, PACE[c][0]), n)).join(''));
 put('#s-first', both(n => phone(real('welcome'), { night: n }), 'The first screen'));
 put('#s-last', both(n => draw('last', n), 'The Last Headline'));
 $$('.strip').forEach(s => mount(s, () => {}));

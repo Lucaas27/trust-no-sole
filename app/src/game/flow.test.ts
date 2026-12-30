@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { EASY, EXTRA, GOAL, quickGame } from '@trust-no-sole/engine';
+import { EASY, EXTRA, GOAL, quickGame, type Trip } from '@trust-no-sole/engine';
 
 import { BACK, canResume, choosePace, chooseTurn, newGame, next, seen, type Game, type Step } from './flow.ts';
 import { EMPTY, pack, unpack, type Save } from './save.ts';
@@ -65,7 +65,7 @@ test('a save this version cannot read counts as empty', () => {
 test('screens never get the trip, the seed or the mole before the end', () => {
   for (const game of walk(3, [GOAL, GOAL, GOAL, GOAL, GOAL]).games) {
     const { view, ...rest } = seen(game);
-    assert.deepEqual(Object.keys(rest).sort(), ['at', 'pace', 'pick', 'told', 'turn', 'turned']);
+    assert.deepEqual(Object.keys(rest).sort(), ['at', 'cheered', 'pace', 'pick', 'told', 'tracker', 'turn', 'turned']);
     if (game.trip.phase !== 'over') assert.equal(view.ending, null);
     assert.ok(!('mole' in view) && !('luck' in view));
   }
@@ -99,7 +99,7 @@ test('games saved with guesses in them open, go on to the end and ignore them', 
   assert.deepEqual(Object.values(saves).map(({ game }) => game!.at), ['morning', 'turn', 'energy', 'replay']);
   for (const [name, save] of Object.entries(saves)) {
     const old = unpack(JSON.stringify(save)).game!;
-    assert.deepEqual(old, save.game, name);
+    assert.deepEqual({ ...old, cheered: undefined }, { ...save.game, cheered: undefined }, name);
     assert.match(JSON.stringify([old.turn, old.trip.history.map(({ deeds }) => deeds[0])]), /"row":"(sabotage|falseTrail|coverStory)"/);
     // The same game, as if nobody had ever guessed. The mole's own choices stay.
     const clean = structuredClone(old);
@@ -128,11 +128,106 @@ test('a game saved when the errand came after Sole Suspect goes on, and shows th
   assert.equal(next(before(evening('headline')), 0).at, 'errand');
 });
 
-test('a free extra mile gives a second pick, and turning it off takes it away', () => {
-  let game = chooseTurn({ ...start(), pace: GOAL }, { move: 'slip', free: true, follow: [1, 2] });
-  assert.deepEqual(game.turn.follow, [1, 2]);
-  game = chooseTurn(game, { free: false });
-  assert.deepEqual(game.turn.follow, [1]);
+/** Every game a hundred seeds give, with a pace that has a turn each day and a new lie each day. */
+function* played() {
+  for (let seed = 1; seed <= 150; seed++) {
+    let game = start(seed);
+    const games: Game[] = [];
+    for (let i = 0; game.at !== 'again'; i++) {
+      assert.ok(i < 80);
+      games.push(game);
+      if (game.at === 'turn') {
+        const slip = (game.trip.day + seed) % 2 === 0;
+        game = chooseTurn(game, { move: slip ? 'slip' : 'stay', follow: slip ? [2] : [], alibi: slip ? 'stay' : 'slip' });
+      }
+      game = next(game, 0, game.pick === null);
+    }
+    yield games;
+  }
+}
+
+test('a finished errand gets a page of its own, once, at the right moment', () => {
+  const found = { night: 0, day: 0, never: 0 };
+  for (const games of played()) {
+    const at = games.flatMap((game, i) => (game.at === 'finished' ? [i] : []));
+    const { errandDone } = games.at(-1)!.trip.seats[0]!;
+    assert.equal(at.length, errandDone === null ? 0 : 1);
+    if (!at.length) {
+      found.never++;
+      continue;
+    }
+    const [i] = at as [number];
+    const { trip } = games[i]!;
+    const { errand } = seen(games[i]!).view.you.errand!;
+    if ([3, 4, 6].includes(errand)) {
+      assert.deepEqual([games[i - 1]!.at, games[i + 1]!.at, trip.phase, trip.day], ['morning', 'energy', 'day', errandDone! + 1]);
+      found.day++;
+    } else {
+      assert.ok(['headline', 'early'].includes(games[i - 1]!.at));
+      assert.deepEqual([games[i + 1]!.at, trip.phase, trip.day], ['suspect', 'night', errandDone]);
+      found.night++;
+    }
+  }
+  for (const [when, n] of Object.entries(found)) assert.ok(n > 0, when);
+});
+
+test('the green buttons say Done only after that page, and Time is up from the day 4 Headline', () => {
+  const said = new Set<string>();
+  for (const games of played()) {
+    const page = games.findIndex(({ at }) => at === 'finished');
+    games.forEach((game, i) => {
+      const { tracker, view } = seen(game);
+      // Nobody has heard of errands before their page on day 1.
+      const known = games.slice(0, i).some(({ at }) => at === 'errand');
+      const want = !known ? null : page >= 0 && i > page ? 'done' : view.days.length < 4 ? 'open' : 'up';
+      assert.equal(tracker, want, `${game.at}, day ${view.day}`);
+      said.add(String(tracker));
+    });
+  }
+  assert.deepEqual([...said].sort(), ['done', 'null', 'open', 'up']);
+});
+
+test('Choose a pace opens on Extra mile while the reward is ready, and on Goal once it is used', () => {
+  let ready = 0;
+  for (const games of played())
+    for (const game of games.filter(({ at }) => at === 'energy')) {
+      const { energy, free } = seen(game).view.you;
+      assert.equal(game.pace, !energy ? EASY : free ? EXTRA : GOAL);
+      if (free) ready++;
+    }
+  assert.ok(ready > 0);
+});
+
+const TRIPS = JSON.parse(readFileSync(new URL('../../../packages/engine/data/old-saves.json', import.meta.url), 'utf8')) as Record<string, Trip>;
+/** A save from before the reward changed, as the phone has it. */
+const reopened = (trip: string, rest: Partial<Game>) => {
+  const game = { ...start(), trip: TRIPS[trip]!, turned: true, told: true, ...rest } as Partial<Game>;
+  delete game.cheered;
+  return unpack(JSON.stringify({ version: 1, player: LENA, game })).game!;
+};
+
+test('a free extra mile switched on before the update becomes the Extra mile it was, for the same energy', () => {
+  const free = { move: 'slip', follow: [1, 2], alibi: 'stay', row: 'nothing', trail: null, free: true } as const;
+  for (const at of ['turn', 'energy'] as const) {
+    const old = reopened('switchedOn', { at, pace: GOAL, turn: { ...free, follow: [1, 2] } });
+    assert.deepEqual([old.pace, old.turn.free, old.turn.follow], [EXTRA, false, [1, 2]]);
+    const energy = seen(old).view.you.energy!;
+    let game = next(old, 0);
+    if (at === 'energy') game = next(game, 0);
+    const { you } = seen(game).view;
+    assert.deepEqual([you.energy, you.free, you.days.at(-1)!.saw.length], [energy - 1, false, 2]);
+  }
+});
+
+test('an errand finished before the update counts as shown, except on the page it came with', () => {
+  const day = reopened('unused', { at: 'energy', pace: GOAL });
+  assert.equal(seen(day).tracker, 'done');
+  // The pace that was chosen stays.
+  assert.equal(day.pace, GOAL);
+  const morning = reopened('unused', { at: 'morning', pace: GOAL });
+  assert.equal(next(morning, 0).at, 'finished');
+  assert.equal(next(next(morning, 0), 0).at, 'energy');
+  assert.equal(next(reopened('used', { at: 'morning', pace: GOAL }), 0).at, 'energy');
 });
 
 test('the arrow only goes back to a screen of the same part of the day', () => {

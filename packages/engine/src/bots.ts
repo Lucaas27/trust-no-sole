@@ -1,4 +1,4 @@
-import { costOf, EASY, EXTRA, GOAL, PACES } from './balance.ts';
+import { EASY, energyAfter, EXTRA, GOAL, PACES } from './balance.ts';
 import { mix, type Random, randomFrom } from './random.ts';
 import type { Action, ErrandId, Move, Row, Seat, ShoeId, Turn, View } from './types.ts';
 
@@ -109,41 +109,43 @@ function tonightsPick(mind: Mind): Seat {
 
 function planDay(mind: Mind): Action[] {
   const { view, random, habits, errand, secretive } = mind;
-  const { seat, day, you, balance } = view;
+  const { seat, day, you } = view;
   const strikes = you.bag !== null && wantsToStrike(mind);
   const slips = strikes || random.chance(day === 1 ? habits.slips / 2 : habits.slips + (errand === 1 || errand === 5 || errand === 8 ? 30 : 0));
   const tenths = choosePace(mind, slips, strikes);
   const pace: Action = { type: 'pace', seat, tenths };
   if (tenths < GOAL) return [pace];
 
-  const free = you.free && tenths === GOAL && (slips || day === balance.days || random.chance(60));
   const lies = random.chance(habits.lies);
   const hides = random.chance(strikes ? 65 : errand === 1 && lies ? 100 : habits.fibs * (secretive ? 3 : 1));
   const truth: Move = slips ? 'slip' : 'stay';
   const turn: Turn = {
     move: truth,
-    follow: slips ? whoToFollow(mind).slice(0, tenths === EXTRA || free ? 2 : 1) : [],
+    follow: slips ? whoToFollow(mind).slice(0, tenths === EXTRA ? 2 : 1) : [],
     alibi: slips && hides ? 'stay' : !slips && errand === 2 && lies ? 'slip' : truth,
     row: 'nothing',
     trail: null,
-    free,
+    free: false,
   };
   return [pace, { type: 'turn', seat, turn: strikes ? { ...turn, ...chooseTrick(mind) } : turn }];
 }
 
-/** Bots spend all their energy, so only paces that leave neither too much nor too little are possible. */
+/** Bots waste as little energy as they can, so only paces that leave neither too much nor too little are possible. */
 function choosePace({ view, random, habits, errand }: Mind, slips: boolean, strikes: boolean): number {
   const { day, you, balance } = view;
-  const daysAfter = balance.days - day;
+  const after = PACES.map((tenths) => energyAfter(balance, you.energy!, day, tenths, you.free));
+  const least = Math.min(...after.map((one) => one?.wasted ?? Infinity));
   const weights = PACES.map((tenths, i) => {
-    const left = you.energy! - costOf(tenths);
-    if (left < 0 || left > 2 * daysAfter) return 0;
+    const one = after[i];
+    if (!one || one.wasted > least) return 0;
     let weight = habits.paces[i]!;
     if (tenths === EASY && slips) return 1;
-    if (tenths === GOAL && you.free) weight += 60;
+    // A goal costs the same as a rewarded extra mile, so it only makes sense to save the reward for later.
+    if (tenths === GOAL && you.free && (slips || day === balance.days)) return 0;
+    if (tenths === EXTRA && you.free) weight += 60;
     if (tenths === EXTRA && (strikes || (slips && errand === 8))) weight += 40;
     // Running out means a day with no turn.
-    return left < daysAfter ? Math.ceil(weight / 5) : weight;
+    return one.easyDays ? Math.ceil(weight / 5) : weight;
   });
   let at = random.below(weights.reduce((sum, weight) => sum + weight, 0));
   return PACES[weights.findIndex((weight) => (at -= weight) < 0)]!;

@@ -14,6 +14,7 @@ import { useNext } from '@/game/show';
 import { tokens, useColours, useLayout, useNight } from '@/theme';
 import { Button, Question } from '@/ui/controls';
 import { PeekCover } from '@/ui/cover';
+import { ErrandBox, trackerLine } from '@/ui/errand';
 import { Page } from '@/ui/page';
 import { Portrait, spoken } from '@/ui/players';
 import { StatusBar } from '@/ui/status-bar';
@@ -48,7 +49,8 @@ function Covered({ km, clip, size }: { km: number; clip: Playing; size: number }
 }
 
 /** Each night's Headline, and the last one, which keeps every distance hidden until the vote. */
-export function Headline({ game: { view }, clip: plays, last = false }: { game: Seen; clip: boolean; last?: boolean }) {
+export function Headline({ game, clip: plays, last = false }: { game: Seen; clip: boolean; last?: boolean }) {
+  const { view } = game;
   const c = useColours();
   const night = useNight();
   const { width, height, small, stacked, side, insets, display, body } = useLayout();
@@ -98,8 +100,9 @@ export function Headline({ game: { view }, clip: plays, last = false }: { game: 
           foot={foot}
           buttons={
             <Timed id="foot" style={{ gap: small ? 7 : tokens.space.list }}>
-              <PeekCover label="Only for you" holding={cover}>
+              <PeekCover label="Only for you" holding={cover} errand={trackerLine(game)}>
                 {onlyForYou(mine, today, players, { last, mole: view.you.mole }).map(({ big: heading, text }, i) => (heading ? <Display key={i} size={tokens.size.h2InCover} colour={c.ink}>{text}</Display> : <Body key={i} colour={c.ink}>{text}</Body>))}
+                <ErrandBox game={game} divided />
               </PeekCover>
               <Button label={last ? 'Vote now' : 'Continue'} onPress={() => next()} />
               {last && <Button second label="Notes" onPress={() => router.push('/notes')} />}

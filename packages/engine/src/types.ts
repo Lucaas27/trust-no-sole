@@ -19,7 +19,7 @@ export type Turn = {
   row: Row;
   /** Who should look guilty. Only a False Trail uses it, and it may be left empty. */
   trail: Seat | null;
-  /** Use the errand's reward: a free extra mile. */
+  /** Walking trips: use the errand's reward, a free extra mile. Quick games use theirs by themselves, so leave this off. */
   free: boolean;
 };
 
@@ -50,13 +50,14 @@ export type Balance = {
 
 /** What one seat really did on a finished day. */
 export type Deed = {
-  /** In tenths, with a free extra mile counted and before halving. */
+  /** In tenths, with a walking trip's free extra mile counted and before halving. */
   tenths: number;
   move: Move;
   alibi: Move;
   follows: { who: Seat; saw: Move }[];
   row: Row;
   trail: Seat | null;
+  /** The errand's reward was used. */
   free: boolean;
 };
 export type Strike = { strength: 'half' | 'all'; row: Exclude<Row, 'nothing'>; trail: Seat | null };
@@ -159,6 +160,26 @@ export type Ending = {
   errands: { errand: ErrandId; doneOn: number | null }[];
 };
 
+/** Your own errand. Everything but `daysLeft` is only for you, so it stays covered. */
+export type ErrandView = {
+  errand: ErrandId;
+  /** The day of the Headline that finished it, or of the night before the morning that did. */
+  doneOn: number | null;
+  /** The same as 'missed'. */
+  ended: boolean;
+  /**
+   * 'open': it can still be finished, as far as you can know. 'blocked': it certainly can't, though there are days left.
+   * 'missed': time is up. 'done': finished, and the reward isn't used. `you.free` says if it still can be. 'used': the reward too.
+   */
+  status: 'open' | 'blocked' | 'missed' | 'done' | 'used';
+  /** Headlines still to come before time is up. The same for every errand, so it can show without giving yours away. */
+  daysLeft: number;
+  /** Mornings or nights left for errands 3, 4 and 6, tonight included. Days for the others, today included. */
+  chances: number;
+  /** Errand 4: whom you suspected on each night counted so far. Errand 5: whom you followed, from day 2. Empty for the others. */
+  soFar: { day: number; who: Seat }[];
+};
+
 export type View = {
   seat: Seat;
   players: Player[];
@@ -181,8 +202,8 @@ export type View = {
     suspect: Seat | null;
     vote: Seat | null;
     /** Null until the first Headline. */
-    errand: { errand: ErrandId; doneOn: number | null; ended: boolean } | null;
-    /** You have a free extra mile to use today or later. */
+    errand: ErrandView | null;
+    /** Your errand's reward can still be used, today or later. Walking: a free extra mile. Quick games: the next extra mile costs 1 energy, and never with no energy left. */
     free: boolean;
     days: PrivateDay[];
   };
