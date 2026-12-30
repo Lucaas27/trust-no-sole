@@ -29,7 +29,7 @@ Flat, loud poster shapes. Every player *is* a shoe with a face, and the truth is
 - **No eyebrows at rest,** only in reactions. Resting eyebrows made a shoe look guilty.
 - **The two role soles use the same colours in the same places.**
 - **Nobody may look like the villain.**
-- **One main screen changes with the time of day,** instead of a row of tabs. Table Talk and Notes sit one tap away.
+- **One main screen changes with the time of day,** instead of a row of tabs. Table Talk and Notes sit one tap away. Table Talk stays hidden until Milestone 3.
 
 ## The five stages
 
@@ -50,6 +50,15 @@ Flat, loud poster shapes. Every player *is* a shoe with a face, and the truth is
 3. Notes are split into "What really happened" and "What they told you".
 
 The kilometres are for six players and follow GAMEPLAY.md's Distance table.
+
+**Approved on 30 December 2026,** and shown in `design/how-to-play.html`:
+
+1. How to play is a new screen, opened from Home and by a question mark during a game. Milestone 5 adds its walking trip parts.
+2. Choose a pace has Notes and Your role. The Last Headline has Notes.
+3. Choose a pace and a quick game's Your turn say whose kilometres they are and what following tells you.
+4. "Walk" and "steps" mean only real life. In the game you "travel", so the first screen says "Six of you are travelling to Rome."
+5. Home has no message from a bot until Milestone 3. In Milestone 2 it shows only the quick game and How to play, and grows from there.
+6. Movement counts only if the phone or a watch measured it. The screen for saying so yourself is gone, and so is that choice on *How do you move?*
 
 ## Rules for each part
 
