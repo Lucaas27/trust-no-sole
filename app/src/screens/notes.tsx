@@ -5,9 +5,7 @@ import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, t
 import type { Seen } from '@/game/flow';
 import { useColours, useLayout } from '@/theme';
 import { TopBar } from '@/ui/controls';
-import { PeekCover } from '@/ui/cover';
-import { ErrandBox, trackerLine } from '@/ui/errand';
-import { MyDays } from '@/ui/know';
+import { OnlyForYou } from '@/ui/know';
 import { Content, Page } from '@/ui/page';
 import { others, Portrait, spoken } from '@/ui/players';
 import { Body, Heading3, Small } from '@/ui/text';
@@ -146,14 +144,11 @@ function List({ view }: { view: Seen['view'] }) {
 }
 
 export function Notes({ game }: { game: Seen }) {
-  const { view, tracker } = game;
+  const { view } = game;
   const { stacked } = useLayout();
   const cover = useHolding('peek');
   return (
-    <Page
-      buttons={
-        <PeekCover label="Only for you" holding={cover} errand={trackerLine(game)} foot={tracker && <ErrandBox game={game} />}><MyDays view={view} /></PeekCover>
-      }>
+    <Page buttons={<OnlyForYou game={game} holding={cover} />}>
       <TopBar title="Notes" help="" />
       <Content>{stacked ? <List view={view} /> : <Table view={view} />}</Content>
     </Page>

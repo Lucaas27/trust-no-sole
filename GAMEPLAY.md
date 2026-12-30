@@ -274,7 +274,7 @@ During the day the map moves forward without showing numbers, and updates only a
 
 **An innocent's panel never reacts to the game.** It shows the same four rows with the fixed rules ("3 a trip", "1 a trip"), and is identical on every day of every trip. It never shows how many are left, and nothing in it is ever switched off, hidden or restyled. Only the mole sees what is left.
 
-**Anything that gives away your turn is covered,** on every screen: your set turn, what you saw (in Notes too), your errand, and in a walking trip your free extra mile. In a quick game nobody else is playing, so Choose a pace shows the errand's reward openly.
+**Anything that gives away your turn is covered,** on every screen: your set turn, what you saw (in Notes and on Your turn too), your errand, and in a walking trip your free extra mile. In a quick game nobody else is playing, so Choose a pace shows the errand's reward openly.
 
 **An innocent has nothing to choose there.** *(Decided on 30 December 2026.)* Their four rows are a plain explanation, under "What the mole can do". An earlier version let them guess the mole's move, but the guess had no effect and nobody else saw it.
 

@@ -9,8 +9,8 @@ import { TrackerEnd, trackerSpoken, useTrackerBeside, type Line } from './errand
 import { FootReach } from './page';
 import { Body, Small } from './text';
 
-/** `errand` is what the button's end says about errands. `foot` stays in place under a panel that scrolls. */
-type Props = { label: string; holding: ReturnType<typeof useHolding>; children: ReactNode; errand?: Line };
+/** `errand` is what the button's end says about errands. `short` is for a phone with little height. */
+type Props = { label: string; holding: ReturnType<typeof useHolding>; children: ReactNode; errand?: Line; short?: boolean };
 
 type GreenButton = ComponentRef<typeof View>;
 /** When a cover shuts, a screen reader goes back to its green button. */
@@ -24,8 +24,8 @@ function useReturnTo(open: boolean) {
   return button;
 }
 
-/** `narrow` is for a button that shares its row, and `short` for a phone with little height. */
-function CoverButton({ label, holding, errand = null, narrow, short, ref }: Omit<Props, 'children'> & { narrow?: boolean; short?: boolean; ref: Ref<GreenButton> }) {
+/** `narrow` is for a button that shares its row. */
+function CoverButton({ label, holding, errand = null, narrow, short, ref }: Omit<Props, 'children'> & { narrow?: boolean; ref: Ref<GreenButton> }) {
   const c = useColours();
   const { stacked, small } = useLayout();
   const beside = useTrackerBeside();
@@ -57,9 +57,10 @@ const CLOSED = { room: 0, tall: 0 };
 /**
  * Shows its panel above the button while you hold. What's inside doesn't exist until then, not even for a screen reader.
  * A panel that is too tall for the space above scrolls, once a double tap has left it open.
+ * `foot` stays in place under a panel that scrolls.
  * `beside` is a small button that shares the row. The panel is as wide as both. At stacked sizes it goes above the green one.
  */
-export function PeekCover({ label, holding, children, errand, foot, beside, short }: Props & { foot?: ReactNode; beside?: ReactNode; short?: boolean }) {
+export function PeekCover({ label, holding, children, errand, foot, beside, short }: Props & { foot?: ReactNode; beside?: ReactNode }) {
   const c = useColours();
   const { stacked, insets } = useLayout();
   const button = useReturnTo(holding.open);
@@ -87,12 +88,12 @@ export function PeekCover({ label, holding, children, errand, foot, beside, shor
           <View>{beside}</View>
           <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: stacked ? 'auto' : 0 }}><CoverButton ref={button} label={label} holding={holding} errand={errand} narrow short={short} /></View>
         </View>
-      ) : <CoverButton ref={button} label={label} holding={holding} errand={errand} />}
+      ) : <CoverButton ref={button} label={label} holding={holding} errand={errand} short={short} />}
       {open && (
         // White by day and by night.
         <NightContext value={false}>
           <View onTouchStart={holding.touched} style={[{ backgroundColor: c.white, borderRadius: tokens.radius.card + 3, borderWidth: 3, borderColor: c.mine, overflow: 'hidden' }, place]}>
-            {stacked ? <View style={INSIDE}>{children}</View> : <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={INSIDE} alwaysBounceVertical={false} persistentScrollbar>{children}</ScrollView>}
+            {stacked ? <View style={INSIDE}>{children}</View> : <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={INSIDE} alwaysBounceVertical={false} nestedScrollEnabled persistentScrollbar>{children}</ScrollView>}
             {foot && <Foot>{foot}</Foot>}
           </View>
         </NightContext>
@@ -108,10 +109,10 @@ function Foot({ children }: { children: ReactNode }) {
 }
 
 /** Replaces the button with its panel until Hide, 15 seconds without a touch, or leaving. */
-export function StayCover({ label, holding, children, errand }: Props) {
+export function StayCover({ label, holding, children, short }: Omit<Props, 'errand'>) {
   const c = useColours();
   const button = useReturnTo(holding.open);
-  if (!holding.open) return <CoverButton ref={button} label={label} holding={holding} errand={errand} />;
+  if (!holding.open) return <CoverButton ref={button} label={label} holding={holding} short={short} />;
   return (
     <View onTouchStart={holding.touched} style={{ backgroundColor: c.card, borderRadius: tokens.radius.card, paddingTop: 16, paddingHorizontal: 14, paddingBottom: 12, gap: 7 }}>
       {children}

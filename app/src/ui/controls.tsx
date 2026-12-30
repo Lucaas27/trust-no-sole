@@ -14,13 +14,14 @@ export function Tap({ style, ...rest }: Omit<PressableProps, 'style'> & { style?
   return <Pressable accessibilityRole="button" {...rest} style={({ pressed }) => [style, pressed && { transform: [{ scale: 0.96 }] }]} />;
 }
 
-export function Button({ label, second, onPress }: { label: string; second?: boolean; onPress?: () => void }) {
+/** `short` is for a page that needs the room on a phone with little height. */
+export function Button({ label, second, short, onPress }: { label: string; second?: boolean; short?: boolean; onPress?: () => void }) {
   const c = useColours();
   const { small } = useLayout();
   return (
     <Tap
       onPress={onPress}
-      style={{ minHeight: small ? tokens.height.buttonSmallPhone : tokens.height.button, borderRadius: tokens.radius.button, backgroundColor: second ? c.soft : c.main, justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 8 }}>
+      style={{ minHeight: small || short ? tokens.height.buttonSmallPhone : tokens.height.button, borderRadius: tokens.radius.button, backgroundColor: second ? c.soft : c.main, justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 8 }}>
       <Body weight={700} size={tokens.size.button} line={tokens.lineHeight.button} colour={second ? c.t : c.maint} center>{label}</Body>
     </Tap>
   );

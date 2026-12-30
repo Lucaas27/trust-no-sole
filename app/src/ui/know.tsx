@@ -1,9 +1,14 @@
 import type { View as Seen } from '@trust-no-sole/engine';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
+import type { Seen as Game } from '@/game/flow';
 import { useColours, useLayout } from '@/theme';
+import type { useHolding } from '@/use-holding';
 import { clues, myDays, NO_DAYS, NOBODY_SEEN, SPY_ONE_DAY, type Clue } from '@/words/words';
 
+import { PeekCover } from './cover';
+import { ErrandBox, trackerLine } from './errand';
 import { Portrait } from './players';
 import { Body, Heading3, Small } from './text';
 
@@ -60,18 +65,28 @@ function Answers({ day: { did, said, lie, spied, spoken } }: { day: ReturnType<t
   );
 }
 
-/** Notes: your own days, the newest first. Everything else on that page is what everyone was told. */
-export function MyDays({ view }: { view: Seen }) {
+/** Your own days, the newest first. `earlier` leaves out the last one, for a page that has just told you about it. */
+function MyDays({ view, earlier }: { view: Seen; earlier: boolean }) {
   const c = useColours();
   const { players, you, days, seat } = view;
-  const list = myDays(you.days, days, players, seat, you.mole);
-  if (!list.length) return <Body colour={c.ink}>{NO_DAYS}</Body>;
+  const list = myDays(you.days, days, players, seat, you.mole).slice(earlier ? 1 : 0);
+  if (!list.length && !earlier) return <Body colour={c.ink}>{NO_DAYS}</Body>;
   return list.map((day, i) => (
-    <View key={day.day} style={{ gap: 9, paddingTop: i ? 9 : 0 }}>
+    <View key={day.day} style={{ gap: 9, paddingTop: i || earlier ? 9 : 0 }}>
       <Body size={17} line={1.25} weight={800} colour={c.ink} accessibilityRole="header">{`Day ${day.day}`}</Body>
       <Answers day={day} />
       {day.seen.map((clue, k) => <ClueRow key={clue.who} view={view} clue={clue} first={!k} />)}
       {!day.seen.length && <Small line={1.3}>{NOBODY_SEEN}</Small>}
     </View>
   ));
+}
+
+/** The green button with your days, and your errand in place under them. `tonight` is a Headline's own news. It comes first, and then that day isn't said again below. */
+export function OnlyForYou({ game, holding, tonight, short }: { game: Game; holding: ReturnType<typeof useHolding>; tonight?: ReactNode; short?: boolean }) {
+  return (
+    <PeekCover label="Only for you" holding={holding} errand={trackerLine(game)} foot={game.tracker && <ErrandBox game={game} />} short={short}>
+      {tonight}
+      <MyDays view={game.view} earlier={tonight !== undefined} />
+    </PeekCover>
+  );
 }
