@@ -1,6 +1,6 @@
 # The design against GAMEPLAY.md
 
-*Made from rules.json by make.mjs. 71 rules: 57 fit, 0 conflict, 12 gaps, 2 have nothing to see. Checked by AI, by reading.*
+*Made from rules.json by make.mjs. 71 rules: 56 fit, 0 conflict, 13 gaps, 2 have nothing to see. Checked by AI, by reading.*
 
 ## Five conflicts, settled
 
@@ -66,11 +66,11 @@ Reported, not redrawn.
 | 8 | Answers depend on the question | Fits | Settled, see 4 |
 | 8 | Three statements a day. Answers and reactions are free | Fits |  |
 | 8 | Six reactions, one for each message, everyone sees who | Fits | Reacting to an alibi on the Headline uses the same bar, with no picture |
-| 8 | Claims stamped LIE or FOOLED in the replay | Gap | Settled, see 2. To design before Milestone 3. The replay stamps days, not claims |
+| 8 | Claims stamped LIE or FOOLED in the replay | Gap | Settled, see 2. To design before Milestone 3. The replay says what each player told everyone, not what they claimed in Table Talk |
 | 9 | Last day locks an hour early, then an hour to talk and vote | Fits |  |
 | 9 | The Last Headline hides the distance, and fog hides the map | Fits | The Headline clip counts a distance up, so the build notes remove it on the last night |
 | 9 | Everyone votes. You can't vote for yourself. A tie names nobody | Fits | Said on the screen |
-| 9 | No vote: your last suspect counts | Fits | Said on the screen |
+| 9 | No vote: your last suspect counts | Gap | No screen says so. A quick game always asks for a vote. To design before Milestone 6 |
 | 9 | Last stretch, then the unmasking, then the replay | Fits | One clip, then a page |
 | 9 | Four possible results | Gap | Two were drawn. All are worded in the build notes, some of them new |
 | 9 | Reaching Rome can't be undone | Fits | Rome, early |
@@ -79,7 +79,7 @@ Reported, not redrawn.
 | 10 | A missed goal is never shown to anyone else | Fits | No screen, clip, message or postcard hints at it |
 | 10 | Goal progress starts hidden and hides again | Fits | Both goal numbers too. |
 | 10 | Turn screens look the same for everyone | Fits | Same size, words and order when closed |
-| 10 | An innocent's four rows never change | Fits | "3 a trip" on every day |
+| 10 | An innocent's four rows never change | Fits | "3 uses" on every day |
 | 7 | In a quick game, a finished errand makes the next Fast day cost 1 energy | Fits | On its card, until it's used |
 | 7 | How far along your errand is, only for you | Fits | Inside every cover that has the days left on its button |
 | 10 | Set turn, what you saw and a walking trip's free extra mile are covered everywhere | Fits | Notes included |

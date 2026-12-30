@@ -36,8 +36,8 @@ const part = (id, sel, night) => { const d = document.createElement('div'); d.in
 const pressed = h => h.replace('class="cov"', 'class="cov press"'), sub = t => `<p class="sub">${t}</p>`;
 const SPEC = N => [
   ['Buttons', B('Choose your turn') + B('Share the result', '', 'two') + B('Not now', '', 'txt') + sub('Pressed') + `<div style="transform:scale(.96);display:grid">${B('Choose your turn')}</div>` + sub('Reached by keyboard or switch') + `<div style="outline:3px solid var(--t);outline-offset:2px;border-radius:27px;display:grid;margin:2px">${B('Choose your turn')}</div>`, 'Never greyed out.'],
-  ['Cover: closed, then pressed', only(F2) + pressed(only(F2)), ''],
-  ['Cover: open', `<div style="padding-top:${V.huge ? 0 : 150}px">${only(F2, true)}</div>`, 'The panel covers what is above it, only while you hold.'],
+  ['Cover: closed, then pressed', tonight2() + pressed(tonight2()), ''],
+  ['Cover: open', `<div style="padding-top:${V.huge ? 0 : 150}px">${tonight2(true)}</div>`, 'The panel covers what is above it, only while you hold.'],
   ['Role cover, innocent', hold('Your role', 'Hold, or tap twice', roleSec(false), { stay: 1, open: 1 }), 'Same rows, same places.'],
   ['Role cover, mole', hold('Your role', 'Hold, or tap twice', roleSec(true, errand, 1, [2, 1, 0]), { stay: 1, open: 1 }), 'A row with 0 left looks the same and does nothing.'],
   ['Choice pair', seg('Stay', 'Slip away') + seg('Stay', 'Slip away', 1), ''],
@@ -48,7 +48,7 @@ const SPEC = N => [
   ['Today\'s goal: hidden, part way, reached, extra mile', goal(.45) + goal(.45, true) + goal(1, true) + goal(2, true), 'Walking trips only.'],
   ['Energy: enough', energy(5, 2, 'Steady'), 'No box. Try each pace.'],
   ['Energy: more than you can use', energy(5, 1, 'Steady'), 'No box on Fast, because nothing is faster.'],
-  ['Your turn in a quick game', `<p class="sub"><b>Steady</b></p><p>${ways({ pace: 1 }).stay}</p><p>${ways({ pace: 1 }).slip}</p><p class="sub"><b>Fast</b></p><p>${ways({ pace: 2 }).stay}</p><p>${ways({ pace: 2 }).slip}</p>`, 'The words under Stay and Slip away.'],
+  ['Your turn in a quick game', moves({ pace: 1, slip: 1 }) + `<p class="sub">${SPY_FINDS} ${MOLE_MUST}</p>` + moves({ pace: 2 }), 'Words only under Slip away.'],
   ['Energy: running short', energy(3, 2, 'Fast'), ''],
   ['Energy: the mole picks Slow', energy(5, 2, 'Slow', { mole: 1 }), 'Only the mole sees the last sentence.'],
   ['Table Talk messages', say('Otto', 'I stayed yesterday.', 'Lena:' + Object.keys(MOOD).find(m => m !== 'neutral')) + say('Lena', 'I think Magda lied.', '', { me: 1 }) + say('Magda', 'Where were you on day 2?', '', { ask: 1 }), 'Plain, yours, and asking you.'],

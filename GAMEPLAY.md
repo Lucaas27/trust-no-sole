@@ -240,7 +240,7 @@ Day 5 ends an hour early, to leave time for the vote. With a 9pm Headline:
 2. **Verdict:** everyone votes for who they think the mole is, mole included. You can't vote for yourself.
 3. **Last stretch:** the travellers run the final part of the map. They make it, or they don't.
 4. **Unmasking.**
-5. **The replay:** each day again, with the truth, the lies and who voted for whom.
+5. **The replay:** each day again. It says how much was lost, who blew up the bridge, which trick they used and whom it fooled, who spied on whom, who lied, and at the end who voted for whom.
 
 **The mole is named only if they get more votes than anyone else.** A tie names nobody. If you miss the vote, your last Sole Suspect counts as your vote. If you never picked one, you have no vote.
 
@@ -272,9 +272,9 @@ During the day the map moves forward without showing numbers, and updates only a
 
 **Turn screens look the same for everyone.** Each has a panel you hold to open. Inside are the player's errand and four rows: nothing, a sabotage, a sabotage with a False Trail, and a sabotage with a Cover Story. The mole picks one to use it.
 
-**An innocent's panel never reacts to the game.** It shows the same four rows with the fixed rules ("3 a trip", "1 a trip"), and is identical on every day of every trip. It never shows how many are left, and nothing in it is ever switched off, hidden or restyled. Only the mole sees what is left.
+**An innocent's panel never reacts to the game.** It shows the same four rows with the fixed rules ("3 uses", "1 use"), and is identical on every day of every trip. It never shows how many are left, and nothing in it is ever switched off, hidden or restyled. Only the mole sees what is left.
 
-**Anything that gives away your turn is covered,** on every screen: your set turn, what you saw (in Notes and on Your turn too), your errand, and in a walking trip your free extra mile. In a quick game nobody else is playing, so Choose a pace shows the errand's reward openly.
+**Anything that gives away your turn is covered,** on every screen: your set turn, what you saw (on the Headline, in Notes, on Your turn and before each vote), your errand, and in a walking trip your free extra mile. In a quick game nobody else is playing, so Choose a pace shows the errand's reward openly.
 
 **An innocent has nothing to choose there.** *(Decided on 30 December 2026.)* Their four rows are a plain explanation, under "What the mole can do". An earlier version let them guess the mole's move, but the guess had no effect and nobody else saw it.
 

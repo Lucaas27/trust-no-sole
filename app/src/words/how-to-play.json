@@ -4,22 +4,19 @@
       "h": "One of you is the mole"
     },
     {
-      "p": "Six of you are travelling to Rome. You have five days."
+      "p": "Six of you have five days to reach Rome. One of you is secretly **the mole**, who wants the trip to fail. The rest are innocent."
     },
     {
-      "p": "One of the six is secretly **the mole**, who wants the trip to fail. The other five are innocent."
+      "p": "**The innocent players win** if the group reaches Rome, or if the vote on the last day names the mole. Either is enough."
     },
     {
-      "p": "**The innocent players win** if the group reaches Rome, or if the vote on the last day finds the mole. They don't need both."
+      "p": "**The mole wins** if neither happens."
     },
     {
-      "p": "**The mole wins** if the group doesn't reach Rome and the vote doesn't find the mole."
+      "p": "You see your role before day 1. Nobody else does. **Your role** shows it again."
     },
     {
-      "p": "**Which are you?** You're shown your role before day 1. Only you see it. **Your role** shows it again."
-    },
-    {
-      "p": "**Do your daily steps count?** No. In a quick game, energy decides how far you travel. No walking needed."
+      "p": "The steps your phone counts don't matter in a quick game. Energy decides how far you travel."
     }
   ],
   "topics": [
@@ -97,7 +94,7 @@
       "title": "Quick game: energy and your turn",
       "blocks": [
         {
-          "p": "In a quick game you don't walk, and your real steps don't count. A day takes about two or three minutes."
+          "p": "A day takes about two or three minutes."
         },
         {
           "p": "Instead, you use **energy**. Each day you choose a **pace**, which is how far you travel. Travelling further costs more energy."
@@ -140,7 +137,7 @@
       "title": "What the mole can do",
       "blocks": [
         {
-          "p": "The mole plays like everyone else. But on a day they slip away, they can also **sabotage**: make the group lose distance."
+          "p": "The mole plays like everyone else. But on a day they slip away, they can also **sabotage**: blow up the bridge, so the group loses distance."
         },
         {
           "kv": [
@@ -220,7 +217,7 @@
       "title": "Secret errands",
       "blocks": [
         {
-          "p": "An errand is a small secret task, such as “Slip away and say you stayed.” After the first Headline everyone gets a different one, the mole too. Yours is in Your role."
+          "p": "An errand is a small secret task, such as “Slip away and say you stayed.” After the first Headline everyone gets a different one, the mole too. Yours is in Only for you."
         },
         {
           "ul": [
@@ -251,7 +248,6 @@
             "You can't vote for yourself.",
             "If there's a tie, nobody is named.",
             "If you skip picking a suspect, your last pick stands.",
-            "If you don't vote, your last pick counts as your vote. If you never picked anyone, you have no vote.",
             "If you reach Rome early, nothing can undo it. The vote can still make it a perfect win."
           ]
         }

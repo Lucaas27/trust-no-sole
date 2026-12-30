@@ -69,6 +69,7 @@ The kilometres are for six players and follow GAMEPLAY.md's Distance table.
 14. The distance left says "left to Rome" everywhere.
 15. An innocent no longer guesses the mole's move. The four rows stay, as "What the mole can do", with nothing to tap.
 16. Your days, as in Notes, are also behind *Only for you* on a quick game's Your turn and on the Headline, from day 2.
+17. Simpler screens. *Only for you* is the same view everywhere, so *What you know* is gone and each result says what it means in fewer words. *What really happened* is a card for each day. Notes calls its first part "From the Headline". A quick game's Your turn, How to play and the errand's page say less. This replaces the words in 3, 10 and 11.
 8. The Headline says what each distance is: "480 km travelled today", "So you moved 240 km. 800 km left to Rome."
 
 ## Rules for each part

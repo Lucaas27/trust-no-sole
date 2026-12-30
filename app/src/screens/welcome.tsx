@@ -23,7 +23,7 @@ export function Welcome() {
         <View style={{ position: 'absolute', left: 3, bottom: 9 }}><Walkers shoes={['stan', 'magda', 'bramble', 'juno', 'pip', 'otto']} walking width={width - 6} /></View>
       </View>
       <Content style={{ paddingTop: 16 }}>
-        <Body size={18} weight={700} center>{'Six of you are travelling to Rome.\nOne of you is lying.'}</Body>
+        <Body size={18} weight={700} center>{'Six of you are travelling to Rome.\nOne of you is the mole.'}</Body>
       </Content>
     </Page>
   );

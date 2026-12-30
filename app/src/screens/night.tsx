@@ -11,7 +11,6 @@ import { PeekCover, StayCover } from '@/ui/cover';
 import { ErrandBox, trackerLine } from '@/ui/errand';
 import { Content, Page } from '@/ui/page';
 import { Portrait, Votes } from '@/ui/players';
-import { RolePanel } from '@/ui/role-panel';
 import { Body, Display, Heading3 } from '@/ui/text';
 import { useHolding } from '@/use-holding';
 import { dayTitle, errandReward, errandTask, suspectYou } from '@/words/words';
@@ -21,11 +20,11 @@ export function Errand({ game }: { game: Seen }) {
   const next = useNext('errand');
   return (
     <Page buttons={<Button label="Continue" onPress={() => next()} />}>
-      <TopBar title="Your role" back={false} />
+      <TopBar title="Your errand" back={false} />
       <Content middle>
         <Display size={tokens.size.h1}>Everyone has a secret errand</Display>
         <Body>Finish yours by day 4 and your next Fast day costs 1 energy instead of 2. Nobody else sees it.</Body>
-        <StayCover label="Your role" holding={cover}><RolePanel game={game} /></StayCover>
+        <StayCover label="Only for you" holding={cover}><ErrandBox game={game} handout /></StayCover>
       </Content>
     </Page>
   );
