@@ -42,8 +42,18 @@ On **Your role**, hold the shoe so the sole shows. Leave the app while still hol
 
 | Phone | SVG | Skia | App switcher |
 |---|---|---|---|
-| iPhone | Not tested on a phone | Not tested on a phone | Not tested on a phone |
+| iPhone 13 Pro Max | Passes every clip, run 1 of 3 | Passes every clip, run 1 of 3 | Not tested on a phone |
 | Android | Not tested on a phone | Not tested on a phone | Not tested on a phone |
+
+### iPhone 13 Pro Max, run 1 of 3
+
+30 December 2026: iOS 27.3.1, release build of `8456ea6`, Low Power Mode off, phone charging. The screen ran at 120 a second throughout, and nothing jerked. Frames are out of 60. Runs 2 and 3 will use a build with the fix to the role screen.
+
+| Clip | SVG | Skia |
+|---|---|---|
+| Rufus walking | 60.0, 0 late, slowest 8 ms | 60.0, 0 late, slowest 8 ms |
+| His six faces | 59.9, 1 late, slowest 25 ms | 60.0, 0 late, slowest 16 ms |
+| The unmasking | 60.0, 0 late, slowest 17 ms | 60.0, 0 late, slowest 20 ms |
 
 ### Simulated only
 
