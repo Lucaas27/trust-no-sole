@@ -8,6 +8,8 @@
 .hp .ta ul,.hp .ta ol{padding-inline-start:1.25em;display:grid;gap:6px;margin:0}.hp .ta ol{padding-inline-start:1.4em}.hp .ta li::marker{font-weight:800}
 .hp .ta h3{margin-top:4px}.hp .kv{border-color:var(--soft)}.hp .kv span b{display:block;text-align:start}.ph:not(.huge) .hp .kv>b{flex:none}.hp .kvs{border-block:2px solid var(--soft)}
 .huge .hp .kv>b{text-align:start}.huge .hp .tq{font-size:1em;grid-template-columns:minmax(0,1fr) 14px;gap:6px}.huge .hp .ta ul,.huge .hp .ta ol{padding-inline-start:.8em}
+.hp .walkt{width:100%;border-collapse:collapse}.hp .walkt th,.hp .walkt td{padding:8px 0;border-bottom:2px solid var(--soft);text-align:start;vertical-align:middle;font-weight:700;line-height:1.25}.hp .walkt td{padding-inline-start:12px;width:48%}.hp .walkt thead th{font-size:.9375em;font-weight:600;color:var(--mut)}.hp .walkt thead th+th{padding-inline-start:12px}.hp .walkt small{display:block;font-weight:500}
+.huge .hp .walkt,.huge .hp .walkt tbody,.huge .hp .walkt tr,.huge .hp .walkt tbody th,.huge .hp .walkt td{display:block;width:auto;padding:0;border:0}.huge .hp .walkt thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.huge .hp .walkt tr{padding:12px 0;border-bottom:2px solid var(--soft)}.huge .hp .walkt tbody th::before{content:"You walk "}.huge .hp .walkt td::before{content:"You add "}
 /* The two ways in. */
 .nav .q>svg,.pic .q>svg{width:26px}.ph .pic .q{position:absolute;z-index:3;right:12px;bottom:12px;width:44px;height:44px;border-radius:22px;background:var(--card);display:grid;place-items:center}
 .sky .mapb.hlp{left:auto;right:12px}.huge .sky .mapb.hlp{width:44px;padding:0;justify-content:center}.huge .hlp span{display:none}
