@@ -1,0 +1,751 @@
+# Trust No Sole: gameplay rules
+
+*Approved 29 December 2026, including all amendments. See also [PRODUCT.md](PRODUCT.md) and [ROADMAP.md](ROADMAP.md).*
+
+**How to read the labels**
+
+- **No label:** approved.
+- **Provisional:** approved as a starting point. Real playtesting decides the final version.
+
+## 1. The game in one minute
+
+Four to eight players travel to Rome together over five days. One of them is secretly the mole.
+
+Your movement carries the group. Reach your daily goal and you get a turn: **stay** with the group, or **slip away** to follow someone. Go the **extra mile** and your turn counts double. Then you tell everyone what you did. You can lie.
+
+Every night the **Headline** says how many slipped away and how many lied, but never who.
+
+- **The group wins** by reaching Rome **or** naming the mole.
+- **The mole wins** only by stopping both.
+
+## 2. Setting up
+
+| Topic | Rule | Status |
+|---|---|---|
+| Players | 4 to 8, any mix of people and bots, at least one person | Approved |
+| Length | Five days | Approved |
+| Mole | Exactly one, chosen evenly at random from everyone eligible, bots included | Approved |
+| Opting out | Anyone can privately choose never to be the mole. Nobody is told | Approved |
+| Too many opt-outs | The game can't start until at least two players could be the mole. Everyone sees the same message: "Not ready to start. Check your settings or add a bot." It never says who or how many, though a small group may guess | Approved |
+| Role in solo | Choose Innocent, Mole or Surprise Me | Approved |
+| Headline time | 9pm by default. The host can pick 6pm to 11pm before the start. Everyone uses the host's time zone, and it can't change mid-game | Approved |
+| Start | Roles are revealed at Headline time the evening before day 1 | Approved |
+| Late joiners | Allowed until roles are revealed, never after | Approved |
+
+**A game day runs from one Headline to the next, not midnight to midnight.** Otherwise a walk at 10pm would count towards a day that had already been decided.
+
+## 3. Movement
+
+### Goals
+
+Everything is measured against **your own usual day**: the middle value of your last 28 days.
+
+| Level | What it takes | What you get |
+|---|---|---|
+| Below goal | Anything | Some distance for the group, but no turn |
+| **Goal** | 70% of your usual day | Full distance, and your turn |
+| **Extra mile** | 115% of your usual day | Double distance, and your turn counts double |
+
+Nothing above the extra mile counts, so nobody is pushed to overdo it.
+
+- **Not enough history?** Pick a usual day of 2,500, 5,000 or 7,500 steps.
+- **Upper limit:** goals stop rising at 10,000 steps and the extra mile at 15,000.
+- **Goals are fixed** once the game starts.
+- **Other ways to move:** steps, wheelchair pushes or active minutes. Or use the honest "I've moved today" button, where you choose goal or extra mile yourself. We trust people.
+- **Hand-typed steps don't count.**
+- **Rest day:** once per game you can count as reaching your goal without moving. Nobody is told. It can't be combined with a free extra mile.
+- **Late data:** movement counts if your phone reports it before the Headline. A finished day never changes.
+
+### Distance
+
+Rome is always **1,680 km** away. One player reaching their goal and staying is worth **480 km divided by the number of players**.
+
+| Players | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|
+| One goal is worth | 120 km | 96 km | 80 km | about 69 km | 60 km |
+
+If everyone just reached their goal every day, with no following and no sabotage, they'd pass Rome with room to spare: Rome is 70% of that distance. **This 70% is the main balance dial.** *(Provisional)*
+
+### Working out a day
+
+1. Take each player's level: 0 to 1 below goal (rounded down to the nearest tenth), 1 at goal, 2 for the extra mile.
+2. Halve it for anyone who slipped away.
+3. Add everyone up and multiply by the value of one goal.
+4. Round to the nearest 10 km, with fives going up. This is the distance "covered" in the Headline.
+5. Take off sabotage, rounding the loss down to the nearest 10 km. Add the rest to the journey.
+
+**Example, six players.** Ana goes the extra mile and stays (2). Ben, Cat and Dev reach their goals and stay (3). Eve gets halfway (0.5). Finn is the mole, reaches his goal and slips away (0.5).
+Total 6 × 80 = **480 km covered**. Finn's sabotage destroys half. **The group moves 240 km.**
+
+### Bots and movement
+
+**In five-day solo, bots walk at a steady pace, so you make the difference.** They reach their goal almost every day and go the extra mile about one day in six. *(Provisional)*
+
+**In mixed games, bots vary from day to day like people do.** If they were steady, any shortfall would point straight at a human who had moved less. Two people still make a big difference this way: moving 30% more instead of 30% less changes their chances by about 19 points.
+
+I compared five ways to make one person matter next to five bots in solo. The table shows how much the human's chance of winning changes between moving 30% less and 30% more.
+
+| Model | You're innocent | You're the mole | Verdict |
+|---|---|---|---|
+| Bots vary like people | +9 points | +24 | Too weak for innocents |
+| Bots copy your pace | +19 | **0** | Walking does nothing for the mole |
+| Your distance counts double | +16 | +12 | Works, but it's an extra rule |
+| Your distance counts triple | +20 | +8 | Uneven |
+| **Steady bots** | **+16** | **+16** | **Chosen for solo: even, and nothing to learn** |
+
+If playtests say your walking still feels small in solo, counting it double is the next thing to try. Combining both was strong for innocents (+24) but weak for the mole (+6).
+
+## 4. Your turn
+
+Choose one, at any time of day. It counts if you reach your goal by the Headline, and you can change it privately until then.
+
+| | Goal | Extra mile |
+|---|---|---|
+| **Stay** | Your full distance counts | Double distance |
+| **Slip away** | Half distance. Follow one player | Follow two different players |
+| **Slip away and sabotage** (mole only) | Destroy half the day | Destroy the whole day |
+
+- **Following** is pretend. It tells you, and only you, whether that player slipped away. You learn at the Headline.
+- **Anyone followed** is told "You were followed today", with no name and no number.
+- **The mole follows too.** The mole picks someone to follow like anybody else and gets a true answer, and is never fooled by their own False Trail. This keeps the screens identical and gives the mole something believable to say.
+- **The mole can slip away without sabotaging.**
+- **Strength is decided at the Headline,** by how far you got that day. You can name a second person to follow in case you make the extra mile. The first person you pick always comes first.
+- **No turn, or no choice made?** You stayed, and your alibi says so.
+
+### Planning ahead
+
+You can choose before reaching your goal. *(Approved in Stage 1.)*
+
+| By the Headline you reached | What happens to the plan |
+|---|---|
+| The extra mile | You follow everyone you picked. A sabotage destroys the whole day |
+| Your goal only | You follow the first person you picked. A mole's sabotage goes ahead at half strength and uses one up, and a trick chosen with it works |
+| Neither | **The whole plan is cancelled.** You stayed, and everyone is told "I stayed", whatever you had planned to say. So it's never a lie |
+
+- **A cancelled plan uses nothing up:** no sabotage, no trick and no free extra mile. It doesn't count towards an errand either.
+- **A free extra mile** is only used if you reach your goal and don't reach the extra mile by yourself.
+- **A rest day** counts as reaching your goal, so the plan goes ahead.
+- **A False Trail with nobody chosen** isn't used. The sabotage still happens.
+- **A plan lasts one day.** It never carries over.
+- **You're told privately at the Headline** how it went. *Done in full* means everything you chose happened. *Partly done* means you picked a second person but didn't reach the extra mile, so only the first was followed. A sabotage works at whatever strength you reached, and the panel says which. *Cancelled* means you missed your goal. It also says why, and what you still have. *No sabotage* is only for a mole who reached their goal and chose a sabotage, but stayed. It says "You stayed, so the sabotage didn't happen and wasn't used up." The same goes for a trick chosen with it. If they missed their goal as well, the plan is *Cancelled* as usual. The panel is there for everyone, every night of a walking trip. Quick games have no goals to miss, so they leave this out, except for *No sabotage*.
+
+### Your alibi
+
+With your turn you tell the group "I stayed" or "I slipped away". If you change your turn, the app asks for your alibi again, so nobody lies by accident. Choosing a sabotage never changes Stay or the alibi, because someone nearby could notice. The mole's panel says "This only works if you slip away." If the mole stays anyway, there is no sabotage, and neither the sabotage nor a trick chosen with it is used up. The mole is told so privately at the Headline. Alibis appear together at the Headline. A **lie** is an alibi that doesn't match what you did.
+
+## 5. The mole's bag
+
+| Item | Uses | Effect |
+|---|---|---|
+| **Sabotage** | 3 | Destroys half the day's distance, or all of it with the extra mile. Earlier days are safe |
+| **False Trail** | 1 | Anyone following a chosen player today sees them slip away |
+| **Cover Story** | 1 | Anyone following the mole today sees them stay |
+
+- At most one sabotage a day.
+- A trick can only be used with a sabotage, and only one trick at a time.
+- Everyone knows what is in the bag. Nobody is told when a trick was used until the reveal.
+- The Headline always says when there was a sabotage.
+
+## 6. The Headline
+
+> *You covered 480 km today. Two of you slipped away. One of you is lying. The mole blew up the bridge: 240 km lost. 840 km to Rome.*
+
+Order: distance, how many slipped away, how many lied, sabotage, then the alibis. Then, privately, what you saw if you followed someone.
+
+**What a careful player can work out**
+
+- A sabotage means the mole slipped away today.
+- No sabotage suggests the people who slipped away are innocent, but doesn't prove it.
+- Someone caught lying isn't always the mole. They may have had an errand.
+- What you saw could be a False Trail or a Cover Story. Each works on one day only.
+
+### Sole Suspect
+
+Optional. After the Headline, privately pick who you suspect. The next morning everyone sees how many people suspect each player, but not who picked whom. If you skip a night, your last pick stands.
+
+## 7. Secret errands
+
+- Everyone, mole included, gets one errand after the first Headline. No two players get the same one.
+- It must be finished by the day 4 Headline.
+- **Reward:** one free extra mile, to use on a later day when you've reached your goal.
+- Failing costs nothing. A reward nobody uses is simply lost.
+- The app checks every errand itself, at the Headline or when picks are counted in the morning.
+
+Starting set *(Provisional)*:
+
+1. Slip away and say you stayed.
+2. Stay and say you slipped away.
+3. Be the top suspect one morning. A tie counts.
+4. Pick a different suspect three nights in a row, starting tonight.
+5. Follow the same person twice.
+6. Suspect the same person as at least two others.
+7. Get followed on a day you stayed.
+8. Go the extra mile on a day you slip away.
+
+About half should give people a reason to lie or look guilty. That is what stops a perfectly honest group from winning every time.
+
+## 8. Table Talk
+
+Friends already have a group chat, but bots can't read WhatsApp. Solo and mixed games need somewhere to talk.
+
+Table Talk is a feed of ready-made statements. You tap them; you don't type.
+
+- **Claim:** "I followed Pip on Thursday. Pip slipped away."
+- **Ask:** "Magda, where were you on Tuesday?"
+- **Accuse:** "I think it's Otto."
+- **Defend:** "I trust Bramble."
+- **Answer:** the choices depend on the question. "Where were you?" gets "I stayed", "I slipped away", "Why do you ask?" or nothing.
+
+Why not free text: bots can understand every statement, nobody has to moderate messages, and it works in any language later. Claims made here are remembered. In the reveal, a claim is stamped **LIE** if it differs from what the speaker did or saw, and **FOOLED** if a trick took them in.
+
+Each player can make up to three statements from one Headline to the next, bots included, so nobody faces a wall of messages. Answering a question put to you is free. *(Provisional)*
+
+All-human groups can ignore it and use their own chat.
+
+### Reactions
+
+Players can react to any alibi or Table Talk statement with their shoe's face.
+
+| Reaction | Says |
+|---|---|
+| Shocked | "What?!" |
+| Suspicious | "Hmm." |
+| Laughing | "Nice try." |
+| Nervous | "Why are you looking at me?" |
+| Smug | "I knew it." |
+| Innocent | "Who, me?" |
+
+- **One reaction per message,** which you can change. Reacting is free and doesn't use up a statement.
+- **Everyone sees who reacted.** Reactions never send a notification.
+- **Each character has its own version.** Pip's nervous face is panic. Duchess barely raises an eyebrow.
+- **Reactions aren't evidence.** Bots react from personality and what they already suspect, never from hidden facts, and they ignore other players' reactions when working out who the mole is. Otherwise people would game the bots with faces.
+- **They're never stamped as lies.** Pulling an innocent face while guilty is half the fun.
+
+The set of six is provisional. How they look belongs to the visual design phase.
+
+## 9. The final day and the Verdict
+
+Day 5 ends an hour early, to leave time for the vote. With a 9pm Headline:
+
+| Time | What happens |
+|---|---|
+| 8pm | Movement and turns lock. The Last Headline appears |
+| 8pm to 9pm | Argue and vote |
+| 9pm | The last stretch, the unmasking and the replay. Watch it later if you're busy |
+
+1. **Last Headline:** alibis, **how many** slipped away, how many lied, whether there was a sabotage, and your private sightings. It leaves out the **distance**, and the map is hidden by fog.
+2. **Verdict:** everyone votes for who they think the mole is, mole included. You can't vote for yourself.
+3. **Last stretch:** the travellers run the final part of the map. They make it, or they don't.
+4. **Unmasking.**
+5. **The replay:** each day again, with the truth, the lies and who voted for whom.
+
+**The mole is named only if they get more votes than anyone else.** A tie names nobody. If you miss the vote, your last Sole Suspect counts as your vote. If you never picked one, you have no vote.
+
+| | Mole named | Mole not named |
+|---|---|---|
+| **Reached Rome** | Perfect win for the group | Group wins, but never learned who until the end |
+| **Fell short** | Group wins | **Mole wins** |
+
+**Reaching Rome is permanent.** Once the group arrives at a Headline, nothing can undo it: not sabotage, not a returning player. The game carries on to the Verdict, because a perfect win still needs the mole's name. This should be rare.
+
+## 10. Who can see what
+
+| Information | You | Other players | At the reveal |
+|---|---|---|---|
+| Your role | Yes | No | Yes |
+| Your step count | Only on your phone | Never | Never |
+| Whether you reached your goal | Yes | Never | Never stated. Slipping away does imply it |
+| Stay or slip away | Yes | Only a follower | Yes |
+| Your alibi | Yes | Yes, at the Headline | Yes |
+| Whom you followed, and what you saw | Yes | Only if you say so | Yes |
+| Being followed | "You were followed" | No | Yes |
+| Your errand, and whether you have a free extra mile | Yes | No | Yes |
+| Your Sole Suspect | Yes | Group totals only | Yes |
+| That you opted out of being the mole | Yes | Never | Never |
+| Mole's tricks used | Mole only | No | Yes |
+| That a player is a bot or on autopilot | Yes | **Yes, always** | Yes |
+
+During the day the map moves forward without showing numbers, and updates only a few times, so nobody can tell who just went for a walk. It shows movement only. Slipping away and sabotage are taken off at the Headline.
+
+**Turn screens look the same for everyone.** Each has a panel you hold to open. Inside are the player's errand and four rows: nothing, a sabotage, a sabotage with a False Trail, and a sabotage with a Cover Story. The mole picks one to use it.
+
+**An innocent's panel never reacts to the game.** It shows the same four rows with the fixed rules ("3 a trip", "1 a trip"), and is identical on every day of every trip. It never shows how many are left, and nothing in it is ever switched off, hidden or restyled. Only the mole sees what is left.
+
+**Anything that gives away your turn is covered,** on every screen: your set turn, what you saw (in Notes too), and your free extra mile.
+
+**Private guesses.** *(Provisional, to be playtested.)* An innocent can tap a row to guess the mole's move. It's never asked for, never reminded and has no effect on the game. It appears only in that player's own replay. If fewer than one in four innocent players in the beta use it more than once, or testers find it confusing, the guess goes and the four rows stay as a plain explanation.
+
+**A missed goal stays private, always.** Only the player sees it, and only on their own phone.
+
+- The turn screen says the same thing to everyone, whether or not they've reached their goal: "It counts once you reach your goal. If you don't, you stay, and that's what everyone is told."
+- After the Headline, your result shows only inside the covered panel, never on the main screen.
+- Your progress towards today's goal starts hidden on the main screen. You tap Show to see it, and it hides again when you leave the app.
+- Notifications, shared cards, bots, Table Talk and the pictures never mention or hint at it.
+- **The replay leaves out cancelled plans.** It shows that player as having stayed, like anybody else who stayed.
+- The Headline never says how far the group *could* have gone, or that somebody fell short.
+
+**Screenshots prove nothing.** Shared cards show what you *claim*, and the app will make one for any claim. Turns can be changed until the Headline, so watching someone choose proves nothing either.
+
+## 11. Bots
+
+### The golden rule
+
+**A bot knows only what a person in the same seat would know.** Its own role, its own turns, what it saw, the Headlines, and what people said. Never anyone else's role, choice or movement.
+
+This can be tested: change the hidden facts, keep what the bot can see the same, and the bot must behave the same.
+
+### How a bot thinks
+
+1. **Remember.** It keeps its own notes: alibis, claims, Headlines, what it saw, who accused it.
+2. **Suspect.** Every player has a suspicion level, moved by the evidence below.
+3. **Decide.** Stay or slip away, whom to follow, what to say.
+4. **Slip up.** It sometimes misremembers a day, trusts a friend too long or clings to a hunch.
+
+| Evidence | Effect on suspicion |
+|---|---|
+| I saw them slip away on a sabotage day | Up a lot |
+| I saw them slip away and they said they stayed | Up a lot |
+| I saw them stay on a sabotage day | Down a lot |
+| Someone I trust says one of these | Same direction, but weaker |
+| They admitted slipping away on a sabotage day | Up a little |
+| They admitted slipping away on a quiet day | Down a little |
+| They changed their story | Up |
+| They accused me and I'm innocent | Up a little |
+| Everyone else suspects them | Up a little |
+
+Bots know that a False Trail or Cover Story may be in play, so no single sighting makes them certain. They vote for whoever they suspect most.
+
+**As the mole,** a bot picks a loose plan at the start (strike early, spread out, wait, or react to the race) and adapts. It saves its Cover Story for when it feels suspected and aims its False Trail at someone people already doubt. It never knows if it was seen, only that it was followed.
+
+### A starting cast
+
+*Every player is a shoe with a face, and people can pick any of the eight. The eight and their personalities were approved on 29 December 2026. None of them is a mole: the mole hides inside whichever shoe it was given.*
+
+| Working name | Personality | In play |
+|---|---|---|
+| **Bramble**, work boot | Stubborn, loyal, holds grudges | Picks a suspect early and clings on |
+| **Pip**, wellington | Nervous, over-explains | Sounds guilty even when innocent |
+| **Otto**, sandal | Friendly, trusting | Defends people, slow to accuse |
+| **Magda**, ankle boot | Loves gossip | Repeats claims, sometimes slightly wrong |
+| **Rufus**, sneaker | Painfully honest and tired of the joke about sneaking | Tells the truth, notices contradictions |
+| **Juno**, roller skate | Impulsive | Slips away often, changes her mind |
+| **Stan**, clog | Patient, dry | Goes the extra mile more than most, says little, votes well |
+| **Duchess**, fluffy mule | Aloof | Avoids questions, hard to read |
+
+- **Personality must never give away the role.** Pip is nervous in every game. A bot's habits may shift slightly as the mole, but never reliably.
+- **They remember you between games:** "Last time you framed me in Lyon." It flavours the talk and nudges first impressions. It never changes who is the mole.
+- **They speak in written lines** chosen to fit the situation, with recent lines avoided. No AI service is needed. AI-written dialogue is a later option.
+- **Pace:** in five-day games bots talk at scattered, believable times and never reply instantly.
+
+## 12. The three ways to play
+
+### Solo, accelerated (about 10 to 15 minutes)
+
+The same rules, with each day lasting about two to three minutes.
+
+**Movement becomes energy.** You have **7 energy for five days**. *(Provisional)* So does each bot, and it spends all 7, spread to suit its personality. The steady-pace rule doesn't apply here.
+
+| Pace | Energy | Counts as |
+|---|---|---|
+| Easy | 0 | Half a goal, no turn |
+| Goal | 1 | Goal |
+| Extra mile | 2 | Extra mile |
+
+The choice needs a cost, or everyone would go the extra mile every day. There is no rest day in this format. A free extra mile from an errand upgrades a Goal day without using more energy.
+
+**The cost is always visible before you commit.**
+
+- **An energy bar** shows what's left, with the days still to come beside it.
+- **Each pace shows its cost and what it leaves:** *"Extra mile: 2 energy. Leaves 3 for 3 days."*
+- **A plain warning** appears if a choice means losing turns later: *"You'll have to take it easy on at least 1 later day. No turn that day."*
+- **If you're the mole,** it adds: *"No turn means no sabotage."*
+- **It never blocks you.** Spending everything early is a real strategy.
+- **Nothing is carried over.** If you have more energy than you can use, the bar says so.
+- You can change your pace until you end the day.
+
+You need 1 energy for every turn, so your later turns can't be more than the energy you have left:
+
+| Your start | Energy left | What's left |
+|---|---|---|
+| Goal, goal | 5 for 3 days | A turn every day, and up to two extra miles |
+| Extra mile, goal | 4 for 3 days | A turn every day, and up to one extra mile |
+| Extra mile, extra mile | 3 for 3 days | A turn every day, but no extra mile unless you skip a turn |
+| Three extra miles | 1 for 2 days | **One turn at most** |
+| Easy, easy | 7 for 3 days | An extra mile every day, and 1 energy wasted |
+
+A mole who wants three full-strength sabotages needs 6 of the 7. It's possible, but it leaves almost nothing for blending in.
+
+**First game:** you're innocent, and one idea is introduced each day. After that, play either role.
+
+### Solo, five days
+
+The full game with real movement. If you don't open it for two days it **pauses** and waits, because nobody else is waiting for you. The only other thing that pauses it is choosing to join someone else's trip.
+
+### One walking trip at a time
+
+*(Approved for the first version.)* Quick games are always available as well.
+
+| You're on | You accept another trip | What happens |
+|---|---|---|
+| A solo trip | It leaves later | Your solo trip pauses **when the new one leaves**, not before. Opening or closing an invitation changes nothing |
+| A trip with friends | It leaves after yours ends | No clash. You're simply in both |
+| A trip with friends | It leaves while yours is still going | You're told you'll leave the first trip when the second one starts. Your character there goes on autopilot |
+
+**Going back to the first trip** is possible until it ends. You leave the second trip, where your character goes on autopilot instead, and take over the first again at once with the same role. Finished days don't change. Once a trip has ended, only its replay is left.
+
+Resuming a paused solo trip while you're in a friends' trip works the same way: you leave that trip, after a clear question.
+
+Movement counts for a trip only while you're in it. On the day you switch, only what you walk afterwards counts for the new one, so nothing is counted twice, even when the two Headlines are at different times.
+
+### With friends, and mixed
+
+- Everyone joins by link. The host can fill empty places with bots.
+- Bots are always clearly marked as bots.
+- People and bots can both be the mole. With two people and four bots, the mole is a person one time in three.
+- Two people sharing a sofa can swap secrets that bots never hear. That's an advantage we accept, and part of the fun.
+
+## 13. When someone stops playing
+
+*This whole section is provisional.*
+
+**After two days in a row without opening the app, your character goes on autopilot.** Missing your goal never triggers it. Others see "Tom is on autopilot", but never your role.
+
+| Autopilot will | Autopilot won't |
+|---|---|
+| Stay with the group, if innocent | Walk any distance |
+| Use one remaining sabotage each day, if the mole. Always half strength, with no goal needed | Use tricks, talk, react, accuse or vote, even by an earlier Sole Suspect |
+| Always say "I stayed", which counts as a lie if it isn't true | Give itself away: anyone following it learns only "on autopilot" |
+
+### Making up the distance
+
+**Rome comes closer one finished day at a time.** Nothing is adjusted in advance.
+
+| Players | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|
+| Rome comes closer by, for each day | 80 km | 70 km | 60 km | 50 km | 40 km |
+
+1. When autopilot begins, the group gets this for each of the two missed days.
+2. After that, it's added at each Headline while the character is still on autopilot.
+3. **Come back before a Headline** and that day is an ordinary one again, with no adjustment.
+4. **Rome never moves further away.** Days already adjusted stay adjusted.
+5. **Sabotage only touches distance walked,** never an adjustment. Autopilot takes its first turn the day after it begins.
+
+So a returning player can't undo an arrival, and nobody needs to recalculate the whole journey. On day 5 the adjustment is part of the last stretch.
+
+**Worked example.** Six players, no following or sabotage, everyone reaching their goal. Tom is innocent, disappears after day 1 and comes back on day 5.
+
+| Day | Tom | Walked | Adjustment | Left to Rome |
+|---|---|---|---|---|
+| 1 | Plays | 480 | 0 | 1,200 |
+| 2 | Missing | 400 | 0 | 800 |
+| 3 | Missing. Autopilot begins at the Headline | 400 | 120, for days 2 and 3 | 280 |
+| 4 | On autopilot | 400 | 60 | **0. Rome reached** |
+| 5 | Back | 480 | 0 | **Still reached** |
+
+### Other cases
+
+- **You come back:** you take over at once, and the app tells you privately what autopilot did, including any sabotages it used.
+- **The mole never turns up:** if a human mole hasn't opened the game by the first Headline, the role moves to another eligible player who has. If there isn't one, autopilot plays the mole from then on.
+- **The host leaves:** the next person who joined becomes host.
+- **Leaving on purpose or deleting an account** starts autopilot at once, and adjustments begin with that day.
+- **Nearly empty:** if every person has gone, the game ends quietly.
+
+**What the tests say.** Losing an innocent player lowers the group's chances by about 6 to 10 points. Losing the mole raises them by about 12 to 17, because the mole misses two days before autopilot steps in. That is still too kind to the group. If it happens often in real games, start autopilot after one missed day instead, which roughly halves the effect when the mole leaves late, but barely helps when they leave early.
+
+**A clue to watch for in playtesting.** An autopilot mole sabotages every day until the uses run out. So if a player is on autopilot, sabotages remain and a day passes without one, that player can't be the mole. Simply being absent clears them. Things to try if players notice and it spoils games:
+
+- let an autopilot mole skip some days at random, at the cost of a weaker mole
+- leave it, and treat it as a fair deduction
+
+This doesn't hold anything up.
+
+## 14. Complete example games
+
+I checked the arithmetic in all three against the rules above. All have six players, so one goal is worth 80 km. Every action, alibi, target, trick, reward and vote is listed in [the test data](#16-test-data) at the end, so each game can be replayed exactly.
+
+### Game 1: accelerated solo. You are the mole
+
+*Against Bramble, Pip, Otto, Juno and Magda.*
+
+| Day | Your move | Headline | To Rome |
+|---|---|---|---|
+| 1 | Goal. Stay and look innocent | 560 km. One slipped away. Nobody lied | 1,120 |
+| 2 | **Extra mile. Sabotage.** Say you stayed | 520 km. Two slipped away. One lied. **All 520 lost** | 1,120 |
+| 3 | Goal. Stay | 600 km. One slipped away. One lied. No sabotage | 520 |
+| 4 | **Extra mile. Sabotage, with a False Trail on Pip** | 600 km. Two slipped away. One lied. **All 600 lost** | 520 |
+| 5 | Goal. Last sabotage, behind your Cover Story | Two slipped away. One lied. Sabotage | hidden |
+
+On day 3 the liar was Pip, doing an errand and sweating about it. On day 4 Bramble followed Pip, "saw" Pip slip away, and never let it go. On day 5 Otto followed both you and Pip. Both seemed to stay, and Otto said so. Bramble ignored it, because Bramble always does.
+
+**Verdict:** Pip gets four votes. **Last stretch:** 220 km short. **You win.**
+
+Pip, next game: "I'm not sitting next to you."
+
+### Game 2: Lena, Sam and four bots, five days. Magda is the mole
+
+| Day | What really happened | Headline | To Rome |
+|---|---|---|---|
+| 1 | Sam goes the extra mile. Otto follows Lena | 520 km. One slipped away. Nobody lied | 1,160 |
+| 2 | Lena's errand: slip away and lie. She goes the extra mile and follows Magda and Pip. **Magda slipped away.** Magda sabotages | 440 km. Two slipped away. **Two lied.** 220 lost | 940 |
+| 3 | Busy day: Lena gets 60% of the way. Sam follows Lena and says so | 410 km. One slipped away. Nobody lied | 530 |
+| 4 | Sam goes the extra mile. Magda sabotages with a False Trail on Pip. Bramble falls for it | 480 km. Two slipped away. One lied. 240 lost | 290 |
+| 5 | Lena spends her errand reward. Magda sabotages behind her Cover Story | One slipped away. One lied. Sabotage | hidden |
+
+Lena has a problem. She knows about Magda but lied to Sam about where she was. At 7pm on day 5, an hour before turns lock, Sam is short of the extra mile and goes round the block twice. When he comes back, she confesses.
+
+**Verdict:** Lena, Sam and Otto vote for Magda. Pip gets two votes and Bramble one. **Magda is named.**
+**Last stretch:** they needed 290 km and made 300. **A perfect win, by 10 km.** Without Sam's walk they would have been 30 km short.
+
+### Game 3: six friends, five days. Tom is the mole
+
+| Day | What really happened | Headline | To Rome |
+|---|---|---|---|
+| 1 | Jonah follows Gus and says so | 600 km. One slipped away. Nobody lied | 1,080 |
+| 2 | Priya goes the extra mile and follows Gus and Maya. Tom sabotages | 480 km. Two slipped away. One lied. 240 lost | 840 |
+| 3 | Gus's errand is to lie. Maya follows Tom, who stayed | 480 km. Two slipped away. One lied. No sabotage | 360 |
+| 4 | Tom goes the extra mile, wipes out the day and lays a False Trail on Elif. Jonah falls for it | 520 km. Two slipped away. One lied. **All 520 lost** | 360 |
+| 5 | Gus uses his reward to follow Elif and Tom. Tom sabotages behind his Cover Story | Two slipped away. One lied. Sabotage | hidden |
+
+**Verdict:** three votes for Elif, three for Tom. **A tie names nobody.**
+**Last stretch:** they needed 360 km and made 340. **20 km short. Tom wins.**
+
+The replay ends: "One more extra mile on day 1, from any of you, would have reached Rome."
+
+## 15. Balance: what we think and what we must test
+
+**Everything in this section is provisional.** These figures come from a throwaway calculator, not real players. Use them to compare rules. Gaps of 3 or 4 points are noise.
+
+| Six friends, at the approved starting settings | Result |
+|---|---|
+| Group wins | about 70% |
+| Reaches Rome | about 37% |
+| Names the mole | about 51% |
+| Mole wins | about 30% |
+
+**Each way of playing is balanced on its own.** They share the rules, but the Rome distance and bot behaviour can be set separately for each.
+
+| Way of playing | Starting point | Group wins | Rome reached |
+|---|---|---|---|
+| Accelerated solo, you're innocent | 7 energy, Rome at 70% | about 63% | about 25% |
+| Five-day solo, you're innocent | Steady bots, Rome at 70% | about 69% | about 30% |
+| Five-day solo, you're the mole | Steady bots, Rome at 70% | about 57% | about 11% |
+| Two people and four bots | Varied bots, Rome at 70% | about 69% | about 41% |
+| Six friends | Rome at 70% | about 70% | about 37% |
+
+**The 35 to 45% idea for the mole**
+
+| Option | Mole wins | Rome reached | Catch |
+|---|---|---|---|
+| **Rome at 70% (approved start)** | about 30% | about 37% | The mole may feel weak |
+| **Move Rome to 75% (try next)** | about 37% | about 21 to 25% | Walking wins fewer games |
+| Move Rome to 80% | about 46% | about 10% | Walking hardly wins games |
+| Extra-mile sabotage destroys three quarters, not all, with Rome at 78% | about 36% | about 24% | A group that never follows anyone wins about 80% |
+
+There is a real trade-off: **a stronger mole means a Rome that's harder to reach.** I'd start at 70% and judge by whether moles say they had fun, not by the percentage. When a person is the mole against steady bots, they already win about 41 to 44%, though the bots then reach Rome only about one game in ten. That needs checking early in solo play.
+
+**Things to watch**
+
+| Concern | What would worry us | First thing to try |
+|---|---|---|
+| Mole wins too rarely | People groan when they get the role | Rome at 75% |
+| Never following anyone works | Groups stop following anyone | More errands that involve following someone, then a Rome further away |
+| Losing a whole day feels cruel | People stop walking after it happens | Three quarters instead of all, **together with** a Rome further away |
+| Autopilot feels unfair | Complaints after a dropout | Start it after one missed day |
+| Autopilot clears someone | Players rule out an absent player because no sabotage happened | Let an autopilot mole skip some days at random |
+| Energy runs out unnoticed | People surprised to lose a turn | A clearer warning before more energy |
+| Bots are predictable | Players beat them the same way each time | More plans and more mistakes, before more cleverness |
+| Solo gets stale | People stop after a few games | New errands and lines first, then new characters |
+| Mixed games feel uneven | Bots always blamed, or always right | Adjust how much bots trust claims |
+
+**What the calculator can't tell us:** whether anyone laughs.
+
+## 16. Test data
+
+For automatic checks later. Each game lists everything that was chosen, then what the rules must produce. **The choices are given, not generated**, so these check the rules and not how clever the bots are.
+
+**How to read it**
+
+- **Levels:** 1 is goal, 2 is the extra mile, anything lower has no turn. In Game 1 a level of 0.5 is an easy day costing no energy.
+- **Errand numbers** are from section 7.
+- **Distances** are in km. One goal is worth 80.
+- **Sole Suspects** are the picks made after each Headline.
+- **Day 5's distance** is worked out as usual but only shown in the last stretch.
+- Nobody opts out, uses a rest day or goes on autopilot. Section 13 has its own worked example for autopilot.
+- **Finished errands:** Lena and Gus use their reward on day 5. Pip never uses his.
+- **Reactions** change nothing, so they aren't listed.
+
+#### Game 1 test data
+
+**Movement and errands**
+
+| Player | Levels, days 1 to 5 | Errand | Finished |
+|---|---|---|---|
+| You (mole) | 1, 2, 1, 2, 1 | 2 | No |
+| Bramble | 1, 1, 2, 1, 2 | 4 | No |
+| Pip | 1, 1, 2, 2, 1 | 1 | Day 3 |
+| Otto | 2, 1, 1, 1, 2 | 5 | No |
+| Juno | 2, 2, 0.5, 1, 2 | 3 | No |
+| Magda | 1, 1, 2, 2, 1 | 8 | No |
+
+**Turns.** Anyone not listed stayed and said so.
+
+| Day | Slipped away | Follows, and what they're told | Alibi | Mole's action |
+|---|---|---|---|---|
+| 1 | Juno | Otto: stayed; You: stayed | I slipped away | None |
+| 2 | You | Otto: stayed; Juno: stayed | I stayed (**lie**) | Sabotage |
+| 2 | Magda | Juno: stayed | I slipped away | None |
+| 3 | Pip | Bramble: stayed; Juno: stayed | I stayed (**lie**) | None |
+| 4 | You | Otto: stayed; Magda: stayed | I stayed (**lie**) | Sabotage, False Trail on Pip |
+| 4 | Bramble | Pip: slipped away | I slipped away | None |
+| 5 | You | Bramble: stayed | I stayed (**lie**) | Sabotage, Cover Story |
+| 5 | Otto | You: stayed; Pip: stayed | I slipped away | None |
+
+**Sole Suspects and votes**
+
+| Player | Night 1 | Night 2 | Night 3 | Night 4 | Verdict |
+|---|---|---|---|---|---|
+| You | Magda | Magda | Pip | Pip | Pip |
+| Bramble | Magda | Magda | Magda | Pip | Pip |
+| Pip | Juno | Juno | Magda | You | You |
+| Otto | Juno | Magda | Pip | Pip | Juno |
+| Juno | Magda | Magda | Magda | Pip | Pip |
+| Magda | Pip | You | Pip | Pip | Pip |
+
+**Table Talk claims and their stamps**
+
+| Said after | Claim | Stamp |
+|---|---|---|
+| Day 4 | Bramble: "I followed Pip on day 4. Pip slipped away." | FOOLED |
+| Day 5 | Otto: "I followed You on day 5. You stayed." | FOOLED |
+| Day 5 | Otto: "I followed Pip on day 5. Pip stayed." | None |
+
+**Expected results**
+
+| Day | Covered | Slipped away | Lied | Lost | Left to Rome | Told "You were followed" |
+|---|---|---|---|---|---|---|
+| 1 | 560 | 1 | 0 | 0 | 1120 | You, Otto |
+| 2 | 520 | 2 | 1 | 520 | 1120 | Otto, Juno |
+| 3 | 600 | 1 | 1 | 0 | 520 | Bramble, Juno |
+| 4 | 600 | 2 | 1 | 600 | 520 | Pip, Otto, Magda |
+| 5 | 600 | 2 | 1 | 300 | 220 | You, Bramble, Pip |
+
+Votes: Pip 4, You 1, Juno 1. Named: **Pip**. Journey: **220 km short**. Result: **the mole wins**.
+
+#### Game 2 test data
+
+**Movement and errands**
+
+| Player | Levels, days 1 to 5 | Errand | Finished |
+|---|---|---|---|
+| Lena | 1, 2, 0.6, 1, 2* | 1 | Day 2 |
+| Sam | 2, 1, 1, 2, 2 | 8 | No |
+| Bramble | 1, 1, 1, 1, 1 | 4 | No |
+| Pip | 1, 1, 1, 1, 1 | 2 | No |
+| Otto | 1, 1, 1, 1, 1 | 5 | No |
+| Magda (mole) | 1, 1, 1, 1, 1 | 7 | No |
+
+\* Reached goal, then used the errand reward for the extra mile.
+
+**Turns.** Anyone not listed stayed and said so.
+
+| Day | Slipped away | Follows, and what they're told | Alibi | Mole's action |
+|---|---|---|---|---|
+| 1 | Otto | Lena: stayed | I slipped away | None |
+| 2 | Lena | Magda: slipped away; Pip: stayed | I stayed (**lie**) | None |
+| 2 | Magda | Sam: stayed | I stayed (**lie**) | Sabotage |
+| 3 | Sam | Lena: stayed | I slipped away | None |
+| 4 | Bramble | Pip: slipped away | I slipped away | None |
+| 4 | Magda | Otto: stayed | I stayed (**lie**) | Sabotage, False Trail on Pip |
+| 5 | Magda | Lena: stayed | I stayed (**lie**) | Sabotage, Cover Story |
+
+**Sole Suspects and votes**
+
+| Player | Night 1 | Night 2 | Night 3 | Night 4 | Verdict |
+|---|---|---|---|---|---|
+| Lena | Otto | Magda | Magda | Magda | Magda |
+| Sam | Pip | Pip | Pip | Pip | Magda |
+| Bramble | Otto | Pip | Pip | Pip | Pip |
+| Pip | Bramble | Bramble | Bramble | Bramble | Bramble |
+| Otto | Pip | Pip | Pip | Pip | Magda |
+| Magda | Otto | Pip | Pip | Pip | Pip |
+
+**Table Talk claims and their stamps**
+
+| Said after | Claim | Stamp |
+|---|---|---|
+| Day 3 | Sam: "I followed Lena on day 3. Lena stayed." | None |
+| Day 4 | Bramble: "I followed Pip on day 4. Pip slipped away." | FOOLED |
+| Day 5 | Lena: "I followed Magda on day 2. Magda slipped away." | None |
+
+**Expected results**
+
+| Day | Covered | Slipped away | Lied | Lost | Left to Rome | Told "You were followed" |
+|---|---|---|---|---|---|---|
+| 1 | 520 | 1 | 0 | 0 | 1160 | Lena |
+| 2 | 440 | 2 | 2 | 220 | 940 | Sam, Pip, Magda |
+| 3 | 410 | 1 | 0 | 0 | 530 | Lena |
+| 4 | 480 | 2 | 1 | 240 | 290 | Pip, Otto |
+| 5 | 600 | 1 | 1 | 300 | 0 | Lena |
+
+Votes: Magda 3, Pip 2, Bramble 1. Named: **Magda**. Journey: **Rome reached with 10 km to spare**. Result: **perfect win for the group**.
+
+#### Game 3 test data
+
+**Movement and errands**
+
+| Player | Levels, days 1 to 5 | Errand | Finished |
+|---|---|---|---|
+| Maya | 1, 1, 1, 1, 2 | 5 | No |
+| Tom (mole) | 1, 1, 2, 2, 1 | 2 | No |
+| Priya | 2, 2, 1, 2, 2 | 4 | No |
+| Gus | 1, 0.5, 1, 1, 2* | 1 | Day 3 |
+| Elif | 2, 1, 1, 1, 2 | 3 | No |
+| Jonah | 1, 2, 1, 1, 1 | 7 | No |
+
+\* Reached goal, then used the errand reward for the extra mile.
+
+**Turns.** Anyone not listed stayed and said so.
+
+| Day | Slipped away | Follows, and what they're told | Alibi | Mole's action |
+|---|---|---|---|---|
+| 1 | Jonah | Gus: stayed | I slipped away | None |
+| 2 | Priya | Gus: stayed; Maya: stayed | I slipped away | None |
+| 2 | Tom | Maya: stayed | I stayed (**lie**) | Sabotage |
+| 3 | Maya | Tom: stayed | I slipped away | None |
+| 3 | Gus | Elif: stayed | I stayed (**lie**) | None |
+| 4 | Tom | Priya: stayed; Jonah: slipped away | I stayed (**lie**) | Sabotage, False Trail on Elif |
+| 4 | Jonah | Elif: slipped away | I slipped away | None |
+| 5 | Gus | Elif: stayed; Tom: stayed | I slipped away | None |
+| 5 | Tom | Maya: stayed | I stayed (**lie**) | Sabotage, Cover Story |
+
+**Sole Suspects and votes**
+
+| Player | Night 1 | Night 2 | Night 3 | Night 4 | Verdict |
+|---|---|---|---|---|---|
+| Maya | Jonah | Gus | Gus | Tom | Tom |
+| Tom | Priya | Priya | Priya | Elif | Elif |
+| Priya | Gus | Tom | Tom | Elif | Elif |
+| Gus | Jonah | Priya | Priya | Elif | Tom |
+| Elif | Tom | Priya | Priya | Tom | Tom |
+| Jonah | Gus | Gus | Gus | Elif | Elif |
+
+**Table Talk claims and their stamps**
+
+| Said after | Claim | Stamp |
+|---|---|---|
+| Day 3 | Maya: "I followed Tom on day 3. Tom stayed." | None |
+| Day 4 | Jonah: "I followed Elif on day 4. Elif slipped away." | FOOLED |
+| Day 5 | Gus: "I followed Elif on day 5. Elif stayed." | None |
+| Day 5 | Gus: "I followed Tom on day 5. Tom stayed." | FOOLED |
+
+**Expected results**
+
+| Day | Covered | Slipped away | Lied | Lost | Left to Rome | Told "You were followed" |
+|---|---|---|---|---|---|---|
+| 1 | 600 | 1 | 0 | 0 | 1080 | Gus |
+| 2 | 480 | 2 | 1 | 240 | 840 | Maya, Gus |
+| 3 | 480 | 2 | 1 | 0 | 360 | Tom, Elif |
+| 4 | 520 | 2 | 1 | 520 | 360 | Priya, Elif, Jonah |
+| 5 | 680 | 2 | 1 | 340 | 20 | Maya, Tom, Elif |
+
+Votes: Tom 3, Elif 3. Named: **nobody (tie)**. Journey: **20 km short**. Result: **the mole wins**.

@@ -1,0 +1,406 @@
+# Trust No Sole: build notes
+
+*Stage 5, approved on 29 December 2026. Everything here describes the approved Stage 1 to 4 design, with the Stay and Slip away wording, the goal numbers and the Notes layout approved the same day. It adds no new screens. AI readers who knew nothing about the game tested earlier versions, and every guess they had to make is answered here.*
+
+**You are about to build this app and know nothing about it. Read this page first, then open [../stage-4.html](../stage-4.html) in a browser: it is the approved design, working.**
+
+## 1. What to read, and what wins
+
+| File | What it is |
+|---|---|
+| This page | Values, components, movement, sound, privacy, and the gaps filled in Stage 5 |
+| [tokens.json](tokens.json) | Every colour, size and font, read by script from the approved files. The app should read this same file |
+| [clips.json](clips.json) | The four big moments: length, every sound and vibration cue, still pictures for the short version |
+| [screens.json](screens.json) | All 66 screens: id, name, day or night, the milestone that first needs it, and the Stage 1 states it stands for |
+| [ASSETS.md](ASSETS.md) | Every asset for Milestones 1 to 4: size, status, source, licence |
+| [RULES.md](RULES.md) | The design checked against GAMEPLAY.md, with the five conflicts, now settled |
+| `../screens/screens.js`, `screens.css`, `tokens.css` | The 66 screens. `SCREENS` lists them by id |
+| `../screens/moments.js`, `moments.css` | The clips. `draw(q, t, …)` gives the exact picture at any time `t` |
+| `../stage-1/screens.js` | The approved flows and their words. Look here for any state without its own Stage 4 picture |
+
+**When two sources disagree:** GAMEPLAY.md wins on rules. Stage 4 wins on look and words. Stage 1 wins on order and behaviour where Stage 4 shows nothing. Choices marked **G1, G2…** below were made in Stage 5 to fill a gap. The five conflicts in RULES.md are settled: follow the answers there. Take any new one to the project owner before building.
+
+**Words you'll meet**
+
+| Word | Meaning |
+|---|---|
+| Traveller | A player, person or bot. Everyone is one of eight shoes |
+| Mole | The one secret traitor. Never a shoe you can pick: it hides inside the shoe it was given |
+| Turn | *Stay*, or *slip away* to follow someone. Then the *alibi*: what you tell everyone, true or not |
+| Headline | The nightly result: distance, how many slipped away, how many lied, sabotage, alibis |
+| Cover | A green button hiding something only you may see |
+| Follow | What you do when you slip away: the app tells you, and only you, whether that player slipped away |
+| Quick game | Solo, 10 to 15 minutes, energy instead of walking. Milestones 2 to 4 build only this |
+| Walking trip | Five real days with real steps. Milestone 5 onwards |
+
+## 2. Colour
+
+Two sets, day and night. Night is part of the game, **not** the phone's dark mode, which the app ignores.
+
+| Name | Day | Night | Its one job |
+|---|---|---|---|
+| `bg` | #E9DFFC | #310D3C | Page |
+| `card` | #FFFFFF | #48225A | Cards, list rows, inputs, dock buttons |
+| `soft` | #D9C9F8 | #5A3170 | Second buttons, unselected choices, dividers, unused goal lace |
+| `t` | #2A1238 | #FFFFFF | Text and selection outlines |
+| `mut` | #533B6B | #DCCBFA | Quieter text. On a night card use #E9DFFC instead |
+| `line` | #B99CEC | #7E5CA0 | Decoration only: dashed empty places, replay line |
+| `main` / `maint` | #2A1238 / #FFFFFF | #CDB6F5 / #2A1238 | Main button / its label |
+| `on` / `ont` | #2A1238 / #FFFFFF | #CDB6F5 / #2A1238 | Anything selected or counted / its label |
+| `mine` / `mine2` | #0F6B4F / #0A5039 | #14735A / #0F5C47 | Covers / while pressed. Label always white |
+
+The same by day and night: `ink` #2A1238, `lilac` #CDB6F5, `tile` #AE92E6 (behind every portrait), `sole` #E3A867, `orange` #FF7A1A.
+
+- **Orange means the mole, and only after it has struck or been unmasked.** The exceptions are identical for everybody: the app icon, and a small touch in the middle of *both* role soles. Never use orange for an error, a badge or a highlight.
+- **Green on a control means "only for you".** Never use it for success. (Green hills and Rufus are pictures, not controls.)
+- **Colour is never the only signal.** Selected choices also get a tick, a number, a filled dot or a thick outline.
+- **The unmasking has its own set:** page `orange`, card #FF9A4F, all text and buttons `ink`, button label white, portrait tile #FFD0AC, rays alternating #FF7A1A and #F46A08 every 10 degrees.
+- Contrast, worked out from these values: the lowest text pair is 5.6 to 1 (ink on the darker orange ray). The next is 5.8 (white on the night cover). Used energy soles are drawn in `line`, which is fine only because the words below say the same. `line` is too faint for text or for anything a person must see.
+
+## 3. Type
+
+| Role | Font | Size / line height | Grows with the phone's text size |
+|---|---|---|---|
+| Big distance, main screen | Dela Gothic One 400 | 55 / 1.0, never wider than 16% of the screen. 44 on a small phone. Letter spacing -0.03em | Up to 1.12 times |
+| Big distance, Headline | Dela Gothic One 400 | 48 / 1.0, never wider than 13.5%. The word "today" is 42% of that | Up to 1.12 |
+| Last Headline question, "Did you make it?" | Dela Gothic One 400 | 31 / 1.0 | Up to 1.12 |
+| Distance lost, in the sabotage box | Dela Gothic One 400 | 27 / 1.05 | Up to 1.12 |
+| Headline counts | Dela Gothic One 400 | 40 / 1.0 | Up to 1.12 |
+| Title (h1) | Dela Gothic One 400 | 33 / 1.08, letter spacing -0.01em | Up to 1.12 |
+| Heading (h2) | Dela Gothic One 400 | 25 / 1.08. 22 inside a cover | Up to 1.12 |
+| Statement builder | Dela Gothic One 400 | 23 / 2.1 | Up to 1.12 |
+| Screen title in the top bar | Dela Gothic One 400 | 20 / 1.1 | Up to 1.12 |
+| Small heading (h3) | Figtree 800 | 16 / 1.2 | Fully |
+| Main button, status line | Figtree 700, 800 | 17 / 1.15 | Fully |
+| Body | Figtree 500 | 16 / 1.32 | Fully |
+| Small text | Figtree 500 | 15 / 1.32 | Fully |
+| Names under portraits | Figtree 600 | 13 on the Headline, 14 in pickers | Fully |
+| Tag ("Bot") | Figtree 700 | 13 | Fully |
+
+- Sizes are points. Sentence case everywhere, no full capitals. Text in the source marked `em` is relative to 16.
+- Numbers use a comma for thousands: 1,160 km. Distances travelled are always whole tens. What one player adds is not: see *What a choice adds*.
+- Dela Gothic One has one weight. Never let the phone fake a bold.
+
+## 4. Spacing and sizes
+
+| Thing | Value |
+|---|---|
+| Side margin | 20. At stacked text sizes, 14 |
+| Gap between blocks | 12. In lists and on the Headline 9. Inside a role panel 7. In a choice pair or dock 8. In button stacks 9 (7 on a small phone) |
+| Card | Radius 18, padding 14 by 16, inner gap 5. No shadow and no border, anywhere |
+| Sabotage box | Radius 16, padding 9 by 15, turned -1.5 degrees |
+| Buttons | Height 54, radius 27. On a small phone 48. Text-only button 44 |
+| Choice pair | Height 48, radius 24 |
+| Dock | Height 46, radius 23, widths 1.3 : 1 : 1.15 |
+| Smallest tap area | 44 by 44, always |
+| Portrait | A square with corners at 24% of its width. 60, 44 or 40 wide, never smaller. In pickers up to 76, on people pages 72 |
+| Top | The design reserves 46 for the status bar. Use the phone's own safe area |
+| Bottom | The design leaves 28 under the last button. Use the safe area, at least 12 |
+
+**Screen sizes.** The normal phone is drawn at 372 by 780 and the small one at 320 by 568. "Small phone" rules apply when the screen is **under 350 wide or under 620 tall** (**G1**). Heights written `cqh` are a percentage of screen height and `cqw` of its width.
+
+| Picture | Height, normal | Small |
+|---|---|---|
+| Main screen | 55% (44% when it says `short`) | 49% |
+| Headline | 39.5%. 31% on the Last Headline and on the first Headline of a first game. 26% with seven or eight travellers. **Never by what the private panel holds:** a long panel simply covers part of the picture. (`missed` is drawn at 31% only to show its panel open.) | 31%. 27% on those two |
+
+Everything between the picture and the buttons scrolls. The buttons stay at the bottom with a 14-point fade above them. On a small phone the Headline's buttons scroll with the page instead.
+
+## 5. Components
+
+Names match the design's code, so use the same names in the app. "Pressed" has no picture in Stage 4 except on covers: **G2** scales a pressed control to 0.96 for as long as the finger is down, the same as Save plan does in the lacing clip.
+
+| Component | In code | States |
+|---|---|---|
+| **Main button** | `B(text)`, `.b` | Normal, pressed. Never greyed out: see G3 |
+| **Second button** | `.b.two` | `soft` with `t` text |
+| **Text button** | `.b.txt` | Underlined, 4 below the letters |
+| **Top bar** | `nav` | Back arrow or cross, 22 in a 44 area. Title in the middle |
+| **Dock** | `dock(n)` | Table Talk, Notes, Your role. A count pill only on Table Talk, never on the others |
+| **Card** | `card` | Plain, or `row` with a picture on the left |
+| **Choice pair** | `seg(a, b)` | Unselected `soft`. Selected `on`, with a tick before the words |
+| **Choice list** | `opts` | Row at least 60 high, empty ring on the right. Selected: 3-point outline inside, dot in the ring |
+| **Link list** | `links` | The same row without a ring |
+| **Player picker** | `pick(names, chosen, {max})` | Selected: 3-point gap, then a 3.5-point ring in `on`. A badge says ✓, or 1 and 2 where two can be picked. Five or fewer: one row. More: four in a row. Sole Suspect, Verdict, and *Who should look guilty?* on a small phone: three. At stacked sizes: always two |
+| **Portrait** | `pt(name, size, mood)` | Whole shoe on `tile`, cropped with `crop` in `cast.js`. **Bot: an antenna on top**, 3 wide, a 7-point ball, at 78% of the width. Read out as "Pip, bot" |
+| **Tag** | `bt(name)` | "Bot" in a 1.5-point outline. Shown where there's room beside the name |
+| **Cover, peek** | `hold(…)` | Closed, pressed, open. Shows its panel 8 *above* the button while you hold. The panel is white by day and by night, with ink text and a 3-point green ring. It hides the alibis behind it. At stacked text sizes it opens *below* the button instead |
+| **Cover, stay** | `hold(…, {stay: 1})` | Open, it replaces the button and hides the turn below it. Has a Hide button |
+| **Four rows** | `bag(mole, chosen, left)` | Selected: 3-point outline inside. Never any other difference |
+| **Pace row** | `.pace` | The choice list row, with the cost on the right in place of a ring. At stacked sizes the cost goes underneath |
+| **Tip** | `.tip` | Radius 18, padding 12 by 16. White by day, lilac with ink text by night |
+| **Energy note** | `.warn` | The same box in `soft`. Read out politely when it changes |
+| **Switch** | `.sw` | 54 by 32 in a 44-high area. Off `mut`, on `on` |
+| **Goal lace** | `lace(p)` | Hidden, shown. Below the lace, two lines: "**Your goal: 4,340 steps**" with "45% there" or "Reached" on the right, and "**Extra mile: 7,130**" with "Optional, counts double" or "Reached, counts double". Nine eyelets: the bow at the sixth is the goal, the ninth is the extra mile. Walking trips only |
+| **Energy** | `energy(left, days, chosen)` | Seven soles: left after this choice `t`, used by this choice `line`, already spent `soft` |
+| **Message** | `say(who, text, reactions)` | Plain, yours (right side, lilac), or asking you (3-point outline) |
+| **Reaction bar** | `.rbar` | Six faces of *your* shoe. Selected: 3-point ring |
+| **Suspicion and vote bars** | `votes` | Bar as a share of the biggest number, at least 10 wide. Always with the number. Leaves out anyone with none |
+| **Notes** | `notes` | One table, newest day first, in two labelled parts. *What really happened*: a `soft` row of facts from the Headline. *What they told you*: a `card` row for each player, "Said they stayed" or "**Said they slipped away**" with a dot. Days are at least 120 wide and scroll sideways after two; names stay put. Stacked sizes list each day under its player |
+| **Alibi groups** | `said` | "All six say they stayed", or two groups. Numbers as words |
+| **Facts** | `facts` | "2 slipped away", "2 lied" |
+| **Sabotage / calm box** | `.boom`, `.calm` | Orange and tilted, or a plain card saying "No sabotage today" |
+| **Stamp** | `.stamp` | LIE or FOOLED, 3-point outline, turned -4 degrees |
+| **Keyboard or switch focus** | `:focus-visible` | 3-point outline in `t`, 2 away |
+
+- **G3. No greyed-out buttons.** A control that looks switched off can leak a secret. If something is missing, the button looks the same and a tap says what's needed in one line above it, for example "Pick one player to follow." The line is body text in `t`, is read out at once, and goes when you next tap something. If the message is about something private, it appears inside the open panel, never outside.
+- **Loading and errors** have no picture. Solo runs on the phone, so nothing should ever need a spinner. If something does, write a plain sentence in the status line. The wait must be the same for every role.
+
+## 6. Text size
+
+The phone's own text size sets how the layout behaves. I measured all 66 screens at nine sizes (in a browser, not on a phone):
+
+| Text size against normal | Layout |
+|---|---|
+| Up to 1.0 | As drawn |
+| Above 1.0, up to 1.2 | As drawn, but the reaction bar goes to two columns. "Suspicious" is hidden behind the next face otherwise |
+| Above 1.2, up to 3.1 (**G4**) | **Stacked:** the design's `huge` rules. Single column, side margin 14, buttons scroll with the page. *Main screen:* the distance sits above the picture, which is 300 high. *Headline:* the picture is 270 high, with the distance below it as usual |
+
+- Body text grows fully, up to 3.1 times (2.8 on a small phone). Dela Gothic One grows by `1 + 0.12 × (size - 1) ÷ 2.1`, so at most 1.12 times.
+- In stacked layouts, in the role reveal too, the role sole shows only its picture, and the words appear in large text underneath, only while it's open.
+- Android goes to 2.0, which is inside the tested range.
+
+## 7. Day and night
+
+- **Night starts at the Headline and ends at 8:00 the next morning,** when the morning message arrives, in the trip's time zone (**G5**). The last day's Headline comes an hour early, so its night does too.
+- **In a quick game,** day covers choosing a pace and a turn. Night runs from the Headline until the next pace. After the last Headline it stays night up to and including Play again.
+- **Outside a trip** it is day. Home, Settings and Postcards follow a walking trip if you're on one.
+- `screens.json` gives each screen's usual time. Two are drawn at the wrong one: see RULES.md.
+- The change itself only happens on screen inside the Headline clip. Otherwise the next screen simply opens in the other set.
+- One drawing gives both. Pass `night` to `place`, `bridgeScene`, `romeMap` and the rest: colours are in `DAY` and `NIGHT` in `scenes.js`. The night landscape also swaps clouds for stars and the sun for a moon.
+
+## 8. Movement
+
+Movement explains what changed. Only the four big moments are theatrical.
+
+| What | How |
+|---|---|
+| A reaction lands | 0.38 s, from 0.6 size and -8 degrees, curve (.3, 1.7, .5, 1). Then still |
+| A shoe walks | A loop of its own for each shoe, 0.4 to 1.5 s, in `motion.css`. Only on the main screen's road, the opening screen and in clips |
+| Turning the shoe over | 0.5 s, curve (.4, 1.4, .5, 1) |
+| Role sole trembles while held | 1.5 degrees each way, 0.1 s |
+| Everything else | The phone's own screen changes. Nothing bounces, slides in or pulses |
+
+- **Shoes stand still at night, and when a trip is paused** (**G6**), because the words say they're resting.
+- **Reduced motion** (the phone's setting, or *Big moments: short*): no walking, no trembling, no pops. The shoe turns over at once. Clips use their short version.
+- Clip curves: `io(x) = x²(3-2x)`, `out(x) = 1-(1-x)³`, `back(x) = 1+2.4(x-1)³+1.4(x-1)²`, each on 0 to 1.
+
+## 9. The four big moments
+
+Each clip is a drawing of time: `draw(q, t, options, width, height)` in `moments.js` always gives the same picture for the same `t`. Rebuild that idea: one clock drives everything, so a clip can be skipped, shortened and tested. Exact cues are in `clips.json`.
+
+| Clip | Length | When | What may change it | What must never change it |
+|---|---|---|---|---|
+| **Role reveal** `role` | 7.8 s, and it waits for your finger | Once, at the start of a trip | Your shoe, who is travelling, and the words and picture on the sole | Role, in any other way: length, order of the light, sound, vibration, the wait |
+| **Headline** `headline` | 9.0 s | Once for each Headline | What everybody is told: distance, counts, sabotage, alibis | Your role, your turn, whether you were followed, whether you reached your goal |
+| **Slipping away** `slip` | 3.6 s | Each time you save a plan | Your shoe | **Your plan.** Stay, slip away and sabotage give the same frames, sound and vibration |
+| **Unmasking** `unmask` | 13.4 s | Once, after the vote | Who it was, the votes, whether Rome was reached | Before 10.0 s, nothing may hint at who it is |
+
+**Role reveal.** It is a set of steps, not one film. The times are places in the drawing.
+
+| Step | Drawing time | What happens | What moves it on |
+|---|---|---|---|
+| 1. Opening | 0 to 3.05 | "One of you has just become the mole". A light visits each traveller, 0.3 s each, in seating order. Dark. Your shoe hops in | Time. A tap jumps to step 2 |
+| 2. **Wait** | Held at 3.2 | "Turn your shoe over. Hold it. Check nobody is looking." | Your finger, however long it takes |
+| 3. Holding | 3.4 to 4.25 | A ring fills. The shoe trembles, growing to 2.4 degrees each way | Full ring. Letting go early empties the ring in 0.2 s and returns to step 2 |
+| 4. Open | 4.3 to 4.7, then held | The shoe turns over and stays | Letting go, even halfway through the turn |
+| 5. Closed | 7.0 to 7.5 | It turns back. "Keep it to yourself" moves up to sit above the button, and Continue fades in | Continue |
+
+- **The tap that skips step 1 never counts as the first of two taps.** Otherwise skipping quickly would show the role.
+- **Two taps** go from step 2 straight to step 4, without the ring or its six ticks. One more tap goes to step 5, and so do 15 seconds without a touch. A touch shows the ring only after 0.2 s, so a slow first tap plays nothing.
+- **In step 5 the clip has become the *Your role* screen** (`role`), so nobody has to open it twice (**G7**). It keeps the clip's words, adds the title and the shoe at the `role` screen's size (58% of the height, moving there in 0.3 s), and has no back arrow. The `role` screen's own words, "Turn your shoe over", appear only when it is opened later from the menu. You can hold again there, now for 0.3 s. Continue stays hidden until the shoe has been turned once, for everybody.
+- **Movement:** in the clip, turn and tremble as in this table. The 0.5 s turn and 1.5-degree tremble in section 8 are for the `role` screen opened later. Letting go mid-turn cancels any cue not yet played.
+- **At stacked text sizes** the whole reveal is a scrolling page: shoe, then the caption, then Continue. While the shoe is open, its words replace the caption in large text.
+- **Cues** follow the step, not the clock. `clips.json` gives each cue its step and the time since that step began.
+- **Short version:** the pictures at 1.2 and 3.2, then the same wait. The picture at 5.6 is step 4: **never show it by itself.** It has no hold ticks, and step 4 lasts as long as you like. *Off* starts at step 2.
+- **Sound** stays off unless the player turns on "Sound when you see your role", a switch in *Settings, Sound and vibration*, off at first (**G18**). It needs the general sound switch too. That Settings page isn't drawn: it's a list of switches, *Sound*, *Vibration* and this one. Vibration follows the ordinary vibration switch, sound or no sound.
+
+**Headline, in order.** 0 clock at 8:59 · 1.55 night wipes down, bell · 2.15 slides to the page · 2.5 to 3.4 distance counts up in tens · 3.7 slipped away · 4.3 lied · 5.0 bridge creaks · 5.8 it blows up, or holds · 6.9 faces pop in, 0.13 s apart · 8.1 buttons rise. It ends as the ordinary Headline screen, ready to use. In a quick game leave out the clock's digits, not the wipe (**G8**). The landscape is the town for last night's distance, with fog on the last day; the drawing always shows Paris.
+
+Two Headlines have no clip of their own in Stage 4 (**G9**):
+- **The Last Headline.** Same clip, same length, same cues. At 2.5 "Did you make it?" fades in over 0.2 s where the distance would be. **No distance may appear or be read out.** The counts still do. The sabotage box says "How much was lost stays hidden for now". On a quiet day the plain card says only "No sabotage today", with the quiet sound.
+- **The first Headline of a first game.** The quiet version without "lied" and its thud at 4.3. At 5.8 "1,080 km to Rome" fades in. The guided game is set up so that nobody lies and nothing is sabotaged on day 1.
+
+**Slipping away, in order.** Your choices vanish at the first frame · 0.36 two green halves close · 0.75 laces cross · 0.95 your shoe looks left, right, and ducks · 2.5 the eyelet shuts · 2.7 a bow · 2.85 "Your plan is tied up. Nobody can see it. You can still change it." In a quick game leave out the last sentence, because saving ends the day (**G10**).
+
+**Unmasking, in order.** 0 to 3.7 everyone runs, fog clears, the distance counts down in tens · 3.7 "Rome!" or "20 km short" · 5.6 dark, "The mole was hiding in…" · 5.9 to 8.05 the light jumps between travellers, ten steps, slowing the same way each time · 8.6 one shoe alone, innocent face · 9.0 it shakes · 10.0 the mole climbs out and the page turns orange · 10.5 name · 11.3 votes · 12.3 who won · 12.7 button. The run stops at 62% of the road when they fall short.
+
+- **Skip:** a tap anywhere jumps to the last frame and silences the rest. In the role reveal it jumps to the wait, never past it.
+- **Short version:** the two to four still pictures in `clips.json`, each held for its given time, fading in over 0.26 s with one light tap each. 
+- **Off:** go straight to the last frame, except in the role reveal, as above.
+- **Leaving the app during a clip:** come back to the last frame, except the role reveal, which turns the shoe face up at once and goes silent. It returns to the wait, or stays in step 5 if the shoe had already been opened (**G11**).
+- **Screen reader on:** use the short version and read the final screen once, in order.
+- **Six travellers** are drawn. Quick games always have six. Four, five, seven and eight need a layout before Milestone 6.
+
+### The words at the end
+
+`†` marks words written in Stage 5, because no approved screen has that ending (**G12**).
+
+| Result | If you're innocent | If you're the mole |
+|---|---|---|
+| Rome, mole named | It was Magda. **A perfect win.** You reached Rome and named the mole. | They got you. **A perfect win for the group.** They reached Rome and named you. † |
+| Short, mole named | It was Otto. **You win.** You didn't reach Rome, but you named the mole. | They got you. **The group wins.** They fell short of Rome, but they named you. |
+| Rome, wrong name | It was Magda. **You win.** You reached Rome, though you blamed the wrong player. | It was you. **The group wins.** They reached Rome, but never knew it was you. † |
+| Rome, tie | It was Magda. **You win.** You reached Rome, though a tie named nobody. † | As above |
+| Short, wrong name | It was Tom. **The mole wins.** You were 220 km short, and you blamed Pip. † | It was you. **You win.** They were 220 km short, and they blamed Pip. |
+| Short, tie | It was Tom. **The mole wins.** A tie names nobody, and you were 20 km short of Rome. | It was you. **You win.** A tie names nobody, and they were 20 km short of Rome. |
+
+## 10. Sound and vibration
+
+- Fifteen sounds, all made in code in `../sound/sound.js`. No samples and no licence to buy. The `.wav` files are whole clips, exported.
+- **Everything works in silence.** Each fact in a sound is also on the screen. Follow the phone's silent switch, and don't stop anyone's music.
+- **The role reveal is silent unless you turn its sound on.** The other three follow *Sound and vibration* in Settings, which starts on.
+- **There are no sounds outside the four clips.** No tap sounds.
+- Vibration uses the phone's own styles. The same names on Android are lengths: light 12 ms, medium 22, heavy 40, soft 8, rigid 16. Outside the clips there is one: *light* when a cover opens (**G13**), whatever is inside.
+- **Cue lists are fixed.** `role` and `slip` have one list each. `headline` has two, chosen by whether there was a sabotage. The first Headline of a first game uses the quiet one without the thud at 4.3. `unmask` has two, chosen by whether Rome was reached. The code that plays them must not be given a role, a plan or a name.
+- `role.wav` can't be used as it is, because the clip waits for a finger in the middle. See ASSETS.md.
+
+## 11. Privacy
+
+Assume a friend is sitting beside you. These rules are absolute.
+
+1. **Outside, every cover looks the same:** the same words, size, green and place, whatever is inside and whoever holds the phone.
+2. **Never vary these by role, plan, or missed goal:** clip length, sound, vibration, loading time, button labels, button order, page length, notifications, counts, greyed-out controls, what a screen reader says before opening.
+3. **An innocent's four rows never change.** "3 a trip", "1 a trip", on every day of every trip. Only the mole's say what is left. A mole's row with nothing left looks the same. Tapping it doesn't select it, and the small line under the word *Sabotage* says "None left", in quick games too. Tricks are also "None left" once the sabotages are gone.
+4. **These appear only inside a cover:** your role, errand, set turn, what you saw, that you were followed, how your plan went, your free extra mile.
+5. **Goal progress and both goal numbers start hidden,** open with Show, and hide again when you leave the app or the screen. Closed, the numbers aren't on the page at all, not even for a screen reader. So does "Did you move today?", which the Stage 4 picture shows open only to explain it.
+6. **When the app stops being in front, close every cover first,** so the phone's app switcher never shows one (**G14**). Do it before the picture is taken, not after.
+7. **An open "stay" cover closes after 15 seconds without a touch.** With a screen reader, moving between items counts as a touch. On closing, the focus goes back to the green button. So does a "peek" cover opened with two taps.
+8. **Screen readers:** a closed cover says its two lines, such as "Your role. Hold, or tap twice", and that it's collapsed. The shoe says "Your role. Hold to turn your shoe over, or tap twice". What's inside must not exist for the reader until it opens. A double tap opens it, since holding isn't possible.
+9. **Never show or store anywhere another player could see it:** steps, a missed goal, a rest day, opting out of being the mole.
+10. **Solo keeps secrets too.** The bots' real roles and turns never reach a screen, a log or a bot's own thinking before the reveal.
+11. **Buttons on private screens never name a person.** "Save", not "Suspect Magda".
+
+**The accepted limit:** an *open* role panel can be read from about a metre away. That's why it opens only when held or tapped twice.
+
+## 12. How the main controls behave
+
+**Covers.** Hold for 0.3 s to open. *Peek* closes when you let go. *Stay* stays open until Hide, 15 seconds without a touch, or leaving. Two taps within 0.6 s also open either kind. Stop the phone's own long-press menus and text selection. A finger that slides off still counts as holding until it lifts.
+
+**What a choice adds.** The approved words, 29 December 2026, for six players. They sit under the Stay and Slip away pair, and swap when you do.
+
+- Stay: "Walk with the group. Reach your step goal to add 80 km."
+- Slip away: "Follow one player. Reach your step goal to add 40 km."
+
+**The km depend on the number of travellers,** as in GAMEPLAY.md. One goal is 480 km divided by everyone on the trip, bots and autopilot included, and is fixed when the trip starts. Show whole kilometres, not tens. They are what *you* add before the Headline rounds the total.
+
+| Travellers | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|
+| Stay | 120 | 96 | **80** | about 69 | 60 |
+| Slip away | 60 | 48 | **40** | about 34 | 30 |
+| Extra mile, stay | 240 | 192 | 160 | about 137 | 120 |
+| Extra mile, slip away | 120 | 96 | 80 | about 69 | 60 |
+
+The project owner hasn't reviewed the wording below. It follows the same sentence shape:
+
+| When | Words, for six |
+|---|---|
+| Wheelchair pushes | "Reach your push goal to add 80 km." |
+| Active minutes | "Reach your active minutes goal to add 80 km." |
+| "I'll say so myself" | "Reach your goal to add 80 km." |
+| Extra mile, under the picker | "Reach the extra mile to follow your second pick too, and add 80 km." |
+| Quick game, pace *Goal* | "Walk with the group. This adds 80 km." · "Follow one player. This adds 40 km." |
+| Quick game, pace *Extra mile* | "Walk with the group. This adds 160 km." · "Follow two players. This adds 80 km." |
+
+- **In a walking trip, never change these words because of a rest day, a free extra mile, a missed goal or a role.** Someone beside you can read them.
+- **One word for one action (approved 29 December 2026).** The action is always *follow*: on screens, in clips, in Table Talk, in what bots say and in the first game. Never spy, tail, watch, check on or investigate. Saying what following tells you is fine: "You followed Magda. Magda slipped away."
+- Where Stage 1 says "full distance", "half distance" or "find out what someone did", use these words. The code is `ways()` in `screens.js`.
+
+**The two targets** (approved 29 December 2026) are in the panel behind *Show*: "Your goal: 4,340 steps" and "Extra mile: 7,130", which is "Optional, counts double". They are 70% and 115% of your usual day, rounded to whole tens, and stop at 10,000 and 15,000 steps. Never add "only 900 to go" or a reminder: the extra mile is a choice. Pushes say "pushes", minutes say "active minutes". People who say so themselves have no number, so their panel keeps its question, "Did you move today?". On a rest day it still shows the numbers, with "Reached" beside the goal.
+
+**Notes** (approved 29 December 2026) keep facts and claims apart, because claims can be lies. Facts are exactly what the Headline told everyone: "2 slipped away", "2 lied" or "Nobody lied", then "Sabotage: half the distance lost", "Sabotage: all the distance lost" or "No sabotage". Before the reveal the last day says "Sabotage: loss still hidden". Kilometres never appear for the last day. What *you* saw stays behind *Only for you*.
+
+**Your turn** (`turn`)
+- Opens on *Stay* and *I stayed*, or on your saved plan.
+- Tapping *Slip away* shows the player picker. Changing between Stay and Slip away also **sets the alibi back to the truth**, so nobody lies by accident. You can then change it.
+- First pick is 1, second is 2. Removing 1 makes 2 the new 1. Tapping a third replaces the second. One pick is always enough, on an *Extra mile* day too.
+- **Choosing a sabotage changes nothing outside the panel,** not *Stay* and not the alibi (approved 29 December 2026). While *Stay* is set and a sabotage is chosen, the line under *Sabotage* says "This only works if you slip away." It replaces "Miss your goal and nothing is used up.", and keeps the same height: on a small phone the longer sentence takes two lines, so reserve two there. The mole's row stays as chosen. A mole who stays anyway makes no sabotage, and neither it nor its trick is used up. *Only for you* tells them that night.
+- *Sabotage + False Trail* opens "Who should look guilty?" inside the panel: one pick. With nobody picked it still works, as GAMEPLAY.md says: the sabotage goes ahead and the trail isn't used up. The panel says so: "Pick someone, or the trail isn't used." (**G19**).
+- An innocent's guess goes back to "No guess today" each day.
+
+**In a quick game** the same screen changes like this:
+- The pace is already known: one pick at *Goal*, two at *Extra mile*, and no line under the picker. The rule at the top about reaching your goal is left out, and so is "Miss your goal and nothing is used up." in the mole's panel. **"This only works if you slip away." still appears there** while *Stay* is set and a sabotage is chosen. Otherwise that line is empty but keeps its height, one line, so the rows below don't move. Tapping a row with nothing left puts "None left" there, as in a walking trip.
+- The button says **Done**. The title stays *Your turn*.
+- The back arrow returns to the pace, which can change until Done. Dropping to *Goal* removes the second pick (**G20**). Stage 1's pace row isn't used.
+- An *Easy* day has no turn and goes straight to the Headline, with "I stayed" as the alibi (**G15**).
+
+**A free extra mile** is a switch *inside* the role panel, as in `panel5`, never outside it as in Stage 1 `a23` (**G21**). Off at first. In a quick game it shows only on a *Goal* day, which it turns into an extra mile without using more energy. While it's on, the words outside and the picker become the *Extra mile* ones, which is safe only because nobody else is playing. In a walking trip nothing outside changes. Turning it off removes the second pick.
+
+**Errands.** GAMEPLAY.md lists them. The panel says the errand in one sentence, then "Finish by day 4 for a free extra mile." Later: "Done on day 2." or "Your errand has ended." The page that introduces it (Stage 1 `e16`, or `a10` in a first game) comes after the first Sole Suspect. Before that the panel has no "Your errand".
+
+**Energy** (`energy`, sums in `paint()`). `r` is what's left after this choice, `d` the days after today. Opens on *Goal*, on *Easy* with no energy, and on *Extra mile* on the first day of a first game.
+
+| Case | Line above | Note below |
+|---|---|---|
+| Enough | "5 energy for today and 2 more days" | "**Goal: 1 energy.** Leaves 4 for 2 days. That's enough for a turn every day." |
+| One day after today | "3 energy for today and 1 more day" | "Leaves 2 for 1 day. …" |
+| `r < d` | As above | "You'll have to take it easy on at least 1 later day. No turn that day." For more: "2 later days. No turn on those days." |
+| `r > 2d` | As above | "You can use at most 4, so 1 will be wasted." |
+| Last day (**G16**) | "1 energy for today, the last day" | "**Goal: 1 energy.**" and, if any is left over, "1 will be wasted." |
+| None left | "No energy left" | "**Easy: 0 energy.** No turn today." |
+
+- *Easy* adds "No turn means no sabotage." Only the mole sees it (approved 29 December 2026).
+- A pace you can't afford stays visible and looks the same. Tapping it doesn't select it, and the note becomes "You have 1 energy left.", or "You have no energy left.", until you choose again. The seven soles are the sneaker's print for everybody.
+- The rows say what the pace is worth: "Adds 40 km. No turn", "Up to 80 km, and a turn", "Up to 160 km. Follow two players".
+- The title is "Day 3 of 5", or "Last day". The back arrow goes Home. **A quick game is saved after every tap,** and Home then says Continue (**G22**).
+
+**Player picker for a vote or suspicion** starts on your last pick, if there is one. You're never in the list.
+
+**Only for you**, on every Headline except the first of a first game, in this order. A quick game leaves out how the plan went, except for the mole's "no sabotage".
+
+| Part | Words |
+|---|---|
+| What you saw | "Magda slipped away", "Pip stayed" |
+| You were followed | "You were followed today". If you stayed, also "You stayed, so you didn't see anyone." The first game uses the longer words in Stage 1 `a22` |
+| How the plan went | "Your plan: done in full", and so on |
+| The mole chose a sabotage but stayed | "Your plan: no sabotage", then "You stayed, so the sabotage didn't happen and wasn't used up." With a trick: "You stayed, so the sabotage and False Trail didn't happen and weren't used up." (or "Cover Story"). It takes the place of the row above. If the goal was missed too, show the ordinary cancelled result instead. Quick games show it as well |
+| Your Cover Story was used | "Your Cover Story was on, so they saw you stay." Only after "You were followed today" |
+| Errand finished today | "Errand done. You have a free extra mile." In quick games too. An errand that's settled by the morning's suspicions says so inside *Your role*: "Done on day 2." |
+| Nothing else to say | "You stayed", and "Slip away one day to follow someone." The last day leaves out the second sentence |
+
+**The Last Headline's buttons:** *Talk before you vote*, and *Vote now* as the second button. Until Table Talk exists (Milestone 3), *Vote now* alone, as the main button.
+
+**After reaching Rome early,** later Headlines say "You're in Rome" where the kilometres to Rome, or "Did you make it?", would be (**G23**). In the last clip it fades in at the same moment. The sabotage box doesn't change.
+
+**The number on the main screen and map is last Headline's.** The picture and the marker may move on during the day. The number doesn't.
+
+**Shoes.** No two travellers in a trip share one. Bots are picked at random from what is left, and the order of travellers is you, then the bots at random, fixed for the whole game (**G24**). Names are 10 characters at most. What a person sees when another *person* took their shoe needs a design before Milestone 6.
+
+**Postcards** are earned at a Headline, after any loss is taken off, for each town the group has reached. One for each town and trip, in quick games too (**G17**). Every traveller is in the picture, always.
+
+## 13. A quick game, screen by screen
+
+Screen ids from `screens.json`. Words that differ in a quick game are in Stage 1, flows `a` and `b`.
+
+1. **First game ever:** `welcome` → `shoe` → role reveal → `role` → the guided five days in Stage 1 `a4` to `a20`. You're innocent. One new idea a day. **The bots follow the script, you don't have to** (**G25**): your choices are real, the distances are worked out, and a sentence about what you did appears only if you did it. If you pick Otto's or Juno's shoe, Stan or Duchess takes that part, name and all.
+2. **After that:** `home` → `rolepick` → role reveal → `role` → `mybag`, only if you're the mole → day 1.
+3. **Days 1 to 4:** `energy` → `turn` (not after Easy) → lacing clip → Headline clip → `headline` → `suspect` → the errand page, after day 1 → `talk` (Milestone 3) → `morning` as a plain page, Stage 1 `b7` → next day.
+4. **Day 5:** `energy` → `turn` → Last Headline clip → `last` → `hour`, without the clock → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
+5. **Reaching Rome early:** `early` comes after that night's Headline.
+
+`votes` ("4 of 6 have voted") is skipped, because bots vote at once.
+
+**Milestone 1's sample screens** should be `day`, `turn`, `headline` and `role`, each by day and by night. Between them they use the type, nearly every component, a landscape, a cover and the characters.
+
+## 14. Moving it to React Native
+
+Recommendations. The architecture review has the final say, and none of this has been run in React Native.
+
+| In the design | In the app |
+|---|---|
+| `shoe`, `place`, `romeMap` return SVG text | The same numbers as `react-native-svg` components. `parts()` already returns separate parts for each shoe |
+| Moods are only numbers (`MOOD`, `REST`, each shoe's `moods`) | Animate between them. Merge in this order: `REST`, shoe's `rest`, `MOOD[mood]`, shoe's `moods[mood]` |
+| `var(--…)` inside SVG | Pass colours as props. The library reads CSS variables only through its separate CSS package |
+| `cqh`, `cqw`, `:has()` | Work out from screen size and state |
+| Orange rays (`repeating-conic-gradient`) | 36 drawn wedges |
+| Night wipe (`clip-path: inset`) | A clipped view that grows downwards |
+| White lettering with an outline on the Pisa card (`paint-order`) | Not confirmed in `react-native-svg`. Draw the outline first, then the letters, or export the card as a picture |
+| Laces in the slip clip (`vector-effect`) | Supported by `react-native-svg` |
+| Prints use a clip shape with an id | Give every copy its own id |
+| Shoe turning over | `perspective: 1000`, `rotateY`, back face hidden |
+
+**Try first, on real phones, in Milestone 1:** Rufus walking, his six reactions, and the unmasking of one shoe. If it's slow, simplify the drawings or try Skia.
+
+## 15. Not proven
+
+Nothing here has been tried on a real phone or with real people: speed in React Native, sound and vibration, VoiceOver and TalkBack, text sizes in the real app, background steps, the 75-second day, and whether people learn secrets by watching. Everything above was checked by AI or in a browser.

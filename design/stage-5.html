@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trust No Sole build pack</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="stage-5.css">
+</head>
+<body>
+<main>
+<header class="r5-s r5-lil r5-top"><div><div class="r5-logo" id="logo"></div><h1>Ready to build</h1>
+<p><b>Approved on 29 December 2026, with the recommended answer to all five disagreements.</b> The approved design is written down here as exact values, rules and lists, so a developer can build it without asking what a screen should do.</p>
+<p>Three things changed on the approved screens: the words for Stay and Slip away, the numbers in Today's goal, and Notes. Nothing else was redrawn.</p>
+<nav class="r5-nav" aria-label="On this page"><a href="#new">Three changes</a><a href="#five">Five disagreements</a><a href="#ask">Approved</a><a href="#draw">Still to draw</a><a href="#tested">Tested and unproven</a><a href="#tech">Technical detail</a></nav></div>
+<div class="r5-duo" id="hero"></div></header>
+
+<section class="r5-s"><div class="r5-two"><div><h2>Why now</h2><ul><li>The page and the app will read colours and sizes from the same file, so they can't drift apart.</li><li>I ran the four clips with every choice. Your role and your plan never change a sound, a vibration or the length.</li><li id="fit"></li></ul></div>
+<div><h2>What it gives up</h2><ul><li>Some small choices were made in this stage, such as covers closing after 15 seconds without a touch. They're numbered in the build notes, so any can be changed.</li><li>Five postcards, the splash screen and the picture you share are still missing. They don't hold up the first game.</li><li>Nothing has run on a real phone. The first milestone has to test that before we build much on top.</li></ul></div></div></section>
+
+<section class="r5-s r5-white" id="new"><h2>The three changes</h2><div class="r5-three" id="chg"></div>
+<div class="r5-two" style="margin-top:34px"><div><h3>Wording added to match</h3><p>These follow the approved sentences, and the action is always called "follow".</p><ul>
+<li><b>Other ways to move:</b> "Reach your push goal", "Reach your active minutes goal", or just "Reach your goal" for people who tap "I've moved today".</li>
+<li><b>Extra mile:</b> "Reach the extra mile to follow your second pick too, and add 80 km."</li>
+<li><b>Quick games:</b> "Walk with the group. This adds 80 km." There's no step goal there, because you've already paid with energy.</li>
+<li><b>Choosing a pace:</b> "Adds 40 km. No turn", "Up to 80 km, and a turn", "Up to 160 km. Follow two players".</li>
+<li><b>Extra mile number:</b> "Optional, counts double". It says what it is without asking anyone to walk more.</li>
+<li><b>Notes:</b> "Facts from the Headline" and "Anyone could be lying" explain the two parts. A day without a lie says "Nobody lied". The last day says "Sabotage: loss still hidden".</li>
+<li><b>No numbers for "I've moved today".</b> Those people have no target to count, so they keep the question they had.</li></ul></div>
+<div><h3>Rules that come with them</h3><ul><li>The kilometres change with the size of the group: 120 for four travellers, 96 for five, 80 for six, about 69 for seven and 60 for eight. Slipping away adds half.</li>
+<li>Both goal numbers show only after you tap Show. They hide again when you leave.</li>
+<li>The words never change for a rest day, a missed goal or the mole, because someone beside you can read them.</li></ul>
+<h3>What Notes give up</h3><p>The full phrases fit, but they take more room. Two days show at once, and you swipe for the rest. Names stay in place, so days still line up.</p><h3>Keyboard outline</h3><p>This page outlines the part a keyboard user is on, inside the screen and in the app's own colour. In Chrome it appears after the Tab key and not after a tap. Safari hasn't been checked.</p></div></div></section>
+
+<section class="r5-s" id="five"><h2>Five places where the rules and the design disagree</h2><p>The answer to all five is approved. Numbers 1, 4 and 5 are now in the rules and the screens. Numbers 2 and 3 each need a small design first. The text describes how things were before.</p><div id="cf"></div></section>
+
+<section class="r5-s r5-ink r5-ask" id="ask"><h2>Approved</h2><p>Stage 5 was approved on 29 December 2026. The design stages are finished. How the app gets built is in <code>docs/architecture.md</code>.</p></section>
+
+<section class="r5-s r5-white" id="draw"><div class="r5-two"><div><h2>Still to draw or write</h2><p id="acount"></p><div id="missing"></div></div>
+<div><h2>Small faults I found</h2><p>These are in approved screens and haven't been redrawn. The build notes say what to do instead.</p><div id="faults"></div></div></div></section>
+
+<section class="r5-s r5-lil" id="tested"><h2>Tested and unproven</h2><div class="r5-two"><div><h3>Checked by AI or in a browser</h3><ul id="checks"><li><b>Building without guessing:</b> two AI readers who knew nothing about the game tried to plan three screens and a clip from the notes. The first had to ask 56 things, six of them serious. After fixes, the second could plan "Choose a pace" fully and most of the rest, and raised nine points that mattered. Those are answered too. One more AI reading led to three small corrections, which are made.</li>
+<li><b>Rules:</b> 70 rules compared with the design. 52 fit, 9 were gaps, 7 conflicted (grouped into the five above) and 2 have nothing to see. After the approved answers none conflict.</li>
+<li><b>Secrets:</b> every clip plays the same sound and vibration whatever your role or choice. The closed turn screen is identical, pixel for pixel, for the mole and everyone else. An AI viewer shown it blurred, as if from two metres, couldn't tell who was the mole.</li>
+<li><b>The three changes:</b> looked at by day and night, on a normal and a small phone, and at the largest text.</li>
+<li><b>Reading:</b> all text has enough contrast in the colours listed below, and all 66 screens were measured at nine text sizes before the three changes.</li>
+<li><b>Fonts:</b> both licences read at their source. They allow use in an app.</li></ul></div>
+<div><h3>Not proven: needs real phones or real people</h3><ul><li>Drawings and clips running smoothly in the app</li><li>How the sound and vibration feel</li><li>VoiceOver, and the largest text in the real app</li><li>Counting steps in the background</li><li>The 75-second daily visit</li><li>Whether people suspect each other, or learn secrets by watching</li></ul></div></div></section>
+
+<section class="r5-s" id="tech"><h2>Technical detail</h2><p>You can stop reading here. The rest is for whoever builds the app.</p>
+<h3 style="margin:26px 0 12px">Colours by day</h3><div class="r5-sw" id="cday"></div><h3 style="margin-bottom:12px">Colours by night</h3><div class="r5-sw" id="cnight"></div><h3 style="margin-bottom:12px">Always the same</h3><div class="r5-sw" id="calways"></div>
+<h3>Type</h3><div class="r5-ty" id="type"></div></section>
+
+<section class="r5-s" style="padding-top:0"><h2>Every part, in every state</h2><p>These are drawn by the approved design's own code. You can hold and tap them.</p><div class="r5-bar" id="spb"></div><div class="r5-sp" id="sp"></div></section>
+
+<section class="r5-s r5-ink"><h2>The four clips</h2><div class="r5-clip"><div id="clip"></div><div><div class="r5-bar" style="position:static;background:none" id="cb"></div><p id="ct"></p><svg class="r5-lane" id="lane" viewBox="0 0 1000 70" preserveAspectRatio="none" role="img" aria-label="When the phone vibrates during the clip"></svg><p class="r5-cap" style="text-align:left">Each bar is a vibration. A taller bar is stronger.</p><div class="r5-bar" style="position:static;background:none"><button class="r5-b r5-go" id="play">Play</button><button class="r5-b" id="snd" aria-pressed="false">Sound</button><button class="r5-b" id="brief" aria-pressed="false">Short version</button></div></div></div></section>
+
+<section class="r5-s r5-white"><h2>Build notes, assets and rules</h2><p>The same text as the files in <code>design/handoff/</code>, which the build should read.</p><div id="docs"></div></section>
+</main>
+<script src="characters/cast.js"></script><script src="characters/mole.js"></script><script src="characters/soles.js"></script><script src="brand/brand.js"></script><script src="scenes/scenes.js"></script><script src="screens/screens.js"></script><script src="sound/sound.js"></script><script src="screens/moments.js"></script><script src="stage-5-data.js"></script><script src="stage-5.js"></script>
+</body>
+</html>

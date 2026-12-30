@@ -1,0 +1,64 @@
+{
+ "note": "Stage 4 artwork, clips and sounds. All drawn or made in code by Claude. No image generator, stock art, recorded sound or paid tool was used.",
+ "generated_images": 0,
+ "source": "Claude, 29 December 2026",
+ "assets": [
+  {
+   "name": "towns",
+   "what": "six landscapes with landmarks, by day and night: Calais, Paris, Lyon, Milan, Pisa, Rome",
+   "files": [
+    "design/scenes/scenes.js"
+   ]
+  },
+  {
+   "name": "map",
+   "what": "the road to Rome, with Italy as a sleeping boot",
+   "files": [
+    "design/scenes/scenes.js"
+   ]
+  },
+  {
+   "name": "bridge",
+   "what": "the laced bridge, whole and blown up",
+   "files": [
+    "design/scenes/scenes.js"
+   ]
+  },
+  {
+   "name": "pisa postcard",
+   "what": "front and back, the standard for the other five",
+   "files": [
+    "design/scenes/scenes.js"
+   ]
+  },
+  {
+   "name": "four clips",
+   "what": "role reveal, Headline, slipping away, unmasking, each with a short version",
+   "files": [
+    "design/screens/moments.js",
+    "design/screens/moments.css"
+   ]
+  },
+  {
+   "name": "sounds",
+   "what": "made from code; the wav files are exports",
+   "files": [
+    "design/sound/sound.js",
+    "design/sound/*.wav"
+   ]
+  }
+ ],
+ "fonts": [
+  {
+   "name": "Dela Gothic One",
+   "licence": "SIL Open Font License",
+   "from": "Google Fonts"
+  },
+  {
+   "name": "Figtree",
+   "licence": "SIL Open Font License",
+   "from": "Google Fonts"
+  }
+ ],
+ "characters": "the approved Stage 3 drawings, reused unchanged"
+}

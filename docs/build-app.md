@@ -1,0 +1,41 @@
+# Progress
+
+**Step 4 of 9: Accounts and secrets, with step 5, Foundation.** This is Milestone 1 in [ROADMAP.md](../ROADMAP.md), approved on 30 December 2026.
+
+**Waiting for:** nothing. Publishing this repository and starting the foundation were approved on 30 December 2026.
+
+**Next:** the app shell, automatic checks, and four sample screens (`day`, `turn`, `headline` and `role`) by day and by night. The clips and drawings are tested on real phones first.
+
+| Step | State |
+|---|---|
+| 1. Spec | Approved 29 December 2026: [PRODUCT.md](../PRODUCT.md), [GAMEPLAY.md](../GAMEPLAY.md) and [ROADMAP.md](../ROADMAP.md) |
+| 2. Data | No outside data source. Movement from Apple Health and Health Connect gets proven at the start of Milestone 5 |
+| 3. Look | Approved 29 December 2026, all five design stages: [DESIGN-APPROACH.md](../DESIGN-APPROACH.md) |
+| 4. Accounts and secrets | In progress |
+| 5. Foundation | Not started |
+| 6 to 9 | Not started |
+
+**Version on a phone:** none yet.
+
+## Where to read
+
+- **How to build it:** [architecture.md](architecture.md).
+- **What it looks like:** [design/handoff/README.md](../design/handoff/README.md). After changing the notes or the design, run `node design/handoff/make.mjs`. It rebuilds the lists and `design/stage-5-data.js`, and fails if they disagree.
+
+## Project rules
+
+- No Rive. Characters move with free, native tools.
+- Avoid paid third-party services wherever reasonably possible. Free, open-source and native solutions come first.
+- Any additional cost needs the project owner's approval first.
+- Artwork is made by Claude only, drawn as vectors in code. No ChatGPT, Codex, OpenAI or other image tools.
+- Approved artwork and screens don't change without approval.
+- Native libraries are added when a screen needs them, not all at once.
+
+## Still to design
+
+- The replay's full day list, before Milestone 3.
+- An "Autopilot" tag, before Milestone 6.
+
+## Not proven
+
+Real people, real phones (vibration, sound and VoiceOver included), background step reporting, the 75-second day, and the drawings and clips inside React Native.

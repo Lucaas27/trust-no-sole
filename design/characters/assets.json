@@ -1,0 +1,165 @@
+{
+ "note": "Stage 3 artwork. All of it was drawn in code by Claude. No image generator, stock art or paid tool was used.",
+ "generated_images": 0,
+ "separate_drawings": 24,
+ "counting": "8 shoes, 8 sole prints, 1 mole, 2 role soles, 1 logo, 2 icons, 2 scenes. Reactions and unmaskings reuse the same parts.",
+ "redrawn_after_tests": [
+  "duchess (high heel to fluffy mule)",
+  "pip, stan, bramble (resting faces)"
+ ],
+ "source": "Claude, 29 December 2026",
+ "assets": [
+  {
+   "name": "bramble",
+   "what": "work boot, with resting face, 6 reactions, walk, unmasking and sole print",
+   "files": [
+    "design/characters/cast.js",
+    "design/characters/soles.js",
+    "design/characters/mole.js",
+    "design/characters/motion.css"
+   ],
+   "box": "240x240 vector"
+  },
+  {
+   "name": "pip",
+   "what": "wellington, with resting face, 6 reactions, walk, unmasking and sole print",
+   "files": [
+    "design/characters/cast.js",
+    "design/characters/soles.js",
+    "design/characters/mole.js",
+    "design/characters/motion.css"
+   ],
+   "box": "240x240 vector"
+  },
+  {
+   "name": "otto",
+   "what": "sandal, with resting face, 6 reactions, walk, unmasking and sole print",
+   "files": [
+    "design/characters/cast.js",
+    "design/characters/soles.js",
+    "design/characters/mole.js",
+    "design/characters/motion.css"
+   ],
+   "box": "240x240 vector"
+  },
+  {
+   "name": "magda",
+   "what": "ankle boot, with resting face, 6 reactions, walk, unmasking and sole print",
+   "files": [
+    "design/characters/cast.js",
+    "design/characters/soles.js",
+    "design/characters/mole.js",
+    "design/characters/motion.css"
+   ],
+   "box": "240x240 vector"
+  },
+  {
+   "name": "rufus",
+   "what": "sneaker, with resting face, 6 reactions, walk, unmasking and sole print",
+   "files": [
+    "design/characters/cast.js",
+    "design/characters/soles.js",
+    "design/characters/mole.js",
+    "design/characters/motion.css"
+   ],
+   "box": "240x240 vector"
+  },
+  {
+   "name": "juno",
+   "what": "roller skate, with resting face, 6 reactions, walk, unmasking and sole print",
+   "files": [
+    "design/characters/cast.js",
+    "design/characters/soles.js",
+    "design/characters/mole.js",
+    "design/characters/motion.css"
+   ],
+   "box": "240x240 vector"
+  },
+  {
+   "name": "stan",
+   "what": "clog, with resting face, 6 reactions, walk, unmasking and sole print",
+   "files": [
+    "design/characters/cast.js",
+    "design/characters/soles.js",
+    "design/characters/mole.js",
+    "design/characters/motion.css"
+   ],
+   "box": "240x240 vector"
+  },
+  {
+   "name": "duchess",
+   "what": "fluffy mule, with resting face, 6 reactions, walk, unmasking and sole print",
+   "files": [
+    "design/characters/cast.js",
+    "design/characters/soles.js",
+    "design/characters/mole.js",
+    "design/characters/motion.css"
+   ],
+   "box": "240x240 vector"
+  },
+  {
+   "name": "mole",
+   "what": "full figure, and the version that climbs out of a shoe",
+   "files": [
+    "design/characters/mole.js"
+   ],
+   "box": "240x240 vector"
+  },
+  {
+   "name": "role-sole-innocent",
+   "what": "rosette sole for the private role",
+   "files": [
+    "design/characters/soles.js"
+   ],
+   "box": "220x440 vector"
+  },
+  {
+   "name": "role-sole-mole",
+   "what": "mole sole for the private role",
+   "files": [
+    "design/characters/soles.js"
+   ],
+   "box": "220x440 vector"
+  },
+  {
+   "name": "logo",
+   "what": "lettering drawn by hand in code, no font",
+   "files": [
+    "design/brand/brand.js"
+   ],
+   "box": "vector"
+  },
+  {
+   "name": "icon-mole",
+   "what": "app icon, recommended; normal, dark, tinted, Android",
+   "files": [
+    "design/brand/brand.js"
+   ],
+   "box": "vector"
+  },
+  {
+   "name": "icon-footprint",
+   "what": "app icon, alternative; same four versions",
+   "files": [
+    "design/brand/brand.js"
+   ],
+   "box": "vector"
+  },
+  {
+   "name": "scene-day",
+   "what": "road to Rome",
+   "files": [
+    "design/brand/scene.js"
+   ],
+   "box": "vector"
+  },
+  {
+   "name": "scene-night",
+   "what": "road to Rome",
+   "files": [
+    "design/brand/scene.js"
+   ],
+   "box": "vector"
+  }
+ ]
+}

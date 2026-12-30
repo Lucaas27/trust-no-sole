@@ -1,0 +1,699 @@
+{
+ "from": "design/screens/screens.js, by make.mjs. Do not edit. Two usual times are corrected: early and notes5.",
+ "towns": [
+  {
+   "name": "Calais",
+   "kmLeft": 1680
+  },
+  {
+   "name": "Paris",
+   "kmLeft": 1400
+  },
+  {
+   "name": "Lyon",
+   "kmLeft": 1010
+  },
+  {
+   "name": "Milan",
+   "kmLeft": 580
+  },
+  {
+   "name": "Pisa",
+   "kmLeft": 350
+  },
+  {
+   "name": "Rome",
+   "kmLeft": 0
+  }
+ ],
+ "screens": [
+  {
+   "id": "morning",
+   "name": "Morning",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": [
+    "f2 Morning",
+    "b7 Morning: who's under suspicion"
+   ]
+  },
+  {
+   "id": "day",
+   "name": "The day",
+   "usual": "day",
+   "milestone": 1,
+   "stage1": [
+    "f3 The day",
+    "c7 Day 1",
+    "e14 Day 1"
+   ]
+  },
+  {
+   "id": "turn",
+   "name": "Your turn",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": [
+    "f5 Plan ahead",
+    "e20 Sam's first turn",
+    "g1 What everyone sees",
+    "a7 Day 2: your turn",
+    "a10 Day 3: your errand",
+    "a21 Day 4: stay with the group",
+    "a23 Day 5: spend your reward"
+   ]
+  },
+  {
+   "id": "set",
+   "name": "Turn saved",
+   "usual": "day",
+   "milestone": 5,
+   "stage1": [
+    "f7 Turn taken",
+    "e21 Turn chosen"
+   ]
+  },
+  {
+   "id": "headline",
+   "name": "The Headline",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "f9 The Headline",
+    "j2 Straight to the news",
+    "g4 The Headline",
+    "a8 Day 2: sabotage",
+    "a22 Day 4: the Headline",
+    "b6 Day 2: the Headline"
+   ]
+  },
+  {
+   "id": "suspect",
+   "name": "Sole Suspect",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "f11 Sole Suspect",
+    "a6 Who do you suspect?",
+    "e17 Sole Suspect"
+   ]
+  },
+  {
+   "id": "evening",
+   "name": "The evening",
+   "usual": "night",
+   "milestone": 5,
+   "stage1": [
+    "f12 The evening"
+   ]
+  },
+  {
+   "id": "role",
+   "name": "Your role",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "e12 Your role",
+    "a3 Your role",
+    "b2 Your role",
+    "c9 Your role"
+   ]
+  },
+  {
+   "id": "panel",
+   "name": "Your role, open: innocent",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": [
+    "g2 Open, for an innocent",
+    "f4 Your role and errand",
+    "e16 Something new for everyone"
+   ]
+  },
+  {
+   "id": "panelm",
+   "name": "Your role, open: the mole",
+   "usual": "day",
+   "milestone": 3,
+   "stage1": [
+    "g3 Open, for the mole",
+    "b5 Day 2: sabotage",
+    "b8 Day 4: lay a False Trail",
+    "b10 Day 5: Cover Story",
+    "i8 You're the mole now"
+   ]
+  },
+  {
+   "id": "panel5",
+   "name": "Your role, last day",
+   "usual": "day",
+   "milestone": 5,
+   "stage1": [
+    "h10 Changing your turn"
+   ]
+  },
+  {
+   "id": "found",
+   "name": "Only for you, held open",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "f10 Only for you, held open",
+    "g5 Only for you, held open",
+    "i4 A plan that didn't happen",
+    "i21 A plan partly done",
+    "i23 The mole's plan cancelled"
+   ]
+  },
+  {
+   "id": "missed",
+   "name": "A plan that didn't happen",
+   "usual": "night",
+   "milestone": 5,
+   "stage1": [
+    "i4 A plan that didn't happen",
+    "i23 The mole's plan cancelled"
+   ]
+  },
+  {
+   "id": "talk",
+   "name": "Table Talk",
+   "usual": "night",
+   "milestone": 3,
+   "stage1": [
+    "f13 Table Talk",
+    "a12 Day 4: Table Talk",
+    "b9 Let them argue",
+    "g6 Watching it work"
+   ]
+  },
+  {
+   "id": "answer",
+   "name": "Someone asks you",
+   "usual": "night",
+   "milestone": 3,
+   "stage1": [
+    "f16 Someone asks you"
+   ]
+  },
+  {
+   "id": "say",
+   "name": "Say something",
+   "usual": "night",
+   "milestone": 3,
+   "stage1": [
+    "a13 Say something"
+   ]
+  },
+  {
+   "id": "build",
+   "name": "Build a statement",
+   "usual": "night",
+   "milestone": 3,
+   "stage1": [
+    "f14 Build a statement",
+    "a15 Make your case"
+   ]
+  },
+  {
+   "id": "notes",
+   "name": "Notes",
+   "usual": "night",
+   "milestone": 3,
+   "stage1": [
+    "f15 Notes"
+   ]
+  },
+  {
+   "id": "notes5",
+   "name": "Notes, last day",
+   "usual": "night",
+   "milestone": 3,
+   "stage1": [
+    "i26 Notes on the last day"
+   ]
+  },
+  {
+   "id": "lastday",
+   "name": "The last day",
+   "usual": "day",
+   "milestone": 5,
+   "stage1": [
+    "h1 The last day",
+    "h10 Changing your turn"
+   ]
+  },
+  {
+   "id": "last",
+   "name": "The Last Headline",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "h2 The Last Headline",
+    "a14 The Last Headline",
+    "b11 The Last Headline",
+    "g7 The Last Headline"
+   ]
+  },
+  {
+   "id": "hour",
+   "name": "One hour to talk",
+   "usual": "night",
+   "milestone": 3,
+   "stage1": [
+    "h3 One hour to talk"
+   ]
+  },
+  {
+   "id": "verdict",
+   "name": "The Verdict",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "h4 The Verdict",
+    "a16 The Verdict",
+    "b12 The Verdict",
+    "g8 The Verdict"
+   ]
+  },
+  {
+   "id": "votes",
+   "name": "Votes are in",
+   "usual": "night",
+   "milestone": 6,
+   "stage1": [
+    "h5 Votes are in"
+   ]
+  },
+  {
+   "id": "unmask",
+   "name": "It was Magda",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "h7 The unmasking",
+    "a18 The unmasking"
+   ]
+  },
+  {
+   "id": "got",
+   "name": "You got away with it",
+   "usual": "night",
+   "milestone": 3,
+   "stage1": [
+    "g9 You got away with it",
+    "b13 You got away with it"
+   ]
+  },
+  {
+   "id": "replay",
+   "name": "What really happened",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "h8 The replay",
+    "a19 The replay",
+    "b14 The replay"
+   ]
+  },
+  {
+   "id": "again",
+   "name": "Play again",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "h9 Play again",
+    "a20 What next?"
+   ]
+  },
+  {
+   "id": "welcome",
+   "name": "Open the app",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": [
+    "a1 Open the app",
+    "e3 First open"
+   ]
+  },
+  {
+   "id": "shoe",
+   "name": "Pick your shoe",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": [
+    "a2 Choose your character",
+    "e6 Choose your character"
+   ]
+  },
+  {
+   "id": "invite",
+   "name": "The invitation",
+   "usual": "day",
+   "milestone": 6,
+   "stage1": [
+    "e5 The invitation",
+    "j4 Lena wants a rematch",
+    "i9 The trip has started",
+    "i10 Invited during a solo trip",
+    "i24 Invited during a trip with friends"
+   ]
+  },
+  {
+   "id": "code",
+   "name": "Enter the code",
+   "usual": "day",
+   "milestone": 6,
+   "stage1": [
+    "e4 Enter the code"
+   ]
+  },
+  {
+   "id": "pref",
+   "name": "Could you be the mole?",
+   "usual": "day",
+   "milestone": 6,
+   "stage1": [
+    "e7 Happy to be the mole?"
+   ]
+  },
+  {
+   "id": "move",
+   "name": "How do you move?",
+   "usual": "day",
+   "milestone": 5,
+   "stage1": [
+    "c2 Count your movement",
+    "d7 Count your movement",
+    "e8 Count your movement"
+   ]
+  },
+  {
+   "id": "goalset",
+   "name": "Your goal",
+   "usual": "day",
+   "milestone": 5,
+   "stage1": [
+    "c4 Your goal",
+    "e19 Your goal",
+    "i20 No history yet"
+   ]
+  },
+  {
+   "id": "newtrip",
+   "name": "New trip",
+   "usual": "day",
+   "milestone": 6,
+   "stage1": [
+    "d1 New trip",
+    "c5 Headline time"
+   ]
+  },
+  {
+   "id": "lobby",
+   "name": "The lobby",
+   "usual": "day",
+   "milestone": 6,
+   "stage1": [
+    "d2 Invite people",
+    "d3 The lobby",
+    "d5 Not ready to start"
+   ]
+  },
+  {
+   "id": "bots",
+   "name": "Add bots",
+   "usual": "day",
+   "milestone": 6,
+   "stage1": [
+    "d4 Fill with bots"
+   ]
+  },
+  {
+   "id": "ready",
+   "name": "Ready to leave",
+   "usual": "day",
+   "milestone": 6,
+   "stage1": [
+    "d6 Ready",
+    "e9 You're in",
+    "c6 Waiting to leave"
+   ]
+  },
+  {
+   "id": "notready",
+   "name": "Not ready to start",
+   "usual": "day",
+   "milestone": 6,
+   "stage1": [
+    "d5 Not ready to start"
+   ]
+  },
+  {
+   "id": "off",
+   "name": "Setting off",
+   "usual": "night",
+   "milestone": 5,
+   "stage1": [
+    "e11 Setting off",
+    "e10 You're leaving"
+   ]
+  },
+  {
+   "id": "howday",
+   "name": "How a day works",
+   "usual": "night",
+   "milestone": 5,
+   "stage1": [
+    "e13 How a day works"
+   ]
+  },
+  {
+   "id": "rolepick",
+   "name": "Choose a role",
+   "usual": "day",
+   "milestone": 3,
+   "stage1": [
+    "b1 Choose a role",
+    "c8 Choose a role"
+   ]
+  },
+  {
+   "id": "energy",
+   "name": "Choose a pace",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": [
+    "a4 Day 1: how far to go",
+    "b4 Day 2: choose a pace",
+    "i11 Out of energy"
+   ]
+  },
+  {
+   "id": "mybag",
+   "name": "Your bag",
+   "usual": "day",
+   "milestone": 3,
+   "stage1": [
+    "b3 Your bag"
+   ]
+  },
+  {
+   "id": "first",
+   "name": "The first Headline",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "a5 Day 1: the first Headline",
+    "e15 The first Headline"
+   ]
+  },
+  {
+   "id": "means",
+   "name": "Working it out",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "a9 Working it out"
+   ]
+  },
+  {
+   "id": "home",
+   "name": "Home, between trips",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": [
+    "j3 Home, between trips",
+    "c1 Choose how to play"
+   ]
+  },
+  {
+   "id": "hometrip",
+   "name": "Home, on a trip",
+   "usual": "day",
+   "milestone": 5,
+   "stage1": [
+    "j1 Home, with a trip under way"
+   ]
+  },
+  {
+   "id": "map",
+   "name": "The map",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": [
+    "f3 The day"
+   ]
+  },
+  {
+   "id": "mapfog",
+   "name": "The map, last day",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": [
+    "h1 The last day"
+   ]
+  },
+  {
+   "id": "cards",
+   "name": "Postcards",
+   "usual": "day",
+   "milestone": 4,
+   "stage1": [
+    "j3 Home, between trips"
+   ]
+  },
+  {
+   "id": "card",
+   "name": "A postcard, both sides",
+   "usual": "day",
+   "milestone": 4,
+   "stage1": [
+    "h9 Play again"
+   ]
+  },
+  {
+   "id": "settings",
+   "name": "Settings",
+   "usual": "day",
+   "milestone": 4,
+   "stage1": [
+    "j5 Settings"
+   ]
+  },
+  {
+   "id": "push",
+   "name": "A notification",
+   "usual": "night",
+   "milestone": 5,
+   "stage1": [
+    "f8 The Headline is in",
+    "f1 Morning notification",
+    "f6 The optional reminder",
+    "e10 You're leaving"
+   ]
+  },
+  {
+   "id": "away",
+   "name": "While you were away",
+   "usual": "day",
+   "milestone": 5,
+   "stage1": [
+    "i5 You missed a day"
+   ]
+  },
+  {
+   "id": "auto",
+   "name": "Someone goes on autopilot",
+   "usual": "day",
+   "milestone": 6,
+   "stage1": [
+    "i6 Someone goes on autopilot"
+   ]
+  },
+  {
+   "id": "offline",
+   "name": "No signal",
+   "usual": "day",
+   "milestone": 6,
+   "stage1": [
+    "i2 No signal",
+    "i3 It arrived too late"
+   ]
+  },
+  {
+   "id": "moved",
+   "name": "Saying you've moved",
+   "usual": "day",
+   "milestone": 5,
+   "stage1": [
+    "i19 Saying you've moved"
+   ]
+  },
+  {
+   "id": "rest",
+   "name": "A rest day",
+   "usual": "day",
+   "milestone": 5,
+   "stage1": [
+    "i18 A rest day"
+   ]
+  },
+  {
+   "id": "joinpause",
+   "name": "Joining while on your own trip",
+   "usual": "day",
+   "milestone": 6,
+   "stage1": [
+    "i10 Invited during a solo trip"
+   ]
+  },
+  {
+   "id": "early",
+   "name": "Rome, early",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "i12 Rome, early"
+   ]
+  },
+  {
+   "id": "leave",
+   "name": "Leaving a trip",
+   "usual": "day",
+   "milestone": 6,
+   "stage1": [
+    "i14 Leaving a trip",
+    "i24 Invited during a trip with friends",
+    "i25 Going back"
+   ]
+  },
+  {
+   "id": "back",
+   "name": "Back from autopilot",
+   "usual": "day",
+   "milestone": 6,
+   "stage1": [
+    "i7 You're back"
+   ]
+  },
+  {
+   "id": "paused",
+   "name": "A paused trip",
+   "usual": "day",
+   "milestone": 5,
+   "stage1": [
+    "i15 Your solo trip is paused"
+   ]
+  },
+  {
+   "id": "nosteps",
+   "name": "No steps to read",
+   "usual": "day",
+   "milestone": 5,
+   "stage1": [
+    "i1 No movement showing"
+   ]
+  }
+ ]
+}

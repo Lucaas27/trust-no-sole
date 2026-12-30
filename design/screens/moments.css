@@ -1,0 +1,16 @@
+.mo{container-type:size}.mo .lay{position:absolute;inset:0;overflow:hidden;contain:layout paint}.mo .lay>svg{position:absolute;inset:0;height:100%}
+.mo .row6{position:absolute;left:3%;right:3%;bottom:0;display:flex;justify-content:space-between;align-items:flex-end}.mo .row6>div{width:19%;margin:0 -1.2%;position:relative;transform-origin:50% 88%}.mo .row6 .m1{position:absolute;inset:0}.mo .row6 svg{overflow:visible}
+.mo .spot{position:absolute;left:0;top:0;width:41cqw;height:41cqw;margin:-20.500cqw;border-radius:50%;background:#CDB6F5}
+.mo .cap2{position:absolute;left:24px;right:24px;text-align:center;font:400 min(27px,7.400cqw)/1.12 var(--disp);color:#fff;z-index:5}.mo .cap2 small{font:600 16px/1.3 var(--body);color:#fff;margin-top:6px}
+.mo .big1{position:absolute;left:50%;top:46%;height:min(52cqh,430px);aspect-ratio:.5;transform:translate(-50%,-50%);perspective:1000px}.mo .big1 .tn1{position:absolute;inset:0;transform-style:preserve-3d}
+.mo .ring{position:absolute;left:50%;top:46%;width:min(74cqw,300px);aspect-ratio:1;transform:translate(-50%,-50%) rotate(-90deg)}.mo .ring svg{overflow:visible}
+.mo .cnt{position:absolute;left:24px;top:60px;color:#fff;z-index:5}.mo .cnt b{display:block;font:400 min(60px,16cqw)/1 var(--disp);letter-spacing:-.03em}.mo .cnt span{font-weight:800;font-size:18px}
+.mo .flash{background:#FF7A1A}
+.mo .half{position:absolute;left:0;right:0;height:50.500%;background:#0F6B4F}.mo .half.t{top:0}.mo .half.b1{bottom:0}
+.mo .eyelet{position:absolute;left:50%;top:44%;width:200px;height:200px;margin:-100px;border-radius:50%;background:#2A1238;padding:12px}.mo .eyelet>div{width:100%;height:100%;border-radius:50%;overflow:hidden;position:relative;background:#CDB6F5}.mo .eyelet .p{position:absolute;width:112px;left:32px;bottom:26px}.mo .eyelet .p svg{overflow:visible}.mo .eyelet .m1{position:absolute;inset:0}.mo .eyelet .bush{position:absolute;left:14px;bottom:-8px;width:150px}.mo .eyelet .rd{position:absolute;left:0;right:0;bottom:0;height:24px;background:#fff}
+.mo .bow{position:absolute;left:50%;top:44%;width:210px;margin:-105px;height:210px}
+.mo .um2{position:absolute;inset:0;color:#2A1238}
+.mo .rise,.mo .paws{transform-box:view-box}
+.mo.playing,.mo.playing *{animation:none!important;transition:none!important}
+.mo .six3{display:block;inset:0;left:0;right:0}.mo .six3>div{position:absolute;width:30%;margin:0;left:calc(var(--i)*30% + 5%);top:calc(40% - 16cqw)}.mo .six3>div:nth-child(n+4){top:calc(60% - 16cqw)}.mo .six3>div:nth-child(3n+1){--i:0}.mo .six3>div:nth-child(3n+2){--i:1}.mo .six3>div:nth-child(3n){--i:2}
+.mo .um2{--t:#2A1238;--mut:#2A1238;--on:#2A1238;--ont:#fff;--main:#2A1238;--maint:#fff;--card:#FF9A4F;--soft:#FF9A4F}

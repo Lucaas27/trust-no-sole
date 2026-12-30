@@ -1,0 +1,9 @@
+/* Trust No Sole: colours, type and spacing. Each colour has one job.
+   Orange: the mole, and only after it has struck or been unmasked. Green on a control: only for you. Lilac: the road and the sky. */
+.ph{--ink:#2A1238;--lilac:#CDB6F5;--tile:#AE92E6;--orange:#FF7A1A;--mine:#0F6B4F;--mine2:#0A5039;
+  --bg:#E9DFFC;--card:#FFFFFF;--soft:#D9C9F8;--t:#2A1238;--mut:#533B6B;--line:#B99CEC;--main:#2A1238;--maint:#FFFFFF;--on:#2A1238;--ont:#FFFFFF;--sole:#E3A867;
+  --disp:"Dela Gothic One",Impact,sans-serif;--body:Figtree,system-ui,sans-serif;
+  --k:1;--d:1;--gut:20px;--r:18px}
+.ph.night{--bg:#310D3C;--card:#48225A;--soft:#5A3170;--t:#FFFFFF;--mut:#DCCBFA;--line:#7E5CA0;--main:#CDB6F5;--maint:#2A1238;--on:#CDB6F5;--ont:#2A1238;--mine:#14735A;--mine2:#0F5C47}
+/* The largest accessibility text: body 3.1 times bigger, as on an iPhone at AX5. Headlines are large already and grow less. */
+.ph.huge{--k:3.1;--d:1.12;--gut:14px}

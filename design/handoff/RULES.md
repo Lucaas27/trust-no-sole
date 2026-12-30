@@ -1,0 +1,103 @@
+# The design against GAMEPLAY.md
+
+*Made from rules.json by make.mjs. 70 rules: 55 fit, 0 conflict, 13 gaps, 2 have nothing to see. Checked by AI, by reading.*
+
+## Five conflicts, settled
+
+The recommended answer to all five was approved on 29 December 2026. Numbers 1, 4 and 5 are already in GAMEPLAY.md and the screens. Numbers 2 and 3 still need a small design before the milestone shown. The descriptions say how things were before.
+
+1. **The mole's choice moves something everyone can see.** The rules say choosing a sabotage changes *Stay* to *Slip away*. The approved phone doesn't. The rule is risky among friends: if someone beside you sees Stay, watches you open your panel, then sees Slip away, they know. An innocent's panel never does that.
+   **Answer:** Change the rule. Picking a sabotage changes nothing outside. Inside, the panel says "This only works if you slip away." You change that yourself, like anyone else. *(Changes the rule. Needed by Milestone 3.)*
+2. **The replay leaves things out.** The rules say the reveal shows errands, suspicions, everyone who was followed, stamped claims and your own guesses. The approved replay shows the main events and the votes.
+   **Answer:** Keep the short replay, because it's the funny part. Tapping a day opens the rest. That needs one small new design before Milestone 3. *(Changes the design. Needed by Milestone 3.)*
+3. **Autopilot isn't marked everywhere.** The rules say it's always visible. The design says it once, on the main screen. On the Headline, in Notes and when voting, Tom looks normal.
+   **Answer:** Add an "Autopilot" tag wherever the "Bot" tag goes. Stage 1 had one. *(Changes the design. Needed by Milestone 6.)*
+4. **Two lists of answers.** The rules say agree, disagree, explain or say nothing. The approved screen answers "Where were you?" with I stayed, I slipped away, Why do you ask? or nothing.
+   **Answer:** Keep the screen. Update the rule: the answers depend on the question. *(Changes the rule. Needed by Milestone 3.)*
+5. **An innocent is warned about sabotage.** "No turn means no sabotage" is meant for the mole. The approved energy screen shows it to everyone who picks Easy.
+   **Answer:** Follow the rule. It's a solo screen, so there's nobody to hide it from. *(Changes the design. Needed by Milestone 2.)*
+
+## Faults in approved screens
+
+Reported, not redrawn.
+
+- **The Pisa postcard is signed by someone who wasn't there.** The sample back says Duchess. The trip was Lena, Sam, Bramble, Pip, Otto and Magda. **I recommend:** Always sign with someone on the trip. The drawing doesn't change.
+- **Reaction names overlap at slightly larger text.** One step above normal text, "Suspicious" slides under the next face. Stage 4 only tested normal and largest. **I recommend:** Two columns above normal size. The small phone already does this.
+- **Shoes keep hopping while they rest.** The evening says "Resting for the night" and the paused trip says "Everyone is waiting", but they walk on the spot. **I recommend:** Stand still on both.
+- **Two pictures use the wrong time of day.** Rome, early (9:01 pm) and Notes on the last day (8:05 pm) come after the Headline, but are listed as daytime. **I recommend:** Use their night versions, which already exist.
+- **Some town distances aren't real.** I checked them online. Paris to Lyon is about 465 km by road, not 390. Milan to Pisa is about 280, not 230. The others are close, or I found no source. **I recommend:** Keep the numbers: they make the game work. Never describe them as real road distances.
+
+## Every rule
+
+| Section | Rule | Result | Notes |
+|---|---|---|---|
+| 2 | Four to eight players, any mix of people and bots | Fits | New trip, lobby. The Headline makes room for eight. The clips are drawn for six, enough for quick games |
+| 2 | One mole, chosen evenly from everyone eligible | Nothing to see |  |
+| 2 | Anyone can privately refuse to be the mole, and nobody is told | Fits | Everyone is asked. Settings says only "Private" |
+| 2 | Not enough possible moles: one shared message, never who or how many | Fits | Exact approved words |
+| 2 | Solo: Innocent, Mole or Surprise me | Fits | "One chance in six" is right for six travellers |
+| 2 | Headline from 6 to 11 pm, in the host's time zone, fixed once started | Fits | The row is there. The time picker is in Stage 1 only |
+| 2 | Roles are revealed at Headline time the evening before day 1 | Fits | Setting off, then the role reveal |
+| 2 | A game day runs from one Headline to the next | Fits | Night starts at the Headline, not midnight |
+| 3 | Goal 70% and extra mile 115% of your usual day | Fits | 6,200 gives 4,340 and 7,130. Correct |
+| 3 | No history: choose 2,500, 5,000 or 7,500 | Gap | Words in Stage 1. No Stage 4 picture. Milestone 5 |
+| 3 | Steps, wheelchair pushes, active minutes, or say so yourself | Fits | Android needs "Health Connect" in place of "Apple Health" |
+| 3 | Nothing counts above the extra mile | Fits | The goal lace ends there |
+| 3 | One rest day, private, never with a free extra mile | Gap | Private, yes. The screen doesn't say the two can't be combined. Milestone 5 |
+| 3 | Distances rounded to 10 km | Fits | Every number on every screen |
+| 3 | Example numbers match the example games | Fits | Checked against Game 2 and Game 3 |
+| 4 | Stay or slip away, then an alibi, true or not | Fits | Your turn |
+| 3 | What one player adds depends on the number of travellers | Fits | The approved wording, with the km from the table in the build notes |
+| 4 | Changing your turn asks for the alibi again | Gap | The working phone leaves the old alibi. The build notes set it back to the truth, as Stage 1 did |
+| 4 | Choosing a sabotage never changes Stay. The panel says it only works if you slip away | Fits | Settled, see 1 |
+| 4 | The second pick needs the extra mile | Fits | Said under the picker |
+| 4 | "You were followed today", with no name and no number | Fits | Inside the cover |
+| 4 | A missed goal cancels the plan, tells everyone "I stayed", and uses nothing up | Fits | A plan that didn't happen |
+| 4 | Told privately how the plan went, every night of a walking trip | Fits | Only for you |
+| 4 | Quick games leave out how the plan went | Gap | Written into the build notes |
+| 5 | Three sabotages, one False Trail, one Cover Story, one a day, tricks only with a sabotage | Fits | One choice from four rows makes a wrong mix impossible |
+| 5 | Nobody is told when a trick was used until the reveal | Fits |  |
+| 6 | Order: distance, slipped away, lied, sabotage, alibis, then private | Fits | Screen and clip both |
+| 6 | The Headline always says when there was a sabotage | Fits | Except day 1 of the guided first game, which never has one |
+| 6 | Suspicion: totals only, never who picked whom | Fits | Sole Suspect, morning |
+| 6 | If you skip, your last pick stands | Gap | True, but the screen doesn't say so. The picker opens on your last pick |
+| 7 | An errand each, after the first Headline, done by day 4 | Fits | Inside the panel. Left out before the first Headline |
+| 8 | Statements: claim, ask, accuse, defend | Fits | Say something |
+| 8 | Answers depend on the question | Fits | Settled, see 4 |
+| 8 | Three statements a day. Answers and reactions are free | Fits |  |
+| 8 | Six reactions, one for each message, everyone sees who | Fits | Reacting to an alibi on the Headline uses the same bar, with no picture |
+| 8 | Claims stamped LIE or FOOLED in the replay | Gap | Settled, see 2. To design before Milestone 3. The replay stamps days, not claims |
+| 9 | Last day locks an hour early, then an hour to talk and vote | Fits |  |
+| 9 | The Last Headline hides the distance, and fog hides the map | Fits | The Headline clip counts a distance up, so the build notes remove it on the last night |
+| 9 | Everyone votes. You can't vote for yourself. A tie names nobody | Fits | Said on the screen |
+| 9 | No vote: your last suspect counts | Fits | Said on the screen |
+| 9 | Last stretch, then the unmasking, then the replay | Fits | One clip, then a page |
+| 9 | Four possible results | Gap | Two were drawn. All are worded in the build notes, some of them new |
+| 9 | Reaching Rome can't be undone | Fits | Rome, early |
+| 10 | Your role: only you, until the reveal | Fits | Known limit: an open panel can be read from about a metre |
+| 10 | Step count never leaves your phone | Fits | Said before permission is asked |
+| 10 | A missed goal is never shown to anyone else | Fits | No screen, clip, message or postcard hints at it |
+| 10 | Goal progress starts hidden and hides again | Fits | Both goal numbers too. The "Did you move today?" picture is open only to explain it |
+| 10 | Turn screens look the same for everyone | Fits | Same size, words and order when closed |
+| 10 | An innocent's four rows never change | Fits | "3 a trip" on every day |
+| 10 | Set turn, what you saw and a free extra mile are covered everywhere | Fits | Notes included |
+| 10 | Bots and autopilot are always marked | Gap | Bots: yes, an antenna everywhere. Autopilot: settled, see 3. To design before Milestone 6 |
+| 10 | At the reveal: errands, suspicions, who followed whom | Gap | Settled, see 2. To design before Milestone 3 |
+| 10 | Your own guesses appear in your replay | Gap | Settled, see 2. To design before Milestone 3 |
+| 10 | The replay leaves out cancelled plans | Fits | Lena's missed day 3 isn't mentioned |
+| 10 | By day the map moves without numbers | Fits | The number shown is last night's |
+| 10 | Shared cards show what you claim | Gap | No card has been drawn. Listed as missing artwork |
+| 10 | Nothing seen, heard or felt depends on a role | Fits | I ran the clips' cue lists for every choice: one list for the role, one for the plan. The mole's name never changes a cue |
+| 11 | Bots know only what a player would | Nothing to see | The bots page promises it |
+| 11 | Personality never gives away the role | Fits | Walks and faces take no role |
+| 11 | No shoe is the mole | Fits | The mole climbs out of any of the eight |
+| 12 | Seven energy. The cost and what it leaves are always shown | Fits | The sums match every example in the rules |
+| 12 | "No turn means no sabotage" is added if you're the mole | Fits | Settled, see 5 |
+| 12 | Energy never blocks you, except for what you can't afford | Gap | Written into the build notes |
+| 12 | No rest day in a quick game | Fits |  |
+| 12 | Joining another trip pauses a solo trip only when it leaves | Fits |  |
+| 12 | Leaving one friends' trip for another | Gap | Words in Stage 1. No Stage 4 picture. Milestone 6 |
+| 13 | Others see "Tom is on autopilot", never the role | Fits | On the main screen |
+| 13 | Rome comes closer for each missed day | Fits | 120 km, then 60. Correct |
+| 13 | You're told privately what autopilot did | Fits | Same cover either way |
+| 13 | A new mole gets the same page as everyone | Fits | It arrives with everyone's errand |

@@ -1,0 +1,45 @@
+# Secrets and signing files. Never add these
+.env
+.env.*
+!.env.example
+*.p8
+*.p12
+*.pem
+*.key
+*.cer
+*.mobileprovision
+*.jks
+*.keystore
+google-services.json
+GoogleService-Info.plist
+credentials.json
+secrets/
+
+# Replaced drafts, kept outside the repository
+/game-design*.md
+/design/directions/
+
+# Leftovers
+.DS_Store
+.lock
+*.log
+*.swp
+
+# Installed and built files
+node_modules/
+.expo/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+expo-env.d.ts
+/app/ios/
+/app/android/
+*.ipa
+*.apk
+*.aab
+
+# Personal tool settings
+.claude/settings.local.json
+.vscode/
+.idea/
