@@ -97,7 +97,7 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
 - **You'll see:** five days in 10 to 15 minutes as an innocent, against five simple bots. The energy bar always shows what a choice costs and what it leaves.
 - **Includes:**
   - **Notes:** the facts from each Headline, and what everyone claimed.
-  - **Home** with only the quick game and How to play, decided on 30 December 2026. Each other part appears in the milestone that makes it work.
+  - **Home** with only the quick game, How to play and *Name and shoe*, decided on 30 December 2026. Each other part appears in the milestone that makes it work.
   - **How to play:** the rules on one screen, opened from Home and during a game. It's the same page for everyone. *Approved on 30 December 2026: [design/how-to-play.html](design/how-to-play.html).*
 - **Done when:** all the rules in GAMEPLAY.md for this format work, and you can finish without help. Behind the scenes, an automatic check replays the test data for all three example games and gets exactly the same results.
 - **Not yet:** Table Talk, which stays hidden until Milestone 3, clever bots, playing as the mole yourself, or final artwork.
@@ -119,7 +119,7 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
 **Objective:** something you'd proudly hand to a friend.
 
 - **You'll see:** the guided first game, finished artwork and animation for the main moments, sound, postcards and an instant rematch.
-- **Includes:** Postcards and Settings on Home.
+- **Includes:** Postcards and Settings on Home. *Name and shoe* moves from Home to Settings.
 - **Done when:** five to ten people have played it without your help.
 - **Also check on real phones:** press and hold, private panels, larger text and a small screen. Stage 1 tested these in a browser only.
 

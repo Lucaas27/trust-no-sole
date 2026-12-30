@@ -132,6 +132,7 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Choice pair, big** | `.seg.big` | Quick games only. Each button has the choice, what it is ("With the group", "Spy on 1 player") and its distance in the display font. At stacked sizes they sit one above the other |
 | **Pace card** | `.pace` | The pace and its cost on top. Below, two distances side by side with a line between: *Stay*, and *Spy on 1 player* or *Spy on 2 players*. *Easy* says "No spying" on the right. At stacked sizes the distances sit one above the other, with the line across |
 | **What you know** | `know` | One entry for each player you spied on, the newest day first: a face, "Day 2: Magda slipped away", and what it means |
+| **Your days** | `myday`, `trio` | Notes only: what you did, what you said and whether someone spied on you, then everyone you spied on that day |
 | **Tip** | `.tip` | Radius 18, padding 12 by 16. White by day, lilac with ink text by night |
 | **Energy note** | `.warn` | The same box in `soft`. Read out politely when it changes |
 | **Switch** | `.sw` | 54 by 32 in a 44-high area. Off `mut`, on `on` |
@@ -349,7 +350,7 @@ The two choices are big buttons there, with the same distances as the pace card.
 
 **The two targets** (approved 29 December 2026) are in the panel behind *Show*: "Your goal: 4,340 steps" and "Extra mile: 7,130", which is "Optional, counts double". They are 70% and 115% of your usual day, rounded to whole tens, and stop at 10,000 and 15,000 steps. Never add "only 900 to go" or a reminder: the extra mile is a choice. Pushes say "pushes", minutes say "active minutes". **Movement counts only if the phone or a watch measured it** (approved 30 December 2026), so nobody can say for themselves that they moved. Someone whose phone measures none of the three can't join a walking trip yet. What `move` and `nosteps` should tell them needs a design before Milestone 5. On a rest day it still shows the numbers, with "Reached" beside the goal.
 
-**Notes** (approved 29 December 2026) keep facts and claims apart, because claims can be lies. Facts are exactly what the Headline told everyone, in three rows (changed 30 December 2026). *Slipped away*: the number, and after a sabotage "One is the mole", or "That's the mole" if only one did. *Lied*: the number. *Sabotage*: "220 km lost" or "None". Before the reveal the last day says "Loss hidden until the vote". Kilometres never appear for the last day. What *you* saw stays behind *Only for you*. **Your own row** (approved 30 December 2026) shows only what you told everyone, the same claim as in the Headline. What you really did never appears outside the cover, or in a screen reader's words.
+**Notes** (approved 29 December 2026) keep facts and claims apart, because claims can be lies. Facts are exactly what the Headline told everyone, in three rows (changed 30 December 2026). *Slipped away*: the number, and after a sabotage "One is the mole", or "That's the mole" if only one did. *Lied*: the number. *Sabotage*: "220 km lost" or "None". Before the reveal the last day says "Loss hidden until the vote". Kilometres never appear for the last day. What *you* did and saw stays behind *Only for you*. **Your own row** (approved 30 December 2026) shows only what you told everyone, the same claim as in the Headline. What you really did never appears outside the cover, or in a screen reader's words.
 
 **Your turn** (`turn`)
 - Opens on *Stay* and *I stayed*, or on your saved plan.
@@ -407,12 +408,22 @@ The two choices are big buttons there, with the same distances as the pace card.
 | Slipped away | "So Pip could be the mole. The mole had to slip away today." | "There was no sabotage, so this doesn't tell you much." |
 | Stayed | "So Pip probably isn't the mole. The mole had to slip away today." | "There was no sabotage, so Pip could still be the mole." |
 
-**What you know** (approved 30 December 2026) is the same list in three places: inside *Only for you* in Notes, and behind a green *What you know* button on Sole Suspect and the Verdict, above *Save* and *Cast my vote*.
+**What you know** (approved 30 December 2026) is behind a green button on Sole Suspect and the Verdict, above *Save* and *Cast my vote*.
 - One entry for each player you spied on. The meaning starts "The bridge blew up, so…" after a sabotage.
 - If they told everyone the opposite, it starts "Magda said the opposite, so that was a lie." After a sabotage it says "probably a lie", because a trick can change what you see.
 - The button is there for everyone, every day. With nothing to show, it says "Slip away one day to spy on someone.", or "You stayed" at the Verdict.
 - Up to eight entries. The list scrolls inside the panel when it doesn't fit.
 - **The mole gets no meanings,** because they know who the mole is. Their own words aren't written yet, so for now a mole's open panel is shorter. The closed button is the same.
+
+**Your days** (`myDays()`, approved 30 December 2026) are inside *Only for you* in Notes, the newest day first.
+- **Three answers for each day:** *You did* ("Stayed" or "Slipped away"), *You said*, with a "Lie" label when they differ, and *Spied on you* ("Someone" or "Nobody"). At stacked sizes they sit one above the other.
+- **Then each player you spied on,** with the words above but no "Day 2:", because the day is the heading. With none: "You didn't spy on anyone."
+- Before the first Headline: "Your days will show here after each Headline."
+- **What you really did never appears outside the cover,** not even as a mark on the *You* row.
+- **"Someone" and "Nobody" are true even after a trick. Never add that they saw you stay:** a False Trail can make that false, and the player isn't told.
+- A screen reader hears a day as sentences: "Day 2. You slipped away. You said you stayed, which was a lie. Someone spied on you."
+- A mole gets no meanings here either.
+- From the errand screens on, *Your errand* sits at the bottom of the panel and stays put while the days scroll.
 
 **After a sabotage the Headline is closer together** (30 December 2026), so the new line fits and every face stays above the buttons at 390 points. The picture didn't get smaller.
 
@@ -443,9 +454,12 @@ The two choices are big buttons there, with the same distances as the pace card.
 | Part of Home | Appears in |
 |---|---|
 | Quick game, How to play | Milestone 2 |
+| Name and shoe | Milestones 2 and 3. In Milestone 4 it moves to Settings |
 | Postcards, and your portrait, which opens Settings | Milestone 4 |
 | Five-day trip | Milestone 5 |
 | Trip with friends | Milestone 6 |
+
+**Name and shoe** (approved 30 December 2026, `myshoe`) is the last row on Home, with the ones you have now under it, such as "Lena, sneaker". It opens *Your shoe* with both filled in. The button says *Save* and goes back to Home. The arrow changes nothing. **It never starts, ends or replaces a game:** a game in progress keeps the name and shoe it started with, and the new ones apply from the next. The link `trustnosole://shoe` does the same once you've played. The first time, from Welcome, the button is *Continue* and starts the first game.
 
 **The six shoes on Home** (approved 30 December 2026, shown in `../home-shoes.html`). They fill the space under the last row, down to the bottom edge, in `home2` and `home`. The code is `crew()`, with its sizes in `screens.css`.
 
@@ -466,6 +480,8 @@ The two choices are big buttons there, with the same distances as the pace card.
 **The bot's message on Home** (`home`) is left off until Milestone 3, when bots remember the last game. Nothing takes its place: the games move up. From then it shows only when there is a last game to refer to, with clearer words, such as "You framed me last time. I'm not sitting next to you." The final words get approved in Milestone 3. Decided on 30 December 2026.
 
 **After reaching Rome early,** later Headlines say "You're in Rome" where the kilometres to Rome, or "Did you make it?", would be (**G23**). In the last clip it fades in at the same moment. After a sabotage on days 2 to 4 the box says "So you moved 240 km. You're in Rome." On the last day it doesn't change.
+
+**The distance left always says "left to Rome"** (30 December 2026): on the main screen, the map, the last clip and a postcard, as in the Headline.
 
 **The number on the main screen and map is last Headline's.** The picture and the marker may move on during the day. The number doesn't.
 

@@ -7,10 +7,10 @@ import vm from 'node:vm';
 import { balances, EASY, EXTRA, GOAL, kmAdded, viewFor, type Ending, type Move, type Player, type PrivateDay, type PublicDay } from '@trust-no-sole/engine';
 
 import { newGame, next } from '../game/flow.ts';
-import { alibiGroups, clues, dayFacts, endingWords, energyLine, energyNote, errandLine, guessLine, moveLine, MOLE_MUST, moveSpoken, onlyForYou, movedLines, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, saidLine, spyOn, suspectYou, toRome, TRAVELLED, whoDid } from './words.ts';
+import { alibiGroups, clues, dayFacts, endingWords, energyLine, energyNote, errandLine, guessLine, moveLine, MOLE_MUST, moveSpoken, onlyForYou, movedLines, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, saidLine, spyOn, suspectYou, toRome, TRAVELLED, whoDid, LEFT_TO_ROME, myDays, NO_DAYS, NOBODY_SEEN, nameAndShoe } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
-const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, ways, howTo, PACE, CARDS, LEAD, MOLE_MUST, LOSS, whoDid, means, clue, SCREENS })`, {}) as {
+const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, ways, howTo, PACE, CARDS, LEAD, MOLE_MUST, LOSS, whoDid, means, clue, myDay, NO_DAYS, SCREENS })`, {}) as {
   paceNote: (left: number, days: number, cost: number) => string;
   ways: (o: { pace: number }) => { stay: string; slip: string };
   howTo: (o: { rules: number; open: 'all' }) => string;
@@ -21,6 +21,8 @@ const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'ch
   whoDid: (slippedAway: number) => string;
   means: (name: string, saw: Move, struck: boolean) => string;
   clue: (one: [number, string, Move, boolean, boolean]) => string;
+  myDay: (one: unknown) => string;
+  NO_DAYS: string;
   LOSS: Record<string, string>;
   SCREENS: { id: string; html: (night: boolean) => string }[];
 };
@@ -154,6 +156,33 @@ test('What you know: the newest day first, with what it means and whether they l
   assert.equal(list[1]!.text, 'Magda said the opposite, so that was probably a lie. The bridge blew up, so Magda could be the mole.');
   assert.deepEqual(clues(mine, days, PLAYERS, true).map(({ text }) => text), Array(4).fill(''));
   assert.deepEqual(clues([own(1)], days, PLAYERS, false), []);
+});
+
+test('your days in Notes: what you did, what you said, who spied on you and whom you spied on', () => {
+  const days = [open(1, 'none', ['stay', 'stay', 'slip']), open(2, 'half', ['stay', 'stay', 'stay'])];
+  const mine = [own(1), own(2, { move: 'slip', followed: true, saw: [{ who: 2, saw: 'slip' }, { who: 1, saw: 'stay' }] })];
+  const list = myDays(mine, days, PLAYERS, 0, false);
+  assert.deepEqual(list.map(({ day, did, said, lie, spied, seen }) => [day, did, said, lie, spied, seen.length]), [[2, 'Slipped away', 'Stayed', true, 'Someone', 2], [1, 'Stayed', 'Stayed', false, 'Nobody', 0]]);
+  const written = ({ day, did, said, lie, spied, seen }: (typeof list)[number]) => `Day ${day} You did ${did} You said ${lie ? 'Lie ' : ''}${said} Spied on you ${spied} ${seen.map(({ title, text }) => `${title} ${text}`).join(' ') || NOBODY_SEEN}`;
+  assert.deepEqual(list.map(written), [
+    [2, 'slip', 'stay', 1, [['Magda', 'slip', 1, 1], ['Pip', 'stay', 1]]],
+    [1, 'stay', 'stay', 0, []],
+  ].map((one) => plain(D.myDay(one))));
+  assert.deepEqual(list.map(({ spoken }) => spoken), ['Day 2. You slipped away. You said you stayed, which was a lie. Someone spied on you.', 'Day 1. You stayed. You said you stayed. Nobody spied on you.']);
+  assert.equal(NO_DAYS, D.NO_DAYS);
+  // The mole knows who the mole is, so they get what they saw and not what it means.
+  assert.deepEqual(myDays(mine, days, PLAYERS, 0, true)[0]!.seen.map(({ text }) => text), ['', '']);
+});
+
+test('your name and shoe, as on Home and in Settings', () => {
+  assert.equal(nameAndShoe({ name: 'Lena', shoe: 'rufus' }), 'Lena, sneaker');
+  assert.equal(nameAndShoe({ name: 'Sam', shoe: 'magda' }), 'Sam, ankle boot');
+  assert.ok(screen('home2').includes('Name and shoe Lena, sneaker'));
+});
+
+test('the distance left has the same words everywhere', () => {
+  assert.equal(toRome(290), `290 km ${LEFT_TO_ROME}`);
+  for (const id of ['day', 'evening', 'map', 'mapfog', 'off']) assert.match(screen(id), /\d km left to Rome/);
 });
 
 test('the errands say "spy on"', () => {

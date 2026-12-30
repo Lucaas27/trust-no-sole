@@ -6,7 +6,7 @@ import type { Seen } from '@/game/flow';
 import { useColours, useLayout } from '@/theme';
 import { TopBar } from '@/ui/controls';
 import { PeekCover } from '@/ui/cover';
-import { Know } from '@/ui/know';
+import { MyDays } from '@/ui/know';
 import { Content, Page } from '@/ui/page';
 import { others, Portrait, spoken } from '@/ui/players';
 import { Body, Heading3, Small } from '@/ui/text';
@@ -150,7 +150,7 @@ export function Notes({ game: { view } }: { game: Seen }) {
   return (
     <Page
       buttons={
-        <PeekCover label="Only for you" holding={cover}><Know view={view} /></PeekCover>
+        <PeekCover label="Only for you" holding={cover}><MyDays view={view} /></PeekCover>
       }>
       <TopBar title="Notes" help="" />
       <Content>{stacked ? <List view={view} /> : <Table view={view} />}</Content>

@@ -62,8 +62,11 @@ The kilometres are for six players and follow GAMEPLAY.md's Distance table.
 7. Notes has a "You" row at the top of its second part, which is now called "What everyone said". It shows only what you told everyone.
 8. The action is called "spy on" everywhere, instead of "follow". It's only something you do: nobody is "a spy". You "move the group", instead of "adding" distance.
 9. Choose a pace and a quick game's Your turn show the distance if you stay, and if you spy.
-10. Clearer clues: the Headline says how many could be the mole, *Only for you* says what each result means, and *What you know* lists it all in Notes, on Sole Suspect and on the Verdict.
+10. Clearer clues: the Headline says how many could be the mole, *Only for you* says what each result means, and *What you know* lists it all on Sole Suspect and on the Verdict.
 11. "What really happened" in Notes is three rows: slipped away, lied and sabotage.
+12. Notes, *Only for you*, has your own days: what you did, what you said, who you spied on and whether someone spied on you.
+13. Home has a *Name and shoe* row, last, until Settings arrives in Milestone 4.
+14. The distance left says "left to Rome" everywhere.
 8. The Headline says what each distance is: "480 km travelled today", "So you moved 240 km. 800 km left to Rome."
 
 ## Rules for each part

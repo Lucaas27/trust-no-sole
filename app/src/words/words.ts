@@ -109,7 +109,9 @@ export const moveSpoken = (move: Move, pace: number, balance: Balance, players: 
 /* ---------- the Headline ---------- */
 
 export const TRAVELLED = 'travelled today';
-export const toRome = (left: number) => (left ? `${thousands(left)} km left to Rome` : "You're in Rome");
+/** Under or after the distance left, everywhere. */
+export const LEFT_TO_ROME = 'left to Rome';
+export const toRome = (left: number) => (left ? `${thousands(left)} km ${LEFT_TO_ROME}` : "You're in Rome");
 /** Under the loss, in two sentences: what is left of the day's distance, and of the road. */
 export const movedLines = (covered: number, lost: number, left: number) => [`So you moved ${thousands(covered - lost)} km.`, `${toRome(left)}.`] as const;
 
@@ -146,21 +148,43 @@ export function onlyForYou(mine: PrivateDay, today: PublicDay, players: readonly
 }
 export const SPY_ONE_DAY = 'Slip away one day to spy on someone.';
 
+export type Clue = { who: Seat; title: string; text: string };
+/** Everyone you spied on that day, and what it means. */
+function dayClues({ day, saw: all }: PrivateDay, days: readonly PublicDay[], players: readonly Player[], mole: boolean): Clue[] {
+  const { alibis, sabotage } = days.find((one) => one.day === day)!;
+  const struck = sabotage !== 'none';
+  return all.map(({ who, saw }) => {
+    const { name } = players[who]!;
+    // After a sabotage a trick may have changed what you saw.
+    const lie = alibis[who] === saw ? '' : `${name} said the opposite, so that was ${struck ? 'probably ' : ''}a lie. `;
+    return { who, title: sawLine(name, saw), text: mole ? '' : lie + (struck ? `The bridge blew up, so ${suspicion(name, saw)}` : noSabotage(name, saw)) };
+  });
+}
+
 /** "What you know": everyone you spied on, the newest day first. It uses only what you saw and what everyone was told. The mole gets no meanings. */
-export function clues(mine: readonly PrivateDay[], days: readonly PublicDay[], players: readonly Player[], mole: boolean): { day: number; who: Seat; title: string; text: string }[] {
-  return [...mine].reverse().flatMap(({ day, saw: all }) =>
-    all.map(({ who, saw }) => {
-      const { alibis, sabotage } = days.find((one) => one.day === day)!;
-      const { name } = players[who]!;
-      const struck = sabotage !== 'none';
-      // After a sabotage a trick may have changed what you saw.
-      const lie = alibis[who] === saw ? '' : `${name} said the opposite, so that was ${struck ? 'probably ' : ''}a lie. `;
-      return { day, who, title: `Day ${day}: ${sawLine(name, saw)}`, text: mole ? '' : lie + (struck ? `The bridge blew up, so ${suspicion(name, saw)}` : noSabotage(name, saw)) };
-    }),
-  );
+export function clues(mine: readonly PrivateDay[], days: readonly PublicDay[], players: readonly Player[], mole: boolean): (Clue & { day: number })[] {
+  return [...mine].reverse().flatMap((one) => dayClues(one, days, players, mole).map((clue) => ({ ...clue, day: one.day, title: `Day ${one.day}: ${clue.title}` })));
 }
 
 /* ---------- notes and the morning ---------- */
+
+export const NO_DAYS = 'Your days will show here after each Headline.';
+export const NOBODY_SEEN = "You didn't spy on anyone.";
+const MOVED = { stay: 'Stayed', slip: 'Slipped away' };
+/**
+ * Your own days in Notes, the newest first. Only for inside a cover: it says what you really did.
+ * "Someone" and "Nobody" are true even after a trick. Never add what they saw: a False Trail can change it, and you aren't told.
+ */
+export function myDays(mine: readonly PrivateDay[], days: readonly PublicDay[], players: readonly Player[], seat: Seat, mole: boolean) {
+  return [...mine].reverse().map((one) => {
+    const { day, move, followed } = one;
+    const alibi = days.find((other) => other.day === day)!.alibis[seat]!;
+    const lie = alibi !== move;
+    const spied = followed ? 'Someone' : 'Nobody';
+    const spoken = `Day ${day}. You ${MOVED[move].toLowerCase()}. You said you ${MOVED[alibi].toLowerCase()}${lie ? ', which was a lie' : ''}. ${spied} spied on you.`;
+    return { day, did: MOVED[move], said: MOVED[alibi], lie, spied, spoken, seen: dayClues(one, days, players, mole) };
+  });
+}
 
 export type Fact = { title: string; text: string; about?: string; spoken: string };
 /** The three rows of "What really happened" in Notes. */
@@ -237,3 +261,5 @@ export const SHOES: readonly { shoe: ShoeId; name: string; about: string }[] = [
   { shoe: 'stan', name: 'Stan, a clog', about: 'A wooden face in every sense.' },
   { shoe: 'duchess', name: 'Duchess, a fluffy mule', about: 'Pampered, and above all this. Utter shock is one raised eyebrow.' },
 ];
+/** "Lena, sneaker". */
+export const nameAndShoe = ({ name, shoe }: { name: string; shoe: ShoeId }) => `${name}, ${SHOES.find((one) => one.shoe === shoe)!.name.replace(/^.*, an? /, '')}`;
