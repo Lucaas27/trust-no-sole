@@ -21,7 +21,7 @@
 ["4","Changing your turn asks for the alibi again","gap","The working phone leaves the old alibi. The build notes set it back to the truth, as Stage 1 did"],
 ["4","Choosing a sabotage never changes Stay. The panel says it only works if you slip away","fits","Settled, see 1"],
 ["4","The second pick needs the extra mile","fits","Said under the picker"],
-["4","\"You were followed today\", with no name and no number","fits","Inside the cover"],
+["4","\"Someone spied on you today\", with no name and no number","fits","Inside the cover"],
 ["4","A missed goal cancels the plan, tells everyone \"I stayed\", and uses nothing up","fits","A plan that didn't happen"],
 ["4","Told privately how the plan went, every night of a walking trip","fits","Only for you"],
 ["4","Quick games leave out how the plan went","gap","Written into the build notes"],
@@ -52,7 +52,7 @@
 ["10","An innocent's four rows never change","fits","\"3 a trip\" on every day"],
 ["10","Set turn, what you saw and a free extra mile are covered everywhere","fits","Notes included"],
 ["10","Bots and autopilot are always marked","gap","Bots: yes, an antenna everywhere. Autopilot: settled, see 3. To design before Milestone 6"],
-["10","At the reveal: errands, suspicions, who followed whom","gap","Settled, see 2. To design before Milestone 3"],
+["10","At the reveal: errands, suspicions, who spied on whom","gap","Settled, see 2. To design before Milestone 3"],
 ["10","Your own guesses appear in your replay","fits","Under the day, only for you"],
 ["10","The replay leaves out cancelled plans","fits","Lena's missed day 3 isn't mentioned"],
 ["10","By day the map moves without numbers","fits","The number shown is last night's"],
@@ -74,7 +74,7 @@
 ],
 "conflicts":[
 ["The mole's choice moves something everyone can see","The rules say choosing a sabotage changes *Stay* to *Slip away*. The approved phone doesn't. The rule is risky among friends: if someone beside you sees Stay, watches you open your panel, then sees Slip away, they know. An innocent's panel never does that.","Change the rule. Picking a sabotage changes nothing outside. Inside, the panel says \"This only works if you slip away.\" You change that yourself, like anyone else.","Rule",3],
-["The replay leaves things out","The rules say the reveal shows errands, suspicions, everyone who was followed, stamped claims and your own guesses. The approved replay shows the main events and the votes.","Keep the short replay, because it's the funny part. Tapping a day opens the rest. That needs one small new design before Milestone 3.","Design",3],
+["The replay leaves things out","The rules say the reveal shows errands, suspicions, everyone who was spied on, stamped claims and your own guesses. The approved replay shows the main events and the votes.","Keep the short replay, because it's the funny part. Tapping a day opens the rest. That needs one small new design before Milestone 3.","Design",3],
 ["Autopilot isn't marked everywhere","The rules say it's always visible. The design says it once, on the main screen. On the Headline, in Notes and when voting, Tom looks normal.","Add an \"Autopilot\" tag wherever the \"Bot\" tag goes. Stage 1 had one.","Design",6],
 ["Two lists of answers","The rules say agree, disagree, explain or say nothing. The approved screen answers \"Where were you?\" with I stayed, I slipped away, Why do you ask? or nothing.","Keep the screen. Update the rule: the answers depend on the question.","Rule",3],
 ["An innocent is warned about sabotage","\"No turn means no sabotage\" is meant for the mole. The approved energy screen shows it to everyone who picks Easy.","Follow the rule. It's a solo screen, so there's nobody to hide it from.","Design",2]

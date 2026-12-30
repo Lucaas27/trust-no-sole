@@ -1,5 +1,5 @@
 import { prints } from '@trust-no-sole/art';
-import { costOf } from '@trust-no-sole/engine';
+import { costOf, EASY, kmAdded } from '@trust-no-sole/engine';
 import { useId, useState } from 'react';
 import { View } from 'react-native';
 import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
@@ -10,17 +10,17 @@ import { game as store } from '@/game/store';
 import { tokens, useColours, useLayout } from '@/theme';
 import { Button, Dock, Tap, TopBar } from '@/ui/controls';
 import { Content, Page } from '@/ui/page';
-import { Body } from '@/ui/text';
-import { dayTitle, energyLine, energyNote, notEnough, PACES, paceWorth } from '@/words/words';
+import { Body, Km, Small } from '@/ui/text';
+import { dayTitle, energyLine, energyNote, notEnough, PACE_LEAD, PACES, paceSpoken, spyOn } from '@/words/words';
 
 const { box, plate, inside, treads } = prints.rufus;
 
 /** The sneaker's print. The same one for everybody. */
-function Sole({ colour }: { colour: string }) {
+function Sole({ colour, height }: { colour: string; height: number }) {
   const c = useColours();
   const edge = useId().replace(/\W/g, '');
   return (
-    <Svg width={29} height={58} viewBox={box.join(' ')}>
+    <Svg width={height / 2} height={height} viewBox={box.join(' ')}>
       <Defs><ClipPath id={edge}><Path d={plate} transform={[...inside]} /></ClipPath></Defs>
       <Path d={plate} fill={colour} />
       <G clipPath={`url(#${edge})`}>{treads.map(({ d, on }, i) => <Path key={i} d={d} fill={on ? c.bg : colour} />)}</G>
@@ -28,9 +28,23 @@ function Sole({ colour }: { colour: string }) {
   );
 }
 
+/** Up to this height, the page needs tighter spacing to show everything without scrolling. It's a 4.7-inch iPhone. */
+const TIGHT_UNDER = 700;
+
+/** One of a pace's two distances. */
+function Distance({ what, km }: { what: string; km: number }) {
+  return (
+    <>
+      <Body size={15} line={1.2}>{what}</Body>
+      <Km km={km} line={1.15} />
+    </>
+  );
+}
+
 export function Energy({ game: { view, pace } }: { game: Seen }) {
   const c = useColours();
-  const { stacked } = useLayout();
+  const { stacked, height } = useLayout();
+  const tight = !stacked && height < TIGHT_UNDER;
   const next = useNext('energy');
   // The pace that was tapped but costs too much. The chosen one stays.
   const [short, setShort] = useState(false);
@@ -48,12 +62,13 @@ export function Energy({ game: { view, pace } }: { game: Seen }) {
         </>
       }>
       <TopBar title={dayTitle(day, balance)} help="energy" />
-      <Content>
-        <View accessible accessibilityRole="image" accessibilityLabel={`${energy} of ${all} energy left. This uses ${costOf(pace)}.`} style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', maxWidth: 267 }}>
-          {Array.from({ length: all }, (_, i) => <Sole key={i} colour={i < left ? c.t : i < energy ? c.line : c.soft} />)}
+      <Content gap={tight ? 9 : undefined}>
+        <View accessible accessibilityRole="image" accessibilityLabel={`${energy} of ${all} energy left. This uses ${costOf(pace)}.`} style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', maxWidth: tight ? 200 : 267 }}>
+          {Array.from({ length: all }, (_, i) => <Sole key={i} height={tight ? 40 : 58} colour={i < left ? c.t : i < energy ? c.line : c.soft} />)}
         </View>
         <Body weight={800} size={17}>{energyLine(energy, day, balance)}</Body>
-        <View accessibilityRole="radiogroup" style={{ gap: tokens.space.list }}>
+        <Small>{PACE_LEAD}</Small>
+        <View accessibilityRole="radiogroup" style={{ gap: tight ? 6 : tokens.space.list }}>
           {PACES.map((one) => {
             const on = one.pace === pace;
             return (
@@ -66,12 +81,19 @@ export function Energy({ game: { view, pace } }: { game: Seen }) {
                 }}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
-                style={{ minHeight: tokens.height.row, borderRadius: tokens.radius.card, backgroundColor: c.card, borderWidth: 3, borderColor: on ? c.t : c.card, flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'flex-start' : 'center', columnGap: 12, paddingVertical: 7, paddingHorizontal: 13 }}>
-                <View style={{ flex: stacked ? undefined : 1 }}>
-                  <Body weight={700}>{one.name}</Body>
-                  <Body size={15}>{paceWorth(one.pace, balance, players.length)}</Body>
+                accessibilityLabel={paceSpoken(one.pace, balance, players.length)}
+                style={{ borderRadius: tokens.radius.card, backgroundColor: c.card, borderWidth: 3, borderColor: on ? c.t : c.card, gap: tight ? 3 : 7, paddingTop: tight ? 4 : 7, paddingBottom: tight ? 5 : 8, paddingHorizontal: tight ? 10 : 11 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 8 }}>
+                  <Body weight={800} size={17}>{one.name}</Body>
+                  <Body weight={800}>{`${costOf(one.pace)} energy`}</Body>
                 </View>
-                <Body weight={800}>{`${costOf(one.pace)} energy`}</Body>
+                {/* Side by side, and one above the other at large text sizes. The line is only between two distances. */}
+                <View style={{ flexDirection: stacked ? 'column' : 'row', gap: stacked ? 8 : 0 }}>
+                  <View style={{ flex: stacked ? undefined : 2 }}><Distance what="Stay" km={kmAdded(balance, players.length, one.pace, 'stay')} /></View>
+                  <View style={[{ flex: stacked ? undefined : 3, justifyContent: 'center', borderColor: one.pace === EASY ? c.card : c.soft }, stacked ? { borderTopWidth: 2, paddingTop: 8 } : { borderLeftWidth: 2, paddingLeft: 12 }]}>
+                    {one.pace === EASY ? <Body size={15} line={1.2}>{spyOn(EASY)}</Body> : <Distance what={spyOn(one.pace)} km={kmAdded(balance, players.length, one.pace, 'slip')} />}
+                  </View>
+                </View>
               </Tap>
             );
           })}

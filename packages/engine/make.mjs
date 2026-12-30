@@ -44,7 +44,7 @@ function example(text) {
     turns: table(text, 'Turns').map((row) => ({
       day: Number(row.Day),
       seat: seat(row['Slipped away']),
-      follows: row["Follows, and what they're told"].split('; ').map((one) => one.split(': ')).map(([who, words]) => ({ who: seat(who), saw: saw(words) })),
+      follows: row["Spies on, and what they're told"].split('; ').map((one) => one.split(': ')).map(([who, words]) => ({ who: seat(who), saw: saw(words) })),
       alibi: saw(must(row.Alibi, /^I (stayed|slipped away)/)[1]),
       row: /False Trail/.test(row["Mole's action"]) ? 'falseTrail' : /Cover Story/.test(row["Mole's action"]) ? 'coverStory' : row["Mole's action"] === 'Sabotage' ? 'sabotage' : 'nothing',
       trail: /False Trail on /.test(row["Mole's action"]) ? seat(must(row["Mole's action"], /False Trail on (\w+)/)[1]) : null,
@@ -52,7 +52,7 @@ function example(text) {
     suspects: [1, 2, 3, 4].map((night) => names.map((name) => seat(picks.find((row) => row.Player === name)[`Night ${night}`]))),
     votes: names.map((name) => seat(picks.find((row) => row.Player === name).Verdict)),
     claims: table(text, 'Table Talk claims').map((row) => {
-      const [, speaker, target, day, about, words] = must(row.Claim, /^(\w+): "I followed (\w+) on day (\d)\. (\w+) (stayed|slipped away)\."$/);
+      const [, speaker, target, day, about, words] = must(row.Claim, /^(\w+): "I spied on (\w+) on day (\d)\. (\w+) (stayed|slipped away)\."$/);
       if (about !== target) throw new Error('GAMEPLAY.md: a claim about two people');
       return { seat: seat(speaker), day: Number(day), who: seat(target), saw: saw(words), stamp: { None: null, FOOLED: 'fooled', LIE: 'lie' }[row.Stamp] };
     }),
@@ -63,7 +63,7 @@ function example(text) {
         lied: Number(row.Lied),
         lost: Number(row.Lost),
         left: Number(row['Left to Rome']),
-        followed: row['Told "You were followed"'].split(', ').map(seat).sort(),
+        followed: row['Told "Someone spied on you"'].split(', ').map(seat).sort(),
       })),
       errandsDone: movement.map((row) => (row.Finished === 'No' ? null : Number(must(row.Finished, /^Day (\d)$/)[1]))),
       votes: names.map((name) => Number(verdict[1].match(new RegExp(`${name} (\\d)`))?.[1] ?? 0)),

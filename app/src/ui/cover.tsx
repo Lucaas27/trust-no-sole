@@ -1,10 +1,11 @@
-import { useEffect, useRef, type ComponentRef, type ReactNode, type Ref } from 'react';
-import { AccessibilityInfo, View, type ViewStyle } from 'react-native';
+import { use, useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { AccessibilityInfo, ScrollView, View, type ViewStyle } from 'react-native';
 
 import { tokens, NightContext, useColours, useLayout } from '@/theme';
 import type { useHolding } from '@/use-holding';
 
 import { Button, CoverSole } from './controls';
+import { FootReach } from './page';
 import { Body, Small } from './text';
 
 type Props = { label: string; holding: ReturnType<typeof useHolding>; children: ReactNode };
@@ -43,24 +44,50 @@ function CoverButton({ label, holding, ref }: Omit<Props, 'children'> & { ref: R
   );
 }
 
-/** Shows its panel above the button while you hold. What's inside doesn't exist until then, not even for a screen reader. */
+/** Between the button and its panel, and above the panel. */
+const GAP = 8;
+const CLOSED = { room: 0, tall: 0 };
+
+/**
+ * Shows its panel above the button while you hold. What's inside doesn't exist until then, not even for a screen reader.
+ * A panel that is too tall for the space above scrolls, once a double tap has left it open.
+ */
 export function PeekCover({ label, holding, children }: Props) {
   const c = useColours();
-  const { stacked } = useLayout();
+  const { stacked, insets } = useLayout();
   const button = useReturnTo(holding.open);
-  const place: ViewStyle = stacked ? { marginTop: 11 } : { position: 'absolute', left: 0, right: 0, bottom: '100%', marginBottom: 8 };
+  const { open } = holding;
+  // Where the button is. Android only scrolls what is inside its parents, so they reach up over the panel while it's open.
+  const [{ room, tall }, setButton] = useState(CLOSED);
+  const reach = use(FootReach);
+  const over = open && !stacked;
+  useLayoutEffect(() => {
+    const at = over ? button.current?.getBoundingClientRect?.() : undefined;
+    if (!at) return;
+    const now = Math.max(0, Math.floor(at.top - insets.top));
+    setButton({ room: now, tall: at.height });
+    reach(now);
+    return () => {
+      setButton(CLOSED);
+      reach(0);
+    };
+  }, [over, button, insets.top, reach]);
+  const place: ViewStyle = stacked ? { marginTop: 11 } : { position: 'absolute', left: 0, right: 0, bottom: room ? tall + GAP : '100%', maxHeight: room ? room - 2 * GAP : undefined };
   return (
-    <View style={{ zIndex: 6 }}>
+    <View pointerEvents="box-none" style={[{ zIndex: 6 }, room > 0 && { marginTop: -room, paddingTop: room }]}>
       <CoverButton ref={button} label={label} holding={holding} />
-      {holding.open && (
+      {open && (
         // White by day and by night.
         <NightContext value={false}>
-          <View style={[{ backgroundColor: c.white, borderRadius: tokens.radius.card + 3, borderWidth: 3, borderColor: c.mine, paddingVertical: 14, paddingHorizontal: 16, gap: 7 }, place]}>{children}</View>
+          <View onTouchStart={holding.touched} style={[{ backgroundColor: c.white, borderRadius: tokens.radius.card + 3, borderWidth: 3, borderColor: c.mine, overflow: 'hidden' }, place]}>
+            {stacked ? <View style={INSIDE}>{children}</View> : <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={INSIDE} alwaysBounceVertical={false} persistentScrollbar>{children}</ScrollView>}
+          </View>
         </NightContext>
       )}
     </View>
   );
 }
+const INSIDE: ViewStyle = { paddingVertical: 14, paddingHorizontal: 16, gap: 7 };
 
 /** Replaces the button with its panel until Hide, 15 seconds without a touch, or leaving. */
 export function StayCover({ label, holding, children }: Props) {

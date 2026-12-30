@@ -68,7 +68,7 @@ All four are **Approved**. Solo is a core part of the product, not a practice mo
 | Feature | Status |
 |---|---|
 | Rome journey, personal goals, extra mile | Approved |
-| Stay or slip away, alibis, following | Approved |
+| Stay or slip away, alibis, spying on someone | Approved |
 | Nightly Headline, Verdict, unmasking, replay | Approved |
 | Three sabotages and two tricks | Approved. Strength is provisional |
 | Secret errands | Approved. The list is provisional |

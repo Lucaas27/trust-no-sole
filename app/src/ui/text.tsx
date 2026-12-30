@@ -34,3 +34,9 @@ export function Display({ size = tokens.size.h2, line = tokens.lineHeight.title,
   const look: TextStyle = { fontFamily: 'DelaGothicOne-Regular', fontSize: s, lineHeight: s * line, letterSpacing: s * spacing, color: colour ?? c.t, textAlign: center ? 'center' : 'auto', includeFontPadding: false, overflow: 'visible', top: s * lower(line) };
   return <Text allowFontScaling={false} {...rest} style={[look, style]} />;
 }
+
+/** A distance on a card or a button. Display text hardly grows, so at large text sizes this keeps up with the words around it. */
+export function Km({ km, line, colour }: { km: number; line: number; colour?: string }) {
+  const { body, display } = useLayout();
+  return <Display size={Math.max(20, (17 * body) / display)} line={line} colour={colour}>{`${km} km`}</Display>;
+}

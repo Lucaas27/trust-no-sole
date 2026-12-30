@@ -29,7 +29,7 @@ const KEY = 'trust-no-sole';
 const PLAYER = { name: 'Lena', shoe: 'rufus' } as const;
 
 /** What only you may see, and only inside an open cover. */
-const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Find the mole\./, /You were followed/, /What you saw/, /Your errand/, /Guess if you like/, /Finish by day 4/, /False Trail/];
+const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Find the mole\./, /Someone spied on you/, /Day \d: (?!Said|Nobody|\d)/, /probably isn't|could (still )?be the mole|tell you much|said the opposite/, /Slip away one day/, /Your errand/, /Guess if you like/, /Finish by day 4/, /False Trail/];
 
 let lib: typeof Library;
 /** Starts the app with nothing but what is saved, as after closing it. */
@@ -97,9 +97,9 @@ async function playScreen() {
       if (trip.day === 2) await press(/^Easy/, 'radio');
       return press('Continue');
     case 'turn':
-      await press('Slip away', 'radio');
+      await press(/^Slip away\. /, 'radio');
       await press(/^Done$/);
-      lib.screen.getByText('Pick one player to follow.');
+      lib.screen.getByText('Pick one player to spy on.');
       await press(new RegExp(`^${trip.players[2]!.name}, bot`));
       await press('Done');
       // The laces close, and then the Headline comes.
@@ -180,7 +180,7 @@ test('choices that are not finished survive closing the app', async () => {
   await launch();
   await press(/^Extra mile/, 'radio');
   await press('Continue');
-  await press('Slip away', 'radio');
+  await press(/^Slip away\. /, 'radio');
   const [, , first, second] = saved()!.trip.players;
   await press(new RegExp(`^${first!.name}, bot`));
   await press(new RegExp(`^${second!.name}, bot`));
@@ -257,7 +257,7 @@ test('a cover holds nothing until it opens, and shuts when you leave the page or
   await doubleTap(/^Only for you/);
   expect(words().join('\n')).toMatch(/You stayed/);
   await phone('inactive');
-  expect(words().join('\n')).not.toMatch(/Slip away one day to follow someone/);
+  expect(words().join('\n')).not.toMatch(/Slip away one day to spy on someone/);
 });
 
 test('with every cover shut, the mole sees the same pages as everyone else', async () => {
@@ -321,6 +321,57 @@ test('the Headline says how far you moved, and never on the last day', async () 
   put(headline({ lost: 240, at: 'last' }));
   await launch();
   expect(words().join('\n')).not.toMatch(/\d km|moved|left to Rome|travelled/);
+});
+
+test('after a sabotage the Headline says how many it could be, with the true number', async () => {
+  for (const at of ['headline', 'last'] as const) {
+    const game = headline({ lost: 240, at });
+    const { deeds } = game.trip.history.at(-1)!;
+    for (const slipped of [3, 1]) {
+      deeds.forEach((deed, seat) => (deed.move = seat && seat <= slipped ? 'slip' : 'stay'));
+      put(game);
+      await launch();
+      lib.screen.getByText(slipped === 1 ? 'The only player who slipped away did it' : 'One of the 3 who slipped away did it');
+    }
+  }
+  put(headline({}));
+  await launch();
+  expect(words().join('\n')).not.toMatch(/slipped away did it/);
+});
+
+test('What you know is behind a cover in Notes and before each vote, and shut it looks the same whatever you saw', async () => {
+  for (const [step, day, url] of [['suspect', 2, '/notes'], ['suspect', 2, '/'], ['verdict', 5, '/']] as const) {
+    const shut: string[] = [];
+    for (const who of [2, 3]) {
+      const game = structuredClone(gameAt(step, day));
+      const deed = game.trip.history[0]!.deeds[0]!;
+      Object.assign(deed, { move: 'slip', alibi: 'slip', follows: [{ who, saw: game.trip.history[0]!.deeds[who]!.move }] });
+      put(game);
+      await launch(url);
+      noSecrets();
+      shut.push(JSON.stringify(lib.screen.toJSON()));
+      const label = url === '/notes' ? /^Only for you\. Hold/ : /^What you know\. Hold/;
+      await doubleTap(label);
+      lib.screen.getByText(new RegExp(`^Day 1: ${game.trip.players[who]!.name} (stayed|slipped away)$`));
+      await doubleTap(label);
+      noSecrets();
+    }
+    expect(shut[1]).toBe(shut[0]);
+  }
+});
+
+test('the distances are the same on the pace cards and on Your turn', async () => {
+  put(gameAt('energy', 2));
+  await launch();
+  button('Goal, 1 energy. Stay, 80 kilometres. Spy on 1 player, 40 kilometres.', 'radio');
+  await press('Extra mile, 2 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.', 'radio');
+  await press('Continue');
+  button('Stay with the group, 160 kilometres.', 'radio');
+  lib.screen.getByText('Travel with the group. You move it 160 km today.');
+  expect(words().join('\n')).not.toMatch(/The mole must slip away/);
+  await press('Slip away. Spy on 2 players, 80 kilometres.', 'radio');
+  lib.screen.getByText("Pick 1 or 2 players to spy on. You'll find out if they slipped away too. You move the group 80 km today.");
+  lib.screen.getByText('The mole must slip away to blow up the bridge.');
 });
 
 test('Notes starts with what you said, and never with what you did', async () => {
@@ -401,7 +452,7 @@ test('leaving the app ends a clip in silence, and it goes on only once you are b
 test('the choices are off the page before the laces move', async () => {
   put(gameAt('turn', 2));
   await launch();
-  await press('Slip away', 'radio');
+  await press(/^Slip away\. /, 'radio');
   await press(new RegExp(`^${saved()!.trip.players[2]!.name}, bot`));
   await press('I stayed', 'radio');
   await press('Done');

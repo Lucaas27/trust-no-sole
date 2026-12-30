@@ -20,9 +20,9 @@ const ERRANDS: Record<ErrandId, string> = {
   2: 'Stay and say you slipped away.',
   3: 'Be the top suspect one morning. A tie counts.',
   4: 'Suspect a different player on each of the first three nights.',
-  5: 'Follow the same person twice.',
+  5: 'Spy on the same person twice.',
   6: 'Suspect the same person as at least two others.',
-  7: 'Get followed on a day you stayed.',
+  7: 'Have someone spy on you on a day you stayed.',
   8: 'Go the extra mile on a day you slip away.',
 };
 export const errandLine = ({ errand, doneOn, ended }: { errand: ErrandId; doneOn: number | null; ended: boolean }) =>
@@ -62,10 +62,20 @@ export const PACES = [
   { pace: GOAL, name: 'Goal' },
   { pace: EXTRA, name: 'Extra mile' },
 ] as const;
+export const PACE_LEAD = "How far you'll move the group today. You choose to stay or spy on the next page.";
+/** What slipping away gives you at this pace. */
+export const spyOn = (pace: number) => (pace === EASY ? 'No spying' : `Spy on ${pace === EXTRA ? '2 players' : '1 player'}`);
+const kilometres = (balance: Balance, players: number, pace: number, move: Move) => `${kmAdded(balance, players, pace, move)} kilometres`;
+/** A card on Choose a pace, for a screen reader. */
+export function paceSpoken(pace: number, balance: Balance, players: number) {
+  const spy = pace === EASY ? '' : `, ${kilometres(balance, players, pace, 'slip')}`;
+  return `${PACES.find((one) => one.pace === pace)!.name}, ${costOf(pace)} energy. Stay, ${kilometres(balance, players, pace, 'stay')}. ${spyOn(pace)}${spy}.`;
+}
+/** In How to play. */
 export function paceWorth(pace: number, balance: Balance, players: number) {
   const [stay, slip] = [kmAdded(balance, players, pace, 'stay'), kmAdded(balance, players, pace, 'slip')];
-  if (pace === EASY) return `You add ${stay} km. You can't follow anyone`;
-  return `You add ${stay} km, or ${slip} if you follow ${pace === EXTRA ? 'two players' : 'someone'}`;
+  if (pace === EASY) return `You move the group ${stay} km. You can't spy on anyone`;
+  return `You move the group ${stay} km, or ${slip} if you spy on ${pace === EXTRA ? 'two players' : 'someone'}`;
 }
 
 export function energyLine(energy: number, day: number, { days }: Balance) {
@@ -76,22 +86,25 @@ export function energyLine(energy: number, day: number, { days }: Balance) {
 export function energyNote(energy: number, day: number, pace: number, balance: Balance): [string, string] {
   const bold = `${PACES.find((one) => one.pace === pace)!.name}: ${costOf(pace)} energy.`;
   const { left, daysAfter, easyDays, wasted } = energyAfter(balance, energy, day, pace)!;
-  if (!energy) return [bold, "You can't follow anyone today."];
+  if (!energy) return [bold, "You can't spy on anyone today."];
   if (!daysAfter) return [bold, wasted ? `${wasted} will be wasted.` : ''];
   const then = easyDays
-    ? `You'll have to choose Easy on at least ${plural(easyDays, 'later day')}. You can't follow anyone ${easyDays > 1 ? 'on those days' : 'that day'}.`
+    ? `You'll have to choose Easy on at least ${plural(easyDays, 'later day')}. You can't spy on anyone ${easyDays > 1 ? 'on those days' : 'that day'}.`
     : wasted
       ? `You can use at most ${2 * daysAfter}, so ${wasted} will be wasted.`
-      : `That's enough to follow someone ${daysAfter === 1 ? 'that day' : pace === EASY ? 'on each of those days' : 'every day'}.`;
+      : `That's enough to spy ${daysAfter === 1 ? 'that day' : pace === EASY ? 'on each of those days' : 'every day'}.`;
   return [bold, `Leaves ${left} for ${plural(daysAfter, 'day')}. ${then}`];
 }
 export const notEnough = (energy: number) => (energy ? `You have ${energy} energy left.` : 'You have no energy left.');
 
 export function moveLine(move: Move, pace: number, balance: Balance, players: number) {
-  const adds = `You add ${kmAdded(balance, players, pace, move)} km to the group's distance today.`;
-  if (move === 'stay') return `Travel with the group. ${adds}`;
-  return `Follow ${pace === EXTRA ? 'two players' : 'one player'} to find out if they slipped away. ${adds}`;
+  const km = `${kmAdded(balance, players, pace, move)} km today.`;
+  if (move === 'stay') return `Travel with the group. You move it ${km}`;
+  return `Pick ${pace === EXTRA ? '1 or 2 players' : '1 player'} to spy on. You'll find out if they slipped away too. You move the group ${km}`;
 }
+export const MOLE_MUST = 'The mole must slip away to blow up the bridge.';
+/** The two big buttons on Your turn, for a screen reader. */
+export const moveSpoken = (move: Move, pace: number, balance: Balance, players: number) => `${move === 'stay' ? 'Stay with the group' : `Slip away. ${spyOn(pace)}`}, ${kilometres(balance, players, pace, move)}.`;
 
 /* ---------- the Headline ---------- */
 
@@ -110,31 +123,58 @@ export function alibiGroups(alibis: readonly Move[]): { title: string; seats: Se
   return [group('stay', 'stayed'), group('slip', 'slipped away')].filter(({ seats }) => seats.length);
 }
 
-const sawLine = (players: readonly Player[], { who, saw }: { who: Seat; saw: Move }) => `${players[who]!.name} ${saw === 'slip' ? 'slipped away' : 'stayed'}`;
+/** In the orange box after a sabotage. The number is the true one, and everyone is told it. */
+export const whoDid = (slippedAway: number) => (slippedAway > 1 ? `One of the ${slippedAway} who slipped away did it` : 'The only player who slipped away did it');
 
-/** What's inside "Only for you", in order. `big` lines are headings. */
-export function onlyForYou(mine: PrivateDay, players: readonly Player[], last: boolean): { big: boolean; text: string }[] {
-  const lines = mine.saw.map((one) => ({ big: true, text: sawLine(players, one) }));
-  if (mine.followed) lines.push({ big: true, text: 'You were followed today' });
+const sawLine = (name: string, saw: Move) => `${name} ${saw === 'slip' ? 'slipped away' : 'stayed'}`;
+/** Without a sabotage there was no trick either, so what you saw is true. */
+const noSabotage = (name: string, saw: Move) => `There was no sabotage, so ${saw === 'slip' ? "this doesn't tell you much" : `${name} could still be the mole`}.`;
+const suspicion = (name: string, saw: Move) => (saw === 'slip' ? `${name} could be the mole.` : `${name} probably isn't the mole.`);
+
+/** What's inside "Only for you", in order. `big` lines are headings. The mole already knows who the mole is, so they aren't told what a result means. */
+export function onlyForYou(mine: PrivateDay, today: PublicDay, players: readonly Player[], { last, mole }: { last: boolean; mole: boolean }): { big: boolean; text: string }[] {
+  const lines = mine.saw.flatMap(({ who, saw }) => {
+    const { name } = players[who]!;
+    const means = today.sabotage === 'none' ? noSabotage(name, saw) : `So ${suspicion(name, saw)} The mole had to slip away today.`;
+    return [{ big: true, text: sawLine(name, saw) }, ...(mole ? [] : [{ big: false, text: means }])];
+  });
+  if (mine.followed) lines.push({ big: true, text: 'Someone spied on you today' });
   if (mine.followed && mine.move === 'stay') lines.push({ big: false, text: "You stayed, so you didn't see anyone." });
   if (mine.errandDone) lines.push({ big: false, text: 'Errand done. You have a free extra mile.' });
   if (lines.length) return lines;
-  return [{ big: true, text: 'You stayed' }, ...(last ? [] : [{ big: false, text: 'Slip away one day to follow someone.' }])];
+  return [{ big: true, text: 'You stayed' }, ...(last ? [] : [{ big: false, text: SPY_ONE_DAY }])];
+}
+export const SPY_ONE_DAY = 'Slip away one day to spy on someone.';
+
+/** "What you know": everyone you spied on, the newest day first. It uses only what you saw and what everyone was told. The mole gets no meanings. */
+export function clues(mine: readonly PrivateDay[], days: readonly PublicDay[], players: readonly Player[], mole: boolean): { day: number; who: Seat; title: string; text: string }[] {
+  return [...mine].reverse().flatMap(({ day, saw: all }) =>
+    all.map(({ who, saw }) => {
+      const { alibis, sabotage } = days.find((one) => one.day === day)!;
+      const { name } = players[who]!;
+      const struck = sabotage !== 'none';
+      // After a sabotage a trick may have changed what you saw.
+      const lie = alibis[who] === saw ? '' : `${name} said the opposite, so that was ${struck ? 'probably ' : ''}a lie. `;
+      return { day, who, title: `Day ${day}: ${sawLine(name, saw)}`, text: mole ? '' : lie + (struck ? `The bridge blew up, so ${suspicion(name, saw)}` : noSabotage(name, saw)) };
+    }),
+  );
 }
 
 /* ---------- notes and the morning ---------- */
 
-const LOSS: Record<PublicDay['sabotage'], string> = {
-  half: 'Sabotage: half the distance lost',
-  all: 'Sabotage: all the distance lost',
-  hidden: 'Sabotage: loss still hidden',
-  none: 'No sabotage',
-};
-export const dayFacts = ({ slippedAway, lied, sabotage }: PublicDay) => [`${slippedAway || 'Nobody'} slipped away`, `${lied || 'Nobody'} lied`, LOSS[sabotage]];
+export type Fact = { title: string; text: string; about?: string; spoken: string };
+/** The three rows of "What really happened" in Notes. */
+export function dayFacts({ slippedAway, lied, sabotage, lost }: PublicDay): [Fact, Fact, Fact] {
+  const about = sabotage === 'none' ? undefined : slippedAway > 1 ? 'One is the mole' : "That's the mole";
+  const loss = sabotage === 'none' ? 'None' : sabotage === 'hidden' ? 'Loss hidden until the vote' : `${thousands(lost!)} km lost`;
+  return [
+    { title: 'Slipped away', text: String(slippedAway), about, spoken: `${slippedAway || 'Nobody'} slipped away.${about ? ` ${about}.` : ''}` },
+    { title: 'Lied', text: String(lied), spoken: `${lied || 'Nobody'} lied.` },
+    { title: 'Sabotage', text: loss, spoken: sabotage === 'none' ? 'No sabotage.' : `Sabotage: ${loss}.` },
+  ];
+}
 /** What someone told everyone that day. `you` is for your own row. */
 export const saidLine = (alibi: Move, you = false) => `Said ${you ? 'you' : 'they'} ${alibi === 'slip' ? 'slipped away' : 'stayed'}`;
-export const youSaw = (days: readonly PrivateDay[], players: readonly Player[]) =>
-  days.filter(({ saw }) => saw.length).map(({ day, saw }) => `Day ${day}: ${saw.map((one) => `${sawLine(players, one)}.`).join(' ')}`);
 
 export const suspectYou = (n: number) => (n ? `${NUMBERS[n]} player${n === 1 ? ' suspects' : 's suspect'} you.` : 'Nobody suspects you. Yet.');
 
@@ -153,7 +193,7 @@ export function endingWords({ result, named, spare }: Ending, players: readonly 
   }
 }
 
-/** One day of the replay, in the approved sentences: the mole first, then who followed whom, then who else lied. */
+/** One day of the replay, in the approved sentences: the mole first, then who spied on whom, then who else lied. */
 export function replayDay({ strike, players: deeds }: ReplayDay, players: readonly Player[], mole: Seat): { text: string; lie: boolean; fooled: boolean } {
   const name = (seat: Seat) => players[seat]!.name;
   const who = (test: (seat: Seat) => boolean) => deeds.flatMap((_, seat) => (test(seat) ? [name(seat)] : []));
@@ -168,7 +208,7 @@ export function replayDay({ strike, players: deeds }: ReplayDay, players: readon
   const fooled = who((seat) => deeds[seat]!.follows.some((one) => one.fooled));
   if (fooled.length) lines.push(`${list(fooled)} believed it.`);
   deeds.forEach(({ follows }, seat) => {
-    if (follows.length) lines.push(`${name(seat)} followed ${list(follows.map((one) => name(one.who)))}.`);
+    if (follows.length) lines.push(`${name(seat)} spied on ${list(follows.map((one) => name(one.who)))}.`);
   });
   const liars = who((seat) => deeds[seat]!.lied && !(strike && seat === mole));
   if (liars.length) lines.push(`${list(liars)} lied.`);

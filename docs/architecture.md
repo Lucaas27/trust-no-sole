@@ -74,12 +74,12 @@ Rules that keep both places identical:
 
 | Where it could leak | What we do |
 |---|---|
-| Replies to other phones | Role, tricks, turns, suspicions, votes and errands appear only in their owner's view until the reveal. A follower gets one answer, "stayed" or "slipped away", with nothing to show that a trick changed it. **Never sent to anyone else, even in the replay:** a missed goal or cancelled plan, movement levels, a rest day, opting out of being the mole, and private guesses |
+| Replies to other phones | Role, tricks, turns, suspicions, votes and errands appear only in their owner's view until the reveal. Someone who spies on a player gets one answer, "stayed" or "slipped away", with nothing to show that a trick changed it. **Never sent to anyone else, even in the replay:** a missed goal or cancelled plan, movement levels, a rest day, opting out of being the mole, and private guesses |
 | Bot behaviour | Bots receive a seat's view, never the trip |
 | The random seed | Never leaves the server. It would reveal everything |
 | What a phone sends | Mole and innocent send the same message: turn, alibi, picks, and **which of the four rows** is chosen. The False Trail target is always there, empty if unused. The server alone knows if that row is a sabotage or a guess |
 | Size and timing of traffic | Same requests in the same order for every role. Private replies are padded to one size, with `no-transform` so Cloudflare doesn't compress the padding away [[C]](https://developers.cloudflare.com/speed/optimization/content/compression/). Movement reports are the same size whether or not the goal was reached |
-| Notifications | Same words, sound and planned time for everyone. Never a role, a turn, "you were followed" or a missed goal |
+| Notifications | Same words, sound and planned time for everyone. Never a role, a turn, "someone spied on you" or a missed goal |
 | Background work | Reports movement and gets back only "received". A role is fetched only when the player opens the app. This matters if the role has to move to someone else |
 | Error messages | Same code for everybody. "Not ready to start" never carries a count |
 | Logs | Cloudflare's automatic request logs include addresses and headers, but not bodies [[C]](https://developers.cloudflare.com/workers/observability/logs/workers-logs/). Turn them off and log only a short approved list. No secrets in web addresses |
