@@ -106,6 +106,7 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
 **Objective:** make the characters feel alive.
 
 - **You'll see:** Table Talk for the first time, with the cast remembering, lying, accusing and defending through it, and pulling faces at each other. You can play as the mole.
+- **Includes:** a bot's message on Home about your last game, left off until now. It shows only when there is a last game to refer to. Its final words get approved in this milestone.
 - **Done when:**
   - Bots pass the fairness test: changing hidden facts never changes what they do.
   - Thousands of automatic games show no strategy that always wins.

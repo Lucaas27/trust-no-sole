@@ -67,7 +67,8 @@ const box = (left, d, c, fresh, mole) => {
 const reword = root => $$('[data-new]', root).forEach(el => { const [left, d] = el.dataset.energy.split(',').map(Number), c = +$('[aria-pressed=true]', el).dataset.c; $('.warn', el).innerHTML = `<span class="${el.dataset.new}">${box(left, d, c, 1)}</span>`; $('.el', el).textContent = !left ? 'No energy left' : `${left} energy for today${d ? ` and ${plural(d, 'more day')}` : ', the last day'}`; });
 let clear = false, pace = 1;
 const G = {
-  home: ['Home', 'day', n => swap(approved('home').html(n), '</button></div><div style="display:flex;justify-content:space-between;align-items:center"><h3>Postcards', '</button><button class="li isnew" data-to="help"><b>How to play</b><small>All the rules on one page</small></button></div><div style="display:flex;justify-content:space-between;align-items:center"><h3>Postcards'), '6:20'],
+  // Pip's message waits for Milestone 3, when bots remember the last game.
+  home: ['Home', 'day', n => swap(swap(approved('home').html(n), say('Pip', '“I\'m not sitting next to you. Not after last time.”'), ''), '</button></div><div style="display:flex;justify-content:space-between;align-items:center"><h3>Postcards', '</button><button class="li isnew" data-to="help"><b>How to play</b><small>All the rules on one page</small></button></div><div style="display:flex;justify-content:space-between;align-items:center"><h3>Postcards'), '6:20'],
   pace: ['Choose a pace', 'day', () => clear ? paceNew(PACED) : PACED, '6:41', 'energy'],
   turn: ['Your turn', 'day', () => clear ? turnNew(turnAt(pace), pace) : turnAt(pace), '6:42', 'energy'],
   headline: ['The Headline', 'night', n => headQ(headline(n, { day: 2, cov: 440, s: 2, l: 2, lost: 220, left: 940, said: all(TEAM), foot: [only('<h2>Magda slipped away</h2><h2>Pip stayed</h2>'), B('Continue', 'suspect')] })), '6:43', 'headline'],

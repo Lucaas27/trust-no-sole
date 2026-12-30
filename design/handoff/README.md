@@ -366,6 +366,8 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 
 **The Last Headline's buttons:** *Talk before you vote*, and *Vote now* as the second button. Until Table Talk exists (Milestone 3), *Vote now* alone, as the main button.
 
+**The bot's message on Home** (`home`) is left off until Milestone 3, when bots remember the last game. Nothing takes its place: the games move up. From then it shows only when there is a last game to refer to, with clearer words, such as "You framed me last time. I'm not sitting next to you." The final words get approved in Milestone 3. Decided on 30 December 2026.
+
 **After reaching Rome early,** later Headlines say "You're in Rome" where the kilometres to Rome, or "Did you make it?", would be (**G23**). In the last clip it fades in at the same moment. The sabotage box doesn't change.
 
 **The number on the main screen and map is last Headline's.** The picture and the marker may move on during the day. The number doesn't.
