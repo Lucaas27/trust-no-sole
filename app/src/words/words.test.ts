@@ -4,20 +4,21 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
-import { balances, EASY, EXTRA, GOAL, kmAdded, viewFor, type Ending, type ErrandView, type Move, type Player, type PrivateDay, type PublicDay } from '@trust-no-sole/engine';
+import { balances, costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, viewFor, type Ending, type ErrandView, type Move, type Player, type PrivateDay, type PublicDay } from '@trust-no-sole/engine';
 
 import { newGame, next } from '../game/flow.ts';
-import { alibiGroups, clues, dayFacts, endingWords, energyLine, energyNote, errandReward, errandStatus, errandTask, FINISH_ERRAND, KEEPS_OLD, NEXT_MILE, trackerWords, moveLine, MOLE_MUST, moveSpoken, onlyForYou, movedLines, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, saidLine, spyOn, suspectYou, toRome, TRAVELLED, whoDid, LEFT_TO_ROME, myDays, newDay, NO_DAYS, NOBODY_SEEN, nameAndShoe, ROLE, ROWS } from './words.ts';
+import { alibiGroups, clues, dayFacts, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, FINISH_ERRAND, KEEPS_OLD, NEXT_MILE, trackerWords, moveLine, MOLE_MUST, moveSpoken, onlyForYou, movedLines, PACE_HALVES, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, saidLine, spying, spyOn, suspectYou, toRome, TRAVELLED, whoDid, LEFT_TO_ROME, myDays, newDay, NO_DAYS, NOBODY_SEEN, nameAndShoe, ROLE, ROWS } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
-const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, PACE, CARDS, LEAD, MOLE_MUST, LOSS, whoDid, means, clue, myDay, NO_DAYS, SCREENS })`, {}) as {
+const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, PACE, CARDS, LEAD, HALVES, MOLE_MUST, LOSS, whoDid, means, clue, myDay, NO_DAYS, SCREENS })`, {}) as {
   paceNote: (left: number, days: number, pace: number, mole?: boolean, reward?: boolean) => string;
   er: (what: string, bold: string, rest: string) => string;
   ways: (o: { pace: number }) => { stay: string; slip: string };
   howTo: (o: { rules: number; open: 'all' }) => string;
   PACE: [string, string][];
-  CARDS: [string, string, string, string?][];
+  CARDS: [string, string, string][];
   LEAD: string;
+  HALVES: string;
   MOLE_MUST: string;
   whoDid: (slippedAway: number) => string;
   means: (name: string, saw: Move, struck: boolean) => string;
@@ -30,35 +31,82 @@ const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'ch
 const plain = (html: string) => html.replace(/<[^>]+>/g, ' ').replaceAll('&nbsp;', ' ').replace(/\s+/g, ' ').trim();
 const { quick } = balances;
 
-test('the paces: their cards, their distances, and what a screen reader says', () => {
-  const km = (pace: number, move: Move) => `${kmAdded(quick, 6, pace, move)} km`;
-  assert.deepEqual(
-    PACES.map(({ pace, name }) => (pace === EASY ? [name, km(pace, 'stay'), spyOn(pace)] : [name, km(pace, 'stay'), spyOn(pace), km(pace, 'slip')])),
-    Array.from(D.CARDS, (card) => Array.from(card)),
-  );
-  assert.equal(PACE_LEAD, D.LEAD);
-  assert.equal(paceSpoken(EASY, quick, 6), 'Slow, 0 energy. Stay, 40 kilometres. No spying.');
-  assert.equal(paceSpoken(GOAL, quick, 6), 'Steady, 1 energy. Stay, 80 kilometres. Spy on 1 player, 40 kilometres.');
-  assert.equal(paceSpoken(EXTRA, quick, 6), 'Fast, 2 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.');
-  assert.equal(paceSpoken(EXTRA, quick, 6, true), 'Fast, errand reward, 1 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.');
+test('the paces: their cards, their one distance, and what a screen reader says', () => {
+  assert.deepEqual(PACES.map(({ pace, name }) => [name, `${kmAdded(quick, 6, pace, 'stay')} km`, spying(pace)]), Array.from(D.CARDS, (card) => Array.from(card)));
+  assert.deepEqual([PACE_LEAD, PACE_HALVES], [D.LEAD, D.HALVES]);
+  assert.equal(paceSpoken(EASY, quick, 6), 'Slow, 40 kilometres, 0 energy. No spying.');
+  assert.equal(paceSpoken(GOAL, quick, 6), 'Steady, 80 kilometres, 1 energy. Spy on 1 player.');
+  assert.equal(paceSpoken(EXTRA, quick, 6), 'Fast, 160 kilometres, 2 energy. Spy on up to 2 players.');
+  assert.equal(paceSpoken(EXTRA, quick, 6, true), 'Fast, 160 kilometres, 1 energy, errand reward. Spy on up to 2 players.');
   assert.equal(paceSpoken(GOAL, quick, 6, true), paceSpoken(GOAL, quick, 6));
+  // Spying does halve what the card shows, as the line above the cards says.
+  for (const pace of [GOAL, EXTRA]) assert.equal(kmAdded(quick, 6, pace, 'slip') * 2, kmAdded(quick, 6, pace, 'stay'));
+  // Your turn keeps its own words.
+  assert.equal(spyOn(EXTRA), 'Spy on 2 players');
   assert.deepEqual(PACES.map(({ pace, name }) => [name, paceWorth(pace, quick, 6)]), Array.from(D.PACE, ([name, worth]) => [name, worth]));
 });
 
-test('the note under the paces, for every energy and day', () => {
-  for (let day = 1; day <= 5; day++)
-    for (let energy = 0; energy <= 7; energy++)
-      PACES.forEach(({ pace }, cost) => {
-        if (cost > energy) return;
-        assert.equal(energyNote(energy, day, pace, quick).join(' ').trim(), plain(D.paceNote(energy, 5 - day, cost)), `${energy} energy on day ${day}, ${cost}`);
-      });
-  for (let day = 2; day <= 5; day++)
-    for (let energy = 1; energy <= 7; energy++)
-      PACES.forEach(({ pace }, i) => assert.equal(energyNote(energy, day, pace, quick, true).join(' ').trim(), plain(D.paceNote(energy, 5 - day, i, false, true)), `with the reward: ${energy} energy on day ${day}, ${i}`));
-  // The reward makes one Fast day cheaper, so less energy can be used.
-  assert.equal(energyNote(6, 3, GOAL, quick, true).join(' '), 'Steady: 1 energy. Leaves 5 for 2 days. You can use at most 3, so 2 will be wasted.');
-  assert.equal(energyNote(3, 3, EXTRA, quick, true).join(' '), "Fast: 1 energy. Leaves 2 for 2 days. That's enough to spy every day.");
-  assert.deepEqual(energyNote(1, 5, EXTRA, quick, true), ['Fast: 1 energy.', '']);
+/** Every way to play the days after today: how many can have a turn at most, and the most energy they can use. */
+function later(energy: number, days: number, reward: boolean): { turns: number; used: number } {
+  if (!days) return { turns: 0, used: 0 };
+  const ways = PACES.filter(({ pace }) => costOf(pace, reward) <= energy).map(({ pace }) => {
+    const cost = costOf(pace, reward);
+    const rest = later(energy - cost, days - 1, reward && pace !== EXTRA);
+    return { turns: rest.turns + (pace === EASY ? 0 : 1), used: rest.used + cost };
+  });
+  return { turns: Math.max(...ways.map((one) => one.turns)), used: Math.max(...ways.map((one) => one.used)) };
+}
+
+test('the box under the paces is true, and only there when a different pace helps, for every day, energy, pace and reward', () => {
+  const seen = new Set<string>();
+  for (const reward of [false, true])
+    for (let day = 1; day <= 5; day++)
+      for (let energy = 0; energy <= 7; energy++)
+        PACES.forEach(({ pace }, i) => {
+          const after = energyAfter(quick, energy, day, pace, reward);
+          if (!after) return;
+          const where = `${energy} energy on day ${day}, ${PACES[i]!.name}${reward ? ', with the reward' : ''}`;
+          const days = 5 - day;
+          const box = energyBox(energy, day, pace, quick, reward);
+          assert.equal(box ?? '', plain(D.paceNote(energy, days, i, false, reward)), `the design: ${where}`);
+          const best = later(after.left, days, reward && pace !== EXTRA);
+          const spare = after.left - best.used;
+          assert.equal(spare, after.wasted, where);
+          if (!box) {
+            // Nothing to say, or nothing to do about it.
+            assert.ok(pace === EXTRA || !spare, where);
+            assert.ok(pace === EASY || best.turns === days, where);
+            return;
+          }
+          seen.add(box);
+          const go = /^You have energy to spare, so you can go (Fast|Steady)\.$/.exec(box);
+          if (go) {
+            const to = PACES.find(({ name }) => name === go[1])!.pace;
+            assert.ok(spare > 0 && to > pace, where);
+            const then = energyAfter(quick, energy, day, to, reward);
+            assert.ok(then, `can be paid for: ${where}`);
+            assert.equal(later(then.left, days, reward && to !== EXTRA).turns, days, `costs no later turn: ${where}`);
+            assert.ok(to === EXTRA || costOf(EXTRA, reward) > energy, `the fastest one: ${where}`);
+            assert.ok(then.wasted < spare || to === EXTRA && reward, `wastes less: ${where}`);
+            return;
+          }
+          // A shortage: a slower pace would leave more turns.
+          assert.ok(pace !== EASY && best.turns < days, where);
+          assert.ok(later(energy, days, reward).turns > best.turns, where);
+          const expected = best.turns ? `You'll only have energy to spy on ${best.turns} of the next ${days} days.` : days === 1 ? "You won't have energy to spy tomorrow." : `You won't have energy to spy on any of the next ${days} days.`;
+          assert.equal(box, expected, where);
+        });
+  for (const text of ['You have energy to spare, so you can go Fast.', 'You have energy to spare, so you can go Steady.', "You'll only have energy to spy on 1 of the next 2 days.", "You won't have energy to spy tomorrow.", "You won't have energy to spy on any of the next 2 days."]) assert.ok(seen.has(text), text);
+  // The approved examples.
+  assert.equal(energyBox(5, 4, EXTRA, quick), null);
+  assert.equal(energyBox(5, 4, GOAL, quick), 'You have energy to spare, so you can go Fast.');
+  assert.equal(energyBox(5, 3, GOAL, quick), null);
+  assert.equal(energyBox(3, 3, EXTRA, quick), "You'll only have energy to spy on 1 of the next 2 days.");
+  assert.equal(energyBox(1, 5, EASY, quick), 'You have energy to spare, so you can go Steady.');
+  assert.equal(energyBox(0, 3, EASY, quick), null);
+});
+
+test('the line above the paces', () => {
   assert.equal(energyLine(5, 3, quick), '5 energy for today and 2 more days');
   assert.equal(energyLine(3, 4, quick), '3 energy for today and 1 more day');
   assert.equal(energyLine(1, 5, quick), '1 energy for today, the last day');
@@ -242,7 +290,7 @@ test('the errand is in the approved words on every screen that shows it', () => 
   for (const id of ['last', 'verdict', 'notes5']) assert.ok(screen(id).includes(box(going(1, { status: 'used' }))), id);
   assert.ok(screen('panel').includes(`${errandTask(1)} ${FINISH_ERRAND}`));
   assert.ok(screen('errand').includes('Finish yours by day 4 and your next Fast day costs 1 energy instead of 2. Nobody else sees it.'));
-  assert.ok(screen('energyr').includes('Fast Errand reward 1 energy'));
+  assert.ok(screen('energyr').includes('Fast 160 km 1 energy Spy on up to 2 players Errand reward'));
   // The task itself says "spy on".
   assert.equal(errandTask(5), 'Spy on the same person twice.');
   assert.equal(errandTask(7), 'Have someone spy on you on a day you stayed.');
@@ -283,7 +331,6 @@ test('a quick game never uses the old names of the paces', () => {
   for (const id of ['energy', 'energyr', 'panel', 'panelm', 'errand', 'finished', 'finished4', 'finished0', 'headline', 'found', 'suspect', 'suspects', 'notes', 'notes5', 'last', 'verdict', 'replay', 'howto', 'mybag']) assert.doesNotMatch(screen(id), old, id);
   assert.equal(errandTask(8), 'Slip away on a Fast day.');
   assert.match(plain(D.paceNote(3, 2, 0, true)), /You can't sabotage on a Slow day\.$/);
-  assert.match(energyNote(3, 3, EXTRA, quick)[1], /You'll have to choose Slow on at least 1 later day\./);
 });
 
 test('nothing a player reads says "follow", or "spy" as a person', () => {

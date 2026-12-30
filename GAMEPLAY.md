@@ -362,11 +362,11 @@ The choice needs a cost, or everyone would go Fast every day. There is no rest d
 **The cost is always visible before you commit.**
 
 - **An energy bar** shows what's left, with the days still to come beside it.
-- **Each pace shows its cost and what it leaves:** *"Fast: 2 energy. Leaves 3 for 3 days."*
-- **A plain warning** appears if a choice means losing turns later: *"You'll have to choose Slow on at least 1 later day. You can't spy on anyone that day."*
+- **Each pace shows its cost, how far it moves the group if you stay, and whether you can spy.** Spying halves the distance. The energy bar shows what the pace leaves.
+- **A plain warning** appears if a slower pace would leave more turns later: *"You'll only have energy to spy on 1 of the next 2 days."*
 - **If you're the mole,** it adds: *"You can't sabotage on a Slow day."*
 - **It never blocks you.** Spending everything early is a real strategy.
-- **Nothing is carried over.** If you have more energy than you can use, the bar says so.
+- **Nothing is carried over.** If you have more energy than you can use and could go faster, it says so: *"You have energy to spare, so you can go Fast."*
 - You can change your pace until you end the day.
 
 You need 1 energy for every turn, so your later turns can't be more than the energy you have left:
