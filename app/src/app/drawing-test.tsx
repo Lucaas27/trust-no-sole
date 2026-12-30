@@ -146,7 +146,7 @@ function Test() {
       <StatusBar />
       <TopBar title="Drawing test" onBack={router.back} />
       <View style={{ paddingHorizontal: side, gap: tokens.space.block }}>
-        <Body>{`Plays three clips, each drawn two ways. It takes about a minute. Watch for any stutter. Each needs at least ${PASS_FPS} frames a second.`}</Body>
+        <Body>{`Plays three clips, each drawn two ways. It takes about a minute. Watch for any stutter. Each needs at least ${PASS_FPS} out of 60 frames a second.`}</Body>
         <Button label="Start the test" onPress={() => { setResults({}); setQueue(ALL); }} />
         {__DEV__ && <Body weight={700}>{"This is a development build, which runs slower. Its numbers don't count."}</Body>}
         {(Object.keys(CLIPS) as Clip[]).map((clip) => (
@@ -157,7 +157,7 @@ function Test() {
               return (
                 <View key={way} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: tokens.height.tap }}>
                   <Body weight={700} style={{ width: 48 }}>{way}</Body>
-                  <Body style={{ flex: 1 }}>{r ? `${r.fps.toFixed(1)} a second. ${r.late} late, slowest ${Math.round(r.slowest)} ms` : 'Not measured yet'}</Body>
+                  <Body style={{ flex: 1 }}>{r ? `${r.steady.toFixed(1)} out of 60. ${r.late} late, slowest ${Math.round(r.slowest)} ms. Screen: ${Math.round(r.fps)} a second` : 'Not measured yet'}</Body>
                   {r && <Body weight={800}>{passes(r) ? 'Pass' : 'Fail'}</Body>}
                 </View>
               );

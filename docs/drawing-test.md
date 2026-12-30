@@ -4,6 +4,8 @@
 
 **Pass:** no stutter you can see, and at least 55 frames a second with no wait longer than 100 ms, on a real phone.
 
+**On a 120 Hz screen,** such as an iPhone 13 Pro Max, the app asks for 120 frames a second, and the phone decides. When drawing takes too long, the animation library asks for 60, 30 or 24 instead. So a plain average could hide slow spells: half a clip at 120 and half at 30 averages 75. The pass mark is still 55, but it's counted out of 60, and faster frames earn nothing extra. A steady 60 on such a screen is a pass. The results also show the rate the screen really ran at. "Late" means over 25 ms, on every screen. ([Apple's guide](https://developer.apple.com/documentation/quartzcore/optimizing-iphone-and-ipad-apps-to-support-promotion-displays))
+
 **Which phones:** a real iPhone is enough to finish Milestone 1. Android stays supported, but only an emulator has run it so far. It must pass this page on a real phone before anyone gets an Android build.
 
 ## How SVG or Skia gets chosen
@@ -21,7 +23,7 @@ After the iPhone test and before the Android one, iPhone screens use SVG whereve
 ## Do this on each phone
 
 1. Install a release build. A development build is slower, and the test says so.
-2. Turn off low power mode. Close other apps.
+2. Turn off Low Power Mode, and on an iPhone **Limit Frame Rate** too (Settings, Accessibility, Motion). Close other apps. Let a hot phone cool down.
 3. Open **Drawing test** and tap **Start the test**. It takes about a minute. Keep the phone awake and watch for stutter.
 4. Take a screenshot of the results. Run it twice more.
 5. Write down anything that jerked, even if the numbers passed. The numbers count when the phone was asked for each picture, and a picture can still arrive late.
