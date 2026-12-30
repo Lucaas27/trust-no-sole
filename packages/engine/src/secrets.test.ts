@@ -1,0 +1,137 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { apply, balances, newTrip, viewFor } from './index.ts';
+import type { ErrandId, Seat, Trip, View } from './index.ts';
+import { botActions } from './quick.ts';
+import { type Random, randomFrom } from './random.ts';
+import { GAMES, mixedGame, playThrough } from './random-games.ts';
+
+const upTo = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+/** The same trip with everything this seat can't know changed. Anything it can know, or work out from what it was told, stays. */
+function twin(trip: Trip, seat: Seat, random: Random): Trip {
+  const next = JSON.parse(JSON.stringify({ ...trip, log: [] })) as Trip;
+  const over = trip.phase === 'over';
+  const others = upTo(trip.players.length).filter((i) => i !== seat);
+  for (const i of others) {
+    next.luck[i] = random.below(1e9);
+    Object.assign(next.seats[i]!, {
+      energy: random.below(8),
+      tenths: random.pick([null, 5, 10, 20]),
+      turn: random.pick([null, { move: 'slip', follow: [seat], alibi: 'stay', row: 'sabotage', trail: seat, free: true }]),
+      done: random.chance(50),
+      freeUsed: random.chance(50),
+      ...(over ? {} : { suspect: random.pick([null, seat]), vote: random.pick([null, seat]), errandDone: random.pick([null, 1, 2, 3, 4]) }),
+    });
+  }
+  if (!over) {
+    const spare = random.shuffle(([1, 2, 3, 4, 5, 6, 7, 8] as ErrandId[]).filter((errand) => errand !== trip.errands[seat]));
+    for (const i of others) next.errands[i] = spare.pop()!;
+    if (trip.mole !== seat) {
+      next.mole = random.pick(others.filter((i) => i !== trip.mole));
+      next.bag = { sabotage: random.below(4), falseTrail: random.below(2), coverStory: random.below(2) };
+    }
+  }
+  next.history.forEach((record, day) => {
+    const { deeds } = record;
+    if (!over) {
+      // Two others told the group the same thing, and this seat followed neither. Swap what they really did.
+      const known = deeds[seat]!.follows.map(({ who }) => who);
+      const [a, b] = random.shuffle(others.filter((i) => !known.includes(i)));
+      if (a !== undefined && b !== undefined && deeds[a]!.alibi === deeds[b]!.alibi) [deeds[a], deeds[b]] = [deeds[b]!, deeds[a]!];
+      if (record.strike && trip.mole !== seat) Object.assign(record.strike, { row: random.pick(['sabotage', 'falseTrail', 'coverStory']), trail: random.pick([null, ...others]) });
+      if (record.suspects) {
+        const picks = random.shuffle(others.map((i) => record.suspects![i]!));
+        for (const i of others) record.suspects[i] = picks.pop()!;
+      }
+      if (day === trip.balance.days - 1) {
+        Object.assign(record, { covered: random.below(90) * 10, lost: random.below(90) * 10 });
+        if (record.strike) record.strike.strength = random.pick(['half', 'all']);
+      }
+    }
+    // Never told to anyone, even in the replay: how far somebody got, and an innocent player's guess.
+    for (const i of others) Object.assign(deeds[i]!, { tenths: random.below(21), free: random.chance(50), row: random.pick(['nothing', 'sabotage', 'coverStory']) });
+  });
+  return next;
+}
+
+test('changing what a seat may not know changes nothing it sees, and nothing a bot there does', () => {
+  let views = 0;
+  let moles = 0;
+  for (let seed = 0; seed < GAMES; seed++) {
+    const random = randomFrom(seed);
+    for (const trip of mixedGame(seed).moments) {
+      // Every seat whenever a new part begins, and one seat after every single action.
+      const fresh = trip.seats.every(({ done, tenths }) => !done && tenths === null);
+      for (const seat of fresh ? upTo(6) : [random.below(6)]) {
+        const other = twin(trip, seat, random);
+        views++;
+        if (other.mole !== trip.mole) moles++;
+        const [now, then] = [viewFor(trip, seat), viewFor(other, seat)];
+        assert.equal(JSON.stringify(then), JSON.stringify(now), `game ${seed}, day ${trip.day}, ${trip.phase}, seat ${seat}`);
+        assert.deepEqual(botActions(other, seat), botActions(trip, seat));
+      }
+    }
+  }
+  assert.ok(views > 100_000 && moles > views / 2, `${views} views, ${moles} with another mole`);
+});
+
+test('before any sabotage is chosen, a whole game looks the same whoever the mole is', () => {
+  let compared = 0;
+  for (let seed = 0; seed < GAMES / 3; seed++) {
+    const { trip, moments } = playThrough(seed, 'bot', { keep: true });
+    const { light, players, errands } = trip;
+    const mole = (trip.mole + 1 + (seed % 5)) % 6;
+    let other = { ...newTrip({ seed, light, players, errands, mole, balance: balances.quick, schedule: null }), luck: trip.luck };
+    let real = moments[0]!;
+    for (const { action } of trip.log) {
+      if (action.type === 'turn' && action.turn.row !== 'nothing') break;
+      [real, other] = [apply(real, action, 0), apply(other, action, 0)];
+      for (const seat of upTo(6)) {
+        if (seat === mole || seat === trip.mole) continue;
+        compared++;
+        assert.equal(JSON.stringify(viewFor(other, seat)), JSON.stringify(viewFor(real, seat)));
+      }
+    }
+  }
+  assert.ok(compared > 30_000, `${compared}`);
+});
+
+test('a view holds only these things, so nothing new slips in unnoticed', () => {
+  const keys = (value: object | null | undefined) => (value ? Object.keys(value).sort().join(' ') : null);
+  const expected = {
+    view: 'balance day days ending left light phase players seat you',
+    you: 'bag days done energy errand free mole suspect tenths turn vote',
+    day: 'alibis covered day left lied lost sabotage slippedAway suspected',
+    mine: 'covered day errandDone followed move noSabotage saw suspect',
+    saw: 'saw who',
+    player: 'bot name shoe',
+    ending: 'counts errands guesses mole named replay result spare votes',
+    replay: 'day players strike',
+    replayed: 'alibi follows lied move suspect',
+    followed: 'fooled saw who',
+    strike: 'row strength trail',
+  };
+  const shape = (view: View): Record<string, (string | null)[]> => ({
+    view: [keys(view)],
+    you: [keys(view.you)],
+    day: view.days.map(keys),
+    mine: view.you.days.map(keys),
+    saw: view.you.days.flatMap(({ saw }) => saw.map(keys)),
+    player: view.players.map(keys),
+    ending: [keys(view.ending)],
+    replay: view.ending?.replay.map(keys) ?? [],
+    replayed: view.ending?.replay.flatMap(({ players }) => players.map(keys)) ?? [],
+    followed: view.ending?.replay.flatMap(({ players }) => players.flatMap(({ follows }) => follows.map(keys))) ?? [],
+    strike: view.ending?.replay.map(({ strike }) => keys(strike)) ?? [],
+  });
+  for (let seed = 0; seed < 100; seed++) {
+    for (const trip of mixedGame(seed).moments) {
+      const view = viewFor(trip, seed % 6);
+      for (const [part, found] of Object.entries(shape(view))) for (const one of found) if (one !== null) assert.equal(one, expected[part as keyof typeof expected]);
+      assert.equal(view.ending !== null, trip.phase === 'over');
+      assert.equal(view.you.bag !== null, trip.mole === seed % 6);
+    }
+  }
+});

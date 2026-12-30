@@ -49,13 +49,15 @@ server/            Cloudflare Worker (Milestone 6). Friends: engine + storage th
 
 npm workspaces do this, and Expo supports them automatically [[C]](https://docs.expo.dev/guides/monorepos/).
 
-The engine has three main functions:
+The engine is built, in `packages/engine`. It has three main functions:
 
 | Function | Job |
 |---|---|
-| `apply(trip, action, now)` | Takes the full truth and one action, returns the new truth |
-| `settle(trip, now)` | Works out every Headline that is due. Running it twice changes nothing |
+| `apply(trip, action, now)` | Takes the full truth and one action, returns the new truth. It settles anything due first, so nothing reaches a finished day |
+| `settle(trip, now)` | Works out every Headline, morning and vote that is due. A quick game has no clock: each part is due once everyone is done. Running it twice changes nothing |
 | `viewFor(trip, seat)` | Returns only what one player may know. **Screens and bots get nothing else** |
+
+A quick game also has `quickGame`, which sets it up, and `play`, which takes one tap, lets the bots act and settles.
 
 Rules that keep both places identical:
 
@@ -274,10 +276,10 @@ The builder does the rest: `expo-updates`, the project link, the runtime version
 
 | Test | Tool, all free | From |
 |---|---|---|
-| **The three example games:** exact distances, counts, votes and stamps | Vitest, using GAMEPLAY.md's section 16 as data | Milestone 2 |
+| **The three example games:** exact distances, counts, votes and stamps | Node's own test runner, using GAMEPLAY.md's section 16 as data | Milestone 2 |
 | **The autopilot example** | The same | Milestone 6 |
 | The same example games inside the app on both phones, on a hidden developer page | The app itself | Milestone 2 |
-| Secrets and bot fairness, over thousands of random trips | Vitest and fast-check | Milestone 2, bots in 3 |
+| Secrets and bot fairness, over thousands of random trips | Node's own test runner, with games made from seeds. No extra library | Milestone 2 |
 | Whole screens, and playing through a quick game | React Native Testing Library, Maestro on the Mac | Milestone 2 |
 | Clips: same picture at the same `t`, same cues whatever the secret | Vitest | Milestone 2 |
 | Server: alarms, limits, two phones at once | Cloudflare's Vitest tools [[C]](https://developers.cloudflare.com/workers/testing/vitest-integration/) | Milestone 6 |

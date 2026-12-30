@@ -14,6 +14,7 @@ Trust No Sole: a social deduction game for iPhone and Android, in Expo. There is
 
 - `app/`: the app. Screens are in `app/src/screens/`, shared parts in `app/src/ui/`.
 - `packages/art/`: the artwork as data, drawn with SVG or Skia.
+- `packages/engine/`: the rules and the bots, with no screens, clock or chance inside. Its example games are made from `GAMEPLAY.md` by `node packages/engine/make.mjs`.
 - `design/handoff/README.md`: what each screen looks like. `docs/architecture.md`: how to build it.
 - `release/`: version and commit message rules, with its own `package-lock.json`.
 
