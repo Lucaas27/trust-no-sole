@@ -7,15 +7,16 @@ import vm from 'node:vm';
 import { balances, EASY, EXTRA, GOAL, viewFor, type Ending, type Player } from '@trust-no-sole/engine';
 
 import { newGame, next } from '../game/flow.ts';
-import { alibiGroups, dayFacts, endingWords, energyLine, energyNote, guessLine, moveLine, onlyForYou, paceWorth, PACES, replayDay, suspectYou } from './words.ts';
+import { alibiGroups, dayFacts, endingWords, energyLine, energyNote, guessLine, moveLine, onlyForYou, movedLines, paceWorth, PACES, replayDay, saidLine, suspectYou, toRome, TRAVELLED } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
-const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, ways, howTo, PACE, LOSS })`, {}) as {
+const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, ways, howTo, PACE, LOSS, SCREENS })`, {}) as {
   paceNote: (left: number, days: number, cost: number) => string;
   ways: (o: { pace: number }) => { stay: string; slip: string };
   howTo: (o: { rules: number; open: 'all' }) => string;
   PACE: [string, string, number][];
   LOSS: Record<string, string>;
+  SCREENS: { id: string; html: (night: boolean) => string }[];
 };
 const plain = (html: string) => html.replace(/<[^>]+>/g, ' ').replaceAll('&nbsp;', ' ').replace(/\s+/g, ' ').trim();
 const { quick } = balances;
@@ -58,6 +59,26 @@ test('How to play says exactly the approved words', () => {
 test('alibis are counted in words', () => {
   assert.deepEqual(alibiGroups(['stay', 'stay', 'stay', 'stay', 'stay', 'stay']).map(({ title }) => title), ['All six say they stayed']);
   assert.deepEqual(alibiGroups(['stay', 'slip', 'stay', 'stay', 'stay', 'stay']).map(({ title }) => title), ['Five say they stayed', 'One says they slipped away']);
+});
+
+const screen = (id: string) => plain(D.SCREENS.find((one) => one.id === id)!.html(true));
+
+test('the distances on the Headline', () => {
+  assert.equal(TRAVELLED, 'travelled today');
+  assert.equal(toRome(1080), '1,080 km left to Rome');
+  assert.equal(toRome(0), "You're in Rome");
+  assert.equal(movedLines(480, 240, 800).join(' '), 'So you moved 240 km. 800 km left to Rome.');
+  assert.equal(movedLines(480, 480, 800).join(' '), 'So you moved 0 km. 800 km left to Rome.');
+  assert.equal(movedLines(480, 240, 0).join(' '), "So you moved 240 km. You're in Rome.");
+  const approved = screen('headline');
+  for (const words of [`440 km ${TRAVELLED}`, '220 km lost', movedLines(440, 220, 940).join(' ')]) assert.ok(approved.includes(words), words);
+  assert.ok(screen('missed').includes(`No sabotage today ${toRome(530)}`));
+  assert.doesNotMatch(screen('last'), /\d km|moved|left to Rome/);
+});
+
+test('what everyone said in Notes, with you first', () => {
+  assert.deepEqual([saidLine('stay', true), saidLine('slip', true), saidLine('stay'), saidLine('slip')], ['Said you stayed', 'Said you slipped away', 'Said they stayed', 'Said they slipped away']);
+  for (const id of ['notes', 'notes5']) assert.match(screen(id), /What everyone said Anyone could be lying\. You Said you stayed/);
 });
 
 test('facts, suspicions and the private lines', () => {

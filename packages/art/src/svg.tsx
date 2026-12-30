@@ -25,7 +25,8 @@ export const Picture = memo(function Picture({ drawing, width, height, fit = 'me
       pointerEvents="none">
       {drawing.shapes.map((s, i) => (
         <Path
-          key={i}
+          // An iPhone keeps a shape's last matrix, dashes and line width when the next drawing has none. So only a shape with the same properties is used again.
+          key={`${i} ${Object.keys(s).join(' ')}`}
           d={s.d}
           fill={s.fill ?? 'none'}
           fillRule={s.evenOdd ? 'evenodd' : 'nonzero'}

@@ -149,7 +149,7 @@ With your turn you tell the group "I stayed" or "I slipped away". If you change 
 
 ## 6. The Headline
 
-> *You covered 480 km today. Two of you slipped away. One of you is lying. The mole blew up the bridge: 240 km lost. 840 km to Rome.*
+> *480 km travelled today. Two of you slipped away. One of you is lying. The mole blew up the bridge: 240 km lost. So you moved 240 km. 840 km left to Rome.*
 
 Order: distance, how many slipped away, how many lied, sabotage, then the alibis. Then, privately, what you saw if you followed someone.
 

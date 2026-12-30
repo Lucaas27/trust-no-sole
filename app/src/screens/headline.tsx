@@ -19,7 +19,7 @@ import { Portrait, spoken } from '@/ui/players';
 import { StatusBar } from '@/ui/status-bar';
 import { Body, Display, Heading3 } from '@/ui/text';
 import { useHolding } from '@/use-holding';
-import { alibiGroups, onlyForYou, thousands, toRome } from '@/words/words';
+import { alibiGroups, movedLines, onlyForYou, thousands, toRome, TRAVELLED } from '@/words/words';
 
 import { pictureHeight } from './headline-height';
 
@@ -32,7 +32,7 @@ function Count({ n, what }: { n: number; what: string }) {
   );
 }
 
-/** The day's distance. It counts up in the clip. */
+/** The day's distance. It counts up in the clip, so the words always go under it: beside it, they'd jump down as it grows. */
 function Covered({ km, clip, size }: { km: number; clip: Playing; size: number }) {
   const { t, on } = clip;
   const [counted, setCounted] = useState(on ? 0 : km);
@@ -40,10 +40,10 @@ function Covered({ km, clip, size }: { km: number; clip: Playing; size: number }
     if (now !== before) scheduleOnRN(setCounted, now);
   });
   return (
-    <Display size={size} line={1.05} spacing={-0.03}>
-      {`${thousands(on ? counted : km)} km `}
-      <Display size={size * 0.42} spacing={0}>today</Display>
-    </Display>
+    <View accessible accessibilityLabel={`${thousands(km)} km ${TRAVELLED}`}>
+      <Display size={size} line={1.05} spacing={-0.03}>{`${thousands(on ? counted : km)} km`}</Display>
+      <Display size={size * 0.42} spacing={0}>{TRAVELLED}</Display>
+    </View>
   );
 }
 
@@ -58,6 +58,7 @@ export function Headline({ game: { view }, clip: plays, last = false }: { game: 
   const today = view.days.at(-1)!;
   const mine = view.you.days.at(-1)!;
   const struck = today.sabotage !== 'none';
+  const moved = struck && !last ? movedLines(today.covered!, today.lost!, today.left!) : [];
   const share = last ? (small ? 0.27 : 0.31) : small ? 0.31 : 0.395;
   const top = insets.top + (small ? 26 : 32);
   // Measured before the page is first drawn, so the picture never jumps. A shut cover is the same height whatever it holds, and an open one lies over the page.
@@ -126,7 +127,10 @@ export function Headline({ game: { view }, clip: plays, last = false }: { game: 
                   ) : (
                     <>
                       <View style={{ marginVertical: 2 }}><Display size={27} line={1.05} colour={c.ink}>{`${thousands(today.lost!)} km lost`}</Display></View>
-                      <Body weight={600} colour={c.ink}>{toRome(today.left!)}</Body>
+                      {/* When both don't fit on one line, the second goes under the first whole. */}
+                      <View accessible accessibilityLabel={moved.join(' ')} style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 4 }}>
+                        {moved.map((line) => <Body key={line} weight={600} colour={c.ink}>{line}</Body>)}
+                      </View>
                     </>
                   )}
                 </View>

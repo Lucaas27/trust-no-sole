@@ -21,7 +21,7 @@ test('it gives up just enough for the faces to stay above the buttons', () => {
 test('it never gets so short that the bridge goes, so the page scrolls instead', () => {
   const least = pictureHeight({ ...phone, below: 700, buttons: 226 });
   assert.equal(least, pictureHeight({ ...phone, below: 900, buttons: 226 }));
-  assert.ok(least > 79 + 130 && least < 230);
+  assert.ok(least > 79 + 120 && least < 230);
   // The approved height is already less than that on some phones, and stays.
   assert.equal(pictureHeight({ ...phone, approved: 180, below: 900, buttons: 226 }), 180);
 });

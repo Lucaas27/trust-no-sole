@@ -62,7 +62,7 @@ The same by day and night: `ink` #2A1238, `lilac` #CDB6F5, `tile` #AE92E6 (behin
 | Role | Font | Size / line height | Grows with the phone's text size |
 |---|---|---|---|
 | Big distance, main screen | Dela Gothic One 400 | 55 / 1.0, never wider than 16% of the screen. 44 on a small phone. Letter spacing -0.03em | Up to 1.12 times |
-| Big distance, Headline | Dela Gothic One 400 | 48 / 1.0, never wider than 13.5%. The word "today" is 42% of that | Up to 1.12 |
+| Big distance, Headline | Dela Gothic One 400 | 48 / 1.0, never wider than 13.5%. "travelled today" goes under it, at 42% of that | Up to 1.12 |
 | Last Headline question, "Did you make it?" | Dela Gothic One 400 | 31 / 1.0 | Up to 1.12 |
 | Distance lost, in the sabotage box | Dela Gothic One 400 | 27 / 1.05 | Up to 1.12 |
 | Headline counts | Dela Gothic One 400 | 40 / 1.0 | Up to 1.12 |
@@ -102,7 +102,7 @@ The same by day and night: `ink` #2A1238, `lilac` #CDB6F5, `tile` #AE92E6 (behin
 | Picture | Height, normal | Small |
 |---|---|---|
 | Main screen | 55% (44% when it says `short`) | 49% |
-| Headline | 39.5%. 31% on the Last Headline and on the first Headline of a first game. 26% with seven or eight travellers. **Shorter when needed** (approved 30 December 2026), so that nobody's face ends up behind the buttons: it gives up what the page under it lacks, down to the bridge showing for 36% of the screen's width. If that isn't enough, the page scrolls. It has its height from the start of the clip. **Never by what the private panel holds:** a long panel simply covers part of the picture. (`missed` is drawn at 31% only to show its panel open.) | 31%. 27% on those two |
+| Headline | 39.5%. 31% on the Last Headline and on the first Headline of a first game. 26% with seven or eight travellers. **Shorter when needed** (approved 30 December 2026), so that nobody's face ends up behind the buttons: it gives up what the page under it lacks, down to the bridge showing for 32% of the screen's width. If that isn't enough, the page scrolls. It has its height from the start of the clip. **Never by what the private panel holds:** a long panel simply covers part of the picture. (`missed` is drawn at 31% only to show its panel open.) | 31%. 27% on those two |
 
 Everything between the picture and the buttons scrolls. The buttons stay at the bottom with a 14-point fade above them. On a small phone the Headline's buttons scroll with the page instead.
 
@@ -138,7 +138,7 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Message** | `say(who, text, reactions)` | Plain, yours (right side, lilac), or asking you (3-point outline) |
 | **Reaction bar** | `.rbar` | Six faces of *your* shoe. Selected: 3-point ring |
 | **Suspicion and vote bars** | `votes` | Bar as a share of the biggest number, at least 10 wide. Always with the number. Leaves out anyone with none |
-| **Notes** | `notes` | One table, newest day first, in two labelled parts. *What really happened*: a `soft` row of facts from the Headline. *What they told you*: a `card` row for each player, "Said they stayed" or "**Said they slipped away**" with a dot. Days are at least 120 wide and scroll sideways after two; names stay put. Stacked sizes list each day under its player |
+| **Notes** | `notes` | One table, newest day first, in two labelled parts. *What really happened*: a `soft` row of facts from the Headline. *What everyone said*: a `card` row for each player, "Said they stayed" or "**Said they slipped away**" with a dot. You come first, named "You", with your own shoe and no antenna: "Said you stayed" or "**Said you slipped away**". Days are at least 120 wide and scroll sideways after two; names stay put. Stacked sizes list each day under its player |
 | **Alibi groups** | `said` | "All six say they stayed", or two groups. Numbers as words |
 | **Facts** | `facts` | "2 slipped away", "2 lied" |
 | **Sabotage / calm box** | `.boom`, `.calm` | Orange and tilted, or a plain card saying "No sabotage today" |
@@ -219,9 +219,21 @@ Each clip is a drawing of time: `draw(q, t, options, width, height)` in `moments
 
 **Headline, in order.** 0 clock at 8:59 · 1.55 night wipes down, bell · 2.15 slides to the page · 2.5 to 3.4 distance counts up in tens · 3.7 slipped away · 4.3 lied · 5.0 bridge creaks · 5.8 it blows up, or holds · 6.9 faces pop in, 0.13 s apart · 8.1 buttons rise. It ends as the ordinary Headline screen, ready to use. In a quick game leave out the clock's digits, not the wipe (**G8**). The landscape is the town for last night's distance, with fog on the last day; the drawing always shows Paris.
 
+**The distances** (approved 30 December 2026) say what each number is. A screen reader says the same words.
+
+| Day | Words |
+|---|---|
+| Every day but the last | "480 km travelled today" |
+| Sabotage | "240 km lost", then "So you moved 240 km. 800 km left to Rome." The first number is the day's distance minus the loss, so losing the whole day says "So you moved 0 km." |
+| No sabotage | "800 km left to Rome" |
+| In Rome | "You're in Rome" in place of the kilometres left. After a sabotage: "So you moved 240 km. You're in Rome." |
+| The last day | None of these |
+
+"travelled today" is under the number from the first frame, so nothing moves while it counts.
+
 Two Headlines have no clip of their own in Stage 4 (**G9**):
 - **The Last Headline.** Same clip, same length, same cues. At 2.5 "Did you make it?" fades in over 0.2 s where the distance would be. **No distance may appear or be read out.** The counts still do. The sabotage box says "How much was lost stays hidden for now". On a quiet day the plain card says only "No sabotage today", with the quiet sound.
-- **The first Headline of a first game.** The quiet version without "lied" and its thud at 4.3. At 5.8 "1,080 km to Rome" fades in. The guided game is set up so that nobody lies and nothing is sabotaged on day 1.
+- **The first Headline of a first game.** The quiet version without "lied" and its thud at 4.3. At 5.8 "1,080 km left to Rome" fades in. The guided game is set up so that nobody lies and nothing is sabotaged on day 1.
 
 **Slipping away, in order.** Your choices vanish at the first frame · 0.36 two green halves close · 0.75 laces cross · 0.95 your shoe looks left, right, and ducks · 2.5 the eyelet shuts · 2.7 a bow · 2.85 "Your plan is tied up. Nobody can see it. You can still change it." In a quick game leave out the last sentence, because saving ends the day (**G10**).
 
@@ -330,7 +342,7 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 
 **The two targets** (approved 29 December 2026) are in the panel behind *Show*: "Your goal: 4,340 steps" and "Extra mile: 7,130", which is "Optional, counts double". They are 70% and 115% of your usual day, rounded to whole tens, and stop at 10,000 and 15,000 steps. Never add "only 900 to go" or a reminder: the extra mile is a choice. Pushes say "pushes", minutes say "active minutes". **Movement counts only if the phone or a watch measured it** (approved 30 December 2026), so nobody can say for themselves that they moved. Someone whose phone measures none of the three can't join a walking trip yet. What `move` and `nosteps` should tell them needs a design before Milestone 5. On a rest day it still shows the numbers, with "Reached" beside the goal.
 
-**Notes** (approved 29 December 2026) keep facts and claims apart, because claims can be lies. Facts are exactly what the Headline told everyone: "2 slipped away", "2 lied" or "Nobody lied", then "Sabotage: half the distance lost", "Sabotage: all the distance lost" or "No sabotage". Before the reveal the last day says "Sabotage: loss still hidden". Kilometres never appear for the last day. What *you* saw stays behind *Only for you*.
+**Notes** (approved 29 December 2026) keep facts and claims apart, because claims can be lies. Facts are exactly what the Headline told everyone: "2 slipped away", "2 lied" or "Nobody lied", then "Sabotage: half the distance lost", "Sabotage: all the distance lost" or "No sabotage". Before the reveal the last day says "Sabotage: loss still hidden". Kilometres never appear for the last day. What *you* saw stays behind *Only for you*. **Your own row** (approved 30 December 2026) shows only what you told everyone, the same claim as in the Headline. What you really did never appears outside the cover, or in a screen reader's words.
 
 **Your turn** (`turn`)
 - Opens on *Stay* and *I stayed*, or on your saved plan.
@@ -429,7 +441,7 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 
 **The bot's message on Home** (`home`) is left off until Milestone 3, when bots remember the last game. Nothing takes its place: the games move up. From then it shows only when there is a last game to refer to, with clearer words, such as "You framed me last time. I'm not sitting next to you." The final words get approved in Milestone 3. Decided on 30 December 2026.
 
-**After reaching Rome early,** later Headlines say "You're in Rome" where the kilometres to Rome, or "Did you make it?", would be (**G23**). In the last clip it fades in at the same moment. The sabotage box doesn't change.
+**After reaching Rome early,** later Headlines say "You're in Rome" where the kilometres to Rome, or "Did you make it?", would be (**G23**). In the last clip it fades in at the same moment. After a sabotage on days 2 to 4 the box says "So you moved 240 km. You're in Rome." On the last day it doesn't change.
 
 **The number on the main screen and map is last Headline's.** The picture and the marker may move on during the day. The number doesn't.
 

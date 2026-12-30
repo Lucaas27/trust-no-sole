@@ -95,7 +95,10 @@ export function moveLine(move: Move, pace: number, balance: Balance, players: nu
 
 /* ---------- the Headline ---------- */
 
-export const toRome = (left: number) => (left ? `${thousands(left)} km to Rome` : "You're in Rome");
+export const TRAVELLED = 'travelled today';
+export const toRome = (left: number) => (left ? `${thousands(left)} km left to Rome` : "You're in Rome");
+/** Under the loss, in two sentences: what is left of the day's distance, and of the road. */
+export const movedLines = (covered: number, lost: number, left: number) => [`So you moved ${thousands(covered - lost)} km.`, `${toRome(left)}.`] as const;
 
 export function alibiGroups(alibis: readonly Move[]): { title: string; seats: Seat[] }[] {
   const said = (move: Move) => alibis.flatMap((one, seat) => (one === move ? [seat] : []));
@@ -128,6 +131,8 @@ const LOSS: Record<PublicDay['sabotage'], string> = {
   none: 'No sabotage',
 };
 export const dayFacts = ({ slippedAway, lied, sabotage }: PublicDay) => [`${slippedAway || 'Nobody'} slipped away`, `${lied || 'Nobody'} lied`, LOSS[sabotage]];
+/** What someone told everyone that day. `you` is for your own row. */
+export const saidLine = (alibi: Move, you = false) => `Said ${you ? 'you' : 'they'} ${alibi === 'slip' ? 'slipped away' : 'stayed'}`;
 export const youSaw = (days: readonly PrivateDay[], players: readonly Player[]) =>
   days.filter(({ saw }) => saw.length).map(({ day, saw }) => `Day ${day}: ${saw.map((one) => `${sawLine(players, one)}.`).join(' ')}`);
 
