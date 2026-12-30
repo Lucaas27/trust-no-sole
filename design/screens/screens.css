@@ -121,3 +121,15 @@
 .sky .mapb.hlp{left:auto;right:12px}.huge .sky .mapb.hlp{width:44px;padding:0;justify-content:center}.huge .hlp span{display:none}
 .ph:not(.huge) .dock.two{grid-template-columns:1fr 1fr}
 .mo .q{visibility:hidden}
+/* The six shoes on Home. The picture takes only the room the rows leave, so it never squeezes a row or makes the page scroll. */
+.scr:has(>.crew){background:var(--lilac)}.night .scr:has(>.crew){background:#2A0B35}
+.scr:has(>.crew)>:not(.crew){position:relative;z-index:1}
+.crew{flex:1 1 0;min-height:26px;position:relative;container-type:size;pointer-events:none}
+.crew svg{overflow:visible}
+.crew .bg{position:absolute;left:0;right:0;bottom:0;height:clamp(105cqw,90cqh,130cqw)}.crew .bg svg{height:100%;overflow:hidden}
+.crew .g6{position:absolute;inset:0;overflow:clip}
+.crew .g6>div{--s:min(48cqw,56cqh);position:absolute;width:var(--s);left:calc(50% + (var(--x) - .5)*var(--s));bottom:calc(var(--y)*var(--s))}
+/* Less room: one row on the road, as on the opening screen. */
+@container (max-height:230px){.crew .g6>div{--s:min(20cqw,88cqh);left:calc(50% + var(--i)*15.800cqw - var(--s)/2);bottom:3px}}
+/* No room: no picture. */
+@container (max-height:75px){.crew .g6,.crew .bg{display:none}}

@@ -40,7 +40,6 @@
 
 ## Still to design
 
-- Home in Milestone 2 has only the quick game and How to play, so most of it is empty. Whether to fill it is still open.
 - Words that still say "walk" for travelling in the game: the guided first game before it's built, the rest before Milestone 5. They're listed in the build notes, section 12.
 - What *How do you move?* and *We can't see any steps* tell someone whose phone can't measure movement, before Milestone 5. Whether and how they can join a walking trip is an open question in the roadmap.
 - Where Notes goes on the Last Headline once Table Talk exists, before Milestone 3.
