@@ -22,7 +22,7 @@
 | 6. First feature | In progress: Milestone 2, approved to start on 30 December 2026 |
 | 7 to 9 | Not started |
 
-**Version on a phone:** a build of `c378f51`, installed by cable on 30 December 2026. Nothing is on TestFlight yet.
+**Version on a phone:** a build of `0b40394`, installed by cable on 30 December 2026. Nothing is on TestFlight yet.
 
 ## Where to read
 
