@@ -1,0 +1,189 @@
+// Turns the approved drawings in design/ into lists of shapes the app can draw. Nothing is redrawn here.
+// Run: node packages/art/make.mjs. With --check it changes nothing and fails if data/ is out of date.
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const design = new URL('../../design/', import.meta.url);
+const data = new URL('data/', import.meta.url);
+const source = ['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js']
+  .map((file) => readFileSync(new URL(file, design), 'utf8'))
+  .join('\n');
+const D = vm.runInNewContext(
+  `${source}\n;({ CAST, CAUGHT, PLATE, DAY, NIGHT, P, shoe, face, parts, paw, moleTop, roleSole, logo, iconMole, place, bridge, bridgeScene, fogBank, INK })`,
+  {},
+);
+
+/* ---------- SVG text to shapes ---------- */
+
+const ONE = [1, 0, 0, 1, 0, 0];
+const times = ([a, b, c, d, e, f], [g, h, i, j, k, l]) => [a * g + c * h, b * g + d * h, a * i + c * j, b * i + d * j, a * k + c * l + e, b * k + d * l + f];
+const round = (n) => Math.round(n * 1e4) / 1e4;
+const numbers = (text) => (text.match(/-?\d*\.?\d+(?:e-?\d+)?/g) ?? []).map(Number);
+
+function transform(text = '') {
+  return [...text.matchAll(/(\w+)\(([^)]*)\)/g)].reduce((matrix, [, name, inside]) => {
+    const n = numbers(inside);
+    if (name === 'translate') return times(matrix, [1, 0, 0, 1, n[0], n[1] ?? 0]);
+    if (name === 'scale') return times(matrix, [n[0], 0, 0, n[1] ?? n[0], 0, 0]);
+    if (name !== 'rotate') throw new Error(`Unknown transform ${name}`);
+    const r = (n[0] * Math.PI) / 180;
+    const turn = [Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), 0, 0];
+    const [x, y] = [n[1] ?? 0, n[2] ?? 0];
+    return times(times(times(matrix, [1, 0, 0, 1, x, y]), turn), [1, 0, 0, 1, -x, -y]);
+  }, ONE);
+}
+
+const oval = (x, y, rx, ry) => `M${round(x - rx)} ${y}A${rx} ${ry} 0 1 0 ${round(x + rx)} ${y}A${rx} ${ry} 0 1 0 ${round(x - rx)} ${y}Z`;
+function rectangle({ x = 0, y = 0, width, height, rx = 0 }) {
+  const [X, Y, w, h] = [x, y, width, height].map(Number);
+  const r = Math.min(Number(rx), w / 2, h / 2);
+  if (!r) return `M${X} ${Y}H${X + w}V${Y + h}H${X}Z`;
+  return `M${X + r} ${Y}H${X + w - r}A${r} ${r} 0 0 1 ${X + w} ${Y + r}V${Y + h - r}A${r} ${r} 0 0 1 ${X + w - r} ${Y + h}H${X + r}A${r} ${r} 0 0 1 ${X} ${Y + h - r}V${Y + r}A${r} ${r} 0 0 1 ${X + r} ${Y}Z`;
+}
+
+const outline = {
+  path: (a) => a.d,
+  circle: (a) => oval(Number(a.cx ?? 0), Number(a.cy ?? 0), Number(a.r), Number(a.r)),
+  ellipse: (a) => oval(Number(a.cx ?? 0), Number(a.cy ?? 0), Number(a.rx), Number(a.ry)),
+  rect: rectangle,
+};
+const handled = new Set('d cx cy r rx ry x y width height transform fill stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray fill-rule opacity class style viewBox aria-hidden aria-label role preserveAspectRatio'.split(' '));
+
+/** Reads SVG text. Anything this can't draw exactly stops the script, so no detail is lost quietly. */
+function shapes(svg) {
+  const list = [];
+  const above = [{ matrix: ONE, fill: '#000' }];
+  const tags = [...svg.matchAll(/<(\/?)(\w+)((?:\s+[\w:-]+="[^"]*")*)\s*(\/?)>/g)];
+  if (tags.length !== svg.split('<').length - 1) throw new Error('Some of this drawing could not be read');
+  for (const [, closing, tag, inside, alone] of tags) {
+    if (closing) {
+      above.pop();
+      continue;
+    }
+    const a = Object.fromEntries([...inside.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
+    for (const key of Object.keys(a)) if (!handled.has(key)) throw new Error(`Can't draw ${key} on <${tag}>`);
+    const from = above.at(-1);
+    const now = {
+      matrix: times(from.matrix, transform(a.transform)),
+      fill: a.fill ?? from.fill,
+      stroke: a.stroke ?? from.stroke,
+      width: a['stroke-width'] ?? from.width,
+      cap: a['stroke-linecap'] ?? from.cap,
+      join: a['stroke-linejoin'] ?? from.join,
+      dash: a['stroke-dasharray'] ?? from.dash,
+      evenOdd: a['fill-rule'] === 'evenodd' || from.evenOdd,
+      opacity: Number(a.opacity ?? 1) * (from.opacity ?? 1),
+    };
+    if (outline[tag]) {
+      const shape = { d: outline[tag](a) };
+      if (now.fill !== 'none') Object.assign(shape, { fill: now.fill }, now.evenOdd && { evenOdd: true });
+      if (now.stroke && now.stroke !== 'none') {
+        Object.assign(shape, { stroke: now.stroke, width: Number(now.width ?? 1) });
+        if (now.cap === 'round') shape.cap = 'round';
+        if (now.join === 'round') shape.join = 'round';
+        if (now.dash) shape.dash = numbers(now.dash);
+      }
+      if (now.opacity < 1) shape.opacity = now.opacity;
+      if (now.matrix.some((n, i) => n !== ONE[i])) shape.matrix = now.matrix.map(round);
+      if (now.opacity > 0 && (shape.fill || shape.stroke)) list.push(shape);
+    } else if (tag !== 'g' && tag !== 'svg') {
+      throw new Error(`Can't draw <${tag}>`);
+    }
+    if (!alone) above.push(now);
+  }
+  return list;
+}
+const viewBox = (svg) => numbers(svg.match(/viewBox="([^"]*)"/)[1]);
+const drawing = (svg, box = viewBox(svg)) => ({ box: [...box].map(round), shapes: shapes(svg) });
+
+/* ---------- what Milestone 1 needs ---------- */
+
+const SIX = ['rufus', 'stan', 'bramble', 'pip', 'otto', 'magda'];
+const FACES = ['neutral', 'shocked', 'suspicious', 'laughing', 'nervous', 'smug', 'innocent'];
+const each = (names, make) => Object.fromEntries(names.map((name) => [name, make(name)]));
+
+// Standing on the road, with room to move, and the framed portrait.
+const travellers = each(SIX, (id) => ({
+  name: D.CAST[id].name,
+  stand: each(id === 'rufus' ? FACES : ['neutral', 'nervous', 'laughing', 'innocent'], (mood) => drawing(D.shoe(id, mood))),
+  portrait: each(id === 'rufus' ? FACES : ['neutral'], (mood) => drawing(D.face(id, mood))),
+}));
+
+const pictures = {
+  logoDay: drawing(D.logo({ ink: D.INK, sole: '#E3A867' })),
+  logoNight: drawing(D.logo({ ink: '#fff', sole: '#E3A867' })),
+  roleInnocent: drawing(D.roleSole(false)),
+  roleMole: drawing(D.roleSole(true)),
+  // The small sole on every green cover: miniSole in design/screens/screens.js.
+  coverSole: drawing(readFileSync(new URL('screens/screens.js', design), 'utf8').match(/const miniSole = `([^`]*)`/)[1].replace('${PLATE}', D.PLATE)),
+  parisDay: drawing(D.place('paris')),
+  parisNight: drawing(D.place('paris', { night: true })),
+  bridgeDay: drawing(D.bridgeScene({ night: false })),
+  bridgeNight: drawing(D.bridgeScene({ night: true })),
+  bridgeBlownDay: drawing(D.bridgeScene({ night: false, blown: true })),
+  bridgeBlownNight: drawing(D.bridgeScene({ night: true, blown: true })),
+};
+
+// The unmasking, in the parts that move by themselves. The same split as design/screens/moments.js.
+const mirror = (svg) => `<g transform="translate(400 0) scale(-1 1)">${svg}</g>`;
+const pisa = D.place('pisa', { night: true, layers: true });
+const rome = D.place('rome', { night: true, layers: true });
+const strip = (svg, [y, h]) => ({ plain: drawing(svg, [0, y, 400, h]), mirrored: drawing(mirror(svg), [0, y, 400, h]) });
+function hidden(id) {
+  const c = D.CAST[id];
+  const q = D.parts(id, D.CAUGHT);
+  const [x, y, s, deep, lift = 0] = c.rim;
+  const box = [-24, -130, 288, 356];
+  return {
+    name: c.name,
+    rim: [x, y],
+    behind: drawing(q.behind, box),
+    rise: drawing(`<g transform="translate(${x} ${y - lift}) scale(${s})">${D.moleTop(deep, 1)}</g>`, box),
+    shoe: drawing(q.body + q.toe + q.sole + q.trim + q.front, box),
+    paws: drawing(`<g transform="translate(${x} ${y})">${D.paw(-40 * s, 0, s * 0.92)}${D.paw(46 * s, 0, s * 0.92, -1)}</g>`, box),
+    face: drawing(q.face, box),
+  };
+}
+const wedge = (i) => {
+  const at = (deg) => `${round(850 + 850 * Math.sin((deg * Math.PI) / 180))} ${round(850 - 850 * Math.cos((deg * Math.PI) / 180))}`;
+  return { d: `M850 850L${at(i * 10)}A850 850 0 0 1 ${at(i * 10 + 10)}Z`, fill: i % 2 ? '#F46A08' : '#FF7A1A' };
+};
+const unmasking = {
+  sky: drawing(pisa.sky + pisa.sun, [0, 0, 400, 420]),
+  far: strip(rome.back, [180, 240]),
+  middle: strip(rome.land, [240, 180]),
+  pisa: drawing(pisa.mark, [220, 120, 180, 210]),
+  rome: drawing(rome.mark, [200, 180, 200, 150]),
+  near: strip(rome.near, [250, 170]),
+  road: drawing(rome.road, [0, 360, 400, 60]),
+  fog: drawing(D.fogBank(true), [-60, 120, 540, 260]),
+  rays: { box: [0, 0, 1700, 1700], shapes: Array.from({ length: 36 }, (_, i) => wedge(i)) },
+  who: { magda: hidden('magda') },
+};
+
+const files = { travellers, pictures, unmasking };
+export { D, drawing, files };
+
+if (process.argv[1] === new URL(import.meta.url).pathname) {
+  const check = process.argv.includes('--check');
+  const wrong = [];
+  for (const [name, value] of Object.entries(files)) {
+    const file = new URL(`${name}.json`, data);
+    const text = `${JSON.stringify(value).replaceAll('{"d":', '\n{"d":')}\n`;
+    if (check) {
+      let old = '';
+      try {
+        old = readFileSync(file, 'utf8');
+      } catch {}
+      if (old !== text) wrong.push(name);
+    } else {
+      writeFileSync(file, text);
+      console.log(`${name}.json: ${Math.round(text.length / 1024)} KB`);
+    }
+  }
+  for (const name of readdirSync(data)) if (!(name.replace('.json', '') in files)) wrong.push(name);
+  if (wrong.length) {
+    console.error(`packages/art/data doesn't match design/: ${wrong.join(', ')}. Run node packages/art/make.mjs`);
+    process.exit(1);
+  }
+}

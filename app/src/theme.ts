@@ -1,0 +1,34 @@
+import { createContext, use } from 'react';
+import { useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+// The one source of colours and sizes, read by script from the approved design.
+import tokens from '../../design/handoff/tokens.json';
+
+export { tokens };
+
+/** Night is part of the game, never the phone's dark mode. */
+export const NightContext = createContext(false);
+export const useNight = () => use(NightContext);
+
+export function useColours() {
+  const night = useNight();
+  return { ...tokens.colour.always, ...(night ? tokens.colour.night : tokens.colour.day), white: '#FFFFFF' };
+}
+export type Colours = ReturnType<typeof useColours>;
+
+/** How far each kind of text grows, from the phone's text size. See section 6 of the build notes. */
+export function textScale(fontScale: number, small: boolean) {
+  const t = tokens.textScale;
+  const body = Math.min(fontScale, small ? t.bodyMaxSmallPhone : t.bodyMax);
+  const display = body <= 1 ? 1 : Math.min(t.displayMax, 1 + (0.12 * (body - 1)) / 2.1);
+  return { body, display, stacked: fontScale > t.stackedAbove };
+}
+
+export function useLayout() {
+  const { width, height, fontScale } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const small = width < tokens.smallPhone.widthUnder || height < tokens.smallPhone.heightUnder;
+  const scale = textScale(fontScale, small);
+  return { width, height, insets, small, ...scale, side: scale.stacked ? tokens.space.sideStacked : tokens.space.side };
+}
