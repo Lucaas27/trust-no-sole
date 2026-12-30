@@ -25,12 +25,14 @@ const start = (id: ErrandId, walking = false) => {
   });
 };
 const act = (trip: Trip, ...actions: Action[]) => settle(actions.reduce((now, action) => apply(now, action, 0), trip), 0);
+/** Nobody says anything at Table Talk. */
+const inSilence = (trip: Trip) => (trip.phase === 'talk' ? act(trip, ...SEATS.map((seat): Action => ({ type: 'done', seat }))) : trip);
 /** Anyone not mentioned goes for the goal and stays. */
 const day = (trip: Trip, choices: Record<Seat, Choice> = {}) =>
-  act(trip, ...SEATS.flatMap((seat): Action[] => {
+  inSilence(act(trip, ...SEATS.flatMap((seat): Action[] => {
     const { tenths = 10, turn } = choices[seat] ?? {};
     return [{ type: 'pace', seat, tenths }, ...(turn ? [{ type: 'turn', seat, turn } as const] : []), { type: 'done', seat }];
-  }));
+  })));
 const night = (trip: Trip, picks: Record<Seat, Seat> = {}) =>
   act(trip, ...SEATS.flatMap((seat): Action[] => [...(seat in picks ? [{ type: 'suspect', seat, who: picks[seat]! } as const] : []), { type: 'done', seat }]));
 const both = (trip: Trip, choices: Record<Seat, Choice> = {}, picks: Record<Seat, Seat> = {}) => night(day(trip, choices), picks);
@@ -152,6 +154,7 @@ function tryHard(trip: Trip, me: Seat): Trip {
     const actions = SEATS.flatMap((seat): Action[] => {
       const done: Action = { type: 'done', seat };
       const energy = now.seats[seat]!.energy!;
+      if (now.phase === 'talk') return [done];
       if (now.phase === 'night') {
         const fresh = others.find((who) => !soFar.some((one) => one.who === who))!;
         const target = errand === 3 ? me : others[0]!;
@@ -174,7 +177,7 @@ test('"can\'t be finished" is never wrong, and never late', () => {
   for (let seed = 0; seed < GAMES; seed++) {
     const { trip, moments } = mixedGame(seed);
     // Whenever a new part begins.
-    for (const now of moments.filter(({ seats, history, phase }) => history.length && phase !== 'over' && seats.every(({ done, tenths }) => !done && tenths === null))) {
+    for (const now of moments.filter(({ seats, history, phase, day, said }) => history.length && phase !== 'over' && !(phase === 'talk' && said!.some(({ night }) => night === day)) && seats.every(({ done, tenths }) => !done && tenths === null))) {
       for (const seat of SEATS) {
         const { errand, status } = viewFor(now, seat).you.errand!;
         const key = `${status} ${errand}`;

@@ -23,17 +23,46 @@ export type Turn = {
   free: boolean;
 };
 
+/**
+ * One thing said at Table Talk, as its meaning. The words belong to the app. A line can be a lie.
+ * To ask about a day is "Did you really stay?" or "Who did you spy on?", whichever fits what they told everyone that day.
+ */
+export type Line =
+  /* Statements: they count. "I think it's you" and "I spied on…" can be answers too, and then they're free. */
+  | { type: 'accuse'; who: Seat }
+  | { type: 'trust'; who: Seat }
+  | { type: 'claim'; who: Seat; day: number; saw: Move }
+  | { type: 'ask'; who: Seat; day: number }
+  /* Answers. The errand's `move` is what they admit: "I slipped away. It was my errand." */
+  | { type: 'notTrue' | 'trick' | 'notMe' | 'stayed' | 'whyAsk' | 'ratherNot' }
+  | { type: 'errand'; move: Move }
+  /* What a bot thinks of what it just heard. 'agree' is "I think you could be right", after an accusation. */
+  | { type: 'believe' | 'doubt' | 'agree' };
+/** A line in the feed. `to` is the place in the feed of the line it replies to. */
+export type Said = { night: number; seat: Seat; to: number | null; line: Line };
+/** The one line you can answer now. */
+export type OpenLine = {
+  /** Its place in the feed. */
+  to: number;
+  /** Ready to say, in the approved order. */
+  lines: Line[];
+  /** The day "I spied on…" would be about, when that's one of the answers. It comes first: `{ type: 'claim', day: spied, who, saw }`. */
+  spied: number | null;
+};
+
 export type Action =
   /** How far this seat gets today, in tenths of a goal. In a quick game it's the pace: 5, 10 or 20. */
   | { type: 'pace'; seat: Seat; tenths: number }
   | { type: 'turn'; seat: Seat; turn: Turn }
   | { type: 'suspect'; seat: Seat; who: Seat }
   | { type: 'vote'; seat: Seat; who: Seat }
+  /** Something said at Table Talk. `to` is the line it answers, or null for a statement of your own. */
+  | { type: 'say'; seat: Seat; line: Line; to: number | null }
   /** Finished with this part of the day. In a quick game it ends when everyone has. */
   | { type: 'done'; seat: Seat };
 
-/** Day: choose a pace and a turn. Night: after the Headline. Vote: after the Last Headline. */
-export type Phase = 'day' | 'night' | 'vote' | 'over';
+/** Day: choose a pace and a turn. Talk: after the Headline, in quick games. Night: pick a suspect. Vote: the last night, after talking. */
+export type Phase = 'day' | 'talk' | 'night' | 'vote' | 'over';
 
 /** The numbers that decide how hard a game is. Each way of playing has its own, and a trip keeps the set it began with. */
 export type Balance = {
@@ -97,6 +126,8 @@ export type Trip = {
   }[];
   bag: Bag;
   history: DayRecord[];
+  /** Everything said at Table Talk, in order. Missing in games saved before it existed. */
+  said?: Said[];
   /** Everything anyone chose, to find out what went wrong. Never played again through newer rules. */
   log: { at: number; action: Action }[];
 };
@@ -190,6 +221,8 @@ export type View = {
   /** At the last Headline that showed it. */
   left: number;
   days: PublicDay[];
+  /** Table Talk so far, the same for everyone. */
+  said: Said[];
   you: {
     mole: boolean;
     /** What's left. Null unless you're the mole. */
@@ -201,6 +234,10 @@ export type View = {
     done: boolean;
     suspect: Seat | null;
     vote: Seat | null;
+    /** Statements you can still make tonight. */
+    sayLeft: number;
+    /** What somebody said to you, while you can still answer it. */
+    answer: OpenLine | null;
     /** Null until the first Headline. */
     errand: ErrandView | null;
     /** Your errand's reward can still be used, today or later. Walking: a free extra mile. Quick games: the next extra mile costs 1 energy, and never with no energy left. */

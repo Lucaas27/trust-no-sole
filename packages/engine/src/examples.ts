@@ -14,7 +14,7 @@ export type Example = {
   turns: { day: number; seat: Seat; follows: Told; alibi: Move; row: Row; trail: Seat | null }[];
   suspects: Seat[][];
   votes: Seat[];
-  claims: { seat: Seat; day: number; who: Seat; saw: Move; stamp: 'lie' | 'fooled' | null }[];
+  claims: { night: number; seat: Seat; day: number; who: Seat; saw: Move; stamp: 'lie' | 'fooled' | null }[];
   expected: {
     days: { covered: number; slippedAway: number; lied: number; lost: number; left: number; followed: Seat[] }[];
     errandsDone: (number | null)[];
@@ -64,6 +64,11 @@ export function playExample(example: Example): Example['expected'] & { told: { d
     const mine = seats.map((seat) => viewFor(trip, seat).you.days.at(-1)!);
     for (const { seat } of example.turns.filter((turn) => turn.day === day)) told.push({ day, seat, follows: mine[seat]!.saw });
     followed.push(seats.filter((seat) => mine[seat]!.followed));
+    if (quick) {
+      // Said out loud at Table Talk. A walking trip has none yet, so there the claims are only stamped.
+      for (const { night, seat, day: about, who, saw } of example.claims) if (night === day) act({ type: 'say', seat, line: { type: 'claim', day: about, who, saw }, to: null });
+      end();
+    }
     if (day < trip.balance.days) for (const seat of seats) act({ type: 'suspect', seat, who: example.suspects[day - 1]![seat]! });
     else for (const seat of seats) act({ type: 'vote', seat, who: example.votes[seat]! });
     end();

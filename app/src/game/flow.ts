@@ -109,7 +109,9 @@ export function next(game: Game, now: number, skip = false): Game {
   // The errand comes first on day 1, because one of them starts with that night's suspect.
   const evening = () => go(game.trip.day === 1 ? 'errand' : finished ? 'finished' : 'suspect');
   const endDay = (trip: Trip): Game => {
-    const after = act(trip, done);
+    const evening = act(trip, done);
+    // Table Talk has no screen yet, so nobody says anything.
+    const after = evening.phase === 'talk' ? act(evening, done) : evening;
     return { ...game, ...fresh(after), at: after.phase === 'vote' ? 'last' : 'headline' };
   };
 
