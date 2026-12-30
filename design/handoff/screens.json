@@ -219,7 +219,7 @@
    "id": "notes",
    "name": "Notes",
    "usual": "night",
-   "milestone": 3,
+   "milestone": 2,
    "stage1": [
     "f15 Notes"
    ]
@@ -228,7 +228,7 @@
    "id": "notes5",
    "name": "Notes, last day",
    "usual": "night",
-   "milestone": 3,
+   "milestone": 2,
    "stage1": [
     "i26 Notes on the last day"
    ]

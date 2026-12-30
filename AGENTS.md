@@ -33,7 +33,8 @@ Run only what matches the change. GitHub runs everything on each pull request.
 ## Commits and pull requests
 
 - Conventional Commits, such as `feat(app): add the vote screen`. Scopes: `app`, `server`. No full stop at the end.
-- Work on a branch and open a pull request. Every pull request needs the project owner's approval before it merges. Use merge commits.
+- Work on a branch and open a pull request. The project manager may merge it after reviewing it, once the checks pass. Use merge commits.
+- New milestones, costs, changes to approved design or words, and releases still need the project owner's approval.
 - No AI attribution in commits or pull requests.
 
 ## Easy to break

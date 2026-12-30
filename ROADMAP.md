@@ -34,8 +34,8 @@ The work follows a nine-step way of building apps, called `build-app`. Progress 
 | 2. Data | Not needed. No outside data, only the phone's own movement |
 | 3. Look | Done, 29 December 2026: the design phase, in DESIGN-APPROACH.md |
 | 4. Accounts and secrets | Includes creating the App Store record |
-| 5. Foundation | Milestone 1. No server yet, since solo runs on the phone |
-| 6. First feature | Milestone 2 |
+| 5. Foundation | Done, 30 December 2026: Milestone 1. No server yet, since solo runs on the phone |
+| 6. First feature | Milestone 2. Next, not approved to start |
 | 7. More features | Milestone 3, and most of Milestone 4 |
 | 8. Review and ship | The end of Milestone 4: a full review, then the first TestFlight build |
 | 9. Wrap up | Straight after that. The app then counts as "live" |
@@ -81,6 +81,8 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
 
 ### 1. Foundation
 
+*Done, 30 December 2026.*
+
 **Objective:** a small app that runs on both kinds of phone and already looks like Trust No Sole.
 
 - **You'll see:** the app opens on an iPhone and on a simulated Android phone. You can move between a few sample screens, by day and by night, with a character on them.
@@ -90,17 +92,20 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
 
 ### 2. First complete game
 
-**Objective:** play a whole accelerated game from role reveal to unmasking, using the visual foundations, with simple artwork.
+**Objective:** play a whole accelerated game from role reveal to unmasking, using the visual foundations, with simple artwork. It isn't approved to start yet.
 
 - **You'll see:** five days in 10 to 15 minutes as an innocent, against five simple bots. The energy bar always shows what a choice costs and what it leaves.
+- **Includes:**
+  - **Notes:** the facts from each Headline, and what everyone claimed.
+  - **How to play:** the rules on one screen, opened from Home and during a game. It's the same page for everyone. *Its mockup, [design/how-to-play.html](design/how-to-play.html), is waiting for approval.*
 - **Done when:** all the rules in GAMEPLAY.md for this format work, and you can finish without help. Behind the scenes, an automatic check replays the test data for all three example games and gets exactly the same results.
-- **Not yet:** clever bots, playing as the mole yourself, or final artwork.
+- **Not yet:** Table Talk, which stays hidden until Milestone 3, clever bots, playing as the mole yourself, or final artwork.
 
 ### 3. Bots worth playing against
 
 **Objective:** make the characters feel alive.
 
-- **You'll see:** the cast remembering, lying, accusing and defending through Table Talk, and pulling faces at each other. You can play as the mole.
+- **You'll see:** Table Talk for the first time, with the cast remembering, lying, accusing and defending through it, and pulling faces at each other. You can play as the mole.
 - **Done when:**
   - Bots pass the fairness test: changing hidden facts never changes what they do.
   - Thousands of automatic games show no strategy that always wins.

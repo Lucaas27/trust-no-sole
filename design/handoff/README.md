@@ -116,7 +116,7 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Second button** | `.b.two` | `soft` with `t` text |
 | **Text button** | `.b.txt` | Underlined, 4 below the letters |
 | **Top bar** | `nav` | Back arrow or cross, 22 in a 44 area. Title in the middle |
-| **Dock** | `dock(n)` | Table Talk, Notes, Your role. A count pill only on Table Talk, never on the others |
+| **Dock** | `dock(n)` | Table Talk, Notes, Your role. A count pill only on Table Talk, never on the others. **Table Talk is hidden until Milestone 3,** so Milestone 2 has only Notes and Your role |
 | **Card** | `card` | Plain, or `row` with a picture on the left |
 | **Choice pair** | `seg(a, b)` | Unselected `soft`. Selected `on`, with a tick before the words |
 | **Choice list** | `opts` | Row at least 60 high, empty ring on the right. Selected: 3-point outline inside, dot in the ring |
@@ -381,7 +381,7 @@ Screen ids from `screens.json`. Words that differ in a quick game are in Stage 1
 1. **First game ever:** `welcome` → `shoe` → role reveal → `role` → the guided five days in Stage 1 `a4` to `a20`. You're innocent. One new idea a day. **The bots follow the script, you don't have to** (**G25**): your choices are real, the distances are worked out, and a sentence about what you did appears only if you did it. If you pick Otto's or Juno's shoe, Stan or Duchess takes that part, name and all.
 2. **After that:** `home` → `rolepick` → role reveal → `role` → `mybag`, only if you're the mole → day 1.
 3. **Days 1 to 4:** `energy` → `turn` (not after Easy) → lacing clip → Headline clip → `headline` → `suspect` → the errand page, after day 1 → `talk` (Milestone 3) → `morning` as a plain page, Stage 1 `b7` → next day.
-4. **Day 5:** `energy` → `turn` → Last Headline clip → `last` → `hour`, without the clock → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
+4. **Day 5:** `energy` → `turn` → Last Headline clip → `last` → `hour`, without the clock (Milestone 3) → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
 5. **Reaching Rome early:** `early` comes after that night's Headline.
 
 `votes` ("4 of 6 have voted") is skipped, because bots vote at once.

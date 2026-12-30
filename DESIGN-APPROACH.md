@@ -29,7 +29,7 @@ Flat, loud poster shapes. Every player *is* a shoe with a face, and the truth is
 - **No eyebrows at rest,** only in reactions. Resting eyebrows made a shoe look guilty.
 - **The two role soles use the same colours in the same places.**
 - **Nobody may look like the villain.**
-- **One main screen changes with the time of day,** instead of a row of tabs. Table Talk and Notes sit one tap away.
+- **One main screen changes with the time of day,** instead of a row of tabs. Table Talk and Notes sit one tap away. Table Talk stays hidden until Milestone 3.
 
 ## The five stages
 

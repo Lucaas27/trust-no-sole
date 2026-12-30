@@ -1,8 +1,15 @@
 # Progress
 
-**Step 5 of 9: Foundation.** This is Milestone 1 in [ROADMAP.md](../ROADMAP.md), approved on 30 December 2026.
+**Step 5 of 9, Foundation, is finished.** This was Milestone 1 in [ROADMAP.md](../ROADMAP.md). Pull request 1 is merged, and the four sample screens were approved on 30 December 2026.
 
-**Waiting for:** the project owner's approval to merge pull request 1. The iPhone testing for Milestone 1 is finished: the [drawing test and the app switcher test](drawing-test.md) passed on a real iPhone.
+**Next: step 6, the first complete game.** This is Milestone 2, and it isn't approved to start.
+
+**Waiting for the project owner's yes to:**
+
+1. The mockup of How to play: [design/how-to-play.html](../design/how-to-play.html).
+2. Starting Milestone 2.
+
+**Tested on a real iPhone:** the [drawing test and the app switcher test](drawing-test.md) passed.
 
 **Built so far:** the app shell, automatic checks, the drawing test, and four sample screens (`day`, `turn`, `headline` and `role`) by day and by night, with made-up players.
 
@@ -14,8 +21,9 @@
 | 2. Data | No outside data source. Movement from Apple Health and Health Connect gets proven at the start of Milestone 5 |
 | 3. Look | Approved 29 December 2026, all five design stages: [DESIGN-APPROACH.md](../DESIGN-APPROACH.md) |
 | 4. Accounts and secrets | Done for now: app ID and App Store record. Signing keys wait for step 8 |
-| 5. Foundation | In progress |
-| 6 to 9 | Not started |
+| 5. Foundation | Done, 30 December 2026: Milestone 1, merged in pull request 1 |
+| 6. First feature | Next: Milestone 2. Not approved to start |
+| 7 to 9 | Not started |
 
 **Version on a phone:** a build of `c378f51`, installed by cable on 30 December 2026. Nothing is on TestFlight yet.
 
@@ -35,6 +43,7 @@
 
 ## Still to design
 
+- How to play, before Milestone 2. The mockup is waiting for approval. Until then it isn't in the approved screen lists.
 - The replay's full day list, before Milestone 3.
 - An "Autopilot" tag, before Milestone 6.
 
