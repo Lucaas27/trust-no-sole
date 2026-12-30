@@ -16,7 +16,7 @@ Your movement carries the group. Reach your daily goal and you get a turn: **sta
 Every night the **Headline** says how many slipped away and how many lied, but never who.
 
 - **The group wins** by reaching Rome **or** naming the mole.
-- **The mole wins** only by stopping both.
+- **The mole wins** if the group doesn't reach Rome **and** doesn't name the mole.
 
 ## 2. Setting up
 
@@ -357,8 +357,8 @@ The choice needs a cost, or everyone would go the extra mile every day. There is
 
 - **An energy bar** shows what's left, with the days still to come beside it.
 - **Each pace shows its cost and what it leaves:** *"Extra mile: 2 energy. Leaves 3 for 3 days."*
-- **A plain warning** appears if a choice means losing turns later: *"You'll have to take it easy on at least 1 later day. No turn that day."*
-- **If you're the mole,** it adds: *"No turn means no sabotage."*
+- **A plain warning** appears if a choice means losing turns later: *"You'll have to choose Easy on at least 1 later day. You can't follow anyone that day."*
+- **If you're the mole,** it adds: *"You can't sabotage on an Easy day."*
 - **It never blocks you.** Spending everything early is a real strategy.
 - **Nothing is carried over.** If you have more energy than you can use, the bar says so.
 - You can change your pace until you end the day.

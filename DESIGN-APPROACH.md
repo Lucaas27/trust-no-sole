@@ -51,6 +51,14 @@ Flat, loud poster shapes. Every player *is* a shoe with a face, and the truth is
 
 The kilometres are for six players and follow GAMEPLAY.md's Distance table.
 
+**Approved on 30 December 2026,** and shown in `design/how-to-play.html`:
+
+1. How to play is a new screen, opened from Home and by a question mark during a game. Milestone 5 adds its walking trip parts.
+2. Choose a pace has Notes and Your role. The Last Headline has Notes.
+3. Choose a pace and a quick game's Your turn say whose kilometres they are and what following tells you.
+4. "Walk" and "steps" mean only real life. In the game you "travel", so the first screen says "Six of you are travelling to Rome."
+5. Home has no message from a bot until Milestone 3.
+
 ## Rules for each part
 
 | Part | Approach |

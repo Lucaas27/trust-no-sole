@@ -4,10 +4,9 @@
 
 **Next: step 6, the first complete game.** This is Milestone 2, and it isn't approved to start.
 
-**Waiting for the project owner's yes to:**
+**Waiting for the project owner's yes to:** starting Milestone 2.
 
-1. The mockup of How to play: [design/how-to-play.html](../design/how-to-play.html).
-2. Starting Milestone 2.
+**How to play** was approved on 30 December 2026, with clearer words on three screens: [design/how-to-play.html](../design/how-to-play.html). It's in the approved screens, and gets built in Milestone 2.
 
 **Tested on a real iPhone:** the [drawing test and the app switcher test](drawing-test.md) passed.
 
@@ -43,7 +42,8 @@
 
 ## Still to design
 
-- How to play, before Milestone 2. The mockup is waiting for approval. Until then it isn't in the approved screen lists.
+- Words that still say "walk" for travelling in the game: the guided first game before it's built, the rest before Milestone 5. They're listed in the build notes, section 12.
+- Where Notes goes on the Last Headline once Table Talk exists, before Milestone 3.
 - The replay's full day list, before Milestone 3.
 - An "Autopilot" tag, before Milestone 6.
 

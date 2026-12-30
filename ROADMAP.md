@@ -8,7 +8,7 @@ From an empty folder to an external beta, in steps that each leave something you
 
 ## Where we're starting from
 
-- The documents and the design are approved. No app code exists yet.
+- The documents and the design are approved. Milestone 1 is built: the app shell, automatic checks, the drawing test and four sample screens.
 - Built directly with Claude Code on a Mac.
 - React Native, Expo and TypeScript, for iPhone and Android.
 - Cloudflare preferred for the backend, from Milestone 6.
@@ -97,7 +97,7 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
 - **You'll see:** five days in 10 to 15 minutes as an innocent, against five simple bots. The energy bar always shows what a choice costs and what it leaves.
 - **Includes:**
   - **Notes:** the facts from each Headline, and what everyone claimed.
-  - **How to play:** the rules on one screen, opened from Home and during a game. It's the same page for everyone. *Its mockup, [design/how-to-play.html](design/how-to-play.html), is waiting for approval.*
+  - **How to play:** the rules on one screen, opened from Home and during a game. It's the same page for everyone. *Approved on 30 December 2026: [design/how-to-play.html](design/how-to-play.html).*
 - **Done when:** all the rules in GAMEPLAY.md for this format work, and you can finish without help. Behind the scenes, an automatic check replays the test data for all three example games and gets exactly the same results.
 - **Not yet:** Table Talk, which stays hidden until Milestone 3, clever bots, playing as the mole yourself, or final artwork.
 
@@ -133,7 +133,7 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
   2. **Daily engagement:** time what a day really needs. The target is two minutes at most. The estimate of 75 seconds is only from words and taps. Also count how many days people open the app without being reminded.
 - **Done when:** both checks above are done, five-day games have been finished on both kinds of phone, at least three in all and by at least two people, movement arrives reliably, and step counts demonstrably never leave the device.
 - **Includes:** other ways to move, rest days, and pausing.
-- **How to play:** show the topic that explains how your real steps count in a walking trip, the line about walking trips in *Following someone*, and the sentence about real steps in the card at the top. Showing them from this milestone was decided on 30 December 2026. *Its words are in the mockup, [design/how-to-play.html](design/how-to-play.html), and are waiting for approval with it.*
+- **How to play:** show the topic that explains how your real steps count in a walking trip, the line about walking trips in *Following someone*, and the sentence about real steps in the card at the top. Showing them from this milestone was decided on 30 December 2026. *Its words were approved the same day: [design/how-to-play.html](design/how-to-play.html).*
 
 > **Decision point 2.** Did anyone go for a walk *because of the game*? Is five days with bots enjoyable, or is accelerated the better solo game?
 

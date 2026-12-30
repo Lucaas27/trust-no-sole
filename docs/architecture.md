@@ -1,6 +1,6 @@
 # Trust No Sole: how to build it
 
-*Architecture plan, 29 December 2026, updated 30 December. The public repository and the start of Milestone 1 were approved on 30 December 2026. The rest is recommended and follows the project rules. Nothing here has been built or run on a phone. It answers "For the architecture review" in [ROADMAP.md](../ROADMAP.md).*
+*Architecture plan, 29 December 2026, updated 30 December. The public repository and the start of Milestone 1 were approved on 30 December 2026. The rest is recommended and follows the project rules. Milestone 1 is built, and its drawing and app switcher tests passed on a real iPhone. Nothing after it has been built. It answers "For the architecture review" in [ROADMAP.md](../ROADMAP.md).*
 
 ## Summary
 
