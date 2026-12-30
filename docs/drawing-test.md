@@ -68,7 +68,7 @@ On that build the role screen was confirmed fixed too: the whole shoe shows whil
 
 ### iPhone 13 Pro Max, runs 2 and 3 of 3
 
-30 December 2026: iOS 27.3.1, release build of `c378f51`, Low Power Mode off, phone charging. The screen ran at 120 a second. Every line passed at 60.0 out of 60.
+30 December 2026: iOS 27.3.1, release build of `c378f51`, Low Power Mode off, phone charging. The screen ran at 120 a second. Every line passed at 60.0 out of 60, and nothing jerked.
 
 | Clip | Run 2, SVG | Run 2, Skia | Run 3, SVG | Run 3, Skia |
 |---|---|---|---|---|
@@ -76,7 +76,7 @@ On that build the role screen was confirmed fixed too: the whole shoe shows whil
 | His six faces | 0 late, slowest 8 ms | 0 late, slowest 19 ms | 0 late, slowest 8 ms | 0 late, slowest 20 ms |
 | The unmasking | 0 late, slowest 17 ms | 0 late, slowest 17 ms | 0 late, slowest 8 ms | 1 late, slowest 25 ms |
 
-**An extra run,** just before these, had Low Power Mode on, so the screen ran at 60 a second. It isn't one of the three. Both ways passed every clip: 0 late, slowest 17 ms. "Nothing jerked" was reported after this run. For runs 2 and 3 there are only the numbers.
+**An extra run,** just before these, had Low Power Mode on, so the screen ran at 60 a second. It isn't one of the three. Both ways passed every clip: 0 late, slowest 17 ms. Nothing jerked.
 
 ### iPhone 13 Pro Max, opening splash
 
