@@ -162,6 +162,7 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
   - Privacy, health data and age rules have been reviewed.
   - People can delete their account and data.
   - It works with larger text, a screen reader and reduced motion.
+  - The whole app works in Brazilian Portuguese as well as English. A fluent speaker has checked it, jokes and headlines included, and longer words fit every screen.
   - Poor signal and phone changes don't lose a game.
   - Security has been reviewed, and we can measure the numbers in PRODUCT.md.
 
