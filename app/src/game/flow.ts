@@ -62,7 +62,7 @@ export function upgrade(game: Game): Game {
     // These pages come before the errand's own page, so it still comes.
     cheered = errandDone !== null && (freeUsed || !['headline', 'early', 'morning'].includes(game.at));
   }
-  // The free extra mile used to be a switch on a Goal day. It costs the same as the Extra mile it now is.
+  // The free extra mile used to be a switch on a Goal day. It costs the same as the Fast day it now is.
   if (turn.free && trip.phase === 'day') {
     pace = EXTRA;
     turn = { ...turn, free: false };
@@ -71,7 +71,7 @@ export function upgrade(game: Game): Game {
   return { ...game, trip, pace, turn, cheered };
 }
 
-/** A new day opens on Goal, or on Extra mile while an errand's reward makes it as cheap. */
+/** A new day opens on Steady, or on Fast while an errand's reward makes it as cheap. */
 const fresh = (trip: Trip) => ({ trip, pace: !trip.seats[YOU]!.energy ? EASY : viewFor(trip, YOU).you.free ? EXTRA : GOAL, turn: STAYED, pick: trip.seats[YOU]!.suspect });
 
 export function newGame(player: Player, seed: number, light: number): Game {
@@ -84,7 +84,7 @@ export const mostFollows = (pace: number) => (pace === EXTRA ? 2 : 1);
 
 export function choosePace(game: Game, pace: number): Game {
   const { turn } = game;
-  // An Easy day has no turn.
+  // A Slow day has no turn.
   if (pace === EASY) return { ...game, pace, turn: STAYED };
   return { ...game, pace, turn: fit(turn, pace) };
 }

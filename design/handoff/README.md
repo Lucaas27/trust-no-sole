@@ -116,7 +116,8 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Second button** | `.b.two` | `soft` with `t` text |
 | **Text button** | `.b.txt` | Underlined, 4 below the letters |
 | **Top bar** | `nav` | Back arrow or cross, 22 in a 44 area. Title in the middle |
-| **Dock** | `dock(n)` | Table Talk, Notes, Your role. A count pill only on Table Talk, never on the others. **Table Talk is hidden until Milestone 3,** so Milestone 2 has only Notes and Your role, as `dock2`, sharing the row equally. In a quick game the dock is on *Choose a pace*, above Continue, because a quick game never shows the main screen |
+| **Dock** | `dock(n)` | Table Talk, Notes, Your role. A count pill only on Table Talk, never on the others. Only on the main screen of a walking trip. A quick game never shows that screen: it has the *role row* instead |
+| **Role row** | `roleRow(…)` | On *Choose a pace*, above Continue (approved 30 December 2026). *Notes* is a small white button on the left, 76 wide. *Your role* is a green peek cover on the right, without the sole, with the errands at its end. Its panel is as wide as the whole row. Both are 54 high, and 46 on a phone less than 700 high. At stacked sizes they stack, Notes first, and the panel opens under the green button. The same row for every role |
 | **Question mark** | `Q(topic)` | Opens How to play. A question mark, 26 in a 44 area, in the empty right corner of the top bar. On the Headline's picture it's a round `card` button, bottom right. On the main screen it's a pill opposite *Map*, with the words "How to play"; only the question mark at stacked sizes. Always read out as "How to play". Never shown during a clip |
 | **Topic list** | `howTo()` | One card of rows at least 50 high, with an arrow that turns when a topic opens. Several can be open at once |
 | **Card** | `card` | Plain, or `row` with a picture on the left |
@@ -130,7 +131,7 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Cover, stay** | `hold(…, {stay: 1})` | Open, it replaces the button and hides the turn below it. Has a Hide button |
 | **Four rows** | `bag(mole, chosen, left)` | An innocent's are plain text under "What the mole can do", with nothing to tap. The mole's are buttons. Selected: 3-point outline inside. Never any other difference |
 | **Choice pair, big** | `.seg.big` | Quick games only. Each button has the choice, what it is ("With the group", "Spy on 1 player") and its distance in the display font. At stacked sizes they sit one above the other |
-| **Pace card** | `.pace` | The pace and its cost on top. Below, two distances side by side with a line between: *Stay*, and *Spy on 1 player* or *Spy on 2 players*. *Easy* says "No spying" on the right. At stacked sizes the distances sit one above the other, with the line across |
+| **Pace card** | `.pace` | The pace and its cost on top. Below, two distances side by side with a line between: *Stay*, and *Spy on 1 player* or *Spy on 2 players*. *Slow* says "No spying" on the right. At stacked sizes the distances sit one above the other, with the line across |
 | **What you know** | `know` | One entry for each player you spied on, the newest day first: a face, "Day 2: Magda slipped away", and what it means |
 | **Your days** | `myday`, `trio` | Notes only: what you did, what you said and whether someone spied on you, then everyone you spied on that day |
 | **Tip** | `.tip` | Radius 18, padding 12 by 16. White by day, lilac with ink text by night |
@@ -329,14 +330,15 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 
 | Pace | Stay | Slip away |
 |---|---|---|
-| *Goal* | "Travel with the group. You move it 80 km today." | "Pick 1 player to spy on. You'll find out if they slipped away too. You move the group 40 km today." |
-| *Extra mile* | "Travel with the group. You move it 160 km today." | "Pick 1 or 2 players to spy on. You'll find out if they slipped away too. You move the group 80 km today." |
+| *Steady* | "Travel with the group. You move it 80 km today." | "Pick 1 player to spy on. You'll find out if they slipped away too. You move the group 40 km today." |
+| *Fast* | "Travel with the group. You move it 160 km today." | "Pick 1 or 2 players to spy on. You'll find out if they slipped away too. You move the group 80 km today." |
 
 The two choices are big buttons there, with the same distances as the pace card. A screen reader hears each as one sentence: "Slip away. Spy on 1 player, 40 kilometres."
 
 **Under the words for *Slip away*,** in both kinds of game and for every role: "The mole must slip away to blow up the bridge."
 
-- **"Walk" and "steps" mean only real life. In the game, you "travel"** (approved 30 December 2026). The names Goal, Extra mile, Easy, Quick game and walking trip stay.
+- **"Walk" and "steps" mean only real life. In the game, you "travel"** (approved 30 December 2026). The names Quick game and walking trip stay.
+- **A quick game's paces are *Slow*, *Steady* and *Fast*** (approved 30 December 2026), because nobody counts steps there. They were Easy, Goal and Extra mile. Walking trips will use the same names from Milestone 5. Until their screens are designed again, they keep the old ones.
 - **Waiting for the project owner under that rule.** Nobody has approved new words for these, so they still say "walk" for travelling in the game. Don't change them without a yes:
   - The guided first game, Stage 1 `a4`: "How far will you walk today?" and "Just walk today."
   - A walking trip's *Stay*: "Walk with the group. Reach your step goal to move it 80 km.", in all its forms.
@@ -354,21 +356,21 @@ The two choices are big buttons there, with the same distances as the pace card.
 **Your turn** (`turn`)
 - Opens on *Stay* and *I stayed*, or on your saved plan.
 - Tapping *Slip away* shows the player picker. Changing between Stay and Slip away also **sets the alibi back to the truth**, so nobody lies by accident. You can then change it.
-- First pick is 1, second is 2. Removing 1 makes 2 the new 1. Tapping a third replaces the second. One pick is always enough, on an *Extra mile* day too.
+- First pick is 1, second is 2. Removing 1 makes 2 the new 1. Tapping a third replaces the second. One pick is always enough, on an *Extra mile* day too (*Fast* in a quick game).
 - **Choosing a sabotage changes nothing outside the panel,** not *Stay* and not the alibi (approved 29 December 2026). While *Stay* is set and a sabotage is chosen, the line under *Sabotage* says "This only works if you slip away." It replaces "Miss your goal and nothing is used up.", and keeps the same height: on a small phone the longer sentence takes two lines, so reserve two there. The mole's row stays as chosen. A mole who stays anyway makes no sabotage, and neither it nor its trick is used up. *Only for you* tells them that night.
 - *Sabotage + False Trail* opens "Who should look guilty?" inside the panel: one pick. With nobody picked it still works, as GAMEPLAY.md says: the sabotage goes ahead and the trail isn't used up. The panel says so: "Pick someone, or the trail isn't used." (**G19**).
 
 **In a quick game** the same screen changes like this:
-- The pace is already known: one pick at *Goal*, two at *Extra mile*, and no line under the picker. The rule at the top about reaching your goal is left out, and so is "Miss your goal and nothing is used up." in the mole's panel. **"This only works if you slip away." still appears there** while *Stay* is set and a sabotage is chosen. Otherwise that line is empty but keeps its height, one line, so the rows below don't move. Tapping a row with nothing left puts "None left" there, as in a walking trip.
+- The pace is already known: one pick at *Steady*, two at *Fast*, and no line under the picker. The rule at the top about reaching your goal is left out, and so is "Miss your goal and nothing is used up." in the mole's panel. **"This only works if you slip away." still appears there** while *Stay* is set and a sabotage is chosen. Otherwise that line is empty but keeps its height, one line, so the rows below don't move. Tapping a row with nothing left puts "None left" there, as in a walking trip.
 - The button says **Done**. The title stays *Your turn*.
-- The back arrow returns to the pace, which can change until Done. Dropping to *Goal* removes the second pick (**G20**). Stage 1's pace row isn't used.
-- An *Easy* day has no turn and goes straight to the Headline, with "I stayed" as the alibi (**G15**).
+- The back arrow returns to the pace, which can change until Done. Dropping to *Steady* removes the second pick (**G20**). Stage 1's pace row isn't used.
+- A *Slow* day has no turn and goes straight to the Headline, with "I stayed" as the alibi (**G15**).
 
-**A free extra mile, in walking trips only,** is a switch *inside* the role panel, as in `panel5`, never outside it as in Stage 1 `a23` (**G21**). Off at first. Nothing outside changes. Turning it off removes the second pick. **A quick game has no switch** (approved 30 December 2026): the next Extra mile simply costs 1 energy, once, as below.
+**A free extra mile, in walking trips only,** is a switch *inside* the role panel, as in `panel5`, never outside it as in Stage 1 `a23` (**G21**). Off at first. Nothing outside changes. Turning it off removes the second pick. **A quick game has no switch** (approved 30 December 2026): the next Fast day simply costs 1 energy, once, as below.
 
-**Errands.** GAMEPLAY.md lists them. The panel says the errand in one sentence, then "Finish by day 4 and your next Extra mile costs 1 energy instead of 2.", and then how far along it is. The page (`errand`) that introduces it (Stage 1 `e16`, or `a10` in a first game) comes right after day 1's Headline, before the first Sole Suspect, so that errand 4 can always be done (changed on 30 December 2026). Before that the panel has no "Your errand".
+**Errands.** GAMEPLAY.md lists them. The panel says the errand in one sentence, then "Finish by day 4 and your next Fast day costs 1 energy instead of 2.", and then how far along it is. The page (`errand`) that introduces it (Stage 1 `e16`, or `a10` in a first game) comes right after day 1's Headline, before the first Sole Suspect, so that errand 4 can always be done (changed on 30 December 2026). Before that the panel has no "Your errand".
 
-**The clock on the buttons** (approved 30 December 2026). Every green button that has an errand inside says at its end how long the errands have left: Your turn, both Headlines, Sole Suspect, the Verdict, Who the group suspects and Notes. *Your role* on Choose a pace has it too, on white.
+**The clock on the buttons** (approved 30 December 2026). Every green button that has an errand inside says at its end how long the errands have left: Your turn, both Headlines, Sole Suspect, the Verdict, Who the group suspects and Notes. *Your role* on Choose a pace has it too.
 - "Errands", "2 days left", for everyone, whatever their errand is. It counts Headlines, so an errand that can only finish in a morning shows the same.
 - "Errand", "Done", only once the page for your finished errand has been shown. Until then nothing outside a cover may differ.
 - "Errand", "Time is up", from the day 4 Headline. For one more page that includes someone who finished it at that Headline.
@@ -387,32 +389,32 @@ The two choices are big buttons there, with the same distances as the pace card.
 | 6 | "**Not done yet.** 2 nights left." |
 | Certain to fail, with days left | "**This can't be finished now.**" The button outside still counts the days |
 | Time is up | "**Not finished.** Time is up. It costs you nothing." |
-| Done | "**Done.** Your next Extra mile costs 1 energy instead of 2." |
+| Done | "**Done.** Your next Fast day costs 1 energy instead of 2." |
 | Done, and the reward used | "**Done.** You used your reward." |
 | Done, with no energy | "**Done.** You have no energy left, so you can't use your reward." |
 | Done, the game is over, and it was never used | "**Done.**" |
 
 **When you finish it** a page of its own comes next (`finished`, approved 30 December 2026). At night it's after the Headline, and Rome if you got there, and before Sole Suspect. Errands 3, 4 and 6 finish in the morning, so there it's after Who the group suspects. It has night colours then too. Outside its cover it says only "You have private news". Inside, by when it comes:
-- "Your next Extra mile costs 1 energy instead of 2."
+- "Your next Fast day costs 1 energy instead of 2."
 - At the day 4 Headline, also: "Tomorrow is your last chance to use it." (`finished4`)
-- With no energy left: "A cheaper Extra mile. But you have no energy left, so you can't use it in this game." (`finished0`)
+- With no energy left: "A cheaper Fast day. But you have no energy left, so you can't use it in this game." (`finished0`)
 
-**The reward in a quick game** (`energyr`). Choose a pace opens on *Extra mile*, which says "Errand reward" and "1 energy" until it's used. It works with exactly 1 energy left, and it's used by itself. While it waits, the later days can use 1 energy less, so the note says "You can use at most 3" with two days left.
+**The reward in a quick game** (`energyr`). Choose a pace opens on *Fast*, which says "Errand reward" and "1 energy" until it's used. It works with exactly 1 energy left, and it's used by itself. While it waits, the later days can use 1 energy less, so the note says "You can use at most 3" with two days left.
 
-**Energy** (`energy`, sums in `paint()`). `r` is what's left after this choice, `d` the days after today. Opens on *Goal*, on *Extra mile* while an errand's reward is ready, on *Easy* with no energy, and on *Extra mile* on the first day of a first game.
+**Energy** (`energy`, sums in `paint()`). `r` is what's left after this choice, `d` the days after today. Opens on *Steady*, on *Fast* while an errand's reward is ready, on *Slow* with no energy, and on *Fast* on the first day of a first game.
 
 | Case | Line above | Note below |
 |---|---|---|
-| Enough | "5 energy for today and 2 more days" | "**Goal: 1 energy.** Leaves 4 for 2 days. That's enough to spy every day." With *Easy* chosen: "…on each of those days." |
+| Enough | "5 energy for today and 2 more days" | "**Steady: 1 energy.** Leaves 4 for 2 days. That's enough to spy every day." With *Slow* chosen: "…on each of those days." |
 | One day after today | "3 energy for today and 1 more day" | "Leaves 2 for 1 day. That's enough to spy that day." |
-| `r < d` | As above | "You'll have to choose Easy on at least 1 later day. You can't spy on anyone that day." For more: "…2 later days. You can't spy on anyone on those days." |
+| `r < d` | As above | "You'll have to choose Slow on at least 1 later day. You can't spy on anyone that day." For more: "…2 later days. You can't spy on anyone on those days." |
 | `r > 2d` | As above | "You can use at most 4, so 1 will be wasted." |
-| Last day (**G16**) | "1 energy for today, the last day" | "**Goal: 1 energy.**" and, if any is left over, "1 will be wasted." |
-| None left | "No energy left" | "**Easy: 0 energy.** You can't spy on anyone today." |
+| Last day (**G16**) | "1 energy for today, the last day" | "**Steady: 1 energy.**" and, if any is left over, "1 will be wasted." |
+| None left | "No energy left" | "**Slow: 0 energy.** You can't spy on anyone today." |
 
-- *Easy* adds "You can't sabotage on an Easy day." Only the mole sees it. The words above were approved on 30 December 2026.
+- *Slow* adds "You can't sabotage on a Slow day." Only the mole sees it. The words above were approved on 30 December 2026.
 - A pace you can't afford stays visible and looks the same. Tapping it doesn't select it, and the note becomes "You have 1 energy left.", or "You have no energy left.", until you choose again. The seven soles are the sneaker's print for everybody.
-- **The cards say what the pace is worth** (approved 30 December 2026). Above them: "How far you'll move the group today. You choose to stay or spy on the next page." Each has two distances, as in the parts list. They come from the rules, never typed in. A screen reader hears a card as one sentence: "Goal, 1 energy. Stay, 80 kilometres. Spy on 1 player, 40 kilometres."
+- **The cards say what the pace is worth** (approved 30 December 2026). Above them: "How far you'll move the group today. You choose to stay or spy on the next page." Each has two distances, as in the parts list. They come from the rules, never typed in. A screen reader hears a card as one sentence: "Steady, 1 energy. Stay, 80 kilometres. Spy on 1 player, 40 kilometres."
 - **The page fits a 375 by 667 phone without scrolling.** Under 700 points high, the soles, gaps and cards are tighter.
 - The title is "Day 3 of 5", or "Last day". The back arrow goes Home. **A quick game is saved after every tap,** and Home then says Continue (**G22**).
 
@@ -475,7 +477,7 @@ The two choices are big buttons there, with the same distances as the pace card.
 | The main screen, Notes, Your role | The top, with nothing open |
 
 - *Your turn* in a walking trip opens at the top for now, because energy has no part there. Which topic it should open isn't decided: ask before Milestone 5.
-- **The way back:** the arrow, and *Back to the game* during a game, return to the same screen, at the same place, with your choices as you left them. Every cover is closed first. *Notes* and *Your role* return the same way.
+- **The way back:** the arrow, and *Back to the game* during a game, return to the same screen, at the same place, with your choices as you left them. Every cover is closed first. *Notes* returns the same way. *Your role* has no page of its own in a quick game: it opens on *Choose a pace*, and shuts when you leave.
 - It's never on the role reveal or in a clip.
 - **The app's sample screens don't have any of this yet.** They still show the old words, and no way to How to play. Milestone 2 replaces them.
 
@@ -542,7 +544,7 @@ Screen ids from `screens.json`. Words that differ in a quick game are in Stage 1
 
 1. **First game ever:** until Milestone 4, `welcome` → `shoe` → role reveal → `role` → an ordinary game. **From Milestone 4, the guided first game:** the same start, then the guided five days in Stage 1 `a4` to `a20`. You're innocent. One new idea a day. **The bots follow the script, you don't have to** (**G25**): your choices are real, the distances are worked out, and a sentence about what you did appears only if you did it. If you pick Otto's or Juno's shoe, Stan or Duchess takes that part, name and all.
 2. **After that:** `home2` (`home` later) → `rolepick` → role reveal → `role` → `mybag`, only if you're the mole → day 1.
-3. **Days 1 to 4:** `energy`, with Notes and Your role → `turn` (not after Easy) → lacing clip → Headline clip → `headline` → `errand` on day 1, or `finished` if your errand just finished → `suspect` → `talk` (Milestone 3) → `suspects`, a plain page → `finished` if the morning finished your errand → next day, which opens with `newday`, or `newdaystay` if the group didn't move, or `newdayrome` in Rome.
+3. **Days 1 to 4:** `energy`, with Notes and Your role → `turn` (not after Slow) → lacing clip → Headline clip → `headline` → `errand` on day 1, or `finished` if your errand just finished → `suspect` → `talk` (Milestone 3) → `suspects`, a plain page → `finished` if the morning finished your errand → next day, which opens with `newday`, or `newdaystay` if the group didn't move, or `newdayrome` in Rome.
 4. **Day 5:** `newdayfog`, or `newdayrome` in Rome → `energy` → `turn` → Last Headline clip → `last`, with Notes → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
    From Milestone 3 it's `last3` → `hour`, without the clock → `verdict`. Until then the Verdict's arrow goes back to `last`.
 5. **How to play:** `howto` opens from Home and from the question mark on any of these screens that has one, and goes back to the same place.

@@ -29,7 +29,10 @@ const KEY = 'trust-no-sole';
 const PLAYER = { name: 'Lena', shoe: 'rufus' } as const;
 
 /** What only you may see, and only inside an open cover. */
-const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Find the mole\./, /Someone spied on you/, /Day \d: (?!Said|Nobody|\d)/, /probably isn't|could (still )?be the mole|tell you much|said the opposite/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|cheaper Extra mile/, /next Extra mile costs 1 energy instead of 2\.$/m];
+const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Find the mole\./, /Someone spied on you/, /Day \d: (?!Said|Nobody|\d)/, /probably isn't|could (still )?be the mole|tell you much|said the opposite/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|cheaper Fast day/, /next Fast day costs 1 energy instead of 2\.$/m];
+
+/** What the paces were called before they became Slow, Steady and Fast. */
+const OLD_NAMES = /extra mile|\b(Goal|Easy)\b/i;
 
 let lib: typeof Library;
 /** Starts the app with nothing but what is saved, as after closing it. */
@@ -99,7 +102,7 @@ async function playScreen() {
       await doubleTap(/^Your role/);
       return press('Continue');
     case 'energy':
-      if (trip.day === 2) await press(/^Easy/, 'radio');
+      if (trip.day === 2) await press(/^Slow/, 'radio');
       return press('Continue');
     case 'turn':
       await press(/^Slip away\. /, 'radio');
@@ -150,6 +153,7 @@ test('someone new plays a whole game, from the first opening to the replay and H
     steps.push(at);
     expect(path()).toBe(`/game/${at}`);
     noSecrets();
+    expect(words().join('\n')).not.toMatch(OLD_NAMES);
     await playScreen();
   }
   expect(steps.filter((at) => at === 'headline')).toHaveLength(4);
@@ -185,7 +189,7 @@ test('closing the app anywhere comes back to the same page, with every cover shu
 test('choices that are not finished survive closing the app', async () => {
   put(gameAt('energy', 2));
   await launch();
-  await press(/^Extra mile/, 'radio');
+  await press(/^Fast/, 'radio');
   await press('Continue');
   await press(/^Slip away\. /, 'radio');
   const [, , first, second] = saved()!.trip.players;
@@ -202,7 +206,7 @@ test('choices that are not finished survive closing the app', async () => {
   await press('Back');
   expect(path()).toBe('/game/energy');
   expect(saved()!.at).toBe('energy');
-  await press(/^Goal/, 'radio');
+  await press(/^Steady/, 'radio');
   await press('Continue');
   expect(saved()!.turn.follow).toEqual([2]);
 });
@@ -217,18 +221,104 @@ test('Home says Continue during a game, and goes back to it', async () => {
   expect(path()).toBe('/game/energy');
 });
 
-test('Notes, Your role and How to play go back to the same page, with its choices', async () => {
+test('Notes and How to play go back to the same page, with its choices', async () => {
   put(gameAt('energy', 2));
   await launch();
-  await press(/^Extra mile/, 'radio');
+  await press(/^Fast/, 'radio');
   const before = words();
-  for (const [name, at, out] of [['Notes', '/notes', 'Back'], [/^Your role\. Errands/, '/panel', 'Done'], ['How to play', '/howto', 'Back to the game'], ['How to play', '/howto', 'Back']] as const) {
+  for (const [name, at, out] of [['Notes', '/notes', 'Back'], ['How to play', '/howto', 'Back to the game'], ['How to play', '/howto', 'Back']] as const) {
     await press(name);
     expect(path()).toBe(at);
     noSecrets();
     await press(out);
     expect(path()).toBe('/game/energy');
     expect(words()).toEqual(before);
+  }
+});
+
+test('Your role opens on Choose a pace itself, and shuts when you tap again, leave the page or leave the app', async () => {
+  for (const fontScale of [1, 1.6]) {
+    put(gameAt('energy', 3));
+    await launch('/', undefined, fontScale);
+    const shut = words();
+    noSecrets();
+    expect(button(/^Your role/).props.accessibilityLabel).toBe('Your role. Hold, or tap twice. Errands, 2 days left.');
+    expect(button(/^Your role/).props.accessibilityState).toEqual({ expanded: false });
+    const open = async () => {
+      await doubleTap(/^Your role/);
+      expect(path()).toBe('/game/energy');
+      expect(button(/^Your role/).props.accessibilityState).toEqual({ expanded: true });
+      for (const line of ['You are innocent', 'Your errand', 'What the mole can do']) lib.screen.getByText(line);
+      // Still the same page, with everything it had.
+      expect(words()).toEqual(expect.arrayContaining(shut));
+    };
+    const isShut = () => {
+      expect(path()).toBe('/game/energy');
+      noSecrets();
+      expect(words()).toEqual(shut);
+    };
+    await open();
+    await doubleTap(/^Your role/);
+    isShut();
+    await open();
+    await press('Notes');
+    expect(path()).toBe('/notes');
+    expect(words().join('\n')).not.toMatch(/You are innocent|Your errand|What the mole can do/);
+    await press('Back');
+    isShut();
+    await open();
+    await phone('inactive');
+    isShut();
+  }
+});
+
+test('holding Your role on Choose a pace shows it only for as long as the finger stays', async () => {
+  put(gameAt('energy', 3));
+  await launch('/', undefined, 1);
+  const touch = (name: string, timestamp: number) => lib.fireEvent(button(/^Your role/), name, { nativeEvent: { timestamp } });
+  await touch('responderGrant', 1000);
+  noSecrets();
+  await lib.act(async () => jest.advanceTimersByTime(350));
+  lib.screen.getByText('You are innocent');
+  await touch('responderRelease', 1400);
+  noSecrets();
+  // One tap isn't enough. Two are.
+  await touch('responderGrant', 3000);
+  await touch('responderRelease', 3050);
+  noSecrets();
+  await touch('responderGrant', 3300);
+  await touch('responderRelease', 3350);
+  lib.screen.getByText('You are innocent');
+});
+
+test('the panel on Choose a pace is as wide as Notes and Your role together', async () => {
+  put(gameAt('energy', 3));
+  await launch('/', undefined, 1);
+  await doubleTap(/^Your role/);
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { StyleSheet } = require('react-native') as typeof import('react-native');
+  let panel = lib.screen.getByText('You are innocent').parent;
+  while (panel && (StyleSheet.flatten(panel.props.style) as { position?: string } | undefined)?.position !== 'absolute') panel = panel.parent;
+  expect(StyleSheet.flatten(panel!.props.style)).toMatchObject({ left: 0, right: 0 });
+  // It's measured from the box around it, which holds both buttons.
+  const around = lib.within(panel!.parent!);
+  around.getByRole('button', { name: 'Notes' });
+  around.getByRole('button', { name: /^Your role/ });
+  expect(around.queryByRole('button', { name: 'Continue' })).toBeNull();
+});
+
+test('a game saved before the paces were renamed keeps its choice and goes on to the end', async () => {
+  const { turn } = require('./game/old-guesses.json') as { turn: { game: Game } };
+  // As the phone wrote it: 0.5, 1 and 2 goals.
+  for (const [pace, name] of [[20, 'Fast'], [10, 'Steady'], [5, 'Slow']] as const) {
+    mockDisk.set(KEY, JSON.stringify({ ...turn, game: { ...turn.game, at: 'energy', pace } }));
+    await launch();
+    if (path() === '/') await press(/^Continue/);
+    expect(button(new RegExp(`^${name}, `), 'radio').props.accessibilityState).toEqual({ checked: true });
+  }
+  while (saved()!.at !== 'again') {
+    expect(words().join('\n')).not.toMatch(OLD_NAMES);
+    await playScreen();
   }
 });
 
@@ -253,7 +343,7 @@ test('a cover holds nothing until it opens, and shuts when you leave the page or
   await doubleTap(/^Your role\. Hold/);
   lib.screen.getByText('You are innocent');
   lib.screen.getByText('Your errand');
-  expect(words().join('\n')).toMatch(/Finish by day 4 and your next Extra mile costs 1 energy instead of 2\./);
+  expect(words().join('\n')).toMatch(/Finish by day 4 and your next Fast day costs 1 energy instead of 2\./);
   await press('How to play');
   noSecrets();
   await press('Back');
@@ -315,7 +405,7 @@ test('before the page that gives out the errands, no button mentions them', asyn
 });
 
 test('your errand and how far along it is are inside every cover that has the clock', async () => {
-  for (const [step, day, url, cover] of [['turn', 2, '/', /^Your role\. Hold/], ['headline', 2, '/', /^Only for you/], ['suspect', 2, '/', /^What you know/], ['morning', 3, '/', /^Only for you/], ['energy', 3, '/notes', /^Only for you/], ['energy', 3, '/panel', /^Your role\. Hold/], ['last', 5, '/', /^Only for you/], ['verdict', 5, '/', /^What you know/]] as const) {
+  for (const [step, day, url, cover] of [['turn', 2, '/', /^Your role\. Hold/], ['headline', 2, '/', /^Only for you/], ['suspect', 2, '/', /^What you know/], ['morning', 3, '/', /^Only for you/], ['energy', 3, '/notes', /^Only for you/], ['energy', 3, '/', /^Your role\. Hold/], ['last', 5, '/', /^Only for you/], ['verdict', 5, '/', /^What you know/]] as const) {
     put(withErrand(gameAt(step, day), 7));
     await launch(url);
     noSecrets();
@@ -342,7 +432,7 @@ test('a finished errand: its page, then Done on the buttons, and the reward on C
   lib.screen.getByText('You have private news');
   noSecrets();
   await doubleTap(/^Only for you/);
-  for (const line of ['Errand done', 'Slip away and say you stayed.', 'Your reward', 'Your next Extra mile costs 1 energy instead of 2.']) lib.screen.getByText(line);
+  for (const line of ['Errand done', 'Slip away and say you stayed.', 'Your reward', 'Your next Fast day costs 1 energy instead of 2.']) lib.screen.getByText(line);
   await press('Continue');
   expect(path()).toBe('/game/suspect');
   lib.screen.getByText('Done');
@@ -353,7 +443,7 @@ test('a finished errand: its page, then Done on the buttons, and the reward on C
   noSecrets();
   await press('Continue');
   expect(path()).toBe('/game/energy');
-  const reward = 'Extra mile, errand reward, 1 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.';
+  const reward = 'Fast, errand reward, 1 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.';
   expect(button(reward, 'radio').props.accessibilityState).toEqual({ checked: true });
   lib.screen.getByText('Errand reward');
   const { energy } = saved()!.trip.seats[0]!;
@@ -368,14 +458,14 @@ test('a finished errand: its page, then Done on the buttons, and the reward on C
   expect(saved()!.trip.seats[0]).toMatchObject({ energy: energy! - 1, freeUsed: true });
   while (saved()!.at !== 'energy') await playScreen();
   expect(lib.screen.queryByText('Errand reward')).toBeNull();
-  button(/^Extra mile, 2 energy/, 'radio');
+  button(/^Fast, 2 energy/, 'radio');
 });
 
-test('with 1 energy left, the reward still buys an Extra mile', async () => {
+test('with 1 energy left, the reward still buys a Fast day', async () => {
   put(withErrand(gameAt('energy', 5), 1, { errandDone: 4, energy: 1 }, { cheered: true, pace: 20 }));
   await launch();
-  await press(/^Goal/, 'radio');
-  await press(/^Extra mile, errand reward, 1 energy/, 'radio');
+  await press(/^Steady/, 'radio');
+  await press(/^Fast, errand reward, 1 energy/, 'radio');
   expect(saved()!.pace).toBe(20);
   expect(words().join(' ')).not.toMatch(/You have 1 energy left/);
 });
@@ -521,8 +611,8 @@ test('before each vote your errand stays in place under the clues, and there is 
 test('the distances are the same on the pace cards and on Your turn', async () => {
   put(gameAt('energy', 2));
   await launch();
-  button('Goal, 1 energy. Stay, 80 kilometres. Spy on 1 player, 40 kilometres.', 'radio');
-  await press('Extra mile, 2 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.', 'radio');
+  button('Steady, 1 energy. Stay, 80 kilometres. Spy on 1 player, 40 kilometres.', 'radio');
+  await press('Fast, 2 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.', 'radio');
   await press('Continue');
   button('Stay with the group, 160 kilometres.', 'radio');
   lib.screen.getByText('Travel with the group. You move it 160 km today.');
@@ -646,18 +736,21 @@ test('Your shoe says that a game in progress keeps the old name and shoe, and on
 test('what the mole can do is only something to read, and an old guess shows nowhere', async () => {
   const saves = require('./game/old-guesses.json') as Record<'turn' | 'replay', object>;
   mockDisk.set(KEY, JSON.stringify(saves.turn));
-  for (const url of ['/', '/panel']) {
-    await launch(url);
-    if (path() === '/') await press(/^Continue/);
+  await launch();
+  if (path() === '/') await press(/^Continue/);
+  for (const at of ['turn', 'energy']) {
+    if (at === 'energy') await press('Back');
+    expect(path()).toBe(`/game/${at}`);
     noSecrets();
     await doubleTap(/^Your role\. Hold/);
     lib.screen.getByText('What the mole can do');
     // A screen reader hears each row in one go, as text.
-    for (const row of ['No sabotage. The mole does nothing today', 'Sabotage, 3 a trip. Destroys half the day, or all of it with an extra mile', 'Sabotage + False Trail, 1 a trip. Someone else looks as if they slipped away', 'Sabotage + Cover Story, 1 a trip. The mole looks as if they stayed']) {
+    for (const row of ['No sabotage. The mole does nothing today', 'Sabotage, 3 a trip. Destroys half the day, or all of it if the mole went Fast', 'Sabotage + False Trail, 1 a trip. Someone else looks as if they slipped away', 'Sabotage + Cover Story, 1 a trip. The mole looks as if they stayed']) {
       const { props } = lib.screen.getByLabelText(row);
       expect([props.accessibilityRole, props.accessibilityState, props.onClick, props.onResponderGrant]).toEqual([undefined, undefined, undefined, undefined]);
     }
-    expect(lib.screen.queryAllByRole('radio')).toHaveLength(0);
+    // On Choose a pace, only the paces under the panel can be chosen.
+    expect(lib.screen.queryAllByRole('radio').length).toBe(at === 'energy' ? 3 : 0);
     expect(words().join('\n')).not.toMatch(/guess/i);
   }
   mockDisk.set(KEY, JSON.stringify(saves.replay));

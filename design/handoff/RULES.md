@@ -14,7 +14,7 @@ The recommended answer to all five was approved on 29 December 2026. Numbers 1, 
    **Answer:** Add an "Autopilot" tag wherever the "Bot" tag goes. Stage 1 had one. *(Changes the design. Needed by Milestone 6.)*
 4. **Two lists of answers.** The rules say agree, disagree, explain or say nothing. The approved screen answers "Where were you?" with I stayed, I slipped away, Why do you ask? or nothing.
    **Answer:** Keep the screen. Update the rule: the answers depend on the question. *(Changes the rule. Needed by Milestone 3.)*
-5. **An innocent is warned about sabotage.** "No turn means no sabotage" is meant for the mole. The approved energy screen shows it to everyone who picks Easy.
+5. **An innocent is warned about sabotage.** "No turn means no sabotage" is meant for the mole. The approved energy screen shows it to everyone who picks Slow.
    **Answer:** Follow the rule. It's a solo screen, so there's nobody to hide it from. *(Changes the design. Needed by Milestone 2.)*
 
 ## Faults in approved screens
@@ -80,7 +80,7 @@ Reported, not redrawn.
 | 10 | Goal progress starts hidden and hides again | Fits | Both goal numbers too. |
 | 10 | Turn screens look the same for everyone | Fits | Same size, words and order when closed |
 | 10 | An innocent's four rows never change | Fits | "3 a trip" on every day |
-| 7 | In a quick game, a finished errand makes the next Extra mile cost 1 energy | Fits | On its card, until it's used |
+| 7 | In a quick game, a finished errand makes the next Fast day cost 1 energy | Fits | On its card, until it's used |
 | 7 | How far along your errand is, only for you | Fits | Inside every cover that has the days left on its button |
 | 10 | Set turn, what you saw and a walking trip's free extra mile are covered everywhere | Fits | Notes included |
 | 10 | Bots and autopilot are always marked | Gap | Bots: yes, an antenna everywhere. Autopilot: settled, see 3. To design before Milestone 6 |
@@ -93,7 +93,7 @@ Reported, not redrawn.
 | 11 | Personality never gives away the role | Fits | Walks and faces take no role |
 | 11 | No shoe is the mole | Fits | The mole climbs out of any of the eight |
 | 12 | Seven energy. The cost and what it leaves are always shown | Fits | The sums match every example in the rules |
-| 12 | "You can't sabotage on an Easy day" is added if you're the mole | Fits | Settled, see 5 |
+| 12 | "You can't sabotage on a Slow day" is added if you're the mole | Fits | Settled, see 5 |
 | 12 | Energy never blocks you, except for what you can't afford | Gap | Written into the build notes |
 | 12 | No rest day in a quick game | Fits |  |
 | 12 | Joining another trip pauses a solo trip only when it leaves | Fits |  |

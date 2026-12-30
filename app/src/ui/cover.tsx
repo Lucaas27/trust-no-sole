@@ -24,12 +24,13 @@ function useReturnTo(open: boolean) {
   return button;
 }
 
-function CoverButton({ label, holding, errand = null, ref }: Omit<Props, 'children'> & { ref: Ref<GreenButton> }) {
+/** `narrow` is for a button that shares its row, and `short` for a phone with little height. */
+function CoverButton({ label, holding, errand = null, narrow, short, ref }: Omit<Props, 'children'> & { narrow?: boolean; short?: boolean; ref: Ref<GreenButton> }) {
   const c = useColours();
   const { stacked, small } = useLayout();
   const beside = useTrackerBeside();
-  // On the smallest phones the errand needs the sole's room.
-  const sole = !stacked && !(small && errand);
+  // On the smallest phones the errand needs the sole's room, and so does a button beside it.
+  const sole = !stacked && !narrow && !(small && errand);
   return (
     <View
       ref={ref}
@@ -38,13 +39,13 @@ function CoverButton({ label, holding, errand = null, ref }: Omit<Props, 'childr
       accessibilityRole="button"
       accessibilityLabel={`${label}. Hold, or tap twice${errand ? `.${trackerSpoken(errand)}` : ''}`}
       accessibilityState={{ expanded: holding.open }}
-      style={{ minHeight: tokens.height.button, borderRadius: tokens.radius.button, backgroundColor: holding.pressed ? c.mine2 : c.mine, flexDirection: beside || !errand ? 'row' : 'column', alignItems: 'center', justifyContent: 'center', gap: beside ? 8 : 0, paddingVertical: 6, paddingHorizontal: small ? 12 : 16 }}>
+      style={{ flexGrow: narrow ? 1 : undefined, minHeight: short ? tokens.height.dock : tokens.height.button, borderRadius: tokens.radius.button, backgroundColor: holding.pressed ? c.mine2 : c.mine, flexDirection: beside || !errand ? 'row' : 'column', alignItems: 'center', justifyContent: 'center', gap: beside ? 8 : 0, paddingVertical: short ? 3 : 6, paddingHorizontal: small ? 12 : narrow ? 14 : 16 }}>
       {sole && <View style={{ width: 24, alignItems: 'center' }}><CoverSole /></View>}
       <View style={{ flex: beside || !errand ? 1 : undefined }}>
         <Body weight={500} line={1.15} colour={c.white} center style={{ fontFamily: 'Figtree-Bold' }}>{label}</Body>
         <Small line={1.2} colour={c.white} center>Hold, or tap twice</Small>
       </View>
-      {errand ? <TrackerEnd line={errand} colour={c.white} edge="#FFFFFF66" /> : !stacked && <View style={{ width: 24 }} />}
+      {errand ? <TrackerEnd line={errand} colour={c.white} edge="#FFFFFF66" hug={narrow} /> : sole && <View style={{ width: 24 }} />}
     </View>
   );
 }
@@ -56,8 +57,9 @@ const CLOSED = { room: 0, tall: 0 };
 /**
  * Shows its panel above the button while you hold. What's inside doesn't exist until then, not even for a screen reader.
  * A panel that is too tall for the space above scrolls, once a double tap has left it open.
+ * `beside` is a small button that shares the row. The panel is as wide as both. At stacked sizes it goes above the green one.
  */
-export function PeekCover({ label, holding, children, errand, foot }: Props & { foot?: ReactNode }) {
+export function PeekCover({ label, holding, children, errand, foot, beside, short }: Props & { foot?: ReactNode; beside?: ReactNode; short?: boolean }) {
   const c = useColours();
   const { stacked, insets } = useLayout();
   const button = useReturnTo(holding.open);
@@ -80,7 +82,12 @@ export function PeekCover({ label, holding, children, errand, foot }: Props & { 
   const place: ViewStyle = stacked ? { marginTop: 11 } : { position: 'absolute', left: 0, right: 0, bottom: room ? tall + GAP : '100%', maxHeight: room ? room - 2 * GAP : undefined };
   return (
     <View pointerEvents="box-none" style={[{ zIndex: 6 }, room > 0 && { marginTop: -room, paddingTop: room }]}>
-      <CoverButton ref={button} label={label} holding={holding} errand={errand} />
+      {beside ? (
+        <View pointerEvents="box-none" style={{ flexDirection: stacked ? 'column' : 'row', gap: stacked ? tokens.space.list : tokens.space.pair }}>
+          <View>{beside}</View>
+          <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: stacked ? 'auto' : 0 }}><CoverButton ref={button} label={label} holding={holding} errand={errand} narrow short={short} /></View>
+        </View>
+      ) : <CoverButton ref={button} label={label} holding={holding} errand={errand} />}
       {open && (
         // White by day and by night.
         <NightContext value={false}>

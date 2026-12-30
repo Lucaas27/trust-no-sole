@@ -35,7 +35,7 @@ The work follows a nine-step way of building apps, called `build-app`. Progress 
 | 3. Look | Done, 29 December 2026: the design phase, in DESIGN-APPROACH.md |
 | 4. Accounts and secrets | Includes creating the App Store record |
 | 5. Foundation | Done, 30 December 2026: Milestone 1. No server yet, since solo runs on the phone |
-| 6. First feature | Milestone 2. In progress, approved to start on 30 December 2026 |
+| 6. First feature | Done, 30 December 2026: Milestone 2 |
 | 7. More features | Milestone 3, and most of Milestone 4 |
 | 8. Review and ship | The end of Milestone 4: a full review, then the first TestFlight build |
 | 9. Wrap up | Straight after that. The app then counts as "live" |

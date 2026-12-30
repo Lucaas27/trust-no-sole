@@ -37,10 +37,10 @@ test('the paces: their cards, their distances, and what a screen reader says', (
     Array.from(D.CARDS, (card) => Array.from(card)),
   );
   assert.equal(PACE_LEAD, D.LEAD);
-  assert.equal(paceSpoken(EASY, quick, 6), 'Easy, 0 energy. Stay, 40 kilometres. No spying.');
-  assert.equal(paceSpoken(GOAL, quick, 6), 'Goal, 1 energy. Stay, 80 kilometres. Spy on 1 player, 40 kilometres.');
-  assert.equal(paceSpoken(EXTRA, quick, 6), 'Extra mile, 2 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.');
-  assert.equal(paceSpoken(EXTRA, quick, 6, true), 'Extra mile, errand reward, 1 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.');
+  assert.equal(paceSpoken(EASY, quick, 6), 'Slow, 0 energy. Stay, 40 kilometres. No spying.');
+  assert.equal(paceSpoken(GOAL, quick, 6), 'Steady, 1 energy. Stay, 80 kilometres. Spy on 1 player, 40 kilometres.');
+  assert.equal(paceSpoken(EXTRA, quick, 6), 'Fast, 2 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.');
+  assert.equal(paceSpoken(EXTRA, quick, 6, true), 'Fast, errand reward, 1 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.');
   assert.equal(paceSpoken(GOAL, quick, 6, true), paceSpoken(GOAL, quick, 6));
   assert.deepEqual(PACES.map(({ pace, name }) => [name, paceWorth(pace, quick, 6)]), Array.from(D.PACE, ([name, worth]) => [name, worth]));
 });
@@ -55,10 +55,10 @@ test('the note under the paces, for every energy and day', () => {
   for (let day = 2; day <= 5; day++)
     for (let energy = 1; energy <= 7; energy++)
       PACES.forEach(({ pace }, i) => assert.equal(energyNote(energy, day, pace, quick, true).join(' ').trim(), plain(D.paceNote(energy, 5 - day, i, false, true)), `with the reward: ${energy} energy on day ${day}, ${i}`));
-  // The reward makes one Extra mile cheaper, so less energy can be used.
-  assert.equal(energyNote(6, 3, GOAL, quick, true).join(' '), 'Goal: 1 energy. Leaves 5 for 2 days. You can use at most 3, so 2 will be wasted.');
-  assert.equal(energyNote(3, 3, EXTRA, quick, true).join(' '), "Extra mile: 1 energy. Leaves 2 for 2 days. That's enough to spy every day.");
-  assert.deepEqual(energyNote(1, 5, EXTRA, quick, true), ['Extra mile: 1 energy.', '']);
+  // The reward makes one Fast day cheaper, so less energy can be used.
+  assert.equal(energyNote(6, 3, GOAL, quick, true).join(' '), 'Steady: 1 energy. Leaves 5 for 2 days. You can use at most 3, so 2 will be wasted.');
+  assert.equal(energyNote(3, 3, EXTRA, quick, true).join(' '), "Fast: 1 energy. Leaves 2 for 2 days. That's enough to spy every day.");
+  assert.deepEqual(energyNote(1, 5, EXTRA, quick, true), ['Fast: 1 energy.', '']);
   assert.equal(energyLine(5, 3, quick), '5 energy for today and 2 more days');
   assert.equal(energyLine(3, 4, quick), '3 energy for today and 1 more day');
   assert.equal(energyLine(1, 5, quick), '1 energy for today, the last day');
@@ -229,9 +229,9 @@ test('how far along each errand is', () => {
   assert.equal(said(going(5, { daysLeft: 1, chances: 1, soFar: [{ day: 2, who: 3 }, { day: 3, who: 1 }] })), '1 of 2. You spied on Pip on day 2 and Otto on day 3. 1 day left.');
   assert.equal(said(going(4, { status: 'blocked' })), "This can't be finished now.");
   assert.equal(said(going(1, { status: 'missed', daysLeft: 0 })), 'Not finished. Time is up. It costs you nothing.');
-  assert.equal(said(going(1, { status: 'done' }), { free: true, energy: 3 }), 'Done. Your next Extra mile costs 1 energy instead of 2.');
+  assert.equal(said(going(1, { status: 'done' }), { free: true, energy: 3 }), 'Done. Your next Fast day costs 1 energy instead of 2.');
   assert.equal(said(going(1, { status: 'done' }), { free: false, energy: 0 }), "Done. You have no energy left, so you can't use your reward.");
-  // The last day is over, so there is no next Extra mile.
+  // The last day is over, so there is no next Fast day.
   assert.equal(said(going(1, { status: 'done' })), 'Done.');
   assert.equal(said(going(1, { status: 'used' })), 'Done. You used your reward.');
 });
@@ -241,18 +241,18 @@ test('the errand is in the approved words on every screen that shows it', () => 
   for (const id of ['notes', 'suspect', 'found', 'suspects']) assert.ok(screen(id).includes(box(going(1, { status: id === 'suspects' ? 'open' : 'done' }), true)), id);
   for (const id of ['last', 'verdict', 'notes5']) assert.ok(screen(id).includes(box(going(1, { status: 'used' }))), id);
   assert.ok(screen('panel').includes(`${errandTask(1)} ${FINISH_ERRAND}`));
-  assert.ok(screen('errand').includes('Finish yours by day 4 and your next Extra mile costs 1 energy instead of 2. Nobody else sees it.'));
-  assert.ok(screen('energyr').includes('Extra mile Errand reward 1 energy'));
+  assert.ok(screen('errand').includes('Finish yours by day 4 and your next Fast day costs 1 energy instead of 2. Nobody else sees it.'));
+  assert.ok(screen('energyr').includes('Fast Errand reward 1 energy'));
   // The task itself says "spy on".
   assert.equal(errandTask(5), 'Spy on the same person twice.');
   assert.equal(errandTask(7), 'Have someone spy on you on a day you stayed.');
 });
 
 test('the page for a finished errand', () => {
-  assert.equal(NEXT_MILE, 'Your next Extra mile costs 1 energy instead of 2.');
+  assert.equal(NEXT_MILE, 'Your next Fast day costs 1 energy instead of 2.');
   assert.equal(errandReward({ free: true, last: false }), NEXT_MILE);
   assert.equal(errandReward({ free: true, last: true }), `${NEXT_MILE} Tomorrow is your last chance to use it.`);
-  assert.equal(errandReward({ free: false, last: true }), "A cheaper Extra mile. But you have no energy left, so you can't use it in this game.");
+  assert.equal(errandReward({ free: false, last: true }), "A cheaper Fast day. But you have no energy left, so you can't use it in this game.");
   assert.match(screen('finished'), /^Day 2 of 5 You have private news Check nobody is looking\. Only for you Hold, or tap twice /);
   for (const [id, words] of [['finished', errandReward({ free: true, last: false })], ['finished4', errandReward({ free: true, last: true })], ['finished0', errandReward({ free: false, last: true })]] as const) assert.ok(screen(id).includes(`Errand done ${errandTask(1)} Your reward ${words}`), id);
 });
@@ -262,7 +262,7 @@ test('the errand on the green buttons gives nothing away about which one it is',
   assert.deepEqual(trackerWords('open', 1), ['Errands', '1 day left']);
   assert.deepEqual(trackerWords('done', 3), ['Errand', 'Done']);
   assert.deepEqual(trackerWords('up', 0), ['Errand', 'Time is up']);
-  assert.ok(screen('energy').includes(`Your role ${trackerWords('open', 2).join(' ')}`));
+  assert.ok(screen('energy').includes(`Your role Hold, or tap twice ${trackerWords('open', 2).join(' ')}`));
   assert.ok(screen('suspects').includes(`Only for you Hold, or tap twice ${trackerWords('open', 2).join(' ')}`));
   assert.ok(screen('last').includes(`Only for you Hold, or tap twice ${trackerWords('done', 0).join(' ')}`));
 });
@@ -275,6 +275,15 @@ test('Your shoe has the approved line about a game in progress, and only when ch
 
 test('no screen of a quick game mentions a free extra mile', () => {
   for (const id of ['headline', 'found', 'notes', 'notes5', 'panel', 'last', 'suspect', 'verdict', 'howto', 'errand', 'finished']) assert.doesNotMatch(screen(id), /free extra mile/i, id);
+});
+
+test('a quick game never uses the old names of the paces', () => {
+  const old = /extra mile|\b(Goal|Easy)\b/i;
+  assert.doesNotMatch(readFileSync(new URL('how-to-play.json', import.meta.url), 'utf8'), old);
+  for (const id of ['energy', 'energyr', 'panel', 'panelm', 'errand', 'finished', 'finished4', 'finished0', 'headline', 'found', 'suspect', 'suspects', 'notes', 'notes5', 'last', 'verdict', 'replay', 'howto', 'mybag']) assert.doesNotMatch(screen(id), old, id);
+  assert.equal(errandTask(8), 'Slip away on a Fast day.');
+  assert.match(plain(D.paceNote(3, 2, 0, true)), /You can't sabotage on a Slow day\.$/);
+  assert.match(energyNote(3, 3, EXTRA, quick)[1], /You'll have to choose Slow on at least 1 later day\./);
 });
 
 test('nothing a player reads says "follow", or "spy" as a person', () => {
@@ -295,9 +304,10 @@ test('the ending says so when the group named you', () => {
 
 test('what the mole can do, in an innocent\'s role panel: a list, with nothing to tap', () => {
   const list = ROWS.map(({ name, what, left }) => `${name} ${left} ${what}`.replace('  ', ' ')).join(' ');
-  assert.equal(list, 'No sabotage The mole does nothing today Sabotage 3 a trip Destroys half the day, or all of it with an extra mile Sabotage + False Trail 1 a trip Someone else looks as if they slipped away Sabotage + Cover Story 1 a trip The mole looks as if they stayed');
-  for (const id of ['panel', 'panel5']) {
-    assert.ok(screen(id).includes(`${ROLE.moleCan} ${list}`), id);
+  assert.equal(list, 'No sabotage The mole does nothing today Sabotage 3 a trip Destroys half the day, or all of it if the mole went Fast Sabotage + False Trail 1 a trip Someone else looks as if they slipped away Sabotage + Cover Story 1 a trip The mole looks as if they stayed');
+  // Walking trips keep the old names until their screens are designed again, for Milestone 5.
+  for (const [id, rows] of [['panel', list], ['panel5', list.replace('if the mole went Fast', 'with an extra mile')]] as const) {
+    assert.ok(screen(id).includes(`${ROLE.moleCan} ${rows}`), id);
     assert.equal(D.SCREENS.find((one) => one.id === id)!.html(false).includes('class="opt" aria-pressed'), false);
   }
 });
