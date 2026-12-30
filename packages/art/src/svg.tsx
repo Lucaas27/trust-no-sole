@@ -8,7 +8,7 @@ import type { Drawing, Fit } from './shapes.ts';
 import type { Frame } from './unmask-frames.ts';
 import type { Layer } from './unmask-scene.ts';
 
-const FIT = { meet: 'xMidYMid meet', 'slice-top': 'xMidYMin slice', 'slice-bottom': 'xMidYMax slice' } as const;
+const FIT = { meet: 'xMidYMid meet', slice: 'xMidYMid slice', 'slice-top': 'xMidYMin slice', 'slice-bottom': 'xMidYMax slice' } as const;
 
 type PictureProps = { drawing: Drawing; width: number; height: number; fit?: Fit };
 
