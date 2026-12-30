@@ -104,3 +104,20 @@
 .ph.huge .nt td{width:auto;min-width:0}.huge .nt .pr th>div{position:static;width:auto}.huge .nt .fc td::before{content:attr(data-d);display:block;font-weight:800}.ph.huge.small .nt tbody th>div:has(.pt){display:flex}
 /* A table that scrolls sideways can be focused by keyboard. The outline stays inside the screen, so all four sides show. */
 .ph .gw:focus-visible{outline:3px solid var(--t);outline-offset:-4px;border-radius:18px}
+/* How to play */
+.howto .nav{position:sticky;top:0;z-index:5;background:var(--bg)}.howto .nav::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:47px;background:var(--bg)}.howto h2{text-wrap:balance}
+.howto .short{gap:5px}.howto .wk{position:static;margin:0 -6px 4px}
+.howto .topics{padding-block:0;gap:0}.howto .topic+.topic{border-top:2px solid var(--soft)}
+.howto .tq{width:100%;min-height:50px;display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:12px;align-items:center;font-weight:700;font-size:1.0625em;line-height:1.2;padding:6px 0}
+.howto .tq svg{height:16px;transition:transform .2s}.howto .tq[aria-expanded=true] svg{transform:rotate(90deg)}
+.howto .ta{display:grid;gap:10px;padding:2px 0 18px}.howto .ta[hidden]{display:none}
+.howto .ta ul,.howto .ta ol{padding-inline-start:1.25em;display:grid;gap:6px;margin:0}.howto .ta ol{padding-inline-start:1.4em}.howto .ta li::marker{font-weight:800}
+.howto .ta h3{margin-top:4px}.howto .kv{border-color:var(--soft)}.howto .kv span b{display:block;text-align:start}.ph:not(.huge) .howto .kv>b{flex:none}.howto .kvs{border-block:2px solid var(--soft)}
+.huge .howto .kv>b{text-align:start}.huge .howto .tq{font-size:1em;grid-template-columns:minmax(0,1fr) 14px;gap:6px}.huge .howto .ta ul,.huge .howto .ta ol{padding-inline-start:.8em}
+.howto .walkt{width:100%;border-collapse:collapse}.howto .walkt th,.howto .walkt td{padding:8px 0;border-bottom:2px solid var(--soft);text-align:start;vertical-align:middle;font-weight:700;line-height:1.25}.howto .walkt td{padding-inline-start:12px;width:48%}.howto .walkt thead th{font-size:.9375em;font-weight:600;color:var(--mut)}.howto .walkt thead th+th{padding-inline-start:12px}.howto .walkt small{display:block;font-weight:500}
+.huge .howto .walkt,.huge .howto .walkt tbody,.huge .howto .walkt tr,.huge .howto .walkt tbody th,.huge .howto .walkt td{display:block;width:auto;padding:0;border:0}.huge .howto .walkt thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.huge .howto .walkt tr{padding:12px 0;border-bottom:2px solid var(--soft)}.huge .howto .walkt tbody th::before{content:"You walk "}.huge .howto .walkt td::before{content:"You add "}
+/* Its ways in. A clip leaves the question mark out until it has finished. */
+.nav .q>svg,.pic .q>svg{width:26px}.ph .pic .q{position:absolute;z-index:3;right:12px;bottom:12px;width:44px;height:44px;border-radius:22px;background:var(--card);display:grid;place-items:center}
+.sky .mapb.hlp{left:auto;right:12px}.huge .sky .mapb.hlp{width:44px;padding:0;justify-content:center}.huge .hlp span{display:none}
+.ph:not(.huge) .dock.two{grid-template-columns:1fr 1fr}
+.mo .q{visibility:hidden}

@@ -256,6 +256,13 @@
    ]
   },
   {
+   "id": "last3",
+   "name": "The Last Headline, with Table Talk",
+   "usual": "night",
+   "milestone": 3,
+   "stage1": []
+  },
+  {
    "id": "hour",
    "name": "One hour to talk",
    "usual": "night",
@@ -580,6 +587,20 @@
    "stage1": [
     "j5 Settings"
    ]
+  },
+  {
+   "id": "howto",
+   "name": "How to play",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "howto5",
+   "name": "How to play, with walking trips",
+   "usual": "day",
+   "milestone": 5,
+   "stage1": []
   },
   {
    "id": "push",

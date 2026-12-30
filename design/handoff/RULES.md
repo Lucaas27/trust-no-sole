@@ -92,7 +92,7 @@ Reported, not redrawn.
 | 11 | Personality never gives away the role | Fits | Walks and faces take no role |
 | 11 | No shoe is the mole | Fits | The mole climbs out of any of the eight |
 | 12 | Seven energy. The cost and what it leaves are always shown | Fits | The sums match every example in the rules |
-| 12 | "No turn means no sabotage" is added if you're the mole | Fits | Settled, see 5 |
+| 12 | "You can't sabotage on an Easy day" is added if you're the mole | Fits | Settled, see 5 |
 | 12 | Energy never blocks you, except for what you can't afford | Gap | Written into the build notes |
 | 12 | No rest day in a quick game | Fits |  |
 | 12 | Joining another trip pauses a solo trip only when it leaves | Fits |  |
