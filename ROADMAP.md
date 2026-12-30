@@ -55,7 +55,7 @@ The work follows a nine-step way of building apps, called `build-app`. Progress 
 | Account | Needed |
 |---|---|
 | **Apple Developer Program** | For TestFlight and the App Store record |
-| **Google Play** | From Milestone 6. Until then, Android builds are installed by cable. If a new personal account is needed, start it early in Milestone 6, because the testing rule below takes at least two weeks |
+| **Google Play** | From Milestone 6. Until then, Android builds are installed by cable. Nobody gets one until the app has passed [its tests](docs/drawing-test.md) on a real Android phone. If a new personal account is needed, start it early in Milestone 6, because the testing rule below takes at least two weeks |
 
 ### For the architecture review
 
@@ -83,9 +83,9 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
 
 **Objective:** a small app that runs on both kinds of phone and already looks like Trust No Sole.
 
-- **You'll see:** the app opens on an iPhone and an Android device. You can move between a few sample screens, by day and by night, with a character on them.
+- **You'll see:** the app opens on an iPhone and on a simulated Android phone. You can move between a few sample screens, by day and by night, with a character on them.
 - **Visual foundations:** type, colours, the main buttons and cards, navigation, and the direction for the characters, all taken from the approved design.
-- **Done when:** a small change can go from a Mac to both phones, basic checks run automatically, and the project owner agrees the sample screens match the approved look.
+- **Done when:** a small change can go from a Mac to an iPhone and to a simulated Android phone, the drawing test passes on a real iPhone, basic checks run automatically, and the project owner agrees the sample screens match the approved look.
 - **Not yet:** a server, player accounts, finished artwork, or components no screen needs yet.
 
 ### 2. First complete game

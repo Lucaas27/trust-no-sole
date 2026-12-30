@@ -23,7 +23,7 @@
 |---|---|---|---|
 | 1 | Start Milestone 1 with this plan | **Approved** on 30 December 2026 | Done |
 | 2 | Public or private repository | **Public,** decided on 30 December 2026. [The rules for it](#the-public-repository) | Done |
-| 3 | Which Android phone to test on | **Open.** Any phone with Android 14 or newer, ideally not the fastest | Milestone 1 |
+| 3 | Which Android phone to test on | **Open.** Any phone with Android 14 or newer, ideally not the fastest. Milestone 1 finishes without one | Before anyone gets an Android build, and by the movement test in Milestone 5 |
 | 4 | In solo, count steps taken before the Headline even if the app is opened later | **Recommended:** yes. The current rule can be read either way | Milestone 5 |
 | 5 | A free Cloudflare account for this game alone | **Recommended:** yes | Milestone 6 |
 | 6 | A web address for invitation links | **Recommended:** yes | Milestone 6 |
@@ -162,7 +162,7 @@ Prices are what this project would pay. "Free" means no fee and no paid tier nee
 | **Running it** | Development builds, made on a Mac [[C]](https://docs.expo.dev/guides/local-app-development/). Free | Expo Go | Expo says Expo Go isn't for production-grade projects [[C]](https://docs.expo.dev/develop/tools/) |
 | **Navigation** | Expo Router [[C]](https://docs.expo.dev/router/introduction/). Free | React Navigation | Invitation links work without extra code |
 | **Still pictures, shoes, small movements** | `react-native-svg` and Reanimated. Free | Skia for everything | The art is already SVG, and each part stays visible to screen readers |
-| **The four clips** | **Skia, if the Milestone 1 test confirms it.** Free. Adds about 4 to 6 MB [[C]](https://wcandillon.github.io/react-native-skia/v2/docs/getting-started/bundle-size/) | The same SVG parts, moved by Reanimated | Reanimated advises at most 100 moving parts on slower Androids [[C]](https://docs.swmansion.com/react-native-reanimated/docs/guides/performance). Six shoes have about 125 parts (16 to 27 each) |
+| **The four clips** | **SVG or Skia, still open.** Both stay until [the drawing test](drawing-test.md) has run on a real iPhone and a real Android phone. Skia is free. Adds about 4 to 6 MB [[C]](https://wcandillon.github.io/react-native-skia/v2/docs/getting-started/bundle-size/) | The same SVG parts, moved by Reanimated | Reanimated advises at most 100 moving parts on slower Androids [[C]](https://docs.swmansion.com/react-native-reanimated/docs/guides/performance). Six shoes have about 125 parts (16 to 27 each) |
 | **Sound** | `expo-audio` [[C]](https://docs.expo.dev/versions/latest/sdk/audio/). Free | `react-native-audio-api` | Six short files are all we need |
 | **Vibration** | `expo-haptics` [[C]](https://docs.expo.dev/versions/latest/sdk/haptics/). Free | `react-native-pulsar`, free | It has the design's five styles. On Android its lengths are fixed and longer than the design's |
 | **Saving a game** | `expo-sqlite` [[C]](https://docs.expo.dev/versions/latest/sdk/sqlite/), after every tap. Free | MMKV | One library holds games and settings |
@@ -299,7 +299,7 @@ The builder does the rest: `expo-updates`, the project link, the runtime version
 
 | Milestone | Decide and add | Leave until later |
 |---|---|---|
-| **1. Foundation** | Licence, public repository, App Store record, Expo, Router, `react-native-svg`, Reanimated, fonts, checks. **Skia or not,** after the clip test | Everything about a server |
+| **1. Foundation** | Licence, public repository, App Store record, Expo, Router, `react-native-svg`, Reanimated, fonts, checks. The clip test on an iPhone. **Skia or not** waits for a real Android phone | Everything about a server |
 | **2. First complete game** | Engine, saving, vibration, the example-game tests, simple clips | Sound, clever bots |
 | **3. Bots** | Nothing new. Bots live in the engine | - |
 | **4. Ready to share** | Sound. GitHub's TestFlight release, EAS Update and its Expo account. First TestFlight build | Any crash or statistics service |
@@ -321,8 +321,8 @@ build-app suggests installing every native library at the start. This project ad
 
 | Risk | Smallest real-phone test | Pass | When |
 |---|---|---|---|
-| **Drawings or clips stutter** | On an iPhone and an Android phone: Rufus walking, his six faces, and one full unmasking drawn both ways, SVG and Skia | No visible stutter, and at least 55 frames a second on both. If SVG passes, leave Skia out | Milestone 1, first |
-| **A cover shows in the app switcher** | Open a role panel, then leave the app: by swipe, by a call, by locking | The secret never appears, 20 tries on each phone | Milestone 1, on the sample screen |
+| **Drawings or clips stutter** | On an iPhone, then on an Android phone: Rufus walking, his six faces, and one full unmasking drawn both ways, SVG and Skia | No visible stutter, and at least 55 frames a second, with no wait over 100 ms. If SVG passes on both, leave Skia out | iPhone: Milestone 1, first. Android: before anyone gets an Android build. **Open risk:** on an emulator, 5 of 6 Android runs were too slow |
+| **A cover shows in the app switcher** | Open a role panel, then leave the app: by swipe, by a call, by locking | The secret never appears, 20 tries on each phone | iPhone: Milestone 1, on the sample screen. Android: before anyone gets an Android build |
 | **Rules differ on a phone** | Play the three example games on the hidden page | Same results on both phones | Milestone 2 |
 | **Sound and vibration feel wrong or late** | The four clips with silent switch on and off, and music playing | No delay can be felt. Silent stays silent. Music carries on | Vibration in 2, sound in 4 |
 | **An update reaches the wrong build, or breaks a saved trip** | On the preview build, on day 3 of a solo trip: send a word change. Then add a native library and send another | The first arrives by the second opening and the trip is unchanged. The second never arrives | Milestone 4 |

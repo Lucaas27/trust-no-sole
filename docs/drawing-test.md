@@ -2,7 +2,21 @@
 
 **Question:** do the drawings and clips run smoothly on real phones with SVG alone, or is Skia needed? This settles it before more is built. A simulator uses the computer's speed, so its numbers don't count.
 
-**Pass:** no stutter you can see, and at least 55 frames a second with no wait longer than 100 ms, on an iPhone and on an Android phone. If SVG passes everything on both, Skia is removed. That saves about 4 to 6 MB.
+**Pass:** no stutter you can see, and at least 55 frames a second with no wait longer than 100 ms, on a real phone.
+
+**Which phones:** a real iPhone is enough to finish Milestone 1. Android stays supported, but only an emulator has run it so far. It must pass this page on a real phone before anyone gets an Android build.
+
+## How SVG or Skia gets chosen
+
+Both stay in the app until a real iPhone and a real Android phone have run the test. An iPhone pass doesn't settle Android, whose phones are often slower.
+
+| Result | Choice |
+|---|---|
+| SVG passes everything on both phones | Remove Skia. That saves about 4 to 6 MB |
+| SVG fails a clip on either phone, and Skia passes it on both | Skia draws that clip on both. SVG draws the rest |
+| Neither passes a clip on one of the phones | Simplify the drawing, then test again |
+
+After the iPhone test and before the Android one, iPhone screens use SVG wherever it passed, and Skia stays installed.
 
 ## Do this on each phone
 
@@ -20,7 +34,7 @@
 
 ## App switcher test
 
-On **Your role**, hold the shoe so the sole shows. Leave the app while still holding: 10 times by swiping up, 5 by locking, 5 by a call or the notification shade. Look at the app switcher each time. **Pass:** the sole never appears, in 20 tries on each phone. Do the same with **Only for you** on The Headline.
+On **Your role**, hold the shoe so the sole shows. Leave the app while still holding: 10 times by swiping up, 5 by locking, 5 by a call or the notification shade. Look at the app switcher each time. **Pass:** the sole never appears, in 20 tries on the phone. Do the same with **Only for you** on The Headline.
 
 ## Results
 
@@ -28,3 +42,14 @@ On **Your role**, hold the shoe so the sole shows. Leave the app while still hol
 |---|---|---|---|
 | iPhone | Not tested on a phone | Not tested on a phone | Not tested on a phone |
 | Android | Not tested on a phone | Not tested on a phone | Not tested on a phone |
+
+### Simulated only
+
+These don't count as a pass or a fail, because they show the computer's speed. The Android numbers are a warning all the same: the unmasking is the clip to watch.
+
+| Frames a second | Rufus walking | His six faces | The unmasking |
+|---|---|---|---|
+| Android emulator, SVG | 35.5 | 56.3 | 15.9 |
+| Android emulator, Skia | 43.3 | 39.7 | 17.9 |
+| iPhone simulator, SVG | 60 | 60 | 60 |
+| iPhone simulator, Skia | 60 | 60 | 55.7, with one wait of 980 ms. Cause not found |

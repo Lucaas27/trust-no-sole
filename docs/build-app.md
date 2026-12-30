@@ -2,11 +2,11 @@
 
 **Step 4 of 9: Accounts and secrets, with step 5, Foundation.** This is Milestone 1 in [ROADMAP.md](../ROADMAP.md), approved on 30 December 2026.
 
-**Waiting for:** the [drawing test and the app switcher test](drawing-test.md) on a real iPhone and a real Android phone.
+**Waiting for:** the [drawing test and the app switcher test](drawing-test.md) on a real iPhone. That finishes the phone testing for Milestone 1.
 
 **Built so far:** the app shell, automatic checks, the drawing test, and four sample screens (`day`, `turn`, `headline` and `role`) by day and by night, with made-up players.
 
-**Before the App Store record:** choose the app's permanent ID. `com.example.trustnosole` only stands in for it. The opening splash stays a plain colour until its picture is approved. **Before anyone else gets a build:** show the fonts' licences inside the app.
+**Before the App Store record:** choose the app's permanent ID. `com.example.trustnosole` only stands in for it. The opening splash stays a plain colour until its picture is approved. **Before anyone else gets a build:** show the fonts' licences inside the app. **Before anyone gets an Android build:** pass the same two tests on a real Android phone. Until then Android is simulated only, and SVG and Skia both stay.
 
 | Step | State |
 |---|---|
