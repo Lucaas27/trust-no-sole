@@ -11,10 +11,10 @@
 | This page | Values, components, movement, sound, privacy, and the gaps filled in Stage 5 |
 | [tokens.json](tokens.json) | Every colour, size and font, read by script from the approved files. The app should read this same file |
 | [clips.json](clips.json) | The four big moments: length, every sound and vibration cue, still pictures for the short version |
-| [screens.json](screens.json) | All 68 screens: id, name, day or night, the milestone that first needs it, and the Stage 1 states it stands for |
+| [screens.json](screens.json) | All 69 screens: id, name, day or night, the milestone that first needs it, and the Stage 1 states it stands for |
 | [ASSETS.md](ASSETS.md) | Every asset for Milestones 1 to 4: size, status, source, licence |
 | [RULES.md](RULES.md) | The design checked against GAMEPLAY.md, with the five conflicts, now settled |
-| `../screens/screens.js`, `screens.css`, `tokens.css` | The 68 screens. `SCREENS` lists them by id. How to play's words are here too, in `howTo()` |
+| `../screens/screens.js`, `screens.css`, `tokens.css` | The 69 screens. `SCREENS` lists them by id. How to play's words are here too, in `howTo()` |
 | `../screens/moments.js`, `moments.css` | The clips. `draw(q, t, …)` gives the exact picture at any time `t` |
 | `../stage-1/screens.js` | The approved flows and their words. Look here for any state without its own Stage 4 picture |
 
@@ -150,7 +150,7 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 
 ## 6. Text size
 
-The phone's own text size sets how the layout behaves. I measured the 66 screens of Stage 4 at nine sizes (in a browser, not on a phone). `howto`, `howto5` and `last3` came later, and were checked only at normal and largest text:
+The phone's own text size sets how the layout behaves. I measured the 66 screens of Stage 4 at nine sizes (in a browser, not on a phone). `howto`, `howto5`, `last3` and `home2` came later, and were checked only at normal and largest text:
 
 | Text size against normal | Layout |
 |---|---|
@@ -398,6 +398,17 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 - It's never on the role reveal or in a clip.
 - **The app's sample screens don't have any of this yet.** They still show the old words, and no way to How to play. Milestone 2 replaces them.
 
+**Home grows with the game** (decided 30 December 2026). Milestone 2 uses `home2`, with only what works by then. `home` is the full approved screen. What isn't there yet is left out completely: no greyed-out rows and no "coming soon". The code is `homeAt()`.
+
+| Part of Home | Appears in |
+|---|---|
+| Quick game, How to play | Milestone 2 |
+| Postcards, and your portrait, which opens Settings | Milestone 4 |
+| Five-day trip | Milestone 5 |
+| Trip with friends | Milestone 6 |
+
+With two rows, most of `home2` is empty. Nothing was redesigned to fill it: whether it should be is a question for the project owner.
+
 **The bot's message on Home** (`home`) is left off until Milestone 3, when bots remember the last game. Nothing takes its place: the games move up. From then it shows only when there is a last game to refer to, with clearer words, such as "You framed me last time. I'm not sitting next to you." The final words get approved in Milestone 3. Decided on 30 December 2026.
 
 **After reaching Rome early,** later Headlines say "You're in Rome" where the kilometres to Rome, or "Did you make it?", would be (**G23**). In the last clip it fades in at the same moment. The sabotage box doesn't change.
@@ -413,11 +424,11 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 Screen ids from `screens.json`. Words that differ in a quick game are in Stage 1, flows `a` and `b`.
 
 1. **First game ever:** `welcome` → `shoe` → role reveal → `role` → the guided five days in Stage 1 `a4` to `a20`. You're innocent. One new idea a day. **The bots follow the script, you don't have to** (**G25**): your choices are real, the distances are worked out, and a sentence about what you did appears only if you did it. If you pick Otto's or Juno's shoe, Stan or Duchess takes that part, name and all.
-2. **After that:** `home` → `rolepick` → role reveal → `role` → `mybag`, only if you're the mole → day 1.
+2. **After that:** `home2` (`home` later) → `rolepick` → role reveal → `role` → `mybag`, only if you're the mole → day 1.
 3. **Days 1 to 4:** `energy`, with Notes and Your role → `turn` (not after Easy) → lacing clip → Headline clip → `headline` → `suspect` → the errand page, after day 1 → `talk` (Milestone 3) → `morning` as a plain page, Stage 1 `b7` → next day.
 4. **Day 5:** `energy` → `turn` → Last Headline clip → `last`, with Notes → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
    From Milestone 3 it's `last3` → `hour`, without the clock → `verdict`. Until then the Verdict's arrow goes back to `last`.
-5. **How to play:** `howto` opens from `home` and from the question mark on any of these screens that has one, and goes back to the same place.
+5. **How to play:** `howto` opens from Home and from the question mark on any of these screens that has one, and goes back to the same place.
 6. **Reaching Rome early:** `early` comes after that night's Headline.
 
 `votes` ("4 of 6 have voted") is skipped, because bots vote at once.

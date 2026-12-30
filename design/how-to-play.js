@@ -9,7 +9,7 @@ const TEAM = ['Lena', 'Bramble', 'Pip', 'Otto', 'Juno', 'Magda'], BOTS5 = TEAM.s
 const turnAt = k => { let h = turn({ pace: k, slip: 1, follow: k === 2 ? ['Magda', 'Pip'] : ['Magda'], say: 1, list: BOTS5 }); h = swap(h, `<div class="tip">${RULE}</div>`, ''); h = swap(h, 'Save plan', 'Done'); return swap(h, 'data-to="day"', 'data-to="pace"'); };
 let pace = 1, rules = 5;
 const G = {
-  home: ['Home', 'day', n => real('home').html(n), '6:20'],
+  home: ['Home', 'day', n => homeAt(n, rules), '6:20'],
   pace: ['Choose a pace', 'day', () => pacing('Day 3 of 5', 4, 2, 'Goal'), '6:41'],
   turn: ['Your turn', 'day', () => turnAt(pace), '6:42'],
   headline: ['The Headline', 'night', n => headline(n, { day: 2, cov: 440, s: 2, l: 2, lost: 220, left: 940, said: all(TEAM), foot: [only('<h2>Magda slipped away</h2><h2>Pip stayed</h2>'), B('Continue', 'suspect')] }), '6:43'],
@@ -61,7 +61,7 @@ put('#s-full', both(n => drawHow({}, n), 'From Home, from Milestone 5') + (rules
 put('#s-all', both(n => drawHow({ game: 1, open: 'all' }, n, 'whole'), 'Every topic'));
 rules = 2; put('#s-m2', both(n => drawHow({ game: 1, open: 'all' }, n, 'whole'), 'Every topic, in Milestone 2')); rules = 5;
 put('#s-big', both(n => drawHow({ game: 1, open: ['energy'] }, n, 'huge whole'), 'Largest text') + both(n => drawHow({ game: 1, open: ['energy'] }, n, 'small'), 'Small phone'));
-put('#s-home', both(n => draw('home', n), 'Home'));
+rules = 2; put('#s-home', both(n => draw('home', n), 'Home, in Milestone 2') + (rules = 6, both(n => draw('home', n), 'Home, once every way to play is there'))); rules = 5;
 put('#s-game', ['pace', 'turn', 'headline', 'day'].map(id => both(n => draw(id, n), G[id][0])).join(''));
 put('#s-back', both(n => drawHow({ game: 1, open: ['energy'] }, n, 'at-energy'), 'Opened from Your turn'));
 put('#s-dock', both(n => draw('day', n), 'The main screen'));

@@ -35,7 +35,7 @@ The work follows a nine-step way of building apps, called `build-app`. Progress 
 | 3. Look | Done, 29 December 2026: the design phase, in DESIGN-APPROACH.md |
 | 4. Accounts and secrets | Includes creating the App Store record |
 | 5. Foundation | Done, 30 December 2026: Milestone 1. No server yet, since solo runs on the phone |
-| 6. First feature | Milestone 2. Next, not approved to start |
+| 6. First feature | Milestone 2. In progress, approved to start on 30 December 2026 |
 | 7. More features | Milestone 3, and most of Milestone 4 |
 | 8. Review and ship | The end of Milestone 4: a full review, then the first TestFlight build |
 | 9. Wrap up | Straight after that. The app then counts as "live" |
@@ -92,11 +92,12 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
 
 ### 2. First complete game
 
-**Objective:** play a whole accelerated game from role reveal to unmasking, using the visual foundations, with simple artwork. It isn't approved to start yet.
+**Objective:** play a whole accelerated game from role reveal to unmasking, using the visual foundations, with simple artwork. Approved to start on 30 December 2026, and in progress.
 
 - **You'll see:** five days in 10 to 15 minutes as an innocent, against five simple bots. The energy bar always shows what a choice costs and what it leaves.
 - **Includes:**
   - **Notes:** the facts from each Headline, and what everyone claimed.
+  - **Home** with only the quick game and How to play, decided on 30 December 2026. Each other part appears in the milestone that makes it work.
   - **How to play:** the rules on one screen, opened from Home and during a game. It's the same page for everyone. *Approved on 30 December 2026: [design/how-to-play.html](design/how-to-play.html).*
 - **Done when:** all the rules in GAMEPLAY.md for this format work, and you can finish without help. Behind the scenes, an automatic check replays the test data for all three example games and gets exactly the same results.
 - **Not yet:** Table Talk, which stays hidden until Milestone 3, clever bots, playing as the mole yourself, or final artwork.
@@ -118,6 +119,7 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
 **Objective:** something you'd proudly hand to a friend.
 
 - **You'll see:** the guided first game, finished artwork and animation for the main moments, sound, postcards and an instant rematch.
+- **Includes:** Postcards and Settings on Home.
 - **Done when:** five to ten people have played it without your help.
 - **Also check on real phones:** press and hold, private panels, larger text and a small screen. Stage 1 tested these in a browser only.
 
@@ -132,7 +134,7 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
   1. **On real phones, first thing:** does an iPhone and an Android phone report steps while the app is closed and the phone is locked? Planning ahead depends on it.
   2. **Daily engagement:** time what a day really needs. The target is two minutes at most. The estimate of 75 seconds is only from words and taps. Also count how many days people open the app without being reminded.
 - **Done when:** both checks above are done, five-day games have been finished on both kinds of phone, at least three in all and by at least two people, movement arrives reliably, and step counts demonstrably never leave the device.
-- **Includes:** wheelchair pushes and active minutes, rest days, and pausing.
+- **Includes:** wheelchair pushes and active minutes, rest days, and pausing. Home gets its *Five-day trip* row.
 - **Open question:** how can someone who can't walk, or whose phone can't measure it, join a walking trip fairly, without letting people add anything they like? Since 30 December 2026 only measured movement counts.
 - **How to play:** show the topic that explains how your real steps count in a walking trip, the line about walking trips in *Following someone*, and the sentence about real steps in the card at the top. Showing them from this milestone was decided on 30 December 2026. *Its words were approved the same day: [design/how-to-play.html](design/how-to-play.html).*
 
@@ -145,6 +147,7 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
 **Objective:** play with real people, with bots in the empty seats.
 
 - **You'll see:** an invitation link, a lobby, and a five-day game with a friend and four bots.
+- **Home** gets its *Trip with friends* row, which completes the approved screen.
 - **Done when:** one mixed game and one all-human game have finished across iPhone and Android, nobody's phone could reveal the mole, and a dropout didn't ruin a game.
 - **Includes:** opting out of being the mole, autopilot, and sharing Table Talk and reactions between phones. The autopilot example in GAMEPLAY.md becomes an automatic check too.
 

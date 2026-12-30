@@ -528,11 +528,18 @@
    "id": "home",
    "name": "Home, between trips",
    "usual": "day",
-   "milestone": 2,
+   "milestone": 6,
    "stage1": [
     "j3 Home, between trips",
     "c1 Choose how to play"
    ]
+  },
+  {
+   "id": "home2",
+   "name": "Home, quick game only",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
   },
   {
    "id": "hometrip",

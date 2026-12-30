@@ -57,7 +57,7 @@ The kilometres are for six players and follow GAMEPLAY.md's Distance table.
 2. Choose a pace has Notes and Your role. The Last Headline has Notes.
 3. Choose a pace and a quick game's Your turn say whose kilometres they are and what following tells you.
 4. "Walk" and "steps" mean only real life. In the game you "travel", so the first screen says "Six of you are travelling to Rome."
-5. Home has no message from a bot until Milestone 3.
+5. Home has no message from a bot until Milestone 3. In Milestone 2 it shows only the quick game and How to play, and grows from there.
 6. Movement counts only if the phone or a watch measured it. The screen for saying so yourself is gone, and so is that choice on *How do you move?*
 
 ## Rules for each part
