@@ -16,8 +16,8 @@ import { Button, TextButton, TopBar } from '@/ui/controls';
 import { Content, Page } from '@/ui/page';
 import { People, Votes } from '@/ui/players';
 import { StatusBar } from '@/ui/status-bar';
-import { Body, Display, Heading3 } from '@/ui/text';
-import { endingWords, replayDay, votesFor } from '@/words/words';
+import { Body, Display, Heading3, Small } from '@/ui/text';
+import { endingWords, guessLine, replayDay, votesFor } from '@/words/words';
 
 const page = tokens.colour.unmasking;
 
@@ -28,7 +28,7 @@ export function Unmask({ game: { view }, clip: plays }: { game: Seen; clip: bool
   const { players } = view;
   const ending = view.ending!;
   const mole = players[ending.mole]!;
-  const [title, about] = endingWords(ending, players);
+  const [title, about] = endingWords(ending, players, view.seat);
   // More rows of votes, or a short phone, take their room from the picture, so the button stays in sight.
   const rows = ending.counts.filter((votes) => votes > 0).length;
   const room = height - insets.top - Math.max(insets.bottom, 12) - 220 - rows * 55;
@@ -98,6 +98,7 @@ export function Replay({ game: { view } }: { game: Seen }) {
         <View style={{ gap: 4 }}>
           {ending.replay.map((day, i) => {
             const { text, lie, fooled } = replayDay(day, view.players, ending.mole);
+            const guess = guessLine(ending.guesses[i]);
             return (
               <View key={day.day} style={{ flexDirection: stacked ? 'column' : 'row', gap: stacked ? 6 : 12, paddingBottom: 12 }}>
                 {!stacked && i < ending.replay.length - 1 && <View style={{ position: 'absolute', left: 23, top: 44, bottom: -4, width: 5, backgroundColor: c.line }} />}
@@ -110,6 +111,7 @@ export function Replay({ game: { view } }: { game: Seen }) {
                     </View>
                   )}
                   <Body>{text}</Body>
+                  {guess && <Small>{guess}</Small>}
                 </View>
               </View>
             );

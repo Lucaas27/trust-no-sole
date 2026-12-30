@@ -23,6 +23,16 @@ test('a quick game has you first, five bots in their own shoes, and a role you c
   for (let seat = 0; seat < 6; seat++) assert.ok(Math.abs(surprise.filter((mole) => mole === seat).length - 1000) < 150);
 });
 
+test('no bot has your name, whatever the capitals and spaces', () => {
+  for (const name of ['Bramble', ' piP ', 'OTTO', 'magda', 'Rufus', 'Juno', 'Stan', 'duchess'])
+    for (const shoe of ['otto', 'rufus'] as const)
+      for (let seed = 0; seed < 40; seed++) {
+        const { players } = quickGame({ seed, light: 1, name, shoe, role: 'innocent' });
+        assert.equal(players.length, 6);
+        assert.equal(new Set(players.map((one) => one.name.trim().toLowerCase())).size, 6, name);
+      }
+});
+
 test('a game needs whole numbers to start from, or every game would be the same one', () => {
   for (const wrong of [{ seed: 0.5 }, { light: 0.5 }, { seed: NaN }]) {
     assert.throws(() => quickGame({ seed: 1, light: 1, name: 'Alex', shoe: 'otto', role: 'innocent', ...wrong }), RuleError);

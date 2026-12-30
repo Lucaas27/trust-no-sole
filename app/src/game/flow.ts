@@ -15,6 +15,8 @@ export type Game = {
   pace: number;
   turn: Turn;
   pick: Seat | null;
+  /** The errand page has been shown. Missing in games saved when it still came after the first Sole Suspect. */
+  told?: boolean;
 };
 /** All a screen may know. */
 export type Seen = Omit<Game, 'trip'> & { view: View };
@@ -26,8 +28,8 @@ export const STAYED: Turn = { move: 'stay', follow: [], alibi: 'stay', row: 'not
 export const BACK: Partial<Record<Step, Step>> = { turn: 'energy', suspect: 'headline', verdict: 'last' };
 
 const PHASE: Record<Step, View['phase']> = {
-  role: 'day', energy: 'day', turn: 'day', errand: 'day', morning: 'day',
-  headline: 'night', early: 'night', suspect: 'night',
+  role: 'day', energy: 'day', turn: 'day', morning: 'day',
+  headline: 'night', early: 'night', errand: 'night', suspect: 'night',
   last: 'vote', verdict: 'vote',
   unmask: 'over', replay: 'over', again: 'over',
 };
@@ -38,13 +40,13 @@ export const isNight = (at: Step) => at !== 'energy' && at !== 'turn';
 export const seen = ({ trip, ...rest }: Game): Seen => ({ ...rest, view: viewFor(trip, YOU) });
 
 /** A saved game this version can go on with. */
-export const canResume = (game: Game) => game.trip.version === 1 && PHASE[game.at] === game.trip.phase;
+export const canResume = ({ at, trip }: Game) => trip.version === 1 && (PHASE[at] === trip.phase || (at === 'errand' && trip.phase === 'day'));
 
 const fresh = (trip: Trip) => ({ trip, pace: trip.seats[YOU]!.energy ? GOAL : EASY, turn: STAYED, pick: trip.seats[YOU]!.suspect });
 
 export function newGame(player: Player, seed: number, light: number): Game {
   // You always play as an innocent for now.
-  return { ...fresh(quickGame({ seed, light, ...player, role: 'innocent' })), at: 'role', turned: false };
+  return { ...fresh(quickGame({ seed, light, ...player, role: 'innocent' })), at: 'role', turned: false, told: false };
 }
 
 /** How many players a turn can follow. */
@@ -73,6 +75,8 @@ export function next(game: Game, now: number, skip = false): Game {
   const go = (to: Step): Game => ({ ...game, at: to });
   const act = (trip: Trip, ...actions: Action[]) => actions.reduce((one, action) => play(one, action, now), trip);
   const done: Action = { type: 'done', seat: YOU };
+  // The errand comes first on day 1, because one of them starts with that night's suspect.
+  const evening = () => go(game.trip.day === 1 ? 'errand' : 'suspect');
   const endDay = (trip: Trip): Game => {
     const after = act(trip, done);
     return { ...game, ...fresh(after), at: after.phase === 'vote' ? 'last' : 'headline' };
@@ -89,15 +93,17 @@ export function next(game: Game, now: number, skip = false): Game {
     case 'turn':
       return endDay(act(game.trip, { type: 'turn', seat: YOU, turn: game.turn }));
     case 'headline':
-      return go(justArrived(game) ? 'early' : 'suspect');
+      return justArrived(game) ? go('early') : evening();
     case 'early':
-      return go('suspect');
+      return evening();
+    case 'errand':
+      return { ...go(game.trip.phase === 'night' ? 'suspect' : 'morning'), told: true };
     case 'suspect': {
       const trip = act(game.trip, ...(skip || pick === null ? [] : [{ type: 'suspect', seat: YOU, who: pick } as const]), done);
-      return { ...game, ...fresh(trip), at: trip.day === 2 ? 'errand' : 'morning' };
+      // A guess made on the errand page is about tomorrow.
+      const turn = { ...STAYED, row: game.turn.row };
+      return { ...game, ...fresh(trip), turn, at: trip.day === 2 && !game.told ? 'errand' : 'morning' };
     }
-    case 'errand':
-      return go('morning');
     case 'morning':
       return go('energy');
     case 'last':

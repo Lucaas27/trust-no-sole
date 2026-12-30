@@ -26,7 +26,7 @@ function walk(seed: number, paces: number[]) {
 test('five days, in the approved order', () => {
   const { steps } = walk(1, [GOAL, EASY, GOAL, GOAL, GOAL]);
   const early = steps.includes('early') ? ['early'] : [];
-  assert.deepEqual(steps.slice(0, 7 + (steps[4] === 'early' ? 1 : 0)), ['role', 'energy', 'turn', 'headline', ...(steps[4] === 'early' ? early : []), 'suspect', 'errand', 'morning']);
+  assert.deepEqual(steps.slice(0, 7 + (steps[4] === 'early' ? 1 : 0)), ['role', 'energy', 'turn', 'headline', ...(steps[4] === 'early' ? early : []), 'errand', 'suspect', 'morning']);
   // An Easy day has no turn.
   const second = steps.indexOf('morning') + 1;
   assert.deepEqual(steps.slice(second, second + 2), ['energy', 'headline']);
@@ -64,7 +64,7 @@ test('a save this version cannot read counts as empty', () => {
 test('screens never get the trip, the seed or the mole before the end', () => {
   for (const game of walk(3, [GOAL, GOAL, GOAL, GOAL, GOAL]).games) {
     const { view, ...rest } = seen(game);
-    assert.deepEqual(Object.keys(rest).sort(), ['at', 'pace', 'pick', 'turn', 'turned']);
+    assert.deepEqual(Object.keys(rest).sort(), ['at', 'pace', 'pick', 'told', 'turn', 'turned']);
     if (game.trip.phase !== 'over') assert.equal(view.ending, null);
     assert.ok(!('mole' in view) && !('luck' in view));
   }
@@ -82,6 +82,40 @@ test('a guess made before changing to Easy is kept', () => {
   game = next(choosePace({ ...game, at: 'energy' }, EASY), 0);
   while (game.at !== 'again') game = next(game, 0, game.pick === null);
   assert.deepEqual(seen(game).view.ending!.guesses, ['sabotage', 'nothing', 'nothing', 'nothing', 'nothing']);
+});
+
+/** Plays to a step of the first evening. */
+function evening(at: Step) {
+  let game = start();
+  while (game.at !== at) game = next(game, 0, true);
+  return game;
+}
+
+test('the errand is known before the first Sole Suspect', () => {
+  const errand = evening('errand');
+  assert.equal(errand.trip.day, 1);
+  assert.notEqual(seen(errand).view.you.errand, null);
+  assert.equal(next(errand, 0).at, 'suspect');
+});
+
+test('a guess made on the errand page is for the next day', () => {
+  let game = next(chooseTurn(evening('errand'), { row: 'coverStory' }), 0);
+  game = next(game, 0, true);
+  assert.deepEqual([game.at, game.trip.day, game.turn.row], ['morning', 2, 'coverStory']);
+  while (game.at !== 'again') game = next(game, 0, game.pick === null);
+  assert.deepEqual(seen(game).view.ending!.guesses, ['nothing', 'coverStory', 'nothing', 'nothing', 'nothing']);
+});
+
+test('a game saved when the errand came after Sole Suspect goes on, and shows the errand once', () => {
+  const before = ({ told: _, ...game }: Game) => unpack(pack({ version: 1, player: LENA, game: game as Game })).game!;
+  const night = before(evening('suspect'));
+  assert.equal(night.at, 'suspect');
+  // It hadn't shown the errand yet, so that page still comes.
+  const errand = before(next(night, 0, true));
+  assert.deepEqual([errand.at, errand.trip.day, errand.trip.phase], ['errand', 2, 'day']);
+  assert.equal(next(errand, 0).at, 'morning');
+  // One that was still on the Headline gets the new order.
+  assert.equal(next(before(evening('headline')), 0).at, 'errand');
 });
 
 test('a free extra mile gives a second pick, and turning it off takes it away', () => {

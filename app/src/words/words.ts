@@ -135,16 +135,16 @@ export const suspectYou = (n: number) => (n ? `${NUMBERS[n]} player${n === 1 ? '
 
 /* ---------- the end ---------- */
 
-export function endingWords({ result, named, spare }: Ending, players: readonly Player[]): [string, string] {
+export function endingWords({ result, named, spare }: Ending, players: readonly Player[], you: Seat): [string, string] {
   switch (result) {
     case 'perfect':
       return ['A perfect win', 'You reached Rome and named the mole.'];
     case 'named':
       return ['You win', "You didn't reach Rome, but you named the mole."];
     case 'rome':
-      return ['You win', named === null ? 'You reached Rome, though a tie named nobody.' : 'You reached Rome, though you blamed the wrong player.'];
+      return ['You win', `You reached Rome, though ${named === null ? 'a tie named nobody' : named === you ? 'the group named you' : 'you blamed the wrong player'}.`];
     case 'mole':
-      return ['The mole wins', named === null ? `A tie names nobody, and you were ${thousands(-spare)} km short of Rome.` : `You were ${thousands(-spare)} km short, and you blamed ${players[named]!.name}.`];
+      return ['The mole wins', named === null ? `A tie names nobody, and you were ${thousands(-spare)} km short of Rome.` : `You were ${thousands(-spare)} km short, and ${named === you ? 'the group named you' : `you blamed ${players[named]!.name}`}.`];
   }
 }
 
@@ -169,6 +169,9 @@ export function replayDay({ strike, players: deeds }: ReplayDay, players: readon
   if (liars.length) lines.push(`${list(liars)} lied.`);
   return { text: lines.join(' '), lie: deeds.some(({ lied }) => lied), fooled: fooled.length > 0 };
 }
+
+/** Your own guess, under its day in the replay. Nobody else ever sees it. Null without one. */
+export const guessLine = (guess: Row | undefined) => (guess && guess !== 'nothing' ? `Your guess: ${ROWS.find(({ row }) => row === guess)!.name}.` : null);
 
 /** "Lena, Sam, Otto" voted for "Magda", the most votes first. */
 export function votesFor({ votes, counts }: Ending, players: readonly Player[]) {
