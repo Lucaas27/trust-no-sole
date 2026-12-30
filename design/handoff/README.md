@@ -44,7 +44,7 @@ Two sets, day and night. Night is part of the game, **not** the phone's dark mod
 | `soft` | #D9C9F8 | #5A3170 | Second buttons, unselected choices, dividers, unused goal lace |
 | `t` | #2A1238 | #FFFFFF | Text and selection outlines |
 | `mut` | #533B6B | #DCCBFA | Quieter text. On a night card use #E9DFFC instead |
-| `line` | #B99CEC | #7E5CA0 | Decoration only: dashed empty places, replay line |
+| `line` | #B99CEC | #7E5CA0 | Decoration only: dashed empty places |
 | `main` / `maint` | #2A1238 / #FFFFFF | #CDB6F5 / #2A1238 | Main button / its label |
 | `on` / `ont` | #2A1238 / #FFFFFF | #CDB6F5 / #2A1238 | Anything selected or counted / its label |
 | `mine` / `mine2` | #0F6B4F / #0A5039 | #14735A / #0F5C47 | Covers / while pressed. Label always white |
@@ -132,8 +132,8 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Four rows** | `bag(mole, chosen, left)` | An innocent's are plain text under "What the mole can do", with nothing to tap. The mole's are buttons. Selected: 3-point outline inside. Never any other difference |
 | **Choice pair, big** | `.seg.big` | Quick games only. Each button has the choice, what it is ("With the group", "Spy on 1 player") and its distance in the display font. At stacked sizes they sit one above the other |
 | **Pace card** | `.pace` | On one line the pace, one distance (if you stay) in the display font, and the cost on the right. The distances line up under each other. Below, "No spying", "Spy on 1 player" or "Spy on up to 2 players". "Errand reward" goes under the cost |
-| **What you know** | `know` | One entry for each player you spied on, the newest day first: a face, "Day 2: Magda slipped away", and what it means |
-| **Your days** | `myday`, `trio` | Notes only: what you did, what you said and whether someone spied on you, then everyone you spied on that day |
+| **Someone you spied on** | `clue` | Inside *your days*: a face, "Magda slipped away", and what it means |
+| **Your days** | `myday`, `trio` | Inside *Only for you*: what you did, what you said and whether someone spied on you, then everyone you spied on that day |
 | **Tip** | `.tip` | Radius 18, padding 12 by 16. White by day, lilac with ink text by night |
 | **Energy box** | `.warn` | The same box in `soft`, only when a different pace helps. Its space is kept without it, so nothing moves. Read out politely when it appears or changes |
 | **Switch** | `.sw` | 54 by 32 in a 44-high area. Off `mut`, on `on` |
@@ -142,11 +142,11 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Message** | `say(who, text, reactions)` | Plain, yours (right side, lilac), or asking you (3-point outline) |
 | **Reaction bar** | `.rbar` | Six faces of *your* shoe. Selected: 3-point ring |
 | **Suspicion and vote bars** | `votes` | Bar as a share of the biggest number, at least 10 wide. Always with the number. Leaves out anyone with none |
-| **Notes** | `notes` | One table, newest day first, in two labelled parts. *What really happened*: three rows on one `soft` block, *Slipped away*, *Lied* and *Sabotage*. No orange. *What everyone said*: a `card` row for each player, "Said they stayed" or "**Said they slipped away**" with a dot. You come first, named "You", with your own shoe and no antenna: "Said you stayed" or "**Said you slipped away**". Days are at least 120 wide and scroll sideways after two; names stay put. Stacked sizes list each day under its player |
+| **Notes** | `notes` | One table, newest day first, in two labelled parts. *From the Headline*, "Always true.": three rows on one `soft` block, *Slipped away*, *Lied* and *Sabotage*. No orange. *What everyone said*: a `card` row for each player, "Said they stayed" or "**Said they slipped away**" with a dot. You come first, named "You", with your own shoe and no antenna: "Said you stayed" or "**Said you slipped away**". Days are at least 120 wide and scroll sideways after two; names stay put. Stacked sizes list each day under its player |
 | **Alibi groups** | `said` | "All six say they stayed", or two groups. Numbers as words |
 | **Facts** | `facts` | "2 slipped away", "2 lied" |
 | **Sabotage / calm box** | `.boom`, `.calm` | Orange and tilted, or a plain card saying "No sabotage today". The orange box also says how many could be the mole: "One of the 3 who slipped away did it", or "The only player who slipped away did it" |
-| **Stamp** | `.stamp` | LIE or FOOLED, 3-point outline, turned -4 degrees |
+| **Day card** | `dayCard`, `.dc` | *What really happened*: `card`, radius 18. After a sabotage its top is orange with ink text. Under it a 40-point face and a line for each player, 14 apart |
 | **Keyboard or switch focus** | `:focus-visible` | 3-point outline in `t`, 2 away |
 
 - **G3. No greyed-out buttons.** A control that looks switched off can leak a secret. If something is missing, the button looks the same and a tap says what's needed in one line above it, for example "Pick one player to spy on." The line is body text in `t`, is read out at once, and goes when you next tap something. If the message is about something private, it appears inside the open panel, never outside.
@@ -288,7 +288,7 @@ Assume a friend is sitting beside you. These rules are absolute.
 
 1. **Outside, every cover looks the same:** the same words, size, green and place, whatever is inside and whoever holds the phone.
 2. **Never vary these by role, plan, or missed goal:** clip length, sound, vibration, loading time, button labels, button order, page length, notifications, counts, greyed-out controls, what a screen reader says before opening.
-3. **An innocent's four rows never change, and can't be tapped** (30 December 2026: guessing the mole's move is gone). They sit under "What the mole can do", and the first is "No sabotage", "The mole does nothing today". A screen reader reads each as text, never as a button. "3 a trip", "1 a trip", on every day of every trip. Only the mole's say what is left. A mole's row with nothing left looks the same. Tapping it doesn't select it, and the small line under the word *Sabotage* says "None left", in quick games too. Tricks are also "None left" once the sabotages are gone.
+3. **An innocent's four rows never change, and can't be tapped** (30 December 2026: guessing the mole's move is gone). They sit under "What the mole can do", and the first is "No sabotage", "The mole does nothing today". A screen reader reads each as text, never as a button. *Sabotage* says "Blows up the bridge. The group loses half the day's distance, or all of it if the mole went Fast". "3 uses", "1 use", on every day of every trip. Only the mole's say what is left. A mole's row with nothing left looks the same. Tapping it doesn't select it, and the small line under the word *Sabotage* says "None left", in quick games too. Tricks are also "None left" once the sabotages are gone.
 4. **These appear only inside a cover:** your role, errand, set turn, what you saw, what you know, that someone spied on you, how your plan went, your reward in a walking trip. A label a screen reader can hear counts too.
 5. **Goal progress and both goal numbers start hidden,** open with Show, and hide again when you leave the app or the screen. Closed, the numbers aren't on the page at all, not even for a screen reader.
 6. **When the app stops being in front, close every cover first,** so the phone's app switcher never shows one (**G14**). Do it before the picture is taken, not after.
@@ -326,16 +326,14 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 | Active minutes | "Reach your active minutes goal to move it 80 km." |
 | Extra mile, under the picker | "Reach the extra mile to spy on your second pick too, and move the group 80 km." |
 
-**In a quick game** the words are these, for six (approved 30 December 2026). There's no step goal, because you've already paid with energy.
+**In a quick game** the two choices are big buttons, with the same distances as the pace card and "Spy on 1 player" or "Spy on up to 2 players" (approved 30 December 2026). A screen reader hears each as one sentence: "Slip away. Spy on 1 player, 40 kilometres." So the text under them only says what they can't:
 
-| Pace | Stay | Slip away |
-|---|---|---|
-| *Steady* | "Travel with the group. You move it 80 km today." | "Pick 1 player to spy on. You'll find out if they slipped away too. You move the group 40 km today." |
-| *Fast* | "Travel with the group. You move it 160 km today." | "Pick 1 or 2 players to spy on. You'll find out if they slipped away too. You move the group 80 km today." |
+| Choice | Words |
+|---|---|
+| *Stay* | None |
+| *Slip away* | "You'll find out if they slipped away too. The mole must slip away to blow up the bridge." One paragraph, for every role |
 
-The two choices are big buttons there, with the same distances as the pace card. A screen reader hears each as one sentence: "Slip away. Spy on 1 player, 40 kilometres."
-
-**Under the words for *Slip away*,** in both kinds of game and for every role: "The mole must slip away to blow up the bridge."
+**A walking trip's *Slip away*** has its own words above, then "The mole must slip away to blow up the bridge."
 
 - **"Walk" and "steps" mean only real life. In the game, you "travel"** (approved 30 December 2026). The names Quick game and walking trip stay.
 - **A quick game's paces are *Slow*, *Steady* and *Fast*** (approved 30 December 2026), because nobody counts steps there. They were Easy, Goal and Extra mile. Walking trips will use the same names from Milestone 5. Until their screens are designed again, they keep the old ones.
@@ -373,7 +371,7 @@ The two choices are big buttons there, with the same distances as the pace card.
 
 **A free extra mile, in walking trips only,** is a switch *inside* the role panel, as in `panel5`, never outside it as in Stage 1 `a23` (**G21**). Off at first. Nothing outside changes. Turning it off removes the second pick. **A quick game has no switch** (approved 30 December 2026): the next Fast day simply costs 1 energy, once, as below.
 
-**Errands.** GAMEPLAY.md lists them. The panel says the errand in one sentence, then "Finish by day 4 and your next Fast day costs 1 energy instead of 2.", and then how far along it is. The page (`errand`) that introduces it (Stage 1 `e16`, or `a10` in a first game) comes right after day 1's Headline, before the first Sole Suspect, so that errand 4 can always be done (changed on 30 December 2026). Before that the panel has no "Your errand".
+**Errands.** GAMEPLAY.md lists them. The panel says the errand in one sentence, then "Finish by day 4 and your next Fast day costs 1 energy instead of 2.", and then how far along it is. The page (`errand`) that introduces it (Stage 1 `e16`, or `a10` in a first game) comes right after day 1's Headline, before the first Sole Suspect, so that errand 4 can always be done (changed on 30 December 2026). Its title is *Your errand*, and its green button is *Only for you*. That opens only the errand and how far along it is, without the reward, which the page already says (approved 30 December 2026). Before that the panel in *Your role* has no "Your errand".
 
 **The clock on the buttons** (approved 30 December 2026). These green buttons say at their end how long the errands have left: *Only for you* on Your turn, both Headlines, Sole Suspect, the Verdict, Who the group suspects and Notes. *Your role* on Choose a pace has it too.
 - "Errands", "2 days left", for everyone, whatever their errand is. It counts Headlines, so an errand that can only finish in a morning shows the same.
@@ -383,7 +381,7 @@ The two choices are big buttons there, with the same distances as the pace card.
 - It fits in the button's empty end, so the button never gets taller. At the largest text sizes it goes under the button's words.
 - A screen reader hears it after the button: "Only for you. Hold, or tap twice. Errands, 2 days left."
 
-**Inside those covers** (`er()`) is the errand, then how far along it is. In *Only for you* on Notes, Your turn and the Headlines, and in *What you know* on Sole Suspect and the Verdict, it stays in place at the bottom while the rest scrolls.
+**Inside those covers** (`er()`) is the errand, then how far along it is. In *Only for you* it stays in place at the bottom while the rest scrolls.
 
 | Errand | Words |
 |---|---|
@@ -429,45 +427,49 @@ The line above says "5 energy for today and 2 more days", "3 energy for today an
 
 **Player picker for a vote or suspicion** starts on your last pick, if there is one. You're never in the list.
 
-**Only for you**, on every Headline except the first of a first game, in this order. A quick game leaves out how the plan went, except for the mole's "no sabotage".
+**Only for you** (`only()`, approved 30 December 2026) is the same view everywhere: both Headlines, a quick game's Your turn from day 2, Notes, Sole Suspect and the Verdict. It has *your days*, below, and your errand in place under them. Nothing comes before them in a quick game, so on a Headline tonight is simply the first day.
 
-| Part | Words |
-|---|---|
-| What you saw | "Magda slipped away", "Pip stayed", each with what it means, below |
-| Someone spied on you | "Someone spied on you today". If you stayed, also "You stayed, so you didn't see anyone." The first game uses the longer words in Stage 1 `a22` |
-| How the plan went | "Your plan: done in full", and so on |
-| The mole chose a sabotage but stayed | "Your plan: no sabotage", then "You stayed, so the sabotage didn't happen and wasn't used up." With a trick: "You stayed, so the sabotage and False Trail didn't happen and weren't used up." (or "Cover Story"). It takes the place of the row above. If the goal was missed too, show the ordinary cancelled result instead. Quick games show it as well |
-| Your Cover Story was used | "Your Cover Story was on, so they saw you stay." Only after "Someone spied on you today" |
-| Your earlier days | From day 2, the last one included (approved 30 December 2026): *your days*, below, newest first and without tonight, so nothing is said twice |
-| Your errand | Always last, under a line: the errand and how far along it is, as under *Errands*. It stays in place while the rest scrolls. Not on day 1, before it's given out |
-| Nothing else to say | "You stayed", and "Slip away one day to spy on someone." The last day leaves out the second sentence |
+- *Your errand* sits at the bottom of the panel, under a line, and stays in place while the days scroll. At stacked sizes the whole page scrolls, so there it comes last. Before the errands are given out there is no line and no empty space for it.
+- The button is there for everyone, every day, and looks the same shut, whatever is inside.
+- An open panel lies over the page, which never moves or changes size. The Headline's picture is measured with the button shut. The last Headline hides every distance until the vote, and your days have none.
+- *Who the group suspects* has the same button with only your errand, and so does the page that gives it out.
 
-An open panel lies over the Headline, which never moves or changes size. The picture's height is measured with the button shut. The last Headline hides every distance until the vote, and the earlier days have none.
+**Your days** (`myDays()`). The newest day comes first.
+- **Three answers for each day:** *You did* ("Stayed" or "Slipped away"), *You said*, with a "Lie" label when they differ, and *Spied on you* ("Someone" or "Nobody"). At stacked sizes they sit one above the other.
+- **Then each player you spied on,** up to two a day: a face, "Magda slipped away", and what it means. With none: "You didn't spy on anyone." On day 1 only, "Slip away one day to spy on someone." follows it.
+- Before the first Headline: "Your days will show here after each Headline."
+- **What you really did never appears outside the cover,** not even as a mark on the *You* row in Notes.
+- **"Someone" and "Nobody" are true even after a trick. Never add that they saw you stay:** a False Trail can make that false, and the player isn't told.
+- A screen reader hears a day as sentences: "Day 2. You slipped away. You said you stayed, which was a lie. Someone spied on you."
 
-**What a result means** (approved 30 December 2026). It uses only what everyone was told about that night.
+**What a result means** (`means()`, approved 30 December 2026). It uses only what everyone was told about that day.
 
 | You saw | After a sabotage | With no sabotage |
 |---|---|---|
-| Slipped away | "So Pip could be the mole. The mole had to slip away today." | "There was no sabotage, so this doesn't tell you much." |
-| Stayed | "So Pip probably isn't the mole. The mole had to slip away today." | "There was no sabotage, so Pip could still be the mole." |
+| Slipped away | "Could be the mole. The bridge blew up that day." | "Doesn't tell you much. No sabotage that day." |
+| Stayed | "Probably isn't the mole. The bridge blew up that day." | "Could still be the mole. No sabotage that day." |
 
-**What you know** (approved 30 December 2026) is behind a green button on Sole Suspect and the Verdict, above *Save* and *Cast my vote*.
-- One entry for each player you spied on. The meaning starts "The bridge blew up, so…" after a sabotage.
-- If they told everyone the opposite, it starts "Magda said the opposite, so that was a lie." After a sabotage it says "probably a lie", because a trick can change what you see.
-- The button is there for everyone, every day. With nothing to show, it says "Slip away one day to spy on someone.", or "You stayed" at the Verdict.
-- Up to eight entries. The list scrolls inside the panel when it doesn't fit.
-- *Your errand* sits at the bottom of the panel and stays in place while the entries scroll (approved 30 December 2026). At stacked sizes the whole page scrolls, so there it comes last. Before the errands are given out there is no line and no empty space for it.
+- If they told everyone the opposite, it starts "Said they stayed, a lie." After a sabotage it says "probably a lie", because a trick can change what you see.
 - **The mole gets no meanings,** because they know who the mole is. Their own words aren't written yet, so for now a mole's open panel is shorter. The closed button is the same.
 
-**Your days** (`myDays()`, approved 30 December 2026) are inside *Only for you* in Notes, on a quick game's Your turn from day 2, and under tonight's news on the Headline. The newest day comes first.
-- **Three answers for each day:** *You did* ("Stayed" or "Slipped away"), *You said*, with a "Lie" label when they differ, and *Spied on you* ("Someone" or "Nobody"). At stacked sizes they sit one above the other.
-- **Then each player you spied on,** with the words above but no "Day 2:", because the day is the heading. With none: "You didn't spy on anyone."
-- Before the first Headline: "Your days will show here after each Headline."
-- **What you really did never appears outside the cover,** not even as a mark on the *You* row.
-- **"Someone" and "Nobody" are true even after a trick. Never add that they saw you stay:** a False Trail can make that false, and the player isn't told.
-- A screen reader hears a day as sentences: "Day 2. You slipped away. You said you stayed, which was a lie. Someone spied on you."
-- A mole gets no meanings here either.
-- *Your errand* sits at the bottom of the panel and stays in place while the days scroll.
+**What else a walking trip or a mole is told,** on a Headline, before the days. None of it is in the app yet, and its place in this view needs a design before Milestone 5:
+
+| Part | Words |
+|---|---|
+| How the plan went | "Your plan: done in full", and so on. Walking trips only |
+| The mole chose a sabotage but stayed | "Your plan: no sabotage", then "You stayed, so the sabotage didn't happen and wasn't used up." With a trick: "You stayed, so the sabotage and False Trail didn't happen and weren't used up." (or "Cover Story"). It takes the place of the row above. If the goal was missed too, show the ordinary cancelled result instead. Quick games show it as well |
+| Your Cover Story was used | "Your Cover Story was on, so they saw you stay." Only on a day someone spied on you |
+
+**What really happened** (`replay`, `dayCard()`, approved 30 December 2026) is a card for each day, in every case.
+
+- **After a sabotage** the top of the card is orange, with ink text: the day, "All 640 km lost" or "160 of 320 km lost", and "Magda blew up the bridge". The distances are the ones that day's Headline said. The last day's are said here for the first time.
+- **After a trick,** under a line: "**False Trail:** made it look as if Pip slipped away. It fooled Bramble." or "**Cover Story:** made it look as if Magda stayed. It fooled nobody." The mole is never fooled. A False Trail with nobody picked isn't used, so it isn't shown.
+- **With no sabotage** the top is plain: the day and "No sabotage".
+- **Then a line for everyone who slipped away or lied,** in the order of travellers, with their face: "**Otto** spied on **you**", or "**Stan** stayed". Under it, only for a lie, a "Lie" label and what they said: "Said they stayed". Nobody else is listed.
+- **"Everyone stayed. Nobody lied."** only when both are true. That can't happen on a day with a sabotage.
+- **"Who voted for whom"** has the same lines without a card, the most votes first, with the face of the player voted for: "You, Sam and Otto voted for **Magda**, the mole".
+- You are "you", and bold. So is whoever a line is about.
+- A screen reader hears each line in one go: "Magda spied on Sam. Lie. Said they stayed".
 
 **After a sabotage the Headline is closer together** (30 December 2026), so the new line fits and every face stays above the buttons at 390 points. The picture didn't get smaller.
 

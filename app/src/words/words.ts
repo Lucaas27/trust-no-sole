@@ -65,7 +65,7 @@ export const trackerWords = (tracker: 'open' | 'done' | 'up', daysLeft: number):
 
 export const ROLE = {
   title: 'You are innocent',
-  onSole: 'Reach Rome. Find the mole.',
+  onSole: 'Reach Rome or name the mole.',
   goal: 'Reach Rome together, or name the mole. Either wins.',
   moleCan: 'What the mole can do',
 } as const;
@@ -83,12 +83,13 @@ export const CLIP = {
 /** How the run to Rome ends. */
 export const arrival = (spare: number): [string, string] =>
   spare >= 0 ? ['Rome!', `With ${thousands(spare)} km to spare`] : [`${thousands(-spare)} km short`, 'It all depends on the vote'];
+export const NO_SABOTAGE = 'No sabotage';
 /** An innocent only reads these, the same on every day. */
 export const ROWS: readonly { name: string; what: string; left: string }[] = [
-  { name: 'No sabotage', what: 'The mole does nothing today', left: '' },
-  { name: 'Sabotage', what: 'Destroys half the day, or all of it if the mole went Fast', left: '3 a trip' },
-  { name: 'Sabotage + False Trail', what: 'Someone else looks as if they slipped away', left: '1 a trip' },
-  { name: 'Sabotage + Cover Story', what: 'The mole looks as if they stayed', left: '1 a trip' },
+  { name: NO_SABOTAGE, what: 'The mole does nothing today', left: '' },
+  { name: 'Sabotage', what: "Blows up the bridge. The group loses half the day's distance, or all of it if the mole went Fast", left: '3 uses' },
+  { name: 'Sabotage + False Trail', what: 'Someone else looks as if they slipped away', left: '1 use' },
+  { name: 'Sabotage + Cover Story', what: 'The mole looks as if they stayed', left: '1 use' },
 ];
 
 /* ---------- a day ---------- */
@@ -103,10 +104,8 @@ const paceName = (pace: number) => PACES.find((one) => one.pace === pace)!.name;
 export const PACE_LEAD = "How far you'll move the group today.";
 /** After it, in bold. */
 export const PACE_HALVES = 'Spying on the next page halves it.';
-/** What slipping away gives you at this pace, on Your turn. */
-export const spyOn = (pace: number) => (pace === EASY ? 'No spying' : `Spy on ${pace === EXTRA ? '2 players' : '1 player'}`);
-/** The same on the pace's card. */
-export const spying = (pace: number) => (pace === EXTRA ? 'Spy on up to 2 players' : spyOn(pace));
+/** What slipping away gives you at this pace, on its card and on Your turn. */
+export const spying = (pace: number) => (pace === EASY ? 'No spying' : `Spy on ${pace === EXTRA ? 'up to 2 players' : '1 player'}`);
 export const ERRAND_REWARD = 'Errand reward';
 const kilometres = (balance: Balance, players: number, pace: number, move: Move) => `${kmAdded(balance, players, pace, move)} kilometres`;
 /** A card on Choose a pace, for a screen reader. `reward` is an errand's, ready to use. */
@@ -139,14 +138,11 @@ export function energyBox(energy: number, day: number, pace: number, balance: Ba
 export const LONGEST_BOX = "You won't have energy to spy on any of the next 3 days.";
 export const notEnough = (energy: number) => (energy ? `You have ${energy} energy left.` : 'You have no energy left.');
 
-export function moveLine(move: Move, pace: number, balance: Balance, players: number) {
-  const km = `${kmAdded(balance, players, pace, move)} km today.`;
-  if (move === 'stay') return `Travel with the group. You move it ${km}`;
-  return `Pick ${pace === EXTRA ? '1 or 2 players' : '1 player'} to spy on. You'll find out if they slipped away too. You move the group ${km}`;
-}
+/** Under Slip away, on Your turn. The buttons above say the rest. */
+export const SPY_FINDS = "You'll find out if they slipped away too.";
 export const MOLE_MUST = 'The mole must slip away to blow up the bridge.';
 /** The two big buttons on Your turn, for a screen reader. */
-export const moveSpoken = (move: Move, pace: number, balance: Balance, players: number) => `${move === 'stay' ? 'Stay with the group' : `Slip away. ${spyOn(pace)}`}, ${kilometres(balance, players, pace, move)}.`;
+export const moveSpoken = (move: Move, pace: number, balance: Balance, players: number) => `${move === 'stay' ? 'Stay with the group' : `Slip away. ${spying(pace)}`}, ${kilometres(balance, players, pace, move)}.`;
 
 /* ---------- the Headline ---------- */
 
@@ -170,50 +166,31 @@ export function alibiGroups(alibis: readonly Move[]): { title: string; seats: Se
 /** In the orange box after a sabotage. The number is the true one, and everyone is told it. */
 export const whoDid = (slippedAway: number) => (slippedAway > 1 ? `One of the ${slippedAway} who slipped away did it` : 'The only player who slipped away did it');
 
-const sawLine = (name: string, saw: Move) => `${name} ${saw === 'slip' ? 'slipped away' : 'stayed'}`;
-/** Without a sabotage there was no trick either, so what you saw is true. */
-const noSabotage = (name: string, saw: Move) => `There was no sabotage, so ${saw === 'slip' ? "this doesn't tell you much" : `${name} could still be the mole`}.`;
-const suspicion = (name: string, saw: Move) => (saw === 'slip' ? `${name} could be the mole.` : `${name} probably isn't the mole.`);
-
-/** What's inside "Only for you", in order. `big` lines are headings. The mole already knows who the mole is, so they aren't told what a result means. */
-export function onlyForYou(mine: PrivateDay, today: PublicDay, players: readonly Player[], { last, mole }: { last: boolean; mole: boolean }): { big: boolean; text: string }[] {
-  const lines = mine.saw.flatMap(({ who, saw }) => {
-    const { name } = players[who]!;
-    const means = today.sabotage === 'none' ? noSabotage(name, saw) : `So ${suspicion(name, saw)} The mole had to slip away today.`;
-    return [{ big: true, text: sawLine(name, saw) }, ...(mole ? [] : [{ big: false, text: means }])];
-  });
-  if (mine.followed) lines.push({ big: true, text: 'Someone spied on you today' });
-  if (mine.followed && mine.move === 'stay') lines.push({ big: false, text: "You stayed, so you didn't see anyone." });
-  if (lines.length) return lines;
-  return [{ big: true, text: 'You stayed' }, ...(last ? [] : [{ big: false, text: SPY_ONE_DAY }])];
-}
-export const SPY_ONE_DAY = 'Slip away one day to spy on someone.';
+const suspicion = (saw: Move, struck: boolean) =>
+  struck ? `${saw === 'slip' ? 'Could be' : "Probably isn't"} the mole. The bridge blew up that day.` : `${saw === 'slip' ? "Doesn't tell you much" : 'Could still be the mole'}. No sabotage that day.`;
 
 export type Clue = { who: Seat; title: string; text: string };
-/** Everyone you spied on that day, and what it means. */
+/** Everyone you spied on that day, and what it means. It uses only what you saw and what everyone was told. The mole already knows who the mole is, so they get no meanings. */
 function dayClues({ day, saw: all }: PrivateDay, days: readonly PublicDay[], players: readonly Player[], mole: boolean): Clue[] {
   const { alibis, sabotage } = days.find((one) => one.day === day)!;
   const struck = sabotage !== 'none';
   return all.map(({ who, saw }) => {
     const { name } = players[who]!;
     // After a sabotage a trick may have changed what you saw.
-    const lie = alibis[who] === saw ? '' : `${name} said the opposite, so that was ${struck ? 'probably ' : ''}a lie. `;
-    return { who, title: sawLine(name, saw), text: mole ? '' : lie + (struck ? `The bridge blew up, so ${suspicion(name, saw)}` : noSabotage(name, saw)) };
+    const lie = alibis[who] === saw ? '' : `${saidLine(alibis[who]!)}, ${struck ? 'probably ' : ''}a lie. `;
+    return { who, title: `${name} ${saw === 'slip' ? 'slipped away' : 'stayed'}`, text: mole ? '' : lie + suspicion(saw, struck) };
   });
-}
-
-/** "What you know": everyone you spied on, the newest day first. It uses only what you saw and what everyone was told. The mole gets no meanings. */
-export function clues(mine: readonly PrivateDay[], days: readonly PublicDay[], players: readonly Player[], mole: boolean): (Clue & { day: number })[] {
-  return [...mine].reverse().flatMap((one) => dayClues(one, days, players, mole).map((clue) => ({ ...clue, day: one.day, title: `Day ${one.day}: ${clue.title}` })));
 }
 
 /* ---------- notes and the morning ---------- */
 
 export const NO_DAYS = 'Your days will show here after each Headline.';
 export const NOBODY_SEEN = "You didn't spy on anyone.";
+/** After it, on day 1 only. */
+export const SPY_ONE_DAY = 'Slip away one day to spy on someone.';
 const MOVED = { stay: 'Stayed', slip: 'Slipped away' };
 /**
- * Your own days in Notes, the newest first. Only for inside a cover: it says what you really did.
+ * "Only for you": your own days, the newest first. Only for inside a cover: it says what you really did.
  * "Someone" and "Nobody" are true even after a trick. Never add what they saw: a False Trail can change it, and you aren't told.
  */
 export function myDays(mine: readonly PrivateDay[], days: readonly PublicDay[], players: readonly Player[], seat: Seat, mole: boolean) {
@@ -228,7 +205,7 @@ export function myDays(mine: readonly PrivateDay[], days: readonly PublicDay[], 
 }
 
 export type Fact = { title: string; text: string; about?: string; spoken: string };
-/** The three rows of "What really happened" in Notes. */
+/** The three rows of "From the Headline" in Notes. */
 export function dayFacts({ slippedAway, lied, sabotage, lost }: PublicDay): [Fact, Fact, Fact] {
   const about = sabotage === 'none' ? undefined : slippedAway > 1 ? 'One is the mole' : "That's the mole";
   const loss = sabotage === 'none' ? 'None' : sabotage === 'hidden' ? 'Loss hidden until the vote' : `${thousands(lost!)} km lost`;
@@ -268,32 +245,49 @@ export function endingWords({ result, named, spare }: Ending, players: readonly 
   }
 }
 
-/** One day of the replay, in the approved sentences: the mole first, then who spied on whom, then who else lied. */
-export function replayDay({ strike, players: deeds }: ReplayDay, players: readonly Player[], mole: Seat): { text: string; lie: boolean; fooled: boolean } {
-  const name = (seat: Seat) => players[seat]!.name;
-  const who = (test: (seat: Seat) => boolean) => deeds.flatMap((_, seat) => (test(seat) ? [name(seat)] : []));
-  const lines: string[] = [];
-  if (strike) {
-    const did = [`destroyed ${strike.strength === 'all' ? 'the whole' : 'half the'} day`];
-    if (deeds[mole]!.lied) did.push('said they stayed');
-    if (strike.row === 'falseTrail' && strike.trail !== null) did.push(`laid a False Trail on ${name(strike.trail)}`);
-    const cover = strike.row === 'coverStory' ? ', behind a Cover Story' : '';
-    lines.push(`${name(mole)} ${did.length > 2 ? `${did[0]}, ${did[1]}, and ${did[2]}` : did.join(' and ')}${cover}.`);
-  } else lines.push('No sabotage.');
-  const fooled = who((seat) => deeds[seat]!.follows.some((one) => one.fooled));
-  if (fooled.length) lines.push(`${list(fooled)} believed it.`);
-  deeds.forEach(({ follows }, seat) => {
-    if (follows.length) lines.push(`${name(seat)} spied on ${list(follows.map((one) => name(one.who)))}.`);
+/** A sentence in parts. Whoever it's about is bold, and so are you. */
+export type Said = { text: string; bold?: boolean }[];
+/** "you and Duchess" */
+const people = (seats: readonly Seat[], players: readonly Player[], you: Seat): Said =>
+  seats.flatMap((seat, i) => {
+    const one = seat === you ? { text: 'you', bold: true } : { text: players[seat]!.name };
+    return i ? [{ text: i === seats.length - 1 ? ' and ' : ', ' }, one] : [one];
   });
-  const liars = who((seat) => deeds[seat]!.lied && !(strike && seat === mole));
-  if (liars.length) lines.push(`${list(liars)} lied.`);
-  return { text: lines.join(' '), lie: deeds.some(({ lied }) => lied), fooled: fooled.length > 0 };
+/** Only true on a day when nobody slipped away or lied. */
+export const EVERYONE_STAYED = 'Everyone stayed. Nobody lied.';
+
+/** One day of "What really happened": the sabotage, its trick, then a line for everyone who slipped away or lied. `lie` is what they said, when it was a lie. */
+export function replayDay({ day, strike, players: deeds }: ReplayDay, { covered, lost }: Pick<PublicDay, 'covered' | 'lost'>, players: readonly Player[], you: Seat, mole: Seat) {
+  const name = (seat: Seat) => (seat === you ? 'you' : players[seat]!.name);
+  const Name = (seat: Seat) => (seat === you ? 'You' : players[seat]!.name);
+  const lines = deeds.flatMap(({ move, alibi, lied, follows }, seat): { seat: Seat; said: Said; lie: string | null }[] => {
+    if (move === 'stay' && !lied) return [];
+    const said = move === 'stay' ? [{ text: ' stayed' }] : [{ text: ' spied on ' }, ...people(follows.map(({ who }) => who), players, you)];
+    return [{ seat, said: [{ text: Name(seat), bold: true }, ...said], lie: lied ? saidLine(alibi, seat === you) : null }];
+  });
+  const trick = () => {
+    // A False Trail on nobody changes nothing.
+    const falseTrail = strike?.row === 'falseTrail';
+    const target = falseTrail ? strike.trail : strike?.row === 'coverStory' ? mole : null;
+    if (target === null) return null;
+    const fooled = deeds.flatMap(({ follows }, seat) => (follows.some((one) => one.fooled) ? [name(seat)] : []));
+    return { name: falseTrail ? 'False Trail:' : 'Cover Story:', text: `made it look as if ${name(target)} ${falseTrail ? 'slipped away' : 'stayed'}. It fooled ${list(fooled) || 'nobody'}.` };
+  };
+  return {
+    title: `Day ${day}`,
+    loss: strike && `${lost === covered ? 'All' : `${thousands(lost!)} of`} ${thousands(covered!)} km lost`,
+    blew: strike && `${Name(mole)} blew up the bridge`,
+    trick: trick(),
+    lines,
+  };
 }
 
-/** "Lena, Sam, Otto" voted for "Magda", the most votes first. */
-export function votesFor({ votes, counts }: Ending, players: readonly Player[]) {
-  return ranked(counts).map((seat) => ({ who: votes.flatMap((one, from) => (one === seat ? [players[from]!.name] : [])).join(', '), named: players[seat]!.name }));
-}
+/** "You and Magda voted for Duchess", the most votes first. */
+export const replayVotes = ({ votes, counts, mole }: Pick<Ending, 'votes' | 'counts' | 'mole'>, players: readonly Player[], you: Seat) =>
+  ranked(counts).map((seat) => {
+    const who = list(votes.flatMap((one, from) => (one === seat ? [from === you ? 'you' : players[from]!.name] : []))).replace(/^you\b/, 'You');
+    return { seat, said: [{ text: `${who} voted for ` }, { text: seat === you ? 'you' : players[seat]!.name, bold: true }, ...(seat === mole ? [{ text: ', the mole' }] : [])] as Said };
+  });
 /** Everyone with a vote or a suspicion, the most first. */
 export const ranked = (counts: readonly number[]) => counts.flatMap((count, seat) => (count ? [seat] : [])).sort((a, b) => counts[b]! - counts[a]! || a - b);
 

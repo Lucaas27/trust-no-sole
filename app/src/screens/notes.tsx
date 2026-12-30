@@ -12,7 +12,7 @@ import { Body, Heading3, Small } from '@/ui/text';
 import { useHolding } from '@/use-holding';
 import { dayFacts, saidLine } from '@/words/words';
 
-const FACTS = ['What really happened', 'Facts from the Headline.'] as const;
+const FACTS = ['From the Headline', 'Always true.'] as const;
 const CLAIMS = ['What everyone said', 'Anyone could be lying.'] as const;
 /** You first. Your row is what you told everyone, as in the Headline. What you really did is never part of it. */
 const everyone = ({ players, seat }: Seen['view']) => [{ shoe: players[seat]!.shoe, id: seat, name: 'You', you: true }, ...others(players, seat).map((one) => ({ ...one, you: false }))];

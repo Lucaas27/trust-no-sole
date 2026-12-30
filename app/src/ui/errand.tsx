@@ -29,11 +29,11 @@ export function TrackerEnd({ line: [title, text], colour, edge, hug }: { line: N
   );
 }
 
-/** Your errand and how far along it is. For the inside of a green cover, and nowhere else. `explain` adds what finishing it is for. */
-export function ErrandBox({ game: { tracker, view }, explain }: { game: Seen; explain?: boolean }) {
+/** Your errand and how far along it is. For the inside of a green cover, and nowhere else. `explain` adds what finishing it is for. `handout` is for the page that gives it out. */
+export function ErrandBox({ game: { tracker, view }, explain, handout }: { game: Seen; explain?: boolean; handout?: boolean }) {
   const { errand } = view.you;
-  // Until the page that gives it out, only that page says what it is.
-  if (!errand || !(tracker || explain)) return null;
+  // Until that page has been shown, only it and Your role say what it is.
+  if (!errand || !(tracker || explain || handout)) return null;
   const [bold, rest] = errandStatus(errand, view.you, view.players);
   return (
     <View style={{ gap: 3 }}>

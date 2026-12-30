@@ -19,7 +19,7 @@ import { Portrait, spoken } from '@/ui/players';
 import { StatusBar } from '@/ui/status-bar';
 import { Body, Display, Heading3 } from '@/ui/text';
 import { useHolding } from '@/use-holding';
-import { alibiGroups, movedLines, onlyForYou, thousands, toRome, TRAVELLED, whoDid } from '@/words/words';
+import { alibiGroups, movedLines, thousands, toRome, TRAVELLED, whoDid } from '@/words/words';
 
 import { pictureHeight } from './headline-height';
 
@@ -57,7 +57,6 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
   const next = useNext(last ? 'last' : 'headline');
   const { players } = view;
   const today = view.days.at(-1)!;
-  const mine = view.you.days.at(-1)!;
   const struck = today.sabotage !== 'none';
   // A sabotage has the most to say, so its lines stand closer together. The picture is already as small as it may be.
   const snug = struck && !stacked;
@@ -99,7 +98,7 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
           foot={foot}
           buttons={
             <Timed id="foot" style={{ gap: small ? 7 : tokens.space.list }}>
-              <OnlyForYou game={game} holding={cover} tonight={onlyForYou(mine, today, players, { last, mole: view.you.mole }).map(({ big: heading, text }, i) => (heading ? <Display key={i} size={tokens.size.h2InCover} colour={c.ink}>{text}</Display> : <Body key={i} colour={c.ink}>{text}</Body>))} />
+              <OnlyForYou game={game} holding={cover} />
               <Button label={last ? 'Vote now' : 'Continue'} onPress={() => next()} />
               {last && <Button second label="Notes" onPress={() => router.push('/notes')} />}
             </Timed>

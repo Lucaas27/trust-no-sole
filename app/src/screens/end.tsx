@@ -1,5 +1,6 @@
 import { burstLayers, chaseLayers, DARK, lightOrder, moleLayers, moleScale, unmaskFrame, unmasking } from '@trust-no-sole/art';
 import { SvgScene } from '@trust-no-sole/art/svg';
+import type { Player, ReplayDay } from '@trust-no-sole/engine';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useDerivedValue } from 'react-native-reanimated';
@@ -14,10 +15,10 @@ import { game as store } from '@/game/store';
 import { NightContext, tokens, useColours, useLayout } from '@/theme';
 import { Button, TextButton, TopBar } from '@/ui/controls';
 import { Content, Page } from '@/ui/page';
-import { People, Votes } from '@/ui/players';
+import { People, Portrait, Votes } from '@/ui/players';
 import { StatusBar } from '@/ui/status-bar';
-import { Body, Display, Heading3 } from '@/ui/text';
-import { endingWords, replayDay, votesFor } from '@/words/words';
+import { Body, Display, Heading3, Lie } from '@/ui/text';
+import { endingWords, EVERYONE_STAYED, NO_SABOTAGE, replayDay, replayVotes, type Said } from '@/words/words';
 
 const page = tokens.colour.unmasking;
 
@@ -80,50 +81,79 @@ export function Unmask({ game: { view }, clip: plays }: { game: Seen; clip: bool
   );
 }
 
-function Stamp({ children }: { children: string }) {
+function Sentence({ said, colour }: { said: Said; colour?: string }) {
+  return <Body line={1.27} colour={colour}>{said.map(({ text, bold }, i) => (bold ? <Body key={i} line={1.27} weight={800} colour={colour}>{text}</Body> : text))}</Body>;
+}
+const words = (said: Said) => said.map(({ text }) => text).join('');
+
+/** Someone's face, what they did, and what they said if it was a lie. */
+function Row({ player, said, lie = null }: { player: Player; said: Said; lie?: string | null }) {
+  return (
+    <View accessible accessibilityLabel={`${words(said)}${lie ? `. Lie. ${lie}` : ''}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <Portrait player={player} size={40} />
+      <View style={{ flex: 1 }}>
+        <Sentence said={said} />
+        {lie && (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6, marginTop: 2 }}>
+            <Lie />
+            <Body size={15} line={1.27} style={{ flexShrink: 1 }}>{lie}</Body>
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}
+
+/** A card for each day. The orange part is only there when the mole struck. */
+function DayCard({ day, view }: { day: ReplayDay; view: Seen['view'] }) {
   const c = useColours();
-  return <View style={{ borderWidth: 3, borderColor: c.t, borderRadius: 7, paddingHorizontal: 8, paddingTop: 4, paddingBottom: 5, transform: [{ rotate: '-4deg' }] }}><Display size={15} line={1.05} spacing={0}>{children}</Display></View>;
+  const { players, seat, days, ending } = view;
+  const { title, loss, blew, trick, lines } = replayDay(day, days[day.day - 1]!, players, seat, ending!.mole);
+  const struck = loss !== null;
+  const colour = struck ? c.ink : c.t;
+  const heading = <Body size={17} line={1.25} weight={800} colour={colour} accessibilityRole="header">{title}</Body>;
+  const top = { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', columnGap: 12 } as const;
+  return (
+    <View style={{ backgroundColor: c.card, borderRadius: tokens.radius.card, overflow: 'hidden' }}>
+      {struck ? (
+        <View style={{ backgroundColor: c.orange, paddingTop: 9, paddingHorizontal: 14, paddingBottom: 10 }}>
+          <View style={top}>
+            {heading}
+            <Display size={20} line={1.25} colour={colour}>{loss}</Display>
+          </View>
+          <Body line={1.27} colour={colour}>{blew}</Body>
+          {trick && (
+            <View style={{ marginTop: 5, paddingTop: 5, borderTopWidth: 2, borderColor: `${c.ink}33` }}>
+              <Body size={15} line={1.27} colour={colour}><Body size={15} line={1.27} weight={800} colour={colour}>{trick.name}</Body>{` ${trick.text}`}</Body>
+            </View>
+          )}
+        </View>
+      ) : (
+        <View style={[top, { paddingTop: 10, paddingHorizontal: 14 }]}>
+          {heading}
+          <Body weight={600}>{NO_SABOTAGE}</Body>
+        </View>
+      )}
+      {lines.length ? (
+        <View style={{ paddingTop: 15, paddingHorizontal: 14, paddingBottom: 11, gap: 14 }}>{lines.map(({ seat: who, said, lie }) => <Row key={who} player={players[who]!} said={said} lie={lie} />)}</View>
+      ) : (
+        <Body style={{ paddingTop: 2, paddingHorizontal: 14, paddingBottom: 11 }}>{EVERYONE_STAYED}</Body>
+      )}
+    </View>
+  );
 }
 
 export function Replay({ game: { view } }: { game: Seen }) {
-  const c = useColours();
-  const { stacked } = useLayout();
   const next = useNext('replay');
+  const { players, seat } = view;
   const ending = view.ending!;
-  const votes = votesFor(ending, view.players);
   return (
     <Page buttons={<Button label="Continue" onPress={() => next()} />}>
       <TopBar title="What really happened" back={false} />
       <Content>
-        <View style={{ gap: 4 }}>
-          {ending.replay.map((day, i) => {
-            const { text, lie, fooled } = replayDay(day, view.players, ending.mole);
-            return (
-              <View key={day.day} style={{ flexDirection: stacked ? 'column' : 'row', gap: stacked ? 6 : 12, paddingBottom: 12 }}>
-                {!stacked && i < ending.replay.length - 1 && <View style={{ position: 'absolute', left: 23, top: 44, bottom: -4, width: 5, backgroundColor: c.line }} />}
-                <View accessible accessibilityLabel={`Day ${day.day}`} style={{ width: 50, height: 46, borderRadius: 14, backgroundColor: c.on, alignItems: 'center', justifyContent: 'center' }}><Display size={20} line={1.1} colour={c.ont}>{day.day}</Display></View>
-                <View style={{ flex: stacked ? undefined : 1, justifyContent: 'center', gap: 4 }}>
-                  {(lie || fooled) && (
-                    <View style={{ flexDirection: 'row', gap: 8 }}>
-                      {lie && <Stamp>Lie</Stamp>}
-                      {fooled && <Stamp>Fooled</Stamp>}
-                    </View>
-                  )}
-                  <Body>{text}</Body>
-                </View>
-              </View>
-            );
-          })}
-        </View>
+        {ending.replay.map((day) => <DayCard key={day.day} day={day} view={view} />)}
         <Heading3>Who voted for whom</Heading3>
-        <View>
-          {votes.map(({ who, named }, i) => (
-            <View key={named} accessible style={{ minHeight: tokens.height.tap, flexDirection: stacked ? 'column' : 'row', justifyContent: 'space-between', alignItems: stacked ? 'flex-start' : 'center', columnGap: 14, paddingVertical: 7, borderBottomWidth: i < votes.length - 1 ? 2 : 0, borderColor: c.soft }}>
-              <Body style={{ flexShrink: 1 }}>{who}</Body>
-              <Body weight={700}>{`voted for ${named}`}</Body>
-            </View>
-          ))}
-        </View>
+        <View style={{ paddingTop: 6, gap: 14 }}>{replayVotes(ending, players, seat).map(({ seat: who, said }) => <Row key={who} player={players[who]!} said={said} />)}</View>
       </Content>
     </Page>
   );

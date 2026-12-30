@@ -15,7 +15,7 @@ import { others, Picker } from '@/ui/players';
 import { RolePanel } from '@/ui/role-panel';
 import { Body, Heading3, Km, Small } from '@/ui/text';
 import { useHolding } from '@/use-holding';
-import { MOLE_MUST, moveLine, moveSpoken, spyOn } from '@/words/words';
+import { MOLE_MUST, moveSpoken, SPY_FINDS, spying } from '@/words/words';
 
 const MOVES = ['stay', 'slip'] as const;
 
@@ -40,7 +40,7 @@ function Moves({ chosen, pace, view: { balance, players }, onChoose }: { chosen:
               {on && <Tick size={body} />}
               <Body weight={800} line={1.2} colour={colour}>{move === 'stay' ? 'Stay' : 'Slip away'}</Body>
             </View>
-            <Body weight={600} size={14} line={1.2} colour={colour} center>{move === 'stay' ? 'With the group' : spyOn(pace)}</Body>
+            <Body weight={600} size={14} line={1.2} colour={colour} center>{move === 'stay' ? 'With the group' : spying(pace)}</Body>
             <Km km={kmAdded(balance, players.length, pace, move)} line={1.2} colour={colour} />
           </Tap>
         );
@@ -99,8 +99,7 @@ export function Turn({ game }: { game: Seen }) {
               <Heading3>{"What you'll do"}</Heading3>
               {/* What you'll say goes back to the truth, so nobody lies by accident. */}
               <Moves chosen={turn.move} pace={pace} view={view} onChoose={(move) => change({ move, alibi: move })} />
-              <Small>{moveLine(turn.move, pace, view.balance, view.players.length)}</Small>
-              {slip && <Small style={{ marginBottom: 4 }}>{MOLE_MUST}</Small>}
+              {slip && <Small style={{ marginBottom: 4 }}>{`${SPY_FINDS} ${MOLE_MUST}`}</Small>}
               {slip && <Picker choices={others(view.players, view.seat)} chosen={turn.follow} max={mostFollows(pace)} onChoose={(follow) => change({ follow })} />}
               <Heading3>{"What you'll tell everyone"}</Heading3>
               <Pair options={['I stayed', 'I slipped away']} chosen={turn.alibi === 'slip' ? 1 : 0} onChoose={(i) => change({ alibi: MOVES[i] })} />

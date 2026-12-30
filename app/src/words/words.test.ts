@@ -5,15 +5,16 @@ import { test } from 'node:test';
 import vm from 'node:vm';
 
 import { balances, costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, viewFor, type Ending, type ErrandView, type Move, type Player, type PrivateDay, type PublicDay } from '@trust-no-sole/engine';
+import { examples } from '@trust-no-sole/engine/examples';
 
 import { newGame, next } from '../game/flow.ts';
-import { alibiGroups, clues, dayFacts, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, FINISH_ERRAND, KEEPS_OLD, NEXT_MILE, trackerWords, moveLine, MOLE_MUST, moveSpoken, onlyForYou, movedLines, PACE_HALVES, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, saidLine, spying, spyOn, suspectYou, toRome, TRAVELLED, whoDid, LEFT_TO_ROME, myDays, newDay, NO_DAYS, NOBODY_SEEN, nameAndShoe, ROLE, ROWS } from './words.ts';
+import { mixedGame, playThrough } from '../../../packages/engine/src/random-games.ts';
+import { alibiGroups, dayFacts, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, FINISH_ERRAND, KEEPS_OLD, NEXT_MILE, trackerWords, MOLE_MUST, moveSpoken, movedLines, NO_SABOTAGE, PACE_HALVES, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, saidLine, spying, suspectYou, toRome, TRAVELLED, whoDid, LEFT_TO_ROME, myDays, newDay, NO_DAYS, NOBODY_SEEN, nameAndShoe, ROLE, ROWS, SPY_FINDS, SPY_ONE_DAY, type Said } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
-const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, PACE, CARDS, LEAD, HALVES, MOLE_MUST, LOSS, whoDid, means, clue, myDay, NO_DAYS, SCREENS })`, {}) as {
+const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, PACE, CARDS, LEAD, HALVES, MOLE_MUST, LOSS, whoDid, clue, myDay, NO_DAYS, SPY_FINDS, SPY_ONE_DAY, SCREENS })`, {}) as {
   paceNote: (left: number, days: number, pace: number, mole?: boolean, reward?: boolean) => string;
   er: (what: string, bold: string, rest: string) => string;
-  ways: (o: { pace: number }) => { stay: string; slip: string };
   howTo: (o: { rules: number; open: 'all' }) => string;
   PACE: [string, string][];
   CARDS: [string, string, string][];
@@ -21,10 +22,11 @@ const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'ch
   HALVES: string;
   MOLE_MUST: string;
   whoDid: (slippedAway: number) => string;
-  means: (name: string, saw: Move, struck: boolean) => string;
-  clue: (one: [number, string, Move, boolean, boolean]) => string;
+  clue: (one: [string, Move, boolean, boolean]) => string;
   myDay: (one: unknown) => string;
   NO_DAYS: string;
+  SPY_FINDS: string;
+  SPY_ONE_DAY: string;
   LOSS: Record<string, string>;
   SCREENS: { id: string; html: (night: boolean) => string }[];
 };
@@ -41,8 +43,6 @@ test('the paces: their cards, their one distance, and what a screen reader says'
   assert.equal(paceSpoken(GOAL, quick, 6, true), paceSpoken(GOAL, quick, 6));
   // Spying does halve what the card shows, as the line above the cards says.
   for (const pace of [GOAL, EXTRA]) assert.equal(kmAdded(quick, 6, pace, 'slip') * 2, kmAdded(quick, 6, pace, 'stay'));
-  // Your turn keeps its own words.
-  assert.equal(spyOn(EXTRA), 'Spy on 2 players');
   assert.deepEqual(PACES.map(({ pace, name }) => [name, paceWorth(pace, quick, 6)]), Array.from(D.PACE, ([name, worth]) => [name, worth]));
 });
 
@@ -113,16 +113,12 @@ test('the line above the paces', () => {
   assert.equal(energyLine(0, 5, quick), 'No energy left');
 });
 
-test('how far Stay and Slip away move the group', () => {
-  for (const [pace, goals] of [[GOAL, 1], [EXTRA, 2]] as const) {
-    const { stay, slip } = D.ways({ pace: goals });
-    assert.equal(moveLine('stay', pace, quick, 6), stay);
-    assert.equal(moveLine('slip', pace, quick, 6), slip);
-  }
+test('Your turn: the buttons have the distances, and the text under Slip away only says what they can\'t', () => {
   assert.equal(moveSpoken('stay', GOAL, quick, 6), 'Stay with the group, 80 kilometres.');
   assert.equal(moveSpoken('slip', GOAL, quick, 6), 'Slip away. Spy on 1 player, 40 kilometres.');
-  assert.equal(moveSpoken('slip', EXTRA, quick, 6), 'Slip away. Spy on 2 players, 80 kilometres.');
-  assert.equal(MOLE_MUST, D.MOLE_MUST);
+  assert.equal(moveSpoken('slip', EXTRA, quick, 6), 'Slip away. Spy on up to 2 players, 80 kilometres.');
+  assert.equal(SPY_FINDS, "You'll find out if they slipped away too.");
+  assert.deepEqual([SPY_FINDS, MOLE_MUST], [D.SPY_FINDS, D.MOLE_MUST]);
 });
 
 test('How to play says exactly the approved words', () => {
@@ -132,6 +128,12 @@ test('How to play says exactly the approved words', () => {
   const app = [...said(card), ...topics.flatMap(({ title, blocks }) => [title, ...said(blocks)])].join(' ');
   const letters = (text: string) => text.replace(/\*\*/g, '').replace(/\s+/g, '');
   assert.equal(letters(app), letters(plain(D.howTo({ rules: 2, open: 'all' })).replace(/^How to play /, '')));
+  assert.equal(card.at(-1)!.p, "The steps your phone counts don't matter in a quick game. Energy decides how far you travel.");
+  // The two pages keep their names.
+  assert.match(screen('suspect'), /^Sole Suspect /);
+  assert.match(screen('verdict'), /^The Verdict Who is the mole\? Whoever gets the most votes is named\. A tie names nobody\. Sam/);
+  // A quick game always asks for a vote.
+  assert.doesNotMatch(app + screen('verdict'), /don't vote/);
 });
 
 test('alibis are counted in words', () => {
@@ -208,29 +210,25 @@ test('suspicions', () => {
   assert.equal(suspectYou(3), 'Three players suspect you.');
 });
 
-test('Only for you says what each result means', () => {
-  const said = (mine: PrivateDay, today: PublicDay, { last = false, mole = false } = {}) => onlyForYou(mine, today, PLAYERS, { last, mole }).map(({ text }) => text);
-  const quiet = open(1, 'none', ['stay', 'stay', 'stay']);
-  assert.deepEqual(said(own(1), quiet), ['You stayed', 'Slip away one day to spy on someone.']);
-  assert.deepEqual(said(own(1), quiet, { last: true }), ['You stayed']);
-  assert.deepEqual(said(own(1, { followed: true }), quiet), ['Someone spied on you today', "You stayed, so you didn't see anyone."]);
+test('what each result means, and whether they lied, in the same words everywhere', () => {
+  const said = (saw: Move, sabotage: PublicDay['sabotage'], alibi: Move, mole = false) => {
+    const [{ seen }] = myDays([own(1, { move: 'slip', saw: [{ who: 1, saw }] })], [open(1, sabotage, ['slip', alibi, 'stay'])], PLAYERS, 0, mole) as [ReturnType<typeof myDays>[number]];
+    return `${seen[0]!.title}. ${seen[0]!.text}`;
+  };
+  assert.equal(said('slip', 'half', 'slip'), 'Pip slipped away. Could be the mole. The bridge blew up that day.');
+  assert.equal(said('stay', 'all', 'stay'), "Pip stayed. Probably isn't the mole. The bridge blew up that day.");
+  assert.equal(said('slip', 'none', 'slip'), "Pip slipped away. Doesn't tell you much. No sabotage that day.");
+  assert.equal(said('stay', 'none', 'stay'), 'Pip stayed. Could still be the mole. No sabotage that day.');
+  // A trick can change what you saw, so after a sabotage it's only probably a lie.
+  assert.equal(said('slip', 'half', 'stay'), 'Pip slipped away. Said they stayed, probably a lie. Could be the mole. The bridge blew up that day.');
+  assert.equal(said('stay', 'none', 'slip'), 'Pip stayed. Said they slipped away, a lie. Could still be the mole. No sabotage that day.');
+  // The last day, before the vote: that there was a sabotage, and never how much was lost.
+  assert.equal(said('stay', 'hidden', 'stay'), said('stay', 'half', 'stay'));
   for (const saw of ['stay', 'slip'] as const)
-    for (const sabotage of ['none', 'half', 'all', 'hidden'] as const)
-      assert.deepEqual(said(own(1, { move: 'slip', saw: [{ who: 1, saw }] }), open(1, sabotage, ['stay', 'stay', 'stay'])), [`Pip ${saw === 'slip' ? 'slipped away' : 'stayed'}`, D.means('Pip', saw, sabotage !== 'none')]);
+    for (const struck of [false, true])
+      for (const lied of [false, true]) assert.equal(said(saw, struck ? 'half' : 'none', lied === (saw === 'slip') ? 'stay' : 'slip').replace('. ', ' '), plain(D.clue(['Pip', saw, struck, lied])));
   // The mole knows who the mole is. Their own words come later.
-  assert.deepEqual(said(own(1, { move: 'slip', saw: [{ who: 1, saw: 'slip' }] }), open(1, 'half', ['stay', 'stay', 'stay']), { mole: true }), ['Pip slipped away']);
-});
-
-test('What you know: the newest day first, with what it means and whether they lied', () => {
-  const days = [open(1, 'none', ['stay', 'stay', 'slip']), open(2, 'half', ['stay', 'stay', 'stay']), open(3, 'none', ['stay', 'slip', 'stay'])];
-  const mine = [own(1, { saw: [{ who: 1, saw: 'stay' }] }), own(2, { saw: [{ who: 2, saw: 'slip' }, { who: 1, saw: 'stay' }] }), own(3, { saw: [{ who: 1, saw: 'stay' }] })];
-  const list = clues(mine, days, PLAYERS, false);
-  assert.deepEqual(list.map(({ day, who }) => [day, who]), [[3, 1], [2, 2], [2, 1], [1, 1]]);
-  assert.deepEqual(list.map(({ title, text }) => `${title} ${text}`), ([[3, 'Pip', 'stay', false, true], [2, 'Magda', 'slip', true, true], [2, 'Pip', 'stay', true, false], [1, 'Pip', 'stay', false, false]] as const).map((one) => plain(D.clue([...one]))));
-  assert.equal(list[0]!.text, 'Pip said the opposite, so that was a lie. There was no sabotage, so Pip could still be the mole.');
-  assert.equal(list[1]!.text, 'Magda said the opposite, so that was probably a lie. The bridge blew up, so Magda could be the mole.');
-  assert.deepEqual(clues(mine, days, PLAYERS, true).map(({ text }) => text), Array(4).fill(''));
-  assert.deepEqual(clues([own(1)], days, PLAYERS, false), []);
+  assert.equal(said('slip', 'half', 'stay', true), 'Pip slipped away. ');
 });
 
 test('your days in Notes: what you did, what you said, who spied on you and whom you spied on', () => {
@@ -244,7 +242,7 @@ test('your days in Notes: what you did, what you said, who spied on you and whom
     [1, 'stay', 'stay', 0, []],
   ].map((one) => plain(D.myDay(one))));
   assert.deepEqual(list.map(({ spoken }) => spoken), ['Day 2. You slipped away. You said you stayed, which was a lie. Someone spied on you.', 'Day 1. You stayed. You said you stayed. Nobody spied on you.']);
-  assert.equal(NO_DAYS, D.NO_DAYS);
+  assert.deepEqual([NO_DAYS, SPY_ONE_DAY], [D.NO_DAYS, D.SPY_ONE_DAY]);
   // The mole knows who the mole is, so they get what they saw and not what it means.
   assert.deepEqual(myDays(mine, days, PLAYERS, 0, true)[0]!.seen.map(({ text }) => text), ['', '']);
 });
@@ -351,7 +349,7 @@ test('the ending says so when the group named you', () => {
 
 test('what the mole can do, in an innocent\'s role panel: a list, with nothing to tap', () => {
   const list = ROWS.map(({ name, what, left }) => `${name} ${left} ${what}`.replace('  ', ' ')).join(' ');
-  assert.equal(list, 'No sabotage The mole does nothing today Sabotage 3 a trip Destroys half the day, or all of it if the mole went Fast Sabotage + False Trail 1 a trip Someone else looks as if they slipped away Sabotage + Cover Story 1 a trip The mole looks as if they stayed');
+  assert.equal(list, 'No sabotage The mole does nothing today Sabotage 3 uses Blows up the bridge. The group loses half the day\'s distance, or all of it if the mole went Fast Sabotage + False Trail 1 use Someone else looks as if they slipped away Sabotage + Cover Story 1 use The mole looks as if they stayed');
   // Walking trips keep the old names until their screens are designed again, for Milestone 5.
   for (const [id, rows] of [['panel', list], ['panel5', list.replace('if the mole went Fast', 'with an extra mile')]] as const) {
     assert.ok(screen(id).includes(`${ROLE.moleCan} ${rows}`), id);
@@ -359,16 +357,110 @@ test('what the mole can do, in an innocent\'s role panel: a list, with nothing t
   }
 });
 
-test('every ending and every replay day of a hundred games has words, and none says undefined', () => {
+test('every ending of a hundred games has words, and none says undefined', () => {
   const results = new Set<string>();
   for (let seed = 1; seed <= 100; seed++) {
     let game = newGame({ name: 'Lena', shoe: 'rufus' }, seed, 1);
     while (game.at !== 'again') game = next(game, 0, game.pick === null);
     const { ending, players } = viewFor(game.trip, 0);
     results.add(ending!.result);
-    const text = [...endingWords(ending!, players, 0), ...ending!.replay.map((day) => replayDay(day, players, ending!.mole).text)];
+    const text = endingWords(ending!, players, 0);
     for (const line of text) assert.match(line, /^[A-Z].*\.$|^(A perfect win|You win|The mole wins)$/);
     assert.doesNotMatch(text.join(), /undefined|NaN|null|--/);
   }
   assert.ok(results.size >= 3, [...results].join());
+});
+
+const flat = (said: Said) => said.map(({ text }) => text).join('');
+/** "Otto, Pip and Magda", written again here so that the test doesn't trust the app's own. */
+const names = (all: string[]) => all.join(', ').replace(/, ([^,]*)$/, ' and $1');
+
+test('What really happened is true: every sentence of thousands of simulated games, against what the players really did', () => {
+  const seen: Record<string, number> = {};
+  const saw = (what: string) => (seen[what] = (seen[what] ?? 0) + 1);
+  // Bots only, as in a real game, and then every odd choice the rules allow, with you as the mole too.
+  const games = [...Array.from({ length: 1500 }, (_, i) => playThrough(i + 1, 'bot', { role: 'innocent', keep: true })), ...Array.from({ length: 1500 }, (_, i) => mixedGame(i + 1))];
+  for (const { trip, moments } of games) {
+    const you = 0;
+    const { players, mole, history } = trip;
+    const view = viewFor(trip, you);
+    const who = (seat: number) => (seat === you ? 'you' : players[seat]!.name);
+    const Who = (seat: number) => (seat === you ? 'You' : players[seat]!.name);
+    history.forEach(({ deeds, strike, covered, lost }, i) => {
+      const { title, loss, blew, trick, lines } = replayDay(view.ending!.replay[i]!, view.days[i]!, players, you, mole);
+      assert.equal(title, `Day ${i + 1}`);
+      // The kilometres are the ones that day's own Headline gave everyone. The last day's stayed hidden then.
+      const told = viewFor(moments.find((one) => one.history.length === i + 1)!, you).days[i]!;
+      if (i < 4) assert.deepEqual([told.covered, told.lost], [covered, lost]);
+      else assert.deepEqual([told.covered, told.lost, told.sabotage === 'none'], [null, null, !strike]);
+      if (!strike) {
+        assert.deepEqual([loss, blew, trick, lost], [null, null, null, 0]);
+        saw('no sabotage');
+      } else {
+        const km = (n: number) => n.toLocaleString('en-GB');
+        assert.equal(loss, lost === covered ? `All ${km(covered)} km lost` : `${km(lost)} of ${km(covered)} km lost`);
+        assert.ok(lost > 0 && (strike.strength === 'all' ? lost === covered : lost * 2 === covered || lost * 2 === covered - 10));
+        assert.equal(blew, `${Who(mole)} blew up the bridge`);
+        saw(strike.strength);
+        // Fooled: told something that wasn't so. The mole always gets the truth.
+        const fooled = deeds.flatMap(({ follows }, seat) => (follows.some((one) => one.saw !== deeds[one.who]!.move) ? [who(seat)] : []));
+        const target = strike.row === 'falseTrail' ? strike.trail : strike.row === 'coverStory' ? mole : null;
+        if (target === null) {
+          assert.equal(trick, null);
+          assert.deepEqual(fooled, []);
+        } else {
+          const shown = strike.row === 'falseTrail' ? 'slip' : 'stay';
+          // Everyone who spied on them, but the mole, was told what the trick shows.
+          for (const [seat, { follows }] of deeds.entries()) for (const one of follows) if (seat !== mole && one.who === target) assert.equal(one.saw, shown);
+          assert.deepEqual(trick, { name: strike.row === 'falseTrail' ? 'False Trail:' : 'Cover Story:', text: `made it look as if ${who(target)} ${shown === 'slip' ? 'slipped away' : 'stayed'}. It fooled ${fooled.length ? names(fooled) : 'nobody'}.` });
+          saw(`${strike.row}, ${fooled.length ? 'fooled someone' : 'fooled nobody'}`);
+        }
+      }
+      // One line for everyone who slipped away or lied, by seat, and for nobody else.
+      const expected = deeds.flatMap(({ move, alibi, follows }, seat) =>
+        move === 'stay' && alibi === 'stay' ? [] : [[seat, move === 'slip' ? `${Who(seat)} spied on ${names(follows.map((one) => who(one.who)))}` : `${Who(seat)} stayed`, move === alibi ? null : `Said ${seat === you ? 'you' : 'they'} ${alibi === 'slip' ? 'slipped away' : 'stayed'}`]],
+      );
+      assert.deepEqual(lines.map(({ seat, said, lie }) => [seat, flat(said), lie]), expected);
+      // Whoever acts is in bold, and so are you.
+      for (const { said } of lines) assert.deepEqual(said.filter(({ bold }) => bold).map(({ text }) => text), [said[0]!.text, ...said.slice(1).filter(({ text }) => text === 'you').map(({ text }) => text)]);
+      if (!lines.length) {
+        assert.ok(deeds.every(({ move, alibi }) => move === 'stay' && alibi === 'stay'), EVERYONE_STAYED);
+        // A sabotage always has the mole's own line, so this only ever goes with "No sabotage".
+        assert.equal(strike, null);
+        saw('nothing to list');
+      }
+      saw(`${lines.length} lines`);
+    });
+    // The votes: everyone who voted, once, and the mole is marked.
+    const votes = replayVotes(view.ending!, players, you);
+    const count = votes.reduce((sum, { seat }) => sum + view.ending!.counts[seat]!, 0);
+    assert.equal(count, trip.seats.filter(({ vote }) => vote !== null).length);
+    for (const { seat, said } of votes) {
+      const voters = trip.seats.flatMap(({ vote }, from) => (vote === seat ? [who(from)] : []));
+      assert.equal(flat(said), `${names(voters)} voted for ${who(seat)}${seat === mole ? ', the mole' : ''}`.replace(/^you/, 'You'));
+      assert.deepEqual(said.filter(({ bold }) => bold), [{ text: who(seat), bold: true }]);
+    }
+  }
+  for (const what of ['no sabotage', 'half', 'all', 'falseTrail, fooled someone', 'falseTrail, fooled nobody', 'coverStory, fooled someone', 'coverStory, fooled nobody', 'nothing to list', '6 lines']) assert.ok(seen[what]! > 0, `${what}: ${JSON.stringify(seen)}`);
+});
+
+test('What really happened in the approved words, for the example game in the design', () => {
+  const { players: cast, mole, turns, votes, expected } = examples[1]!;
+  const players = cast as unknown as Player[];
+  const cards = expected.days.map(({ covered, lost }, i) => {
+    const day = i + 1;
+    const of = (seat: number) => turns.find((one) => one.day === day && one.seat === seat);
+    const { row = 'nothing', trail = null } = of(mole) ?? {};
+    const deeds = players.map((_, seat) => {
+      const turn = of(seat);
+      const [move, alibi]: Move[] = turn ? ['slip', turn.alibi] : ['stay', 'stay'];
+      return { move: move!, alibi: alibi!, lied: move !== alibi, suspect: null, follows: (turn?.follows ?? []).map((one) => ({ ...one, fooled: one.saw !== (of(one.who) ? 'slip' : 'stay') })) };
+    });
+    const strike = row === 'nothing' ? null : { strength: lost === covered ? 'all' as const : 'half' as const, row, trail };
+    const { title, loss, blew, trick, lines } = replayDay({ day, strike, players: deeds }, { covered, lost }, players, 0, mole);
+    return [title, loss ?? NO_SABOTAGE, blew, trick && `${trick.name} ${trick.text}`, ...(lines.length ? lines.map(({ said, lie }) => `${flat(said)}${lie ? ` Lie ${lie}` : ''}`) : [EVERYONE_STAYED])].filter(Boolean).join(' ');
+  });
+  const named = replayVotes({ votes, counts: expected.votes, mole }, players, 0).map(({ said }) => flat(said));
+  const letters = (text: string) => text.replace(/\s+/g, '');
+  assert.equal(letters(['What really happened', ...cards, 'Who voted for whom', ...named, 'Continue'].join('')), letters(screen('replay')));
 });

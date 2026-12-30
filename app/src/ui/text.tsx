@@ -1,4 +1,4 @@
-import { Platform, Text, type TextProps, type TextStyle } from 'react-native';
+import { Platform, Text, View, type TextProps, type TextStyle } from 'react-native';
 
 import { tokens, useColours, useLayout } from '@/theme';
 
@@ -33,6 +33,12 @@ export function Display({ size = tokens.size.h2, line = tokens.lineHeight.title,
   const s = size * display;
   const look: TextStyle = { fontFamily: 'DelaGothicOne-Regular', fontSize: s, lineHeight: s * line, letterSpacing: s * spacing, color: colour ?? c.t, textAlign: center ? 'center' : 'auto', includeFontPadding: false, overflow: 'visible', top: s * lower(line) };
   return <Text allowFontScaling={false} {...rest} style={[look, style]} />;
+}
+
+/** Beside something that wasn't true. */
+export function Lie() {
+  const c = useColours();
+  return <View style={{ backgroundColor: c.on, borderRadius: 8, paddingHorizontal: 6 }}><Body size={12} line={1.3} weight={800} colour={c.ont}>Lie</Body></View>;
 }
 
 /** A distance on a card or a button. Display text hardly grows, so at large text sizes this keeps up with the words around it. */
