@@ -32,7 +32,7 @@ After the iPhone test and before the Android one, iPhone screens use SVG whereve
 |---|---|
 | Rufus walking | One shoe that never stops moving |
 | His six faces | A new face each second, landing with a pop |
-| The unmasking | The heaviest clip: a moving landscape, six runners, the burst and the mole |
+| The unmasking | The heaviest clip: a moving landscape, six runners, the gliding light, the burst and the mole. The light's order is fixed here, so every run draws the same thing |
 
 ## App switcher test
 
@@ -47,13 +47,24 @@ On **Your role**, hold the shoe so the sole shows. Leave the app while still hol
 
 ### iPhone 13 Pro Max, run 1 of 3
 
-30 December 2026: iOS 27.3.1, release build of `8456ea6`, Low Power Mode off, phone charging. The screen ran at 120 a second throughout, and nothing jerked. Frames are out of 60. Runs 2 and 3 will use a build with the fix to the role screen.
+30 December 2026: iOS 27.3.1, release build of `8456ea6`, Low Power Mode off, phone charging. The screen ran at 120 a second throughout, and nothing jerked. Frames are out of 60. Runs 2 and 3 will use a build with the fix to the role screen and the gliding light.
 
 | Clip | SVG | Skia |
 |---|---|---|
 | Rufus walking | 60.0, 0 late, slowest 8 ms | 60.0, 0 late, slowest 8 ms |
 | His six faces | 59.9, 1 late, slowest 25 ms | 60.0, 0 late, slowest 16 ms |
 | The unmasking | 60.0, 0 late, slowest 17 ms | 60.0, 0 late, slowest 20 ms |
+
+### iPhone 13 Pro Max, the gliding light
+
+30 December 2026: the unmasking's light glides now, where run 1 had it jump. Measured twice on the trial build, `21e9fbe`, with the same phone and settings. The screen ran at 120 a second. These aren't runs 2 and 3.
+
+| The unmasking | SVG | Skia |
+|---|---|---|
+| First | 60.0, 1 late, slowest 25 ms | 60.0, 0 late, slowest 20 ms |
+| Second | 60.0, 0 late, slowest 17 ms | 60.0, 0 late, slowest 21 ms |
+
+On that build the role screen was confirmed fixed too: the whole shoe shows while it turns over.
 
 ### Simulated only
 
