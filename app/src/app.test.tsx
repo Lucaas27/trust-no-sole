@@ -33,9 +33,14 @@ const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Find the mole\./
 
 let lib: typeof Library;
 /** Starts the app with nothing but what is saved, as after closing it. */
-async function launch(url = '/') {
+async function launch(url = '/', calm?: 'isReduceMotionEnabled' | 'isScreenReaderEnabled', fontScale?: number) {
   await lib?.cleanup();
   jest.resetModules();
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  if (calm) jest.spyOn((require('react-native') as typeof import('react-native')).AccessibilityInfo, calm).mockResolvedValue(true);
+  // The pretend phone has large text, unless a test asks for another size.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  if (fontScale) (require('react-native') as typeof import('react-native')).Dimensions.set({ window: { width: 390, height: 844, scale: 3, fontScale } });
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   lib = require('expo-router/testing-library');
   await lib.renderRouter('./src/app', { initialUrl: url });
@@ -164,6 +169,8 @@ test('closing the app anywhere comes back to the same page, with every cover shu
   while (saved()!.at !== 'again') {
     const { at } = saved()!;
     await skipClip();
+    // The map moves only the first time, so here it's opened again already.
+    if (at === 'map') await launch();
     const before = words();
     if (at !== 'unmask' && at !== 'replay') noSecrets();
     await launch();
@@ -342,6 +349,9 @@ test('a finished errand: its page, then Done on the buttons, and the reward on C
   await press('Skip');
   expect(path()).toBe('/game/morning');
   await press('Continue');
+  expect(path()).toBe('/game/map');
+  noSecrets();
+  await press('Continue');
   expect(path()).toBe('/game/energy');
   const reward = 'Extra mile, errand reward, 1 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.';
   expect(button(reward, 'radio').props.accessibilityState).toEqual({ checked: true });
@@ -377,6 +387,8 @@ test('an errand settled in the morning gets its page after Who the group suspect
   await press('Continue');
   expect(path()).toBe('/game/finished');
   lib.screen.getByText('Day 3 of 5');
+  await press('Continue');
+  expect(path()).toBe('/game/map');
   await press('Continue');
   expect(path()).toBe('/game/energy');
   lib.screen.getByText('Done');
@@ -467,6 +479,43 @@ test('What you know is behind a cover before each vote, and shut it looks the sa
     }
     expect(shut[1]).toBe(shut[0]);
   }
+});
+
+/** A game in which you spied on two players every day so far, so there is a lot to read. */
+function spied(game: Game): Game {
+  const other = structuredClone(game);
+  other.trip.history.forEach(({ deeds }, i) =>
+    Object.assign(deeds[0]!, { move: 'slip', alibi: 'slip', follows: [1 + (i % 5), 1 + ((i + 1) % 5)].map((who) => ({ who, saw: deeds[who]!.move })) }),
+  );
+  return other;
+}
+/** The part that scrolls around these words: what is in it, and how many things sit beside it. */
+function scroller(text: RegExp) {
+  let up = lib.screen.getAllByText(text)[0]!.parent;
+  while (up && !/ScrollView/.test(String(up.type))) up = up.parent;
+  return { inside: words(up!.toJSON() as Tree), beside: up!.parent!.children.length - 1 };
+}
+
+test('before each vote your errand stays in place under the clues, and there is no room for it before the errands are given out', async () => {
+  for (const [step, day] of [['suspect', 4], ['verdict', 5]] as const) {
+    put(withErrand(spied(gameAt(step, day)), 7));
+    await launch('/', undefined, 1);
+    noSecrets();
+    await doubleTap(/^What you know\. Hold/);
+    lib.screen.getByText('Your errand');
+    const { inside, beside } = scroller(/^Day 1: /);
+    expect(inside.filter((one) => /^Day \d: \w+ (stayed|slipped away)$/.test(one)).length).toBeGreaterThanOrEqual(8);
+    expect(inside).not.toContain('Your errand');
+    expect(beside).toBe(1);
+    await doubleTap(/^What you know\. Hold/);
+    noSecrets();
+  }
+  // A game saved when the errand still came after the first Sole Suspect.
+  put({ ...spied(gameAt('suspect', 1)), told: false });
+  await launch('/', undefined, 1);
+  await doubleTap(/^What you know\. Hold/);
+  expect(lib.screen.queryByText('Your errand')).toBeNull();
+  expect(scroller(/^Day 1: /).beside).toBe(0);
 });
 
 test('the distances are the same on the pace cards and on Your turn', async () => {
@@ -687,4 +736,59 @@ test('the role reveal looks and feels the same for the mole, until the shoe is t
     seen.push([during, JSON.stringify(lib.screen.toJSON()), mockFelt.join()]);
   }
   expect(seen[1]).toEqual(seen[0]);
+});
+
+/** The morning of a day, with what each day so far moved the group. */
+function morningAfter(...moved: number[]): Game {
+  const game = structuredClone(gameAt('morning', moved.length + 1));
+  moved.forEach((covered, i) => Object.assign(game.trip.history[i]!, { covered, lost: 0, strike: null }));
+  return { ...game, cheered: true };
+}
+const onPage = (line: string) => lib.screen.queryAllByText(line).length > 0;
+
+test('the map starts where the group was, and Continue works while it moves', async () => {
+  put(morningAfter(560));
+  await launch();
+  await press('Continue');
+  expect(path()).toBe('/game/map');
+  expect([onPage('Day 2 of 5'), onPage('1,680 km'), onPage('Next town: Lyon')]).toEqual([true, true, true]);
+  // A screen reader hears where it ends, and never the numbers on the way.
+  lib.screen.getByLabelText('1,120 km left to Rome');
+  expect(lib.screen.queryByLabelText(/1,680/)).toBeNull();
+  noSecrets();
+  await press('Continue');
+  expect(path()).toBe('/game/energy');
+});
+
+test('opening the app again on the map shows where the group is now', async () => {
+  put(next(morningAfter(560), 0));
+  await launch();
+  expect(path()).toBe('/game/map');
+  expect([onPage('1,120 km'), onPage('1,680 km')]).toEqual([true, false]);
+});
+
+test('with Reduce Motion or a screen reader on, the map shows the end at once', async () => {
+  for (const calm of ['isReduceMotionEnabled', 'isScreenReaderEnabled'] as const) {
+    put(morningAfter(560));
+    await launch('/', calm);
+    await press('Continue');
+    expect(path()).toBe('/game/map');
+    expect([onPage('1,120 km'), onPage('1,680 km')]).toEqual([true, false]);
+  }
+});
+
+test('the map on a day nothing moved, on the last day, and in Rome', async () => {
+  for (const [moved, said, not] of [
+    [[560, 0], ['Day 3 of 5', '1,120 km', 'left to Rome', 'No closer than yesterday'], /Next town|Fog/],
+    [[560, 560, 280, 0], ['Last day', '280 km', 'left to Rome', 'Fog hides the road ahead'], /Next town|No closer/],
+    [[900, 780, 0], ['Day 4 of 5', "You're in Rome", "Name the mole too, and it's a perfect win"], /left to Rome|No closer|Fog/],
+    [[900, 780, 0, 0], ['Last day', "You're in Rome", "Name the mole too, and it's a perfect win"], /left to Rome|No closer|Fog/],
+  ] as const) {
+    put(morningAfter(...moved));
+    await launch();
+    await press('Continue');
+    expect(path()).toBe('/game/map');
+    for (const line of said) lib.screen.getByText(line);
+    expect(words().join('\n')).not.toMatch(not);
+  }
 });

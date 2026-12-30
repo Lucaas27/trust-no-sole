@@ -548,6 +548,34 @@
    "stage1": []
   },
   {
+   "id": "newday",
+   "name": "A new day opens",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "newdaystay",
+   "name": "A new day, no closer",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "newdayfog",
+   "name": "The last day opens, in fog",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "newdayrome",
+   "name": "A new day, already in Rome",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
    "id": "mybag",
    "name": "Your bag",
    "usual": "day",

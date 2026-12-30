@@ -86,7 +86,7 @@ export function PeekCover({ label, holding, children, errand, foot }: Props & { 
         <NightContext value={false}>
           <View onTouchStart={holding.touched} style={[{ backgroundColor: c.white, borderRadius: tokens.radius.card + 3, borderWidth: 3, borderColor: c.mine, overflow: 'hidden' }, place]}>
             {stacked ? <View style={INSIDE}>{children}</View> : <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={INSIDE} alwaysBounceVertical={false} persistentScrollbar>{children}</ScrollView>}
-            {foot && <View style={{ borderTopWidth: 2, borderColor: c.soft, paddingTop: 10, paddingBottom: 12, paddingHorizontal: 16 }}>{foot}</View>}
+            {foot && <Foot>{foot}</Foot>}
           </View>
         </NightContext>
       )}
@@ -94,6 +94,11 @@ export function PeekCover({ label, holding, children, errand, foot }: Props & { 
   );
 }
 const INSIDE: ViewStyle = { paddingVertical: 14, paddingHorizontal: 16, gap: 7 };
+/** On its own, so that its line has the white panel's colour at night too. */
+function Foot({ children }: { children: ReactNode }) {
+  const c = useColours();
+  return <View style={{ borderTopWidth: 2, borderColor: c.soft, paddingTop: 10, paddingBottom: 12, paddingHorizontal: 16 }}>{children}</View>;
+}
 
 /** Replaces the button with its panel until Hide, 15 seconds without a touch, or leaving. */
 export function StayCover({ label, holding, children, errand }: Props) {

@@ -6,7 +6,7 @@ import printsData from '../data/prints.json' with { type: 'json' };
 import townsData from '../data/towns.json' with { type: 'json' };
 import travellersData from '../data/travellers.json' with { type: 'json' };
 import unmaskingData from '../data/unmasking.json' with { type: 'json' };
-import type { Box, Drawing, Matrix } from './shapes.ts';
+import type { Box, Drawing, Matrix, Shape } from './shapes.ts';
 
 export type Mood = 'neutral' | 'shocked' | 'suspicious' | 'laughing' | 'nervous' | 'smug' | 'innocent';
 export type ShoeId = keyof typeof travellersData;
@@ -19,7 +19,10 @@ type Hidden = { name: string; rim: readonly [number, number] } & Record<'behind'
 export const travellers = travellersData as unknown as Record<ShoeId, { name: string; stand: Moods; portrait: Moods }>;
 export const pictures = picturesData as unknown as Record<PictureId, Drawing>;
 export type MapPicture = { drawing: Drawing; here: readonly [number, number]; towns: { name: string; x: number; y: number; anchor: 'start' | 'middle' | 'end'; fill: string }[] };
-export const maps = mapsData as unknown as { romeNight: MapPicture };
+/** The map by day, in parts, back to front. `asleep` and `awake` are the boot's eyes. `ahead` and `reached` have two shapes for each town. */
+type DayMap = Record<'ground' | 'asleep' | 'awake' | 'road' | 'ahead' | 'reached' | 'fog', Drawing> & { lace: Shape; towns: MapPicture['towns'] };
+type Stop = { km: number; at: readonly [number, number]; bend: readonly [number, number] };
+export const maps = mapsData as unknown as { romeNight: MapPicture; day: DayMap; road: readonly Stop[] };
 /** The underside. `inside` places the edge that cuts off the treads, which are drawn in the tread's colour when `on`. */
 export const prints = printsData as unknown as { rufus: { box: Box; plate: string; inside: Matrix; treads: { d: string; on: boolean }[] } };
 export const unmasking = unmaskingData as unknown as {

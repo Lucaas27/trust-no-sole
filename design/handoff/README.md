@@ -11,10 +11,10 @@
 | This page | Values, components, movement, sound, privacy, and the gaps filled in Stage 5 |
 | [tokens.json](tokens.json) | Every colour, size and font, read by script from the approved files. The app should read this same file |
 | [clips.json](clips.json) | The four big moments: length, every sound and vibration cue, still pictures for the short version |
-| [screens.json](screens.json) | All 69 screens: id, name, day or night, the milestone that first needs it, and the Stage 1 states it stands for |
+| [screens.json](screens.json) | All 80 screens: id, name, day or night, the milestone that first needs it, and the Stage 1 states it stands for |
 | [ASSETS.md](ASSETS.md) | Every asset for Milestones 1 to 4: size, status, source, licence |
 | [RULES.md](RULES.md) | The design checked against GAMEPLAY.md, with the five conflicts, now settled |
-| `../screens/screens.js`, `screens.css`, `tokens.css` | The 69 screens. `SCREENS` lists them by id. How to play's words are here too, in `howTo()` |
+| `../screens/screens.js`, `screens.css`, `tokens.css` | The 80 screens. `SCREENS` lists them by id. How to play's words are here too, in `howTo()` |
 | `../screens/moments.js`, `moments.css` | The clips. `draw(q, t, …)` gives the exact picture at any time `t` |
 | `../stage-1/screens.js` | The approved flows and their words. Look here for any state without its own Stage 4 picture |
 
@@ -153,7 +153,7 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 
 ## 6. Text size
 
-The phone's own text size sets how the layout behaves. I measured the 66 screens of Stage 4 at nine sizes (in a browser, not on a phone). `howto`, `howto5`, `last3`, `home2` and Home's shoes came later, and were checked only at normal and largest text:
+The phone's own text size sets how the layout behaves. I measured the 66 screens of Stage 4 at nine sizes (in a browser, not on a phone). `howto`, `howto5`, `last3`, `home2` and Home's shoes came later, and were checked only at normal and largest text. The `newday` screens were checked in the app, on two simulated iPhones, at normal, 1.6 times and largest text:
 
 | Text size against normal | Layout |
 |---|---|
@@ -168,7 +168,7 @@ The phone's own text size sets how the layout behaves. I measured the 66 screens
 ## 7. Day and night
 
 - **Night starts at the Headline and ends at 8:00 the next morning,** when the morning message arrives, in the trip's time zone (**G5**). The last day's Headline comes an hour early, so its night does too.
-- **In a quick game,** day covers choosing a pace and a turn. Night runs from the Headline until the next pace. After the last Headline it stays night up to and including Play again.
+- **In a quick game,** day covers the map that opens a new day, choosing a pace and a turn. Night runs from the Headline until that map. After the last Headline it stays night up to and including Play again.
 - **Outside a trip** it is day. Home, Settings and Postcards follow a walking trip if you're on one.
 - `screens.json` gives each screen's usual time. Two are drawn at the wrong one: see RULES.md.
 - The change itself only happens on screen inside the Headline clip. Otherwise the next screen simply opens in the other set.
@@ -184,10 +184,11 @@ Movement explains what changed. Only the four big moments are theatrical.
 | A shoe walks | A loop of its own for each shoe, 0.4 to 1.5 s, in `motion.css`. Only on the main screen's road, the opening screen and in clips |
 | Turning the shoe over | 0.5 s, curve (.4, 1.4, .5, 1) |
 | Role sole trembles while held | 1.5 degrees each way, 0.1 s |
+| The group moves on the map that opens a new day (approved 30 December 2026) | 0.4 s still while the page arrives, then 2 s along the road, slow at both ends, with the kilometres counting down in tens. Then still. No sound and no vibration |
 | Everything else | The phone's own screen changes. Nothing bounces, slides in or pulses |
 
 - **Shoes stand still at night, and when a trip is paused** (**G6**), because the words say they're resting.
-- **Reduced motion** (the phone's setting, or *Big moments: short*): no walking, no trembling, no pops. The shoe turns over at once. Clips use their short version.
+- **Reduced motion** (the phone's setting, or *Big moments: short*): no walking, no trembling, no pops. The shoe turns over at once. The map that opens a new day shows the final place at once, with a screen reader too. Clips use their short version.
 - Clip curves: `io(x) = x²(3-2x)`, `out(x) = 1-(1-x)³`, `back(x) = 1+2.4(x-1)³+1.4(x-1)²`, each on 0 to 1.
 
 ## 9. The four big moments
@@ -375,7 +376,7 @@ The two choices are big buttons there, with the same distances as the pace card.
 - It fits in the button's empty end, so the button never gets taller. At the largest text sizes it goes under the button's words.
 - A screen reader hears it after the button: "Only for you. Hold, or tap twice. Errands, 2 days left."
 
-**Inside those covers** (`er()`) is the errand, then how far along it is. In Notes it stays in place at the bottom while the days scroll.
+**Inside those covers** (`er()`) is the errand, then how far along it is. In Notes, and in *What you know* on Sole Suspect and the Verdict, it stays in place at the bottom while the rest scrolls.
 
 | Errand | Words |
 |---|---|
@@ -441,6 +442,7 @@ The two choices are big buttons there, with the same distances as the pace card.
 - If they told everyone the opposite, it starts "Magda said the opposite, so that was a lie." After a sabotage it says "probably a lie", because a trick can change what you see.
 - The button is there for everyone, every day. With nothing to show, it says "Slip away one day to spy on someone.", or "You stayed" at the Verdict.
 - Up to eight entries. The list scrolls inside the panel when it doesn't fit.
+- *Your errand* sits at the bottom of the panel and stays in place while the entries scroll (approved 30 December 2026). At stacked sizes the whole page scrolls, so there it comes last. Before the errands are given out there is no line and no empty space for it.
 - **The mole gets no meanings,** because they know who the mole is. Their own words aren't written yet, so for now a mole's open panel is shorter. The closed button is the same.
 
 **Your days** (`myDays()`, approved 30 December 2026) are inside *Only for you* in Notes, the newest day first.
@@ -513,6 +515,23 @@ The two choices are big buttons there, with the same distances as the pace card.
 
 **The number on the main screen and map is last Headline's.** The picture and the marker may move on during the day. The number doesn't.
 
+**The map that opens a new day** (`newday`, `newdaystay`, `newdayfog`, `newdayrome`; approved 30 December 2026) is a page of its own, in quick games on days 2 to 5, just before Choose a pace. Day 1 has none. Its only button is *Continue*, which works during the movement too.
+- **The marker holds your own shoe.** It moves from where the group was yesterday to where it is now. The road behind it turns white, each town it reaches does too, and Rome wakes up when it gets there.
+- **It shows only what everyone knows,** so it's the same for every role.
+- **The movement plays once,** when the page first opens. Coming back to the app shows the final place.
+
+| Part | Words |
+|---|---|
+| Title | "Day 2 of 5", or "Last day" |
+| Distance | "1,120 km", then "left to Rome". In Rome: "You're in Rome" |
+| Line, on most days | "Next town: Lyon" |
+| Line, when the group didn't move | "No closer than yesterday" |
+| Line, on the last day | "Fog hides the road ahead", and fog covers the road, even when the group didn't move |
+| Line, in Rome | "Name the mole too, and it's a perfect win". On the last day too, and then without fog |
+
+- A screen reader hears the final distance and the line under it, never the numbers on the way.
+- **At stacked sizes, and on a phone under 350 wide,** the words are a full-width card above the map. On the map they would cover the marker. The page scrolls if it doesn't fit.
+
 **Shoes.** No two travellers in a trip share one. Bots are picked at random from what is left, and the order of travellers is you, then the bots at random, fixed for the whole game (**G24**). A bot with the player's own name is left out, whatever the capitals and the spaces around it. Names are 10 characters at most. What a person sees when another *person* took their shoe needs a design before Milestone 6.
 
 **Postcards** are earned at a Headline, after any loss is taken off, for each town the group has reached. One for each town and trip, in quick games too (**G17**). Every traveller is in the picture, always.
@@ -523,8 +542,8 @@ Screen ids from `screens.json`. Words that differ in a quick game are in Stage 1
 
 1. **First game ever:** until Milestone 4, `welcome` → `shoe` → role reveal → `role` → an ordinary game. **From Milestone 4, the guided first game:** the same start, then the guided five days in Stage 1 `a4` to `a20`. You're innocent. One new idea a day. **The bots follow the script, you don't have to** (**G25**): your choices are real, the distances are worked out, and a sentence about what you did appears only if you did it. If you pick Otto's or Juno's shoe, Stan or Duchess takes that part, name and all.
 2. **After that:** `home2` (`home` later) → `rolepick` → role reveal → `role` → `mybag`, only if you're the mole → day 1.
-3. **Days 1 to 4:** `energy`, with Notes and Your role → `turn` (not after Easy) → lacing clip → Headline clip → `headline` → `errand` on day 1, or `finished` if your errand just finished → `suspect` → `talk` (Milestone 3) → `suspects`, a plain page → `finished` if the morning finished your errand → next day.
-4. **Day 5:** `energy` → `turn` → Last Headline clip → `last`, with Notes → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
+3. **Days 1 to 4:** `energy`, with Notes and Your role → `turn` (not after Easy) → lacing clip → Headline clip → `headline` → `errand` on day 1, or `finished` if your errand just finished → `suspect` → `talk` (Milestone 3) → `suspects`, a plain page → `finished` if the morning finished your errand → next day, which opens with `newday`, or `newdaystay` if the group didn't move, or `newdayrome` in Rome.
+4. **Day 5:** `newdayfog`, or `newdayrome` in Rome → `energy` → `turn` → Last Headline clip → `last`, with Notes → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
    From Milestone 3 it's `last3` → `hour`, without the clock → `verdict`. Until then the Verdict's arrow goes back to `last`.
 5. **How to play:** `howto` opens from Home and from the question mark on any of these screens that has one, and goes back to the same place.
 6. **Reaching Rome early:** `early` comes after that night's Headline.

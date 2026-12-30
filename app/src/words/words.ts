@@ -1,5 +1,6 @@
 // The approved words that depend on the game. Most come from design/screens/screens.js, and words.test.ts compares them.
-import { costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, type Balance, type Ending, type ErrandId, type ErrandView, type Move, type Player, type PrivateDay, type PublicDay, type ReplayDay, type Seat, type ShoeId } from '@trust-no-sole/engine';
+import { maps } from '@trust-no-sole/art';
+import { costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, type Balance, type Ending, type ErrandId, type ErrandView, type Move, type Player, type PrivateDay, type PublicDay, type ReplayDay, type Seat, type ShoeId, type View } from '@trust-no-sole/engine';
 
 export const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
@@ -235,6 +236,16 @@ export function dayFacts({ slippedAway, lied, sabotage, lost }: PublicDay): [Fac
 export const saidLine = (alibi: Move, you = false) => `Said ${you ? 'you' : 'they'} ${alibi === 'slip' ? 'slipped away' : 'stayed'}`;
 
 export const suspectYou = (n: number) => (n ? `${NUMBERS[n]} player${n === 1 ? ' suspects' : 's suspect'} you.` : 'Nobody suspects you. Yet.');
+
+/** The map that opens a new day: where the group was, where it is now, and the line under the distance. It takes only what everyone was told. */
+export function newDay({ day, balance, days, left: to }: Pick<View, 'day' | 'balance' | 'left'> & { days: readonly Pick<PublicDay, 'left'>[] }) {
+  const from = days.at(-2)?.left ?? balance.rome;
+  // Nothing is hidden any more once they're in Rome.
+  const fog = day === balance.days && to > 0;
+  const town = maps.road.findIndex(({ km }) => km < to);
+  const line = !to ? "Name the mole too, and it's a perfect win" : fog ? 'Fog hides the road ahead' : from === to ? 'No closer than yesterday' : `Next town: ${maps.day.towns[town]!.name}`;
+  return { title: dayTitle(day, balance), from, to, line, fog };
+}
 
 /* ---------- the end ---------- */
 
