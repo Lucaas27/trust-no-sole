@@ -13,7 +13,7 @@
 ["Brand","Logo","Vector, no font","convert",1,"Claude, brand/brand.js","Ours","Ink by day, white by night, tan sole"],
 ["Brand","App icon for iPhone: mole","1024 × 1024 PNG: light, dark, tinted","convert",1,"Claude, iconMole in brand/brand.js","Ours","Export only"],
 ["Brand","App icon for Android: mole","432 × 432: front, back and single-colour layers","convert",1,"Claude, iconMole in brand/brand.js","Ours","Split shoe and mole from the background. Keep the art inside the middle 264 circle"],
-["Brand","Opening splash","One picture, day colours","draw",1,"-","-","Suggested: the logo on #CDB6F5, using only what exists. Needs approval before it is used"],
+["Brand","Opening splash","One picture, day colours","finished",1,"Claude, logo() in brand/brand.js","Ours","Approved 30 December 2026: the day logo on #CDB6F5. 230 wide on iPhone, 168 on Android, whose circle of 192 would cut it. In app/assets/splash.png"],
 ["Places","Six landscapes: Calais, Paris, Lyon, Milan, Pisa, Rome","400 × 420 vector, day and night","convert",1,"Claude, place() in scenes/scenes.js","Ours","Milestone 1 needs one only, Milestone 2 all six"],
 ["Places","Fog","Vector layer, day and night","convert",2,"Claude, fogBank() in scenes/scenes.js","Ours",""],
 ["Places","The laced bridge, whole and blown up","400 × 262 vector, day and night","convert",1,"Claude, bridge() in scenes/scenes.js","Ours","Keep posts, planks, laces and blast separate, so the clip can move them"],

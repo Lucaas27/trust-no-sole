@@ -40,7 +40,15 @@
           ]
         }
       ],
-      ["expo-splash-screen", { "backgroundColor": "#E9DFFC" }],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#CDB6F5",
+          "image": "./assets/splash.png",
+          "imageWidth": 230,
+          "android": { "imageWidth": 168 }
+        }
+      ],
       "expo-status-bar"
     ],
     "experiments": { "typedRoutes": true }
