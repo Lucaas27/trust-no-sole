@@ -1,7 +1,7 @@
 import { EASY, energyAfter, EXTRA, GOAL, PACES } from './balance.ts';
 import { type Habits, HABITS } from './habits.ts';
 import { mix, type Random, randomFrom } from './random.ts';
-import { latestTotals, suspect } from './suspicion.ts';
+import { couldBeMole, latestTotals, suspect } from './suspicion.ts';
 import type { Action, ErrandId, Move, Row, Seat, Turn, View } from './types.ts';
 
 // What a bot does with its day, its suspect and its vote. What it says is in chat.ts, and what it believes in suspicion.ts.
@@ -44,17 +44,18 @@ export function decide(view: View, luck: number): Action[] {
 
 /* ---------- the night ---------- */
 
-const mostSuspect = ({ suspicion, others }: Mind, from = others) => from.reduce((top, who) => (suspicion[who]! > suspicion[top]! ? who : top));
+const mostSuspect = ({ suspicion, view }: Mind, from = couldBeMole(view)) => from.reduce((top, who) => (suspicion[who]! > suspicion[top]! ? who : top));
 
 function tonightsPick(mind: Mind): Seat {
-  const { errand, others, view } = mind;
+  const { errand, view } = mind;
+  const possible = couldBeMole(view);
   const before = view.you.days.map(({ suspect: who }) => who);
   if (errand === 4) {
-    const fresh = others.filter((who) => !before.includes(who));
+    const fresh = possible.filter((who) => !before.includes(who));
     if (fresh.length) return mostSuspect(mind, fresh);
   }
   const totals = latestTotals(view.days);
-  if (errand === 6 && totals) return others.reduce((top, who) => (totals[who]! > totals[top]! ? who : top));
+  if (errand === 6 && totals) return possible.reduce((top, who) => (totals[who]! > totals[top]! ? who : top));
   return mostSuspect(mind);
 }
 

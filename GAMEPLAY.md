@@ -343,6 +343,8 @@ This can be tested: change the hidden facts, keep what the bot can see the same,
 | They accused me and I'm innocent | Up a little |
 | Everyone else suspects them | Up a little |
 
+**No bot blames a player the Headlines prove innocent.** *(30 December 2026.)* On a sabotage day the mole slipped away. The two counts and the alibis say how many of those who said "I stayed" really slipped away, and how many of those who said "I slipped away" really did. If the answer for either group is none, everyone in it is innocent. Bots never pick, accuse or vote for them. The mole goes by the same rule, so it can't give itself away.
+
 Bots know that a False Trail or Cover Story may be in play, so no single sighting makes them certain. They vote for whoever they suspect most.
 
 **Innocent bots sometimes say something untrue about what they saw.** *(Decided on 30 December 2026.)* Otherwise one caught lie would name the mole. What the mole says follows the same habits, a little more often.

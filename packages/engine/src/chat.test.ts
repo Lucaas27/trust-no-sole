@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { apply, openTalk, play, quickGame, viewFor } from './index.ts';
-import type { Action, Line, Said, Seat, Trip } from './index.ts';
+import type { Action, Line, Said, Seat, Trip, View } from './index.ts';
 import { botOffers } from './quick.ts';
 import { suspicions } from './suspicion.ts';
 import { GAMES, playThrough } from './random-games.ts';
@@ -286,4 +286,49 @@ test('every line a bot offers is allowed', () => {
     const trip = openTalk(before, 0);
     for (const seat of bots) for (const { line, to } of botOffers(trip, seat)) assert.doesNotThrow(() => apply(trip, { type: 'say', seat, line, to }, 0));
   }
+});
+
+/** Who could still be the mole, from what everyone was told. It tries every way the players could have moved, so it shares nothing with the bots' own sum. */
+function couldBeMole({ days, players }: View): Set<Seat> {
+  let left = players.map((_, seat) => seat);
+  for (const { sabotage, alibis, slippedAway, lied } of days.filter((day) => day.sabotage !== 'none')) {
+    const possible = new Set<Seat>();
+    for (let ways = 0; ways < 2 ** players.length; ways++) {
+      const away = players.map((_, seat) => ((ways >> seat) & 1 ? 'slip' : 'stay'));
+      if (away.filter((move) => move === 'slip').length !== slippedAway || away.filter((move, seat) => move !== alibis[seat]).length !== lied) continue;
+      away.forEach((move, seat) => move === 'slip' && possible.add(seat));
+    }
+    assert.ok(possible.size, sabotage);
+    left = left.filter((seat) => possible.has(seat));
+  }
+  return new Set(left);
+}
+
+test('no bot, innocent or mole, ever blames a player the Headlines prove innocent', () => {
+  const seen = { choices: 0, proven: 0, exposed: 0 };
+  for (let seed = 0; seed < GAMES; seed++) {
+    // Half the games have a person who says anything at all, and a third have no talk.
+    const { trip, moments } = playThrough(seed, seed % 2 ? 'chance' : 'bot', { talk: seed % 3 > 0, keep: true });
+    const firsts = [1, 2, 3, 4, 5].map((day) => viewFor(moments.find((now) => now.history.length === day)!, 0));
+    const possible = firsts.map(couldBeMole);
+    const blames: { night: number; seat: Seat; who: Seat; how: string }[] = trip.said!.flatMap(({ night, seat, line, to }) => {
+      if (line.type === 'accuse') return [{ night, seat, who: line.who, how: 'accuses' }];
+      const about = line.type === 'agree' ? trip.said![to!]!.line : null;
+      return about?.type === 'accuse' ? [{ night, seat, who: about.who, how: 'agrees about' }] : [];
+    });
+    trip.history.forEach(({ suspects }, i) => suspects?.forEach((who, seat) => who !== null && blames.push({ night: i + 1, seat, who, how: 'suspects' })));
+    trip.seats.forEach(({ vote }, seat) => vote !== null && blames.push({ night: 5, seat, who: vote, how: 'votes for' }));
+    for (const { night, seat, who, how } of blames) {
+      if (!trip.players[seat]!.bot) continue;
+      const left = possible[night - 1]!;
+      seen.choices++;
+      if (left.size < 6) seen.proven++;
+      // Everyone else is proven innocent, so everybody knows already.
+      if (left.size === 1 && left.has(seat)) {
+        assert.equal(seat, trip.mole);
+        seen.exposed++;
+      } else assert.ok(left.has(who), `game ${seed}, night ${night}: seat ${seat}, ${seat === trip.mole ? 'the mole' : 'innocent'}, ${how} ${who}`);
+    }
+  }
+  assert.ok(seen.proven > 10_000 && seen.exposed > 0, JSON.stringify(seen));
 });

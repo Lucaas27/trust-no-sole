@@ -1,6 +1,6 @@
 import { type Habits, HABITS, LIES_AS_MOLE } from './habits.ts';
 import { mix, type Random, randomFrom } from './random.ts';
-import { suspicions, trustIn } from './suspicion.ts';
+import { couldBeMole, suspicions, trustIn } from './suspicion.ts';
 import type { Line, Move, Said, Seat, View } from './types.ts';
 
 // What a bot would say at Table Talk. It gets its seat's view and its own luck, like the rest of the bot.
@@ -93,9 +93,9 @@ function statements(mind: Mind): Idea[] {
     }
   }
 
-  const [top, second] = ranked(mind) as [Seat, Seat];
+  const [top, second = null] = ranked(mind, couldBeMole(view)) as [Seat, Seat?];
   const before = mine.filter(({ line, night }) => line.type === 'accuse' && night === day - 1).some(({ line }) => 'who' in line && line.who === top);
-  if (!repeats(mind)) ideas.push({ line: { type: 'accuse', who: top }, weight: 18 + Math.min(35, suspicion[top]! - suspicion[second]!) - (before && habits.clings < 10 ? 20 : 0) + random.below(25) });
+  if (!repeats(mind)) ideas.push({ line: { type: 'accuse', who: top }, weight: 18 + (second === null ? 35 : Math.min(35, suspicion[top]! - suspicion[second]!)) - (before && habits.clings < 10 ? 20 : 0) + random.below(25) });
   else {
     const who = justAccused(mind);
     if (who !== null) ideas.push({ line: { type: 'accuse', who }, weight: 35 + random.below(25) });
@@ -118,20 +118,22 @@ function lastWord(mind: Mind): Idea[] {
   const { said, day, seat, players } = view;
   if (said.some((one) => one.night === day && one.seat === seat && one.to === null)) return [];
   const weight = 60 + randomFrom(mix(luck, day, 3)).below(40);
-  const who = repeats(mind) ? justAccused(mind) : ranked(mind)[0]!;
+  const who = repeats(mind) ? justAccused(mind) : ranked(mind, couldBeMole(view))[0]!;
   if (who !== null) return [{ line: { type: 'accuse', who }, weight }];
-  // Everybody else has spoken, and they all named her.
+  // Everybody else has spoken, and nobody named anyone she could repeat.
   const spoken = new Set(said.flatMap((one) => (one.night === day && one.line.type === 'accuse' ? [one.seat] : [])));
-  return players.every(({ bot }, i) => !bot || i === seat || spoken.has(i)) ? [{ line: { type: 'accuse', who: ranked(mind)[0]! }, weight }] : [];
+  return players.every(({ bot }, i) => !bot || i === seat || spoken.has(i)) ? [{ line: { type: 'accuse', who: ranked(mind, couldBeMole(view))[0]! }, weight }] : [];
 }
 
 /** Magda only repeats what others say. */
 const repeats = ({ view }: Mind) => view.players[view.seat]!.shoe === 'magda';
-function justAccused({ view: { said, day, seat } }: Mind): Seat | null {
-  return said.flatMap((one) => (one.night === day && one.seat !== seat && one.line.type === 'accuse' && one.line.who !== seat ? [one.line.who] : [])).at(-1) ?? null;
+function justAccused({ view }: Mind): Seat | null {
+  const { said, day, seat } = view;
+  const possible = couldBeMole(view);
+  return said.flatMap((one) => (one.night === day && one.seat !== seat && one.line.type === 'accuse' && possible.includes(one.line.who) ? [one.line.who] : [])).at(-1) ?? null;
 }
 
-const ranked = ({ suspicion, others }: Mind) => [...others].sort((a, b) => suspicion[b]! - suspicion[a]!);
+const ranked = ({ suspicion, others }: Mind, from = others) => [...from].sort((a, b) => suspicion[b]! - suspicion[a]!);
 
 /* ---------- its answers ---------- */
 
@@ -152,7 +154,7 @@ function answer(mind: Mind): Line {
     let at = random.below(allowed.reduce((sum, { share }) => sum + share, 0));
     return allowed.find(({ share }) => (at -= share) < 0)!.line;
   };
-  if (heard.type === 'accuse') return choose(['notMe', 80], ['accuse', players[speaker]!.bot ? 20 : 0]);
+  if (heard.type === 'accuse') return choose(['notMe', 80], ['accuse', players[speaker]!.bot && couldBeMole(view).includes(speaker) ? 20 : 0]);
   if (day === null) return lines[0]!;
   if (spied !== null) {
     // It never starts a second conversation with a person: one line a night is enough.
@@ -214,7 +216,7 @@ function react({ view, luck, suspicion, others }: Mind, { seat: speaker, line }:
     const rest = others.filter((who) => who !== speaker && who !== line.who);
     const average = rest.reduce((sum, who) => sum + suspicion[who]!, 0) / rest.length;
     const gap = Math.round(suspicion[line.who]! - average);
-    return { line: { type: gap > 0 ? 'agree' : 'doubt' }, weight: 14 + Math.min(40, Math.abs(gap)) + random.below(20) };
+    return { line: { type: gap > 0 && couldBeMole(view).includes(line.who) ? 'agree' : 'doubt' }, weight: 14 + Math.min(40, Math.abs(gap)) + random.below(20) };
   }
   if (line.type !== 'claim') return nothing;
   const mine = view.you.days[line.day - 1]!;

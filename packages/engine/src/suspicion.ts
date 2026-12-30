@@ -1,6 +1,6 @@
 import { type Habits, HABITS } from './habits.ts';
 import { mix, type Random, randomFrom } from './random.ts';
-import type { Said, Seat, View } from './types.ts';
+import type { Move, PublicDay, Said, Seat, View } from './types.ts';
 
 // Who a bot suspects, and how much. It hears everything in the order it happened, so it trusts each speaker as much as it did at that moment.
 // The mole thinks as an innocent would in its seat, so its picks, votes and answers never give it away.
@@ -11,6 +11,26 @@ const OWNS_UP = 26;
 /** How much this bot suspects each player now. The same view and luck always give the same answer. */
 export const suspicions = (view: View, luck: number): number[] =>
   suspect(view, HABITS[view.players[view.seat]!.shoe], randomFrom(mix(luck, 0)), randomFrom(mix(luck, view.day, view.phase === 'day' ? 1 : 2)));
+
+/**
+ * Everyone who lied either hid that they slipped away or made it up. The Headline's two counts and the alibis say exactly how many did each,
+ * so they also say how many of those who told the same story really slipped away.
+ */
+function reallyAway({ alibis, slippedAway, lied }: PublicDay): Record<Move, number> {
+  const claimed = alibis.filter((alibi) => alibi === 'slip').length;
+  const hid = (slippedAway - claimed + lied) / 2;
+  return { stay: hid, slip: claimed - (lied - hid) };
+}
+
+/**
+ * The others who could still be the mole, from what everyone was told. On a sabotage day the mole slipped away, so if nobody who told a story did, all of them are innocent.
+ * The mole goes by it too, or blaming somebody innocent would give it away. Once everyone else is proven innocent it's known anyway, and it can blame anybody.
+ */
+export function couldBeMole({ seat, players, days }: View): Seat[] {
+  const others = players.map((_, who) => who).filter((who) => who !== seat);
+  const left = others.filter((who) => !days.some((day) => day.sabotage !== 'none' && reallyAway(day)[day.alibis[who]!] === 0));
+  return left.length ? left : others;
+}
 
 /** The evidence in GAMEPLAY.md, section 11. A trick may be in play, so nothing is certain. */
 export function suspect(view: View, { hunch, mood, clings, crowd, sways }: Habits, always: Random, tonight: Random): number[] {
@@ -39,20 +59,17 @@ export function suspect(view: View, { hunch, mood, clings, crowd, sways }: Habit
   return suspicion;
 
   /**
-   * What the Headline's numbers prove on a sabotage day, when the mole slipped away. Everyone who lied either hid that they slipped away or made it up,
-   * so the two counts and the alibis say exactly how many did each. Bots only do this once the table talks: a silent game stays as it was.
+   * How likely each player slipped away on a sabotage day, from the Headline's numbers. Bots only weigh this up once the table talks.
    */
   function count(day: number) {
-    const { alibis, slippedAway, lied } = days[day - 1]!;
+    const { alibis, slippedAway } = days[day - 1]!;
     const mine = you.days[day - 1]!;
-    const claimed = alibis.filter((alibi) => alibi === 'slip').length;
-    const hid = (slippedAway - claimed + lied) / 2;
-    const madeUp = lied - hid;
+    const really = reallyAway(days[day - 1]!);
     const others = alibis.map((_, who) => who).filter((who) => who !== seat);
     const average = (100 * (slippedAway - (mine.move === 'slip' ? 1 : 0))) / others.length;
     for (const told of ['stay', 'slip'] as const) {
       const group = others.filter((who) => alibis[who] === told);
-      const away = told === 'stay' ? hid - (alibis[seat] === 'stay' && mine.move === 'slip' ? 1 : 0) : group.length - madeUp + (alibis[seat] === 'slip' && mine.move === 'stay' ? 1 : 0);
+      const away = really[told] - (alibis[seat] === told && mine.move === 'slip' ? 1 : 0);
       const points = away === 0 ? -50 : Math.round(((100 * away) / group.length - average) / 2) - (told === 'slip' ? OWNS_UP : 0);
       for (const who of group) if (!mine.saw.some((one) => one.who === who)) suspicion[who]! += points;
     }

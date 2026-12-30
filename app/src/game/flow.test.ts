@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { EASY, EXTRA, GOAL, quickGame, type Trip } from '@trust-no-sole/engine';
 
 import { BACK, canResume, choosePace, chooseTurn, isNight, newGame, next, seen, type Game, type Step } from './flow.ts';
+import { couldBeMole } from '../../../packages/engine/src/suspicion.ts';
 import { newDay } from '../words/words.ts';
 import { EMPTY, pack, unpack, type Save } from './save.ts';
 
@@ -313,13 +314,27 @@ const digits = (picks: (number | null)[] | null) => picks?.map((who) => who ?? '
 const summary = ({ history, seats }: Trip) => [...history.map(({ covered, lost, suspects }) => `${covered}-${lost} ${digits(suspects)}`), digits(seats.map(({ vote }) => vote))].join(', ');
 const PACES = [[GOAL, EXTRA, GOAL, GOAL, GOAL], [EXTRA, EXTRA, EXTRA, GOAL, EASY], [EASY, GOAL, EXTRA, EXTRA, EXTRA]];
 
-test('until Table Talk has a screen it is skipped: nobody says a word, and every game goes exactly as before', () => {
+test('until Table Talk has a screen it is skipped, and games go as before until a bot would have blamed somebody proven innocent', () => {
+  let same = 0;
   assert.equal(Object.keys(BEFORE_TALK.games).length, 60);
   for (const [seed, before] of Object.entries(BEFORE_TALK.games)) {
     const { games } = walk(Number(seed), PACES[Number(seed) % 3]!);
-    assert.equal(summary(games.at(-1)!.trip), before, `game ${seed}`);
+    const [was, is] = [before.split(', '), summary(games.at(-1)!.trip).split(', ')];
+    const at = is.findIndex((part, i) => part !== was[i]);
+    if (at < 0) same++;
+    else {
+      // The first difference is a night's picks, or the votes. The distances that day are still the same.
+      const [day, votes] = [Math.min(at, 4), at === 5];
+      if (!votes) assert.equal(is[day]!.split(' ')[0], was[day]!.split(' ')[0]);
+      const view = seen(games.find(({ trip }) => trip.history.length === day + 1)!).view;
+      const [old, now] = [was, is].map((parts) => [...(votes ? parts[5]! : parts[day]!.split(' ')[1]!)]) as [string[], string[]];
+      old.forEach((who, seat) => {
+        if (who !== now[seat]) assert.ok(!couldBeMole({ ...view, seat }).includes(Number(who)), `game ${seed}, day ${day + 1}, seat ${seat}`);
+      });
+    }
     for (const { trip } of games) assert.ok(trip.phase !== 'talk' && !trip.said!.length);
   }
+  assert.ok(same > 10 && same < 60, `${same}`);
 });
 
 test('a game saved before Table Talk opens where it was and ends the same', () => {
