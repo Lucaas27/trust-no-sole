@@ -4,7 +4,7 @@ export type ShoeId = 'bramble' | 'pip' | 'otto' | 'magda' | 'rufus' | 'juno' | '
 export type Player = { name: string; shoe: ShoeId; bot: boolean };
 
 export type Move = 'stay' | 'slip';
-/** The four rows in the role panel. The mole uses one. For anybody else it's a private guess, with no effect. */
+/** The four rows in the role panel. The mole uses one. From anybody else it does nothing: saves from before 30 December 2026 can hold guesses. */
 export type Row = 'nothing' | 'sabotage' | 'falseTrail' | 'coverStory';
 export type Bag = { sabotage: number; falseTrail: number; coverStory: number };
 /** GAMEPLAY.md, section 7. */
@@ -157,8 +157,6 @@ export type Ending = {
   result: 'perfect' | 'rome' | 'named' | 'mole';
   replay: ReplayDay[];
   errands: { errand: ErrandId; doneOn: number | null }[];
-  /** Your own guesses at the mole's move, one for each day. */
-  guesses: Row[];
 };
 
 export type View = {

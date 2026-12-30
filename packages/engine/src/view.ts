@@ -1,6 +1,6 @@
 import { GOAL } from './balance.ts';
 import { byNight, countPicks, hasFree, wasFollowed } from './headline.ts';
-import type { Deed, Ending, PrivateDay, PublicDay, ReplayDay, Row, Seat, Trip, View } from './types.ts';
+import type { Deed, Ending, PrivateDay, PublicDay, ReplayDay, Seat, Trip, View } from './types.ts';
 
 const lied = ({ move, alibi }: Deed) => move !== alibi;
 const progress = ({ history }: Trip) => history.reduce((km, day) => km + day.covered - day.lost, 0);
@@ -32,7 +32,7 @@ export function viewFor(trip: Trip, seat: Seat): View {
       free: (phase === 'day' || phase === 'night') && hasFree(trip, seat),
       days: history.map((_, i) => privateDay(trip, seat, i)),
     },
-    ending: phase === 'over' ? ending(trip, seat) : null,
+    ending: phase === 'over' ? ending(trip) : null,
   };
 }
 
@@ -71,7 +71,7 @@ function privateDay({ history, mole, seats, errands }: Trip, seat: Seat, i: numb
   };
 }
 
-function ending(trip: Trip, seat: Seat): Ending {
+function ending(trip: Trip): Ending {
   const { mole, history, seats, errands, balance } = trip;
   const votes = seats.map(({ vote }) => vote);
   const counts = countPicks(votes);
@@ -98,7 +98,6 @@ function ending(trip: Trip, seat: Seat): Ending {
       })),
     })),
     errands: errands.map((errand, one) => ({ errand, doneOn: seats[one]!.errandDone })),
-    guesses: seat === mole ? [] : history.map(({ deeds }): Row => deeds[seat]!.row),
   };
 }
 

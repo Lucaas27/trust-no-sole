@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import { balances, EASY, EXTRA, GOAL, kmAdded, viewFor, type Ending, type Move, type Player, type PrivateDay, type PublicDay } from '@trust-no-sole/engine';
 
 import { newGame, next } from '../game/flow.ts';
-import { alibiGroups, clues, dayFacts, endingWords, energyLine, energyNote, errandLine, guessLine, moveLine, MOLE_MUST, moveSpoken, onlyForYou, movedLines, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, saidLine, spyOn, suspectYou, toRome, TRAVELLED, whoDid, LEFT_TO_ROME, myDays, NO_DAYS, NOBODY_SEEN, nameAndShoe } from './words.ts';
+import { alibiGroups, clues, dayFacts, endingWords, energyLine, energyNote, errandLine, moveLine, MOLE_MUST, moveSpoken, onlyForYou, movedLines, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, saidLine, spyOn, suspectYou, toRome, TRAVELLED, whoDid, LEFT_TO_ROME, myDays, NO_DAYS, NOBODY_SEEN, nameAndShoe, ROLE, ROWS } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, ways, howTo, PACE, CARDS, LEAD, MOLE_MUST, LOSS, whoDid, means, clue, myDay, NO_DAYS, SCREENS })`, {}) as {
@@ -207,13 +207,13 @@ test('the ending says so when the group named you', () => {
   assert.equal(about('rome', null, 40), 'You reached Rome, though a tie named nobody.');
 });
 
-test('your own guess in the replay, and nothing on a day without one', () => {
-  assert.equal(guessLine('sabotage'), 'Your guess: Sabotage.');
-  assert.equal(guessLine('falseTrail'), 'Your guess: Sabotage + False Trail.');
-  assert.equal(guessLine('coverStory'), 'Your guess: Sabotage + Cover Story.');
-  assert.equal(guessLine('nothing'), null);
-  // The mole has no guesses.
-  assert.equal(guessLine(undefined), null);
+test('what the mole can do, in an innocent\'s role panel: a list, with nothing to tap', () => {
+  const list = ROWS.map(({ name, what, left }) => `${name} ${left} ${what}`.replace('  ', ' ')).join(' ');
+  assert.equal(list, 'No sabotage The mole does nothing today Sabotage 3 a trip Destroys half the day, or all of it with an extra mile Sabotage + False Trail 1 a trip Someone else looks as if they slipped away Sabotage + Cover Story 1 a trip The mole looks as if they stayed');
+  for (const id of ['panel', 'panel5']) {
+    assert.ok(screen(id).includes(`${ROLE.moleCan} ${list}`), id);
+    assert.equal(D.SCREENS.find((one) => one.id === id)!.html(false).includes('class="opt" aria-pressed'), false);
+  }
 });
 
 test('every ending and every replay day of a hundred games has words, and none says undefined', () => {

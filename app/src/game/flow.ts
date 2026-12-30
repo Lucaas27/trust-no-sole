@@ -54,8 +54,8 @@ export const mostFollows = (pace: number, free: boolean) => (pace === EXTRA || f
 
 export function choosePace(game: Game, pace: number): Game {
   const { turn } = game;
-  // An Easy day has no turn. Your guess stays, in case you change your mind.
-  if (pace === EASY) return { ...game, pace, turn: { ...STAYED, row: turn.row } };
+  // An Easy day has no turn.
+  if (pace === EASY) return { ...game, pace, turn: STAYED };
   return { ...game, pace, turn: fit({ ...turn, free: turn.free && pace === GOAL }, pace) };
 }
 
@@ -87,8 +87,7 @@ export function next(game: Game, now: number, skip = false): Game {
       return go('energy');
     case 'energy': {
       const trip = act(game.trip, { type: 'pace', seat: YOU, tenths: game.pace });
-      // An Easy day has no turn screen, but a guess made there before still counts.
-      return game.pace === EASY ? endDay(act(trip, { type: 'turn', seat: YOU, turn: game.turn })) : { ...go('turn'), trip };
+      return game.pace === EASY ? endDay(trip) : { ...go('turn'), trip };
     }
     case 'turn':
       return endDay(act(game.trip, { type: 'turn', seat: YOU, turn: game.turn }));
@@ -100,9 +99,7 @@ export function next(game: Game, now: number, skip = false): Game {
       return { ...go(game.trip.phase === 'night' ? 'suspect' : 'morning'), told: true };
     case 'suspect': {
       const trip = act(game.trip, ...(skip || pick === null ? [] : [{ type: 'suspect', seat: YOU, who: pick } as const]), done);
-      // A guess made on the errand page is about tomorrow.
-      const turn = { ...STAYED, row: game.turn.row };
-      return { ...game, ...fresh(trip), turn, at: trip.day === 2 && !game.told ? 'errand' : 'morning' };
+      return { ...game, ...fresh(trip), at: trip.day === 2 && !game.told ? 'errand' : 'morning' };
     }
     case 'morning':
       return go('energy');

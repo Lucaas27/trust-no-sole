@@ -72,11 +72,13 @@ const KNOW2 = [[2, 'Magda', 'slip', 1, 1], [2, 'Pip', 'stay', 1]];
 const KNOWING = hold('What you know', 'Hold, or tap twice', know(KNOW2));
 const F2 = saw1('Magda', 'slip', 1) + saw1('Pip', 'stay', 1) + planR('done in full', 'Errand done. You have a free extra mile.');
 
-// The panel behind "Your role". The same four rows, in the same places, in the same colours, for all.
+// The panel behind "Your role". The same four kinds of row, in the same order and colours, for all.
 const MOVES = [['Sabotage', 'Destroys half the day, or all of it with an extra mile'], ['Sabotage + False Trail', 'Someone else looks as if they slipped away'], ['Sabotage + Cover Story', 'The mole looks as if they stayed']];
 // Choosing a sabotage never moves Stay: people nearby could see that. One line inside the panel says so instead.
 const bagLine = (sel, stay) => sel && stay ? 'This only works if you slip away.' : 'Miss your goal and nothing is used up.';
-const bag = (mole, sel = 0, left = [3, 1, 1], stay) => `<div class="bag" data-one${mole ? ' data-mb' : ''}><h3>Sabotage</h3><p class="sub">${mole ? bagLine(sel, stay) : 'What will the mole do? Guess if you like.'}</p>${[[mole ? 'Nothing today' : 'No guess today', mole ? 'Save it for later' : 'You never have to', ''], ...MOVES.map((m, i) => [...m, mole ? `${left[i]} left` : i ? '1 a trip' : '3 a trip'])].map((q, i) => `<button class="opt" aria-pressed="${i === sel}"><b>${q[0]}</b><i>${q[2]}</i><span>${q[1]}</span></button>${mole && sel === 2 && i === 2 ? `<div class="trail"><b>Who should look guilty?</b>${pick(LENA, ['Pip'])}</div>` : ''}`).join('')}</div>`;
+// An innocent only reads them. The mole's are buttons.
+const bag = (mole, sel = 0, left = [3, 1, 1], stay) => !mole ? `<div class="bag"><h3>What the mole can do</h3>${[['No sabotage', 'The mole does nothing today'], ...MOVES].map(([name, what], i) => `<div class="opt"><b>${name}</b><i>${['', '3 a trip', '1 a trip', '1 a trip'][i]}</i><span>${what}</span></div>`).join('')}</div>`
+  : `<div class="bag" data-one data-mb><h3>Sabotage</h3><p class="sub">${bagLine(sel, stay)}</p>${[['Nothing today', 'Save it for later', ''], ...MOVES.map((m, i) => [...m, `${left[i]} left`])].map((q, i) => `<button class="opt" aria-pressed="${i === sel}"><b>${q[0]}</b><i>${q[2]}</i><span>${q[1]}</span></button>${sel === 2 && i === 2 ? `<div class="trail"><b>Who should look guilty?</b>${pick(LENA, ['Pip'])}</div>` : ''}`).join('')}</div>`;
 const errand = 'Slip away and say you stayed. Finish by day 4 for a free extra mile.';
 const roleSec = (mole, e = errand, sel, left, stay) => `<h2>${mole ? 'You are the mole' : 'You are innocent'}</h2><p>${mole ? 'Stop the group reaching Rome, and don\'t get named.' : 'Reach Rome together, or name the mole. Either wins.'}</p><h3>Your errand</h3><p>${e}</p>${bag(mole, sel, left, stay)}`;
 const RULE = 'Your turn counts once you reach your goal. If you don\'t, you stay, and that\'s what everyone is told.';

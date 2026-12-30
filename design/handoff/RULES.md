@@ -1,6 +1,6 @@
 # The design against GAMEPLAY.md
 
-*Made from rules.json by make.mjs. 70 rules: 56 fit, 0 conflict, 12 gaps, 2 have nothing to see. Checked by AI, by reading.*
+*Made from rules.json by make.mjs. 69 rules: 55 fit, 0 conflict, 12 gaps, 2 have nothing to see. Checked by AI, by reading.*
 
 ## Five conflicts, settled
 
@@ -8,7 +8,7 @@ The recommended answer to all five was approved on 29 December 2026. Numbers 1, 
 
 1. **The mole's choice moves something everyone can see.** The rules say choosing a sabotage changes *Stay* to *Slip away*. The approved phone doesn't. The rule is risky among friends: if someone beside you sees Stay, watches you open your panel, then sees Slip away, they know. An innocent's panel never does that.
    **Answer:** Change the rule. Picking a sabotage changes nothing outside. Inside, the panel says "This only works if you slip away." You change that yourself, like anyone else. *(Changes the rule. Needed by Milestone 3.)*
-2. **The replay leaves things out.** The rules say the reveal shows errands, suspicions, everyone who was spied on, stamped claims and your own guesses. The approved replay shows the main events and the votes.
+2. **The replay leaves things out.** The rules say the reveal shows errands, suspicions, everyone who was spied on and stamped claims. The approved replay shows the main events and the votes.
    **Answer:** Keep the short replay, because it's the funny part. Tapping a day opens the rest. That needs one small new design before Milestone 3. *(Changes the design. Needed by Milestone 3.)*
 3. **Autopilot isn't marked everywhere.** The rules say it's always visible. The design says it once, on the main screen. On the Headline, in Notes and when voting, Tom looks normal.
    **Answer:** Add an "Autopilot" tag wherever the "Bot" tag goes. Stage 1 had one. *(Changes the design. Needed by Milestone 6.)*
@@ -83,7 +83,6 @@ Reported, not redrawn.
 | 10 | Set turn, what you saw and a free extra mile are covered everywhere | Fits | Notes included |
 | 10 | Bots and autopilot are always marked | Gap | Bots: yes, an antenna everywhere. Autopilot: settled, see 3. To design before Milestone 6 |
 | 10 | At the reveal: errands, suspicions, who spied on whom | Gap | Settled, see 2. To design before Milestone 3 |
-| 10 | Your own guesses appear in your replay | Fits | Under the day, only for you |
 | 10 | The replay leaves out cancelled plans | Fits | Lena's missed day 3 isn't mentioned |
 | 10 | By day the map moves without numbers | Fits | The number shown is last night's |
 | 10 | Shared cards show what you claim | Gap | No card has been drawn. Listed as missing artwork |

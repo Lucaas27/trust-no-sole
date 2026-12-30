@@ -16,8 +16,8 @@ import { Button, TextButton, TopBar } from '@/ui/controls';
 import { Content, Page } from '@/ui/page';
 import { People, Votes } from '@/ui/players';
 import { StatusBar } from '@/ui/status-bar';
-import { Body, Display, Heading3, Small } from '@/ui/text';
-import { endingWords, guessLine, replayDay, votesFor } from '@/words/words';
+import { Body, Display, Heading3 } from '@/ui/text';
+import { endingWords, replayDay, votesFor } from '@/words/words';
 
 const page = tokens.colour.unmasking;
 
@@ -98,7 +98,6 @@ export function Replay({ game: { view } }: { game: Seen }) {
         <View style={{ gap: 4 }}>
           {ending.replay.map((day, i) => {
             const { text, lie, fooled } = replayDay(day, view.players, ending.mole);
-            const guess = guessLine(ending.guesses[i]);
             return (
               <View key={day.day} style={{ flexDirection: stacked ? 'column' : 'row', gap: stacked ? 6 : 12, paddingBottom: 12 }}>
                 {!stacked && i < ending.replay.length - 1 && <View style={{ position: 'absolute', left: 23, top: 44, bottom: -4, width: 5, backgroundColor: c.line }} />}
@@ -111,7 +110,6 @@ export function Replay({ game: { view } }: { game: Seen }) {
                     </View>
                   )}
                   <Body>{text}</Body>
-                  {guess && <Small>{guess}</Small>}
                 </View>
               </View>
             );

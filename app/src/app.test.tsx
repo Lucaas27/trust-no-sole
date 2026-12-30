@@ -29,7 +29,7 @@ const KEY = 'trust-no-sole';
 const PLAYER = { name: 'Lena', shoe: 'rufus' } as const;
 
 /** What only you may see, and only inside an open cover. */
-const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Find the mole\./, /Someone spied on you/, /Day \d: (?!Said|Nobody|\d)/, /probably isn't|could (still )?be the mole|tell you much|said the opposite/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /Your errand/, /Guess if you like/, /Finish by day 4/, /False Trail/];
+const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Find the mole\./, /Someone spied on you/, /Day \d: (?!Said|Nobody|\d)/, /probably isn't|could (still )?be the mole|tell you much|said the opposite/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/];
 
 let lib: typeof Library;
 /** Starts the app with nothing but what is saved, as after closing it. */
@@ -464,15 +464,28 @@ test('Name and shoe changes the next game and never the one you are in, from Hom
   }
 });
 
-test('the replay shows your own guesses, on the days you made one', async () => {
-  let game = newGame(PLAYER, 11, 5);
-  while (game.at !== 'replay') {
-    if (game.at === 'turn' && game.trip.day === 2) game = chooseTurn(game, { row: 'falseTrail' });
-    game = next(game, 0, game.pick === null);
+test('what the mole can do is only something to read, and an old guess shows nowhere', async () => {
+  const saves = require('./game/old-guesses.json') as Record<'turn' | 'replay', object>;
+  mockDisk.set(KEY, JSON.stringify(saves.turn));
+  for (const url of ['/', '/panel']) {
+    await launch(url);
+    if (path() === '/') await press(/^Continue/);
+    noSecrets();
+    await doubleTap(/^Your role\. Hold/);
+    lib.screen.getByText('What the mole can do');
+    // A screen reader hears each row in one go, as text.
+    for (const row of ['No sabotage. The mole does nothing today', 'Sabotage, 3 a trip. Destroys half the day, or all of it with an extra mile', 'Sabotage + False Trail, 1 a trip. Someone else looks as if they slipped away', 'Sabotage + Cover Story, 1 a trip. The mole looks as if they stayed']) {
+      const { props } = lib.screen.getByLabelText(row);
+      expect([props.accessibilityRole, props.accessibilityState, props.onClick, props.onResponderGrant]).toEqual([undefined, undefined, undefined, undefined]);
+    }
+    expect(lib.screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(words().join('\n')).not.toMatch(/guess/i);
   }
-  put(game);
+  mockDisk.set(KEY, JSON.stringify(saves.replay));
   await launch();
-  expect(lib.screen.getAllByText(/^Your guess/).map((one) => one.props.children)).toEqual(['Your guess: Sabotage + False Trail.']);
+  if (path() === '/') await press(/^Continue/);
+  expect(path()).toBe('/game/replay');
+  expect(words().join('\n')).not.toMatch(/guess/i);
 });
 
 test('the mole is not on show under the unmasking, until the clip gets there', async () => {

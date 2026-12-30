@@ -109,7 +109,7 @@ An account is only suggested when you'd lose something without one, such as when
 - **Choose your turn,** at any time before the Headline. It counts if you reach your goal.
 - **Read the Headline,** at any time after it.
 
-**Optional, and skipping it costs nothing:** the morning's suspicions, picking a suspect, Table Talk, reactions, Notes, guessing the mole's move. The map moves during the day, and a new town means a postcard.
+**Optional, and skipping it costs nothing:** the morning's suspicions, picking a suspect, Table Talk, reactions, Notes. The map moves during the day, and a new town means a postcard.
 
 My estimate for the needed part is about 75 seconds. The first test with players has to time it. **Anything new that would become a third needed step has to replace one of these two.**
 

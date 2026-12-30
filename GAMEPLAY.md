@@ -274,7 +274,7 @@ During the day the map moves forward without showing numbers, and updates only a
 
 **Anything that gives away your turn is covered,** on every screen: your set turn, what you saw (in Notes too), and your free extra mile.
 
-**Private guesses.** *(Provisional, to be playtested.)* An innocent can tap a row to guess the mole's move. It's never asked for, never reminded and has no effect on the game. It appears only in that player's own replay. If fewer than one in four innocent players in the beta use it more than once, or testers find it confusing, the guess goes and the four rows stay as a plain explanation.
+**An innocent has nothing to choose there.** *(Decided on 30 December 2026.)* Their four rows are a plain explanation, under "What the mole can do". An earlier version let them guess the mole's move, but the guess had no effect and nobody else saw it.
 
 **A missed goal stays private, always.** Only the player sees it, and only on their own phone.
 

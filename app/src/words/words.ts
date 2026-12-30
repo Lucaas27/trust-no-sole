@@ -1,5 +1,5 @@
 // The approved words that depend on the game. Most come from design/screens/screens.js, and words.test.ts compares them.
-import { costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, type Balance, type Ending, type ErrandId, type Move, type Player, type PrivateDay, type PublicDay, type ReplayDay, type Row, type Seat, type ShoeId } from '@trust-no-sole/engine';
+import { costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, type Balance, type Ending, type ErrandId, type Move, type Player, type PrivateDay, type PublicDay, type ReplayDay, type Seat, type ShoeId } from '@trust-no-sole/engine';
 
 export const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
@@ -32,7 +32,7 @@ export const ROLE = {
   title: 'You are innocent',
   onSole: 'Reach Rome. Find the mole.',
   goal: 'Reach Rome together, or name the mole. Either wins.',
-  guess: 'What will the mole do? Guess if you like.',
+  moleCan: 'What the mole can do',
 } as const;
 
 /** What the clips say, from design/screens/moments.js. A quick game leaves out "You can still change it." */
@@ -48,11 +48,12 @@ export const CLIP = {
 /** How the run to Rome ends. */
 export const arrival = (spare: number): [string, string] =>
   spare >= 0 ? ['Rome!', `With ${thousands(spare)} km to spare`] : [`${thousands(-spare)} km short`, 'It all depends on the vote'];
-export const ROWS: readonly { row: Row; name: string; what: string; left: string }[] = [
-  { row: 'nothing', name: 'No guess today', what: 'You never have to', left: '' },
-  { row: 'sabotage', name: 'Sabotage', what: 'Destroys half the day, or all of it with an extra mile', left: '3 a trip' },
-  { row: 'falseTrail', name: 'Sabotage + False Trail', what: 'Someone else looks as if they slipped away', left: '1 a trip' },
-  { row: 'coverStory', name: 'Sabotage + Cover Story', what: 'The mole looks as if they stayed', left: '1 a trip' },
+/** An innocent only reads these, the same on every day. */
+export const ROWS: readonly { name: string; what: string; left: string }[] = [
+  { name: 'No sabotage', what: 'The mole does nothing today', left: '' },
+  { name: 'Sabotage', what: 'Destroys half the day, or all of it with an extra mile', left: '3 a trip' },
+  { name: 'Sabotage + False Trail', what: 'Someone else looks as if they slipped away', left: '1 a trip' },
+  { name: 'Sabotage + Cover Story', what: 'The mole looks as if they stayed', left: '1 a trip' },
 ];
 
 /* ---------- a day ---------- */
@@ -238,9 +239,6 @@ export function replayDay({ strike, players: deeds }: ReplayDay, players: readon
   if (liars.length) lines.push(`${list(liars)} lied.`);
   return { text: lines.join(' '), lie: deeds.some(({ lied }) => lied), fooled: fooled.length > 0 };
 }
-
-/** Your own guess, under its day in the replay. Nobody else ever sees it. Null without one. */
-export const guessLine = (guess: Row | undefined) => (guess && guess !== 'nothing' ? `Your guess: ${ROWS.find(({ row }) => row === guess)!.name}.` : null);
 
 /** "Lena, Sam, Otto" voted for "Magda", the most votes first. */
 export function votesFor({ votes, counts }: Ending, players: readonly Player[]) {

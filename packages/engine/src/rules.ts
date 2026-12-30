@@ -1,5 +1,5 @@
 import { costOf, EXTRA, GOAL, PACES } from './balance.ts';
-import { errandDoneByDay, errandDoneByNight, hasFree, inBag, STAYED, workOutDay } from './headline.ts';
+import { errandDoneByDay, errandDoneByNight, hasFree, inBag, workOutDay } from './headline.ts';
 import { mix, randomFrom } from './random.ts';
 import type { Action, Balance, ErrandId, Move, Phase, Player, Row, Seat, Trip, Turn } from './types.ts';
 
@@ -99,9 +99,9 @@ export function apply(before: Trip, action: Action, now: number): Trip {
   }
 }
 
-/** Quick games: a slower pace takes away what it can't do. An easy day has no turn, so only the row stays: a guess has no effect, and the mole's does nothing without the goal. */
+/** Quick games: a slower pace takes away what it can't do. An easy day has no turn. */
 function fit(turn: Turn, tenths: number): Turn | null {
-  if (tenths < GOAL) return turn.row === 'nothing' ? null : { ...STAYED, row: turn.row };
+  if (tenths < GOAL) return null;
   return tenths === EXTRA ? { ...turn, free: false } : { ...turn, follow: turn.follow.slice(0, turn.free ? 2 : 1) };
 }
 
@@ -110,13 +110,13 @@ function checkTurn(trip: Trip, seat: Seat, turn: Turn, isOther: (who: Seat) => b
   const { energy, tenths } = trip.seats[seat]!;
   const quick = energy !== null;
   need(MOVES.includes(move) && MOVES.includes(alibi) && ROWS.includes(row), 'bad-pick');
-  need(!quick || (tenths !== null && (tenths >= GOAL || (move === 'stay' && alibi === 'stay' && trail === null && !free))), 'no-turn');
+  need(!quick || (tenths !== null && tenths >= GOAL), 'no-turn');
   need(!free || (hasFree(trip, seat) && !(quick && tenths === EXTRA)), 'no-free-mile');
   const most = !quick || tenths === EXTRA || free ? 2 : 1;
   need(move === 'stay' ? follow.length === 0 : follow.length >= 1 && follow.length <= most, 'bad-pick');
   need(follow.every(isOther) && new Set(follow).size === follow.length, 'bad-pick');
   need(trail === null || (row === 'falseTrail' && isOther(trail)), 'bad-pick');
-  // Only the mole can get this one, and only about their own bag. Anybody else is guessing, which always works.
+  // Only the mole can get this one, and only about their own bag. Anybody else's row does nothing, so it's never refused.
   need(seat !== trip.mole || inBag(trip, row), 'none-left');
 }
 

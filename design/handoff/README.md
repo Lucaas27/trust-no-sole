@@ -128,7 +128,7 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Tag** | `bt(name)` | "Bot" in a 1.5-point outline. Shown where there's room beside the name |
 | **Cover, peek** | `hold(…)` | Closed, pressed, open. Shows its panel 8 *above* the button while you hold. The panel is white by day and by night, with ink text and a 3-point green ring. It hides the alibis behind it. At stacked text sizes it opens *below* the button instead |
 | **Cover, stay** | `hold(…, {stay: 1})` | Open, it replaces the button and hides the turn below it. Has a Hide button |
-| **Four rows** | `bag(mole, chosen, left)` | Selected: 3-point outline inside. Never any other difference |
+| **Four rows** | `bag(mole, chosen, left)` | An innocent's are plain text under "What the mole can do", with nothing to tap. The mole's are buttons. Selected: 3-point outline inside. Never any other difference |
 | **Choice pair, big** | `.seg.big` | Quick games only. Each button has the choice, what it is ("With the group", "Spy on 1 player") and its distance in the display font. At stacked sizes they sit one above the other |
 | **Pace card** | `.pace` | The pace and its cost on top. Below, two distances side by side with a line between: *Stay*, and *Spy on 1 player* or *Spy on 2 players*. *Easy* says "No spying" on the right. At stacked sizes the distances sit one above the other, with the line across |
 | **What you know** | `know` | One entry for each player you spied on, the newest day first: a face, "Day 2: Magda slipped away", and what it means |
@@ -270,8 +270,6 @@ Two Headlines have no clip of their own in Stage 4 (**G9**):
 | Short, and the group named you | It was Tom. **The mole wins.** You were 220 km short, and the group named you. ‡ | |
 | Short, tie | It was Tom. **The mole wins.** A tie names nobody, and you were 20 km short of Rome. | It was you. **You win.** A tie names nobody, and they were 20 km short of Rome. |
 
-**Your own guesses in the replay** (approved 30 December 2026). Under each day you made one, in the small text: "Your guess: Sabotage + False Trail." A day without a guess says nothing. Only you see it: another player's replay never has it.
-
 ## 10. Sound and vibration
 
 - Fifteen sounds, all made in code in `../sound/sound.js`. No samples and no licence to buy. The `.wav` files are whole clips, exported.
@@ -288,7 +286,7 @@ Assume a friend is sitting beside you. These rules are absolute.
 
 1. **Outside, every cover looks the same:** the same words, size, green and place, whatever is inside and whoever holds the phone.
 2. **Never vary these by role, plan, or missed goal:** clip length, sound, vibration, loading time, button labels, button order, page length, notifications, counts, greyed-out controls, what a screen reader says before opening.
-3. **An innocent's four rows never change.** "3 a trip", "1 a trip", on every day of every trip. Only the mole's say what is left. A mole's row with nothing left looks the same. Tapping it doesn't select it, and the small line under the word *Sabotage* says "None left", in quick games too. Tricks are also "None left" once the sabotages are gone.
+3. **An innocent's four rows never change, and can't be tapped** (30 December 2026: guessing the mole's move is gone). They sit under "What the mole can do", and the first is "No sabotage", "The mole does nothing today". A screen reader reads each as text, never as a button. "3 a trip", "1 a trip", on every day of every trip. Only the mole's say what is left. A mole's row with nothing left looks the same. Tapping it doesn't select it, and the small line under the word *Sabotage* says "None left", in quick games too. Tricks are also "None left" once the sabotages are gone.
 4. **These appear only inside a cover:** your role, errand, set turn, what you saw, what you know, that someone spied on you, how your plan went, your free extra mile. A label a screen reader can hear counts too.
 5. **Goal progress and both goal numbers start hidden,** open with Show, and hide again when you leave the app or the screen. Closed, the numbers aren't on the page at all, not even for a screen reader.
 6. **When the app stops being in front, close every cover first,** so the phone's app switcher never shows one (**G14**). Do it before the picture is taken, not after.
@@ -358,7 +356,6 @@ The two choices are big buttons there, with the same distances as the pace card.
 - First pick is 1, second is 2. Removing 1 makes 2 the new 1. Tapping a third replaces the second. One pick is always enough, on an *Extra mile* day too.
 - **Choosing a sabotage changes nothing outside the panel,** not *Stay* and not the alibi (approved 29 December 2026). While *Stay* is set and a sabotage is chosen, the line under *Sabotage* says "This only works if you slip away." It replaces "Miss your goal and nothing is used up.", and keeps the same height: on a small phone the longer sentence takes two lines, so reserve two there. The mole's row stays as chosen. A mole who stays anyway makes no sabotage, and neither it nor its trick is used up. *Only for you* tells them that night.
 - *Sabotage + False Trail* opens "Who should look guilty?" inside the panel: one pick. With nobody picked it still works, as GAMEPLAY.md says: the sabotage goes ahead and the trail isn't used up. The panel says so: "Pick someone, or the trail isn't used." (**G19**).
-- An innocent's guess goes back to "No guess today" each day.
 
 **In a quick game** the same screen changes like this:
 - The pace is already known: one pick at *Goal*, two at *Extra mile*, and no line under the picker. The rule at the top about reaching your goal is left out, and so is "Miss your goal and nothing is used up." in the mole's panel. **"This only works if you slip away." still appears there** while *Stay* is set and a sabotage is chosen. Otherwise that line is empty but keeps its height, one line, so the rows below don't move. Tapping a row with nothing left puts "None left" there, as in a walking trip.
@@ -368,7 +365,7 @@ The two choices are big buttons there, with the same distances as the pace card.
 
 **A free extra mile** is a switch *inside* the role panel, as in `panel5`, never outside it as in Stage 1 `a23` (**G21**). Off at first. In a quick game it shows only on a *Goal* day, which it turns into an extra mile without using more energy. While it's on, the words outside and the picker become the *Extra mile* ones, which is safe only because nobody else is playing. In a walking trip nothing outside changes. Turning it off removes the second pick.
 
-**Errands.** GAMEPLAY.md lists them. The panel says the errand in one sentence, then "Finish by day 4 for a free extra mile." Later: "Done on day 2." or "Your errand has ended." The page that introduces it (Stage 1 `e16`, or `a10` in a first game) comes right after day 1's Headline, before the first Sole Suspect, so that errand 4 can always be done (changed on 30 December 2026). Before that the panel has no "Your errand". A guess marked on that page is for the next day.
+**Errands.** GAMEPLAY.md lists them. The panel says the errand in one sentence, then "Finish by day 4 for a free extra mile." Later: "Done on day 2." or "Your errand has ended." The page that introduces it (Stage 1 `e16`, or `a10` in a first game) comes right after day 1's Headline, before the first Sole Suspect, so that errand 4 can always be done (changed on 30 December 2026). Before that the panel has no "Your errand".
 
 **Energy** (`energy`, sums in `paint()`). `r` is what's left after this choice, `d` the days after today. Opens on *Goal*, on *Easy* with no energy, and on *Extra mile* on the first day of a first game.
 
