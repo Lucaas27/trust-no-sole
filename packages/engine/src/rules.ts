@@ -1,7 +1,9 @@
 import { costOf, EXTRA, GOAL, PACES } from './balance.ts';
 import { errandDoneByDay, errandDoneByNight, hasFree, inBag, workOutDay } from './headline.ts';
 import { mix, randomFrom } from './random.ts';
+import { isReply, isStatement, statementsLeft } from './talk.ts';
 import type { Action, Balance, ErrandId, Move, Phase, Player, Row, Seat, Trip, Turn } from './types.ts';
+import { tableOf } from './view.ts';
 
 type Reason = 'no-seat' | 'not-now' | 'no-pace' | 'no-energy' | 'no-turn' | 'bad-pick' | 'none-left' | 'no-free-mile' | 'bad-seed';
 
@@ -50,6 +52,7 @@ export function newTrip({ seed, light, balance, schedule, players, mole, errands
     seats: players.map(() => ({ energy: balance.energy, tenths: null, turn: null, done: false, suspect: null, vote: null, errandDone: null, freeUsed: false })),
     bag: balance.bag,
     history: [],
+    said: [],
     log: [],
   };
 }
@@ -84,6 +87,14 @@ export function apply(before: Trip, action: Action, now: number): Trip {
       during('day');
       checkTurn(trip, seat, action.turn, isOther);
       return save({ turn: action.turn });
+    case 'say': {
+      const { line, to } = action;
+      during('talk');
+      const table = tableOf(trip);
+      need(to === null ? isStatement(line, seat, table) : isReply(line, to, seat, table), 'bad-pick');
+      need(to !== null || statementsLeft(table, seat) > 0, 'none-left');
+      return { ...save({}), said: [...table.said, { night: trip.day, seat, to, line }] };
+    }
     case 'suspect':
       during('night');
       need(isOther(action.who), 'bad-pick');
@@ -123,7 +134,7 @@ function checkTurn(trip: Trip, seat: Seat, turn: Turn, isOther: (who: Seat) => b
 /** Works out every Headline, morning and vote that is due. Running it twice changes nothing. */
 export function settle(trip: Trip, now: number): Trip {
   let settled = trip;
-  while (isDue(settled, now)) settled = { day: endDay, night: endNight, vote: endVote }[settled.phase as Exclude<Phase, 'over'>](settled);
+  while (isDue(settled, now)) settled = { day: endDay, talk: endTalk, night: endNight, vote: endVote }[settled.phase as Exclude<Phase, 'over'>](settled);
   return settled;
 }
 
@@ -138,7 +149,8 @@ function endDay(trip: Trip): Trip {
   const { strike } = today;
   return {
     ...trip,
-    phase: trip.day === trip.balance.days ? 'vote' : 'night',
+    // Walking trips have no Table Talk yet.
+    phase: trip.schedule ? evening(trip) : 'talk',
     history,
     bag: {
       sabotage: trip.bag.sabotage - (strike ? 1 : 0),
@@ -156,6 +168,11 @@ function endDay(trip: Trip): Trip {
     })),
   };
 }
+
+/** Suspects, or on the last night the votes. */
+const evening = ({ day, balance }: Trip): Phase => (day === balance.days ? 'vote' : 'night');
+
+const endTalk = (trip: Trip): Trip => ({ ...trip, phase: evening(trip), seats: trip.seats.map((one) => ({ ...one, done: false })) });
 
 function endNight(trip: Trip): Trip {
   const suspects = trip.seats.map(({ suspect }) => suspect);

@@ -193,17 +193,42 @@ Friends already have a group chat, but bots can't read WhatsApp. Solo and mixed 
 
 Table Talk is a feed of ready-made statements. You tap them; you don't type.
 
-- **Claim:** "I spied on Pip on Thursday. Pip slipped away."
-- **Ask:** "Magda, where were you on Tuesday?"
+- **Claim:** "I spied on Pip today. Pip slipped away." It can be about any day so far: "I spied on Pip on day 2."
+- **Ask:** one of two questions, depending on what they told everyone that day. If they said they stayed: "Magda, did you really stay today?" If they said they slipped away: "Magda, who did you spy on today?"
 - **Accuse:** "I think it's Otto."
 - **Defend:** "I trust Bramble."
-- **Answer:** the choices depend on the question. "Where were you?" gets "I stayed", "I slipped away", "Why do you ask?" or nothing.
+- **Answer:** the choices depend on what was said to you. See below.
 
 Why not free text: bots can understand every statement, nobody has to moderate messages, and it works in any language later. Claims made here are remembered. In the reveal, a claim is stamped **LIE** if it differs from what the speaker did or saw, and **FOOLED** if a trick took them in.
 
-Each player can make up to three statements from one Headline to the next, bots included, so nobody faces a wall of messages. Answering a question put to you is free. *(Provisional)*
+**Walking trips:** each player can make up to three statements from one Headline to the next, bots included, so nobody faces a wall of messages. Answering is free. *(Provisional)*
 
 All-human groups can ignore it and use their own chat.
+
+### In a quick game
+
+*Decided on 30 December 2026.*
+
+Table Talk comes right after the Headline, before Sole Suspect, so what you hear can change your pick. On the last night it comes before the votes.
+
+- **You can say one thing a night, and up to three on the last night.** Nothing carries over. So can each bot.
+- **At most three lines from the bots before you speak.** On the last night there are five instead: each bot names a suspect.
+- **At most two lines in reply** to anything you say.
+- **At most one line a night is to you.** It comes last, with your answers under it. On the last night several bots may name you, and the last of them is the one you can answer.
+- **Answers are free,** and you don't have to give one. Nobody holds silence against you.
+- **Nothing can be unsaid,** and closing the app changes nothing.
+
+| They say to you | You can answer |
+|---|---|
+| "I spied on you. You slipped away", but you said you stayed | "That's not true." "I slipped away. It was my errand." *(days 2 to 4)* "It was a False Trail." *(only if there was a sabotage that day)* |
+| "I spied on you. You stayed", but you said you slipped away | "That's not true." "I stayed. It was my errand." *(days 2 to 4)* |
+| "I think it's you" | "Not me." "I think it's you." |
+| "Did you really stay?" | "Yes, I stayed." "I slipped away. It was my errand." *(days 2 to 4)* "Why do you ask?" |
+| "Who did you spy on?" | "I spied on…" "I'd rather not say." |
+
+The answers are the same whatever your role is and whatever you really did. Any of them can be a lie. Bots answer in the same way.
+
+**"I believe you" is meant:** that bot really suspects you less from then on. "I don't believe you" means your answer changed nothing.
 
 ### Reactions
 
@@ -225,6 +250,8 @@ Players can react to any alibi or Table Talk statement with their shoe's face.
 - **They're never stamped as lies.** Pulling an innocent face while guilty is half the fun.
 
 The set of six is provisional. How they look belongs to the visual design phase.
+
+Against bots, only the bots pull faces for now. Your own reactions come with friends, in Milestone 6. *(Decided on 30 December 2026.)*
 
 ## 9. The final day and the Verdict
 
@@ -318,6 +345,8 @@ This can be tested: change the hidden facts, keep what the bot can see the same,
 
 Bots know that a False Trail or Cover Story may be in play, so no single sighting makes them certain. They vote for whoever they suspect most.
 
+**Innocent bots sometimes say something untrue about what they saw.** *(Decided on 30 December 2026.)* Otherwise one caught lie would name the mole. What the mole says follows the same habits, a little more often.
+
 **As the mole,** a bot picks a loose plan at the start (strike early, spread out, wait, or react to the race) and adapts. It saves its Cover Story for when it feels suspected and aims its False Trail at someone people already doubt. It never knows if it was seen, only that someone spied on it.
 
 ### A starting cast
@@ -329,7 +358,7 @@ Bots know that a False Trail or Cover Story may be in play, so no single sightin
 | **Bramble**, work boot | Stubborn, loyal, holds grudges | Picks a suspect early and clings on |
 | **Pip**, wellington | Nervous, over-explains | Sounds guilty even when innocent |
 | **Otto**, sandal | Friendly, trusting | Defends people, slow to accuse |
-| **Magda**, ankle boot | Loves gossip | Repeats claims, sometimes slightly wrong |
+| **Magda**, ankle boot | Loves gossip | Repeats what others said. Never gets her own sighting wrong |
 | **Rufus**, sneaker | Painfully honest and tired of the joke about sneaking | Tells the truth, notices contradictions |
 | **Juno**, roller skate | Impulsive | Slips away often, changes her mind |
 | **Stan**, clog | Patient, dry | Goes the extra mile more than most, says little, votes well |
@@ -337,7 +366,7 @@ Bots know that a False Trail or Cover Story may be in play, so no single sightin
 
 - **No bot shares your name.** If you're called Otto, the bot Otto isn't in the game.
 - **Personality must never give away the role.** Pip is nervous in every game. A bot's habits may shift slightly as the mole, but never reliably.
-- **They remember you between games:** "Last time you framed me in Lyon." It flavours the talk and nudges first impressions. It never changes who is the mole.
+- **They remember you between games:** "Last time you framed me in Lyon." It only flavours what they say. It never changes whom a bot suspects, or who is the mole. *(Changed on 30 December 2026.)*
 - **They speak in written lines** chosen to fit the situation, with recent lines avoided. No AI service is needed. AI-written dialogue is a later option.
 - **Pace:** in five-day games bots talk at scattered, believable times and never reply instantly.
 

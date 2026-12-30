@@ -1,6 +1,7 @@
 import { GOAL } from './balance.ts';
 import { trackErrand } from './errand.ts';
 import { byNight, countPicks, hasFree, wasFollowed } from './headline.ts';
+import { openLine, statementsLeft, type Table } from './talk.ts';
 import type { Deed, Ending, PrivateDay, PublicDay, ReplayDay, Seat, Trip, View } from './types.ts';
 
 const lied = ({ move, alibi }: Deed) => move !== alibi;
@@ -10,7 +11,9 @@ const progress = ({ history }: Trip) => history.reduce((km, day) => km + day.cov
 export function viewFor(trip: Trip, seat: Seat): View {
   const { players, balance, light, day, phase, history, mole } = trip;
   const mine = trip.seats[seat]!;
-  const days = publicDays(trip);
+  const table = tableOf(trip);
+  const { days, said } = table;
+  const talking = phase === 'talk' && !mine.done;
   return {
     seat,
     players,
@@ -20,6 +23,7 @@ export function viewFor(trip: Trip, seat: Seat): View {
     phase,
     left: days.reduce((km, { left }) => left ?? km, balance.rome),
     days,
+    said,
     you: {
       mole: seat === mole,
       bag: seat === mole ? trip.bag : null,
@@ -29,13 +33,18 @@ export function viewFor(trip: Trip, seat: Seat): View {
       done: mine.done,
       suspect: mine.suspect,
       vote: mine.vote,
+      sayLeft: talking ? statementsLeft(table, seat) : 0,
+      answer: talking ? openLine(table, seat) : null,
       errand: history.length ? trackErrand(trip, seat) : null,
-      free: (phase === 'day' || phase === 'night') && mine.energy !== 0 && hasFree(trip, seat),
+      free: (phase === 'day' || phase === 'night' || (phase === 'talk' && day < balance.days)) && mine.energy !== 0 && hasFree(trip, seat),
       days: history.map((_, i) => privateDay(trip, seat, i)),
     },
     ending: phase === 'over' ? ending(trip) : null,
   };
 }
+
+/** What everybody at the table knows. */
+export const tableOf = (trip: Trip): Table => ({ day: trip.day, balance: trip.balance, players: trip.players, days: publicDays(trip), said: trip.said ?? [] });
 
 function publicDays({ history, balance, phase }: Trip): PublicDay[] {
   let km = 0;

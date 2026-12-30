@@ -305,3 +305,33 @@ test('you always play as an innocent', () => {
   for (let seed = 1; seed <= 50; seed++) assert.notEqual(start(seed).trip.mole, 0);
   assert.equal(quickGame({ seed: 1, light: 1, ...LENA, role: 'mole' }).mole, 0);
 });
+
+// Made by the version from before Table Talk: how whole games went, and real saves from an evening and from the last night.
+const BEFORE_TALK = JSON.parse(readFileSync(new URL('before-talk.json', import.meta.url), 'utf8')) as { games: Record<string, string>; saves: Record<string, Save> };
+const digits = (picks: (number | null)[] | null) => picks?.map((who) => who ?? '-').join('') ?? '';
+/** What was covered and lost, whom everyone suspected each night, and the votes. */
+const summary = ({ history, seats }: Trip) => [...history.map(({ covered, lost, suspects }) => `${covered}-${lost} ${digits(suspects)}`), digits(seats.map(({ vote }) => vote))].join(', ');
+const PACES = [[GOAL, EXTRA, GOAL, GOAL, GOAL], [EXTRA, EXTRA, EXTRA, GOAL, EASY], [EASY, GOAL, EXTRA, EXTRA, EXTRA]];
+
+test('until Table Talk has a screen it is skipped: nobody says a word, and every game goes exactly as before', () => {
+  assert.equal(Object.keys(BEFORE_TALK.games).length, 60);
+  for (const [seed, before] of Object.entries(BEFORE_TALK.games)) {
+    const { games } = walk(Number(seed), PACES[Number(seed) % 3]!);
+    assert.equal(summary(games.at(-1)!.trip), before, `game ${seed}`);
+    for (const { trip } of games) assert.ok(trip.phase !== 'talk' && !trip.said!.length);
+  }
+});
+
+test('a game saved before Table Talk opens where it was and ends the same', () => {
+  assert.deepEqual(Object.keys(BEFORE_TALK.saves), ['headline', 'suspect', 'last', 'verdict']);
+  for (const [at, save] of Object.entries(BEFORE_TALK.saves)) {
+    let game = unpack(JSON.stringify(save)).game!;
+    assert.deepEqual([game.at, game.trip], [at, save.game!.trip]);
+    assert.deepEqual(seen(game).view.said, []);
+    while (game.at !== 'again') {
+      if (game.at === 'energy') game = choosePace(game, PACES[7 % 3]![game.trip.day - 1]!);
+      game = next(game, 0, game.pick === null);
+    }
+    assert.equal(summary(game.trip), BEFORE_TALK.games['7'], at);
+  }
+});

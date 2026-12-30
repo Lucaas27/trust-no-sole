@@ -22,12 +22,14 @@ const start = ({ mole = 0, errands = [1, 2, 3, 4, 5, 6] as ErrandId[], players =
 const act = (trip: Trip, ...actions: Action[]) => actions.reduce((now, action) => apply(now, action, 0), trip);
 const everyone = (trip: Trip) => trip.players.map((_, seat) => seat);
 type Choice = { tenths?: number; turn?: Turn };
+/** Nobody says anything at Table Talk. talk.test.ts has the rest. */
+const inSilence = (trip: Trip) => (trip.phase === 'talk' ? settle(act(trip, ...everyone(trip).map((seat): Action => ({ type: 'done', seat }))), 0) : trip);
 /** Plays a day. Anyone not mentioned goes for the goal and stays. */
 const playDay = (trip: Trip, choices: Record<Seat, Choice> = {}) =>
-  settle(everyone(trip).reduce((now, seat) => {
+  inSilence(settle(everyone(trip).reduce((now, seat) => {
     const { tenths = 10, turn } = choices[seat] ?? {};
     return act(now, { type: 'pace', seat, tenths }, ...(turn ? [{ type: 'turn', seat, turn } as const] : []), { type: 'done', seat });
-  }, trip), 0);
+  }, trip), 0));
 const playNight = (trip: Trip, picks: Record<Seat, Seat> = {}) =>
   settle(everyone(trip).reduce((now, seat) => act(now, ...(seat in picks ? [{ type: 'suspect', seat, who: picks[seat]! } as const] : []), { type: 'done', seat }), trip), 0);
 const playVote = (trip: Trip, votes: Record<Seat, Seat> = {}) =>
@@ -422,5 +424,5 @@ test('nothing is changed in place', () => {
   };
   let trip = freeze(start());
   for (const seat of everyone(trip)) for (const action of [{ type: 'pace', seat, tenths: 10 }, { type: 'done', seat }] as const) trip = freeze(apply(trip, action, 0));
-  assert.equal(settle(trip, 0).phase, 'night');
+  assert.equal(settle(trip, 0).phase, 'talk');
 });

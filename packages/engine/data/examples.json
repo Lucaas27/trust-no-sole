@@ -257,6 +257,7 @@
   ],
   "claims": [
    {
+    "night": 4,
     "seat": 1,
     "day": 4,
     "who": 2,
@@ -264,6 +265,7 @@
     "stamp": "fooled"
    },
    {
+    "night": 5,
     "seat": 3,
     "day": 5,
     "who": 0,
@@ -271,6 +273,7 @@
     "stamp": "fooled"
    },
    {
+    "night": 5,
     "seat": 3,
     "day": 5,
     "who": 2,
@@ -590,6 +593,7 @@
   ],
   "claims": [
    {
+    "night": 3,
     "seat": 1,
     "day": 3,
     "who": 0,
@@ -597,6 +601,7 @@
     "stamp": null
    },
    {
+    "night": 4,
     "seat": 2,
     "day": 4,
     "who": 3,
@@ -604,6 +609,7 @@
     "stamp": "fooled"
    },
    {
+    "night": 5,
     "seat": 0,
     "day": 2,
     "who": 5,
@@ -953,6 +959,7 @@
   ],
   "claims": [
    {
+    "night": 3,
     "seat": 0,
     "day": 3,
     "who": 1,
@@ -960,6 +967,7 @@
     "stamp": null
    },
    {
+    "night": 4,
     "seat": 5,
     "day": 4,
     "who": 4,
@@ -967,6 +975,7 @@
     "stamp": "fooled"
    },
    {
+    "night": 5,
     "seat": 3,
     "day": 5,
     "who": 4,
@@ -974,6 +983,7 @@
     "stamp": null
    },
    {
+    "night": 5,
     "seat": 3,
     "day": 5,
     "who": 1,

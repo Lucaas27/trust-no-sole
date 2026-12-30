@@ -54,7 +54,7 @@ function example(text) {
     claims: table(text, 'Table Talk claims').map((row) => {
       const [, speaker, target, day, about, words] = must(row.Claim, /^(\w+): "I spied on (\w+) on day (\d)\. (\w+) (stayed|slipped away)\."$/);
       if (about !== target) throw new Error('GAMEPLAY.md: a claim about two people');
-      return { seat: seat(speaker), day: Number(day), who: seat(target), saw: saw(words), stamp: { None: null, FOOLED: 'fooled', LIE: 'lie' }[row.Stamp] };
+      return { night: Number(must(row['Said after'], /^Day (\d)$/)[1]), seat: seat(speaker), day: Number(day), who: seat(target), saw: saw(words), stamp: { None: null, FOOLED: 'fooled', LIE: 'lie' }[row.Stamp] };
     }),
     expected: {
       days: table(text, 'Expected results').map((row) => ({

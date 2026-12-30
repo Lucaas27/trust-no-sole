@@ -4,9 +4,11 @@ import { test } from 'node:test';
 
 import { botActions } from './quick.ts';
 import { decide } from './bots.ts';
+import { offers } from './chat.ts';
 import { costOf, play, quickGame, RuleError, viewFor } from './index.ts';
 import type { ShoeId, Trip } from './index.ts';
 import { GAMES, playThrough } from './random-games.ts';
+import { suspicions } from './suspicion.ts';
 
 test('a quick game has you first, five bots in their own shoes, and a role you can choose', () => {
   const moles = new Set<number>();
@@ -45,6 +47,7 @@ test('a whole game is played by tapping only your own choices', () => {
   for (let day = 1; day <= 5; day++) {
     assert.deepEqual([viewFor(trip, 0).day, viewFor(trip, 0).phase], [day, 'day']);
     tap({ type: 'pace', seat: 0, tenths: 10 });
+    tap({ type: 'done', seat: 0 });
     tap({ type: 'done', seat: 0 });
     if (day < 5) tap({ type: 'done', seat: 0 });
   }
@@ -86,7 +89,7 @@ test('bots use their reward by going the extra mile, and never with the walking 
 });
 
 /** What each bot did over a whole game, as facts the others could one day find out. */
-const habitsSeen = () =>
+const habits =
   Array.from({ length: 2 * GAMES }, (_, seed) => playThrough(seed, 'bot', { role: 'innocent' }).trip).flatMap(({ players, history, mole }) =>
     players.slice(1).map(({ shoe }, i) => {
       const deeds = history.map((day) => day.deeds[i + 1]!);
@@ -104,7 +107,7 @@ const habitsSeen = () =>
 
 test('no habit gives the mole away: innocent bots do all of it too', () => {
   const found = new Map<string, { mole: number; all: number }>();
-  for (const { mole, slips, extras, lies, did } of habitsSeen()) {
+  for (const { mole, slips, extras, lies, did } of habits) {
     for (const habit of [...did, `slipped away ${slips} times`, `${extras} extra miles`, `slipped away and lied ${lies} times`]) {
       const count = found.get(habit) ?? found.set(habit, { mole: 0, all: 0 }).get(habit)!;
       count.all++;
@@ -119,7 +122,7 @@ test('no habit gives the mole away: innocent bots do all of it too', () => {
 });
 
 test('shoes play differently from each other', () => {
-  const seen = habitsSeen().filter(({ mole }) => !mole);
+  const seen = habits.filter(({ mole }) => !mole);
   const average = (shoe: ShoeId, what: 'slips' | 'extras' | 'lies') => {
     const mine = seen.filter((bot) => bot.shoe === shoe);
     return mine.reduce((sum, bot) => sum + bot[what], 0) / mine.length;
@@ -130,9 +133,12 @@ test('shoes play differently from each other', () => {
 });
 
 test('a bot gets its own view and luck, never the trip', () => {
-  const imports = readFileSync(new URL('bots.ts', import.meta.url), 'utf8').match(/from '.*'/g)!;
-  assert.deepEqual(imports.sort(), ["from './balance.ts'", "from './random.ts'", "from './types.ts'"]);
-  assert.equal(decide.length, 2);
+  // Nothing here can reach the rules, or anything that has seen the whole truth.
+  const files = ['bots', 'chat', 'suspicion', 'habits'];
+  const allowed = [...files, 'balance', 'random', 'types'];
+  for (const file of files) for (const [, from] of readFileSync(new URL(`${file}.ts`, import.meta.url), 'utf8').matchAll(/from '\.\/(.*)\.ts'/g)) assert.ok(allowed.includes(from!), `${file} uses ${from}`);
+  for (const file of files) assert.doesNotMatch(readFileSync(new URL(`${file}.ts`, import.meta.url), 'utf8'), /\bTrip\b/, file);
+  assert.deepEqual([decide.length, offers.length, suspicions.length], [2, 2, 2]);
   const trip: Trip = quickGame({ seed: 5, light: 1, name: 'Alex', shoe: 'otto', role: 'innocent' });
   assert.deepEqual(botActions(trip, 2), decide(viewFor(trip, 2), trip.luck[2]!));
 });
