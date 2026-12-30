@@ -1,6 +1,6 @@
 # Assets for Milestones 1 to 4
 
-*Made from assets.json by make.mjs. 46 entries: 4 finished, 32 need converting, 7 still to draw, 3 still to write.*
+*Made from assets.json by make.mjs. 46 entries: 5 finished, 32 need converting, 6 still to draw, 3 still to write.*
 
 "Needs converting" means the artwork is approved and only its format changes. M is the milestone that first needs it. Paths are inside `design/`.
 
@@ -30,7 +30,7 @@
 | Logo | Vector, no font | Needs converting | 1 | Claude, brand/brand.js | Ours | Ink by day, white by night, tan sole |
 | App icon for iPhone: mole | 1024 × 1024 PNG: light, dark, tinted | Needs converting | 1 | Claude, iconMole in brand/brand.js | Ours | Export only |
 | App icon for Android: mole | 432 × 432: front, back and single-colour layers | Needs converting | 1 | Claude, iconMole in brand/brand.js | Ours | Split shoe and mole from the background. Keep the art inside the middle 264 circle |
-| Opening splash | One picture, day colours | **Still to draw** | 1 | - | - | Suggested: the logo on #CDB6F5, using only what exists. Needs approval before it is used |
+| Opening splash | One picture, day colours | Finished | 1 | Claude, logo() in brand/brand.js | Ours | Approved 30 December 2026: the day logo on #CDB6F5. 230 wide on iPhone, 168 on Android, whose circle of 192 would cut it. In app/assets/splash.png |
 
 ## Places
 

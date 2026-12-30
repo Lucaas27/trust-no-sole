@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "Trust No Sole",
+    "slug": "trust-no-sole",
+    "scheme": "trustnosole",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icons/ios-light.png",
+    "ios": {
+      "bundleIdentifier": "com.trustnosole.app",
+      "supportsTablet": false,
+      "icon": {
+        "light": "./assets/icons/ios-light.png",
+        "dark": "./assets/icons/ios-dark.png",
+        "tinted": "./assets/icons/ios-tint.png"
+      },
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "com.trustnosole.app",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#FF7A1A",
+        "foregroundImage": "./assets/icons/android-front.png",
+        "monochromeImage": "./assets/icons/android-mono.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/DelaGothicOne-Regular.ttf",
+            "./assets/fonts/Figtree-Medium.ttf",
+            "./assets/fonts/Figtree-SemiBold.ttf",
+            "./assets/fonts/Figtree-Bold.ttf",
+            "./assets/fonts/Figtree-ExtraBold.ttf"
+          ]
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#CDB6F5",
+          "image": "./assets/splash.png",
+          "imageWidth": 230,
+          "android": { "imageWidth": 168 }
+        }
+      ],
+      "expo-status-bar"
+    ],
+    "experiments": { "typedRoutes": true }
+  }
+}

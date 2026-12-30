@@ -1,0 +1,16 @@
+{
+  "name": "trust-no-sole",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "workspaces": ["app", "packages/*"],
+  "scripts": {
+    "check": "npm run check:art && npm run check:types && npm run check:lint && npm run check:tests && npm run check:bundle",
+    "check:art": "node packages/art/make.mjs --check && node design/handoff/make.mjs && git diff --exit-code -- design",
+    "check:types": "tsc -p packages/art && tsc -p app",
+    "check:lint": "npm run lint -w app",
+    "check:tests": "node --test 'packages/**/*.test.ts' 'app/src/**/*.test.ts'",
+    "check:bundle": "npm run bundle -w app"
+  },
+  "allowScripts": {}
+}

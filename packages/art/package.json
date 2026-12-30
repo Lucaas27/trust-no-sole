@@ -1,0 +1,19 @@
+{
+  "name": "@trust-no-sole/art",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./svg": "./src/svg.tsx",
+    "./skia": "./src/skia.tsx"
+  },
+  "peerDependencies": {
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-reanimated": "4.7.1",
+    "react-native-svg": "15.16.0",
+    "@shopify/react-native-skia": "2.14.0",
+    "react-native-worklets": "0.13.3"
+  }
+}
