@@ -409,4 +409,4 @@ Recommendations. The architecture review has the final say, and none of this has
 
 ## 15. Not proven
 
-Nothing here has been tried on a real phone or with real people: speed in React Native, sound and vibration, VoiceOver and TalkBack, text sizes in the real app, background steps, the 75-second day, and whether people learn secrets by watching. Everything above was checked by AI or in a browser.
+On a real iPhone, only the three clips in [the drawing test](../../docs/drawing-test.md), the role reveal, the app switcher and the opening splash have been checked. Still not proven: speed on a real Android phone, sound and vibration, VoiceOver and TalkBack, text sizes in the real app, background steps, the 75-second day, and whether people learn secrets by watching. Everything else was checked by AI, on simulated phones or in a browser.

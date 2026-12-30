@@ -82,7 +82,7 @@ Rules that keep both places identical:
 | Error messages | Same code for everybody. "Not ready to start" never carries a count |
 | Logs | Cloudflare's automatic request logs include addresses and headers, but not bodies [[C]](https://developers.cloudflare.com/workers/observability/logs/workers-logs/). Turn them off and log only a short approved list. No secrets in web addresses |
 | Crash reports | No outside crash service. Apple's and Google's own reports are enough to start. **Never put game data in an error:** if the app fails to start, EAS Update sends the error's text to Expo [[C]](https://docs.expo.dev/eas-update/store-privacy-declarations/) |
-| The phone's app switcher | Close covers when the app loses focus. `expo-screen-capture` can also hide the preview [[C]](https://docs.expo.dev/versions/latest/sdk/screen-capture/). Whether closing is fast enough is [A] |
+| The phone's app switcher | Close covers when the app loses focus. `expo-screen-capture` can also hide the preview [[C]](https://docs.expo.dev/versions/latest/sdk/screen-capture/). Closing was fast enough [on a real iPhone](drawing-test.md). On a real Android phone it's still [A] |
 
 **In solo,** the truth is in the phone's storage. Screens and bots still get only a seat's view, so nothing reaches a screen, a screen reader or a log. Encrypting it wouldn't help, because the key would be on the same phone. The only person who could cheat is the one playing.
 
@@ -162,7 +162,7 @@ Prices are what this project would pay. "Free" means no fee and no paid tier nee
 | **Running it** | Development builds, made on a Mac [[C]](https://docs.expo.dev/guides/local-app-development/). Free | Expo Go | Expo says Expo Go isn't for production-grade projects [[C]](https://docs.expo.dev/develop/tools/) |
 | **Navigation** | Expo Router [[C]](https://docs.expo.dev/router/introduction/). Free | React Navigation | Invitation links work without extra code |
 | **Still pictures, shoes, small movements** | `react-native-svg` and Reanimated. Free | Skia for everything | The art is already SVG, and each part stays visible to screen readers |
-| **The four clips** | **SVG or Skia, still open.** Both stay until [the drawing test](drawing-test.md) has run on a real iPhone and a real Android phone. Skia is free. Adds about 4 to 6 MB [[C]](https://wcandillon.github.io/react-native-skia/v2/docs/getting-started/bundle-size/) | The same SVG parts, moved by Reanimated | Reanimated advises at most 100 moving parts on slower Androids [[C]](https://docs.swmansion.com/react-native-reanimated/docs/guides/performance). Six shoes have about 125 parts (16 to 27 each) |
+| **The four clips** | **SVG or Skia, still open.** Both passed [the drawing test](drawing-test.md) on a real iPhone, and both stay until a real Android phone has run it. Skia is free. Adds about 4 to 6 MB [[C]](https://wcandillon.github.io/react-native-skia/v2/docs/getting-started/bundle-size/) | The same SVG parts, moved by Reanimated | Reanimated advises at most 100 moving parts on slower Androids [[C]](https://docs.swmansion.com/react-native-reanimated/docs/guides/performance). Six shoes have about 125 parts (16 to 27 each) |
 | **Sound** | `expo-audio` [[C]](https://docs.expo.dev/versions/latest/sdk/audio/). Free | `react-native-audio-api` | Six short files are all we need |
 | **Vibration** | `expo-haptics` [[C]](https://docs.expo.dev/versions/latest/sdk/haptics/). Free | `react-native-pulsar`, free | It has the design's five styles. On Android its lengths are fixed and longer than the design's |
 | **Saving a game** | `expo-sqlite` [[C]](https://docs.expo.dev/versions/latest/sdk/sqlite/), after every tap. Free | MMKV | One library holds games and settings |
@@ -321,8 +321,8 @@ build-app suggests installing every native library at the start. This project ad
 
 | Risk | Smallest real-phone test | Pass | When |
 |---|---|---|---|
-| **Drawings or clips stutter** | On an iPhone, then on an Android phone: Rufus walking, his six faces, and one full unmasking drawn both ways, SVG and Skia | No visible stutter, and at least 55 frames a second, with no wait over 100 ms. If SVG passes on both, leave Skia out | iPhone: Milestone 1, first. Android: before anyone gets an Android build. **Open risk:** on an emulator, 5 of 6 Android runs were too slow |
-| **A cover shows in the app switcher** | Open a role panel, then leave the app: by swipe, by a call, by locking | The secret never appears, 20 tries on each phone | iPhone: Milestone 1, on the sample screen. Android: before anyone gets an Android build |
+| **Drawings or clips stutter** | On an iPhone, then on an Android phone: Rufus walking, his six faces, and one full unmasking drawn both ways, SVG and Skia | No visible stutter, and at least 55 frames a second, with no wait over 100 ms. If SVG passes on both, leave Skia out | iPhone: passed, 30 December 2026. Android: before anyone gets an Android build. **Open risk:** on an emulator, 5 of 6 Android runs were too slow |
+| **A cover shows in the app switcher** | Open a role panel, then leave the app: by swipe, by a call, by locking | The secret never appears, 20 tries on each phone | iPhone: passed on the sample screens, 30 December 2026. Android: before anyone gets an Android build |
 | **Rules differ on a phone** | Play the three example games on the hidden page | Same results on both phones | Milestone 2 |
 | **Sound and vibration feel wrong or late** | The four clips with silent switch on and off, and music playing | No delay can be felt. Silent stays silent. Music carries on | Vibration in 2, sound in 4 |
 | **An update reaches the wrong build, or breaks a saved trip** | On the preview build, on day 3 of a solo trip: send a word change. Then add a native library and send another | The first arrives by the second opening and the trip is unchanged. The second never arrives | Milestone 4 |
@@ -384,6 +384,6 @@ No rule or screen was changed. These need an answer at the milestone shown.
 
 ## 8. Still unproven
 
-Everything marked [A], and: speed and feel on real phones, how often movement arrives, whether the stores approve, whether the free plan really covers 600 to 1,500 people a day, whether the bots' thinking fits Cloudflare's free computing time, and whether an update made on the Mac matches a build made on GitHub.
+Everything marked [A], and: speed and feel on real Android phones, how often movement arrives, whether the stores approve, whether the free plan really covers 600 to 1,500 people a day, whether the bots' thinking fits Cloudflare's free computing time, and whether an update made on the Mac matches a build made on GitHub.
 
 **Checked against the permanent rules:** no Rive. No paid service is chosen, and EAS Update stays on its free plan. Every possible cost is listed and waits for approval. No image tools are involved.

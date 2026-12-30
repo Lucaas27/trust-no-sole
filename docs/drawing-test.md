@@ -42,12 +42,12 @@ On **Your role**, hold the shoe so the sole shows. Leave the app while still hol
 
 | Phone | SVG | Skia | App switcher |
 |---|---|---|---|
-| iPhone 13 Pro Max | Passes every clip, run 1 of 3 | Passes every clip, run 1 of 3 | Passes, reported by hand |
+| iPhone 13 Pro Max | Passes every clip, all 3 runs | Passes every clip, all 3 runs | Passes, reported by hand |
 | Android | Not tested on a phone | Not tested on a phone | Not tested on a phone |
 
 ### iPhone 13 Pro Max, run 1 of 3
 
-30 December 2026: iOS 27.3.1, release build of `8456ea6`, Low Power Mode off, phone charging. The screen ran at 120 a second throughout, and nothing jerked. Frames are out of 60. Runs 2 and 3 will use a build with the fix to the role screen and the gliding light.
+30 December 2026: iOS 27.3.1, release build of `8456ea6`, Low Power Mode off, phone charging. The screen ran at 120 a second throughout, and nothing jerked. Frames are out of 60. Runs 2 and 3 use a later build, with the gliding light.
 
 | Clip | SVG | Skia |
 |---|---|---|
@@ -65,6 +65,22 @@ On **Your role**, hold the shoe so the sole shows. Leave the app while still hol
 | Second | 60.0, 0 late, slowest 17 ms | 60.0, 0 late, slowest 21 ms |
 
 On that build the role screen was confirmed fixed too: the whole shoe shows while it turns over.
+
+### iPhone 13 Pro Max, runs 2 and 3 of 3
+
+30 December 2026: iOS 27.3.1, release build of `c378f51`, Low Power Mode off, phone charging. The screen ran at 120 a second. Every line passed at 60.0 out of 60.
+
+| Clip | Run 2, SVG | Run 2, Skia | Run 3, SVG | Run 3, Skia |
+|---|---|---|---|---|
+| Rufus walking | 0 late, slowest 17 ms | 0 late, slowest 8 ms | 0 late, slowest 8 ms | 0 late, slowest 17 ms |
+| His six faces | 0 late, slowest 8 ms | 0 late, slowest 19 ms | 0 late, slowest 8 ms | 0 late, slowest 20 ms |
+| The unmasking | 0 late, slowest 17 ms | 0 late, slowest 17 ms | 0 late, slowest 8 ms | 1 late, slowest 25 ms |
+
+**An extra run,** just before these, had Low Power Mode on, so the screen ran at 60 a second. It isn't one of the three. Both ways passed every clip: 0 late, slowest 17 ms. "Nothing jerked" was reported after this run. For runs 2 and 3 there are only the numbers.
+
+### iPhone 13 Pro Max, opening splash
+
+30 December 2026, build `c378f51`: the lilac shows straight away. The black before it was only on the simulator.
 
 ### iPhone 13 Pro Max, app switcher
 

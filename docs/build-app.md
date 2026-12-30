@@ -2,7 +2,7 @@
 
 **Step 5 of 9: Foundation.** This is Milestone 1 in [ROADMAP.md](../ROADMAP.md), approved on 30 December 2026.
 
-**Waiting for:** runs 2 and 3 of the [drawing test](drawing-test.md) on a real iPhone. Run 1 and the app switcher test passed, and the role screen's fix is confirmed on the phone. That finishes the phone testing for Milestone 1.
+**Waiting for:** the project owner's approval to merge pull request 1. The iPhone testing for Milestone 1 is finished: the [drawing test and the app switcher test](drawing-test.md) passed on a real iPhone.
 
 **Built so far:** the app shell, automatic checks, the drawing test, and four sample screens (`day`, `turn`, `headline` and `role`) by day and by night, with made-up players.
 
@@ -17,7 +17,7 @@
 | 5. Foundation | In progress |
 | 6 to 9 | Not started |
 
-**Version on a phone:** none yet.
+**Version on a phone:** a build of `c378f51`, installed by cable on 30 December 2026. Nothing is on TestFlight yet.
 
 ## Where to read
 
@@ -40,4 +40,6 @@
 
 ## Not proven
 
-Real people, real phones (vibration, sound and VoiceOver included), background step reporting, the 75-second day, and the drawings and clips inside React Native.
+- **Any real Android phone.** The emulator was slow, so the drawings and clips are unproven there.
+- **On a real iPhone:** vibration, sound, VoiceOver, and any model but the iPhone 13 Pro Max. Only the three clips in the drawing test have been measured.
+- Real people, background step reporting and the 75-second day.
