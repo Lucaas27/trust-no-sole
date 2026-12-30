@@ -1,19 +1,19 @@
 # Progress
 
-**Step 4 of 9: Accounts and secrets, with step 5, Foundation.** This is Milestone 1 in [ROADMAP.md](../ROADMAP.md), approved on 30 December 2026.
+**Step 5 of 9: Foundation.** This is Milestone 1 in [ROADMAP.md](../ROADMAP.md), approved on 30 December 2026.
 
 **Waiting for:** the [drawing test and the app switcher test](drawing-test.md) on a real iPhone. That finishes the phone testing for Milestone 1.
 
 **Built so far:** the app shell, automatic checks, the drawing test, and four sample screens (`day`, `turn`, `headline` and `role`) by day and by night, with made-up players.
 
-**Before the App Store record:** choose the app's permanent ID. `com.example.trustnosole` only stands in for it. The opening splash stays a plain colour until its picture is approved. **Before anyone else gets a build:** show the fonts' licences inside the app. **Before anyone gets an Android build:** pass the same two tests on a real Android phone. Until then Android is simulated only, and SVG and Skia both stay.
+**App ID:** `com.trustnosole.app`, for iPhone and Android. Registered with Apple on 30 December 2026, and it doesn't change. HealthKit gets added to it in Milestone 5. **App Store record:** made on 30 December 2026, as "Trust No Sole" in English (UK). **Signing keys for TestFlight** wait for step 8. The opening splash stays a plain colour until its picture is approved. **Before anyone else gets a build:** show the fonts' licences inside the app. **Before anyone gets an Android build:** pass the same two tests on a real Android phone. Until then Android is simulated only, and SVG and Skia both stay.
 
 | Step | State |
 |---|---|
 | 1. Spec | Approved 29 December 2026: [PRODUCT.md](../PRODUCT.md), [GAMEPLAY.md](../GAMEPLAY.md) and [ROADMAP.md](../ROADMAP.md) |
 | 2. Data | No outside data source. Movement from Apple Health and Health Connect gets proven at the start of Milestone 5 |
 | 3. Look | Approved 29 December 2026, all five design stages: [DESIGN-APPROACH.md](../DESIGN-APPROACH.md) |
-| 4. Accounts and secrets | In progress |
+| 4. Accounts and secrets | Done for now: app ID and App Store record. Signing keys wait for step 8 |
 | 5. Foundation | In progress |
 | 6 to 9 | Not started |
 

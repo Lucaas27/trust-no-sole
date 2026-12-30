@@ -8,7 +8,7 @@
     "userInterfaceStyle": "light",
     "icon": "./assets/icons/ios-light.png",
     "ios": {
-      "bundleIdentifier": "com.example.trustnosole",
+      "bundleIdentifier": "com.trustnosole.app",
       "supportsTablet": false,
       "icon": {
         "light": "./assets/icons/ios-light.png",
@@ -18,7 +18,7 @@
       "config": { "usesNonExemptEncryption": false }
     },
     "android": {
-      "package": "com.example.trustnosole",
+      "package": "com.trustnosole.app",
       "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#FF7A1A",
