@@ -2,9 +2,11 @@
 
 **Step 4 of 9: Accounts and secrets, with step 5, Foundation.** This is Milestone 1 in [ROADMAP.md](../ROADMAP.md), approved on 30 December 2026.
 
-**Waiting for:** nothing. Publishing this repository and starting the foundation were approved on 30 December 2026.
+**Waiting for:** the [drawing test and the app switcher test](drawing-test.md) on a real iPhone and a real Android phone.
 
-**Next:** the app shell, automatic checks, and four sample screens (`day`, `turn`, `headline` and `role`) by day and by night. The clips and drawings are tested on real phones first.
+**Built so far:** the app shell, automatic checks, the drawing test, and four sample screens (`day`, `turn`, `headline` and `role`) by day and by night, with made-up players.
+
+**Before the App Store record:** choose the app's permanent ID. `com.example.trustnosole` only stands in for it. The opening splash stays a plain colour until its picture is approved. **Before anyone else gets a build:** show the fonts' licences inside the app.
 
 | Step | State |
 |---|---|
@@ -12,7 +14,7 @@
 | 2. Data | No outside data source. Movement from Apple Health and Health Connect gets proven at the start of Milestone 5 |
 | 3. Look | Approved 29 December 2026, all five design stages: [DESIGN-APPROACH.md](../DESIGN-APPROACH.md) |
 | 4. Accounts and secrets | In progress |
-| 5. Foundation | Not started |
+| 5. Foundation | In progress |
 | 6 to 9 | Not started |
 
 **Version on a phone:** none yet.
@@ -20,7 +22,7 @@
 ## Where to read
 
 - **How to build it:** [architecture.md](architecture.md).
-- **What it looks like:** [design/handoff/README.md](../design/handoff/README.md). After changing the notes or the design, run `node design/handoff/make.mjs`. It rebuilds the lists and `design/stage-5-data.js`, and fails if they disagree.
+- **What it looks like:** [design/handoff/README.md](../design/handoff/README.md). After changing the notes or the design, run `node design/handoff/make.mjs`. It rebuilds the lists and `design/stage-5-data.js`, and fails if they disagree. Then run `node packages/art/make.mjs`, which turns the drawings into the shapes the app uses.
 
 ## Project rules
 
