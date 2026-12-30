@@ -1,0 +1,3 @@
+/* The review page only. The picture's own styles are in screens/screens.css. */
+.ph.large{max-width:430px;height:932px}.strip figure.lg{flex-basis:450px}
+@media(max-width:470px){.top>.pv:has(.large){overflow:hidden}}

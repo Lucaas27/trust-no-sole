@@ -219,7 +219,7 @@
    "id": "notes",
    "name": "Notes",
    "usual": "night",
-   "milestone": 3,
+   "milestone": 2,
    "stage1": [
     "f15 Notes"
    ]
@@ -228,7 +228,7 @@
    "id": "notes5",
    "name": "Notes, last day",
    "usual": "night",
-   "milestone": 3,
+   "milestone": 2,
    "stage1": [
     "i26 Notes on the last day"
    ]
@@ -254,6 +254,13 @@
     "b11 The Last Headline",
     "g7 The Last Headline"
    ]
+  },
+  {
+   "id": "last3",
+   "name": "The Last Headline, with Table Talk",
+   "usual": "night",
+   "milestone": 3,
+   "stage1": []
   },
   {
    "id": "hour",
@@ -521,11 +528,18 @@
    "id": "home",
    "name": "Home, between trips",
    "usual": "day",
-   "milestone": 2,
+   "milestone": 6,
    "stage1": [
     "j3 Home, between trips",
     "c1 Choose how to play"
    ]
+  },
+  {
+   "id": "home2",
+   "name": "Home, quick game only",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
   },
   {
    "id": "hometrip",
@@ -582,6 +596,20 @@
    ]
   },
   {
+   "id": "howto",
+   "name": "How to play",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "howto5",
+   "name": "How to play, with walking trips",
+   "usual": "day",
+   "milestone": 5,
+   "stage1": []
+  },
+  {
    "id": "push",
    "name": "A notification",
    "usual": "night",
@@ -619,15 +647,6 @@
    "stage1": [
     "i2 No signal",
     "i3 It arrived too late"
-   ]
-  },
-  {
-   "id": "moved",
-   "name": "Saying you've moved",
-   "usual": "day",
-   "milestone": 5,
-   "stage1": [
-    "i19 Saying you've moved"
    ]
   },
   {

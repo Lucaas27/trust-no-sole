@@ -1,0 +1,7 @@
+/* The review page only. The screens' own styles are in screens/screens.css. */
+.marks :is(.q,.hlp,.dock.two,.li[data-to=howto],[data-s=last] .b.two){outline:3px dashed #1C52B0;outline-offset:3px}.marks .night :is(.q,.hlp,.dock.two,.li[data-to=howto],[data-s=last] .b.two){outline-color:#8FC1FF}
+.w h3.d:not(.ph *){font-size:26px;margin:34px 0 10px}#full .strip,#ways .strip,#dock .strip,#words-new .strip{margin-top:14px}
+.strip .ph.whole .scr{overflow:hidden}.strip figure.auto{content-visibility:visible}
+.asks{margin:0;padding-left:24px;max-width:62ch;font-size:19px}.asks li{margin-bottom:14px}.top .set{margin-top:12px}
+@media(max-width:960px){.w.top{row-gap:14px}.top>div:first-child{display:contents}.top .pv{order:1}.top .set,.top .set~p,.top nav{order:2}.w.top h1,.w.top p:not(.ph *){margin-bottom:0}}
+@media(max-width:600px){#words-new .tb table{font-size:14px}#words-new .tb td,#words-new .tb th{padding-right:8px}}

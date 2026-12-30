@@ -1,6 +1,6 @@
 # Trust No Sole: build notes
 
-*Stage 5, approved on 29 December 2026. Everything here describes the approved Stage 1 to 4 design, with the Stay and Slip away wording, the goal numbers and the Notes layout approved the same day. It adds no new screens. AI readers who knew nothing about the game tested earlier versions, and every guess they had to make is answered here.*
+*Stage 5, approved on 29 December 2026. Everything here describes the approved Stage 1 to 4 design, with the Stay and Slip away wording, the goal numbers and the Notes layout approved the same day. Updated on 30 December 2026 with How to play and clearer words, also approved: see "How to play" in section 12. AI readers who knew nothing about the game tested earlier versions, and every guess they had to make is answered here.*
 
 **You are about to build this app and know nothing about it. Read this page first, then open [../stage-4.html](../stage-4.html) in a browser: it is the approved design, working.**
 
@@ -11,10 +11,10 @@
 | This page | Values, components, movement, sound, privacy, and the gaps filled in Stage 5 |
 | [tokens.json](tokens.json) | Every colour, size and font, read by script from the approved files. The app should read this same file |
 | [clips.json](clips.json) | The four big moments: length, every sound and vibration cue, still pictures for the short version |
-| [screens.json](screens.json) | All 66 screens: id, name, day or night, the milestone that first needs it, and the Stage 1 states it stands for |
+| [screens.json](screens.json) | All 69 screens: id, name, day or night, the milestone that first needs it, and the Stage 1 states it stands for |
 | [ASSETS.md](ASSETS.md) | Every asset for Milestones 1 to 4: size, status, source, licence |
 | [RULES.md](RULES.md) | The design checked against GAMEPLAY.md, with the five conflicts, now settled |
-| `../screens/screens.js`, `screens.css`, `tokens.css` | The 66 screens. `SCREENS` lists them by id |
+| `../screens/screens.js`, `screens.css`, `tokens.css` | The 69 screens. `SCREENS` lists them by id. How to play's words are here too, in `howTo()` |
 | `../screens/moments.js`, `moments.css` | The clips. `draw(q, t, …)` gives the exact picture at any time `t` |
 | `../stage-1/screens.js` | The approved flows and their words. Look here for any state without its own Stage 4 picture |
 
@@ -116,7 +116,9 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Second button** | `.b.two` | `soft` with `t` text |
 | **Text button** | `.b.txt` | Underlined, 4 below the letters |
 | **Top bar** | `nav` | Back arrow or cross, 22 in a 44 area. Title in the middle |
-| **Dock** | `dock(n)` | Table Talk, Notes, Your role. A count pill only on Table Talk, never on the others |
+| **Dock** | `dock(n)` | Table Talk, Notes, Your role. A count pill only on Table Talk, never on the others. **Table Talk is hidden until Milestone 3,** so Milestone 2 has only Notes and Your role, as `dock2`, sharing the row equally. In a quick game the dock is on *Choose a pace*, above Continue, because a quick game never shows the main screen |
+| **Question mark** | `Q(topic)` | Opens How to play. A question mark, 26 in a 44 area, in the empty right corner of the top bar. On the Headline's picture it's a round `card` button, bottom right. On the main screen it's a pill opposite *Map*, with the words "How to play"; only the question mark at stacked sizes. Always read out as "How to play". Never shown during a clip |
+| **Topic list** | `howTo()` | One card of rows at least 50 high, with an arrow that turns when a topic opens. Several can be open at once |
 | **Card** | `card` | Plain, or `row` with a picture on the left |
 | **Choice pair** | `seg(a, b)` | Unselected `soft`. Selected `on`, with a tick before the words |
 | **Choice list** | `opts` | Row at least 60 high, empty ring on the right. Selected: 3-point outline inside, dot in the ring |
@@ -148,7 +150,7 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 
 ## 6. Text size
 
-The phone's own text size sets how the layout behaves. I measured all 66 screens at nine sizes (in a browser, not on a phone):
+The phone's own text size sets how the layout behaves. I measured the 66 screens of Stage 4 at nine sizes (in a browser, not on a phone). `howto`, `howto5`, `last3`, `home2` and Home's shoes came later, and were checked only at normal and largest text:
 
 | Text size against normal | Layout |
 |---|---|
@@ -269,7 +271,7 @@ Assume a friend is sitting beside you. These rules are absolute.
 2. **Never vary these by role, plan, or missed goal:** clip length, sound, vibration, loading time, button labels, button order, page length, notifications, counts, greyed-out controls, what a screen reader says before opening.
 3. **An innocent's four rows never change.** "3 a trip", "1 a trip", on every day of every trip. Only the mole's say what is left. A mole's row with nothing left looks the same. Tapping it doesn't select it, and the small line under the word *Sabotage* says "None left", in quick games too. Tricks are also "None left" once the sabotages are gone.
 4. **These appear only inside a cover:** your role, errand, set turn, what you saw, that you were followed, how your plan went, your free extra mile.
-5. **Goal progress and both goal numbers start hidden,** open with Show, and hide again when you leave the app or the screen. Closed, the numbers aren't on the page at all, not even for a screen reader. So does "Did you move today?", which the Stage 4 picture shows open only to explain it.
+5. **Goal progress and both goal numbers start hidden,** open with Show, and hide again when you leave the app or the screen. Closed, the numbers aren't on the page at all, not even for a screen reader.
 6. **When the app stops being in front, close every cover first,** so the phone's app switcher never shows one (**G14**). Do it before the picture is taken, not after.
 7. **An open "stay" cover closes after 15 seconds without a touch.** With a screen reader, moving between items counts as a touch. On closing, the focus goes back to the green button. So does a "peek" cover opened with two taps.
 8. **Screen readers:** a closed cover says its two lines, such as "Your role. Hold, or tap twice", and that it's collapsed. The shoe says "Your role. Hold to turn your shoe over, or tap twice". What's inside must not exist for the reader until it opens. A double tap opens it, since holding isn't possible.
@@ -303,16 +305,26 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 |---|---|
 | Wheelchair pushes | "Reach your push goal to add 80 km." |
 | Active minutes | "Reach your active minutes goal to add 80 km." |
-| "I'll say so myself" | "Reach your goal to add 80 km." |
 | Extra mile, under the picker | "Reach the extra mile to follow your second pick too, and add 80 km." |
-| Quick game, pace *Goal* | "Walk with the group. This adds 80 km." · "Follow one player. This adds 40 km." |
-| Quick game, pace *Extra mile* | "Walk with the group. This adds 160 km." · "Follow two players. This adds 80 km." |
 
+**In a quick game** the words are these, for six (approved 30 December 2026). There's no step goal, because you've already paid with energy.
+
+| Pace | Stay | Slip away |
+|---|---|---|
+| *Goal* | "Travel with the group. You add 80 km to the group's distance today." | "Follow one player to find out if they slipped away. You add 40 km to the group's distance today." |
+| *Extra mile* | "Travel with the group. You add 160 km to the group's distance today." | "Follow two players to find out if they slipped away. You add 80 km to the group's distance today." |
+
+- **"Walk" and "steps" mean only real life. In the game, you "travel"** (approved 30 December 2026). The names Goal, Extra mile, Easy, Quick game and walking trip stay.
+- **Waiting for the project owner under that rule.** Nobody has approved new words for these, so they still say "walk" for travelling in the game. Don't change them without a yes:
+  - The guided first game, Stage 1 `a4`: "How far will you walk today?" and "Just walk today."
+  - A walking trip's *Stay*: "Walk with the group. Reach your step goal to add 80 km.", in all its forms.
+  - The invitation, `invite`: "Walk to Rome together over five days."
+- **Stage 1 pages keep their old words** as a record. Where they differ from `screens.js`, `screens.js` wins.
 - **In a walking trip, never change these words because of a rest day, a free extra mile, a missed goal or a role.** Someone beside you can read them.
 - **One word for one action (approved 29 December 2026).** The action is always *follow*: on screens, in clips, in Table Talk, in what bots say and in the first game. Never spy, tail, watch, check on or investigate. Saying what following tells you is fine: "You followed Magda. Magda slipped away."
 - Where Stage 1 says "full distance", "half distance" or "find out what someone did", use these words. The code is `ways()` in `screens.js`.
 
-**The two targets** (approved 29 December 2026) are in the panel behind *Show*: "Your goal: 4,340 steps" and "Extra mile: 7,130", which is "Optional, counts double". They are 70% and 115% of your usual day, rounded to whole tens, and stop at 10,000 and 15,000 steps. Never add "only 900 to go" or a reminder: the extra mile is a choice. Pushes say "pushes", minutes say "active minutes". People who say so themselves have no number, so their panel keeps its question, "Did you move today?". On a rest day it still shows the numbers, with "Reached" beside the goal.
+**The two targets** (approved 29 December 2026) are in the panel behind *Show*: "Your goal: 4,340 steps" and "Extra mile: 7,130", which is "Optional, counts double". They are 70% and 115% of your usual day, rounded to whole tens, and stop at 10,000 and 15,000 steps. Never add "only 900 to go" or a reminder: the extra mile is a choice. Pushes say "pushes", minutes say "active minutes". **Movement counts only if the phone or a watch measured it** (approved 30 December 2026), so nobody can say for themselves that they moved. Someone whose phone measures none of the three can't join a walking trip yet. What `move` and `nosteps` should tell them needs a design before Milestone 5. On a rest day it still shows the numbers, with "Reached" beside the goal.
 
 **Notes** (approved 29 December 2026) keep facts and claims apart, because claims can be lies. Facts are exactly what the Headline told everyone: "2 slipped away", "2 lied" or "Nobody lied", then "Sabotage: half the distance lost", "Sabotage: all the distance lost" or "No sabotage". Before the reveal the last day says "Sabotage: loss still hidden". Kilometres never appear for the last day. What *you* saw stays behind *Only for you*.
 
@@ -338,16 +350,16 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 
 | Case | Line above | Note below |
 |---|---|---|
-| Enough | "5 energy for today and 2 more days" | "**Goal: 1 energy.** Leaves 4 for 2 days. That's enough for a turn every day." |
-| One day after today | "3 energy for today and 1 more day" | "Leaves 2 for 1 day. …" |
-| `r < d` | As above | "You'll have to take it easy on at least 1 later day. No turn that day." For more: "2 later days. No turn on those days." |
+| Enough | "5 energy for today and 2 more days" | "**Goal: 1 energy.** Leaves 4 for 2 days. That's enough to follow someone every day." With *Easy* chosen: "…on each of those days." |
+| One day after today | "3 energy for today and 1 more day" | "Leaves 2 for 1 day. That's enough to follow someone that day." |
+| `r < d` | As above | "You'll have to choose Easy on at least 1 later day. You can't follow anyone that day." For more: "…2 later days. You can't follow anyone on those days." |
 | `r > 2d` | As above | "You can use at most 4, so 1 will be wasted." |
 | Last day (**G16**) | "1 energy for today, the last day" | "**Goal: 1 energy.**" and, if any is left over, "1 will be wasted." |
-| None left | "No energy left" | "**Easy: 0 energy.** No turn today." |
+| None left | "No energy left" | "**Easy: 0 energy.** You can't follow anyone today." |
 
-- *Easy* adds "No turn means no sabotage." Only the mole sees it (approved 29 December 2026).
+- *Easy* adds "You can't sabotage on an Easy day." Only the mole sees it. The words above were approved on 30 December 2026.
 - A pace you can't afford stays visible and looks the same. Tapping it doesn't select it, and the note becomes "You have 1 energy left.", or "You have no energy left.", until you choose again. The seven soles are the sneaker's print for everybody.
-- The rows say what the pace is worth: "Adds 40 km. No turn", "Up to 80 km, and a turn", "Up to 160 km. Follow two players".
+- The rows say what the pace is worth: "You add 40 km. You can't follow anyone", "You add 80 km, or 40 if you follow someone", "You add 160 km, or 80 if you follow two players".
 - The title is "Day 3 of 5", or "Last day". The back arrow goes Home. **A quick game is saved after every tap,** and Home then says Continue (**G22**).
 
 **Player picker for a vote or suspicion** starts on your last pick, if there is one. You're never in the list.
@@ -364,7 +376,54 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 | Errand finished today | "Errand done. You have a free extra mile." In quick games too. An errand that's settled by the morning's suspicions says so inside *Your role*: "Done on day 2." |
 | Nothing else to say | "You stayed", and "Slip away one day to follow someone." The last day leaves out the second sentence |
 
-**The Last Headline's buttons:** *Talk before you vote*, and *Vote now* as the second button. Until Table Talk exists (Milestone 3), *Vote now* alone, as the main button.
+**The Last Headline's buttons** (approved 30 December 2026)**:** *Vote now* as the main button, and *Notes* as the second, because the vote comes next (`last`). Notes opens on day 5, and its arrow comes back here. From Milestone 3 *Talk before you vote* returns as the main button, with *Vote now* second, as in `last3`. Where Notes goes then isn't decided: ask before Milestone 3.
+
+**How to play** (`howto`, and `howto5` from Milestone 5; approved 30 December 2026)
+
+- **One page, the same for everyone.** Nothing on it depends on your role, your choices or the day. A short card comes first, then topics, all closed at first. They close again when you leave.
+- **The words are in `howTo()`** in `screens.js`. Use them exactly. The numbers are for six players: with other group sizes the page still says six, which needs an answer before Milestone 6.
+- **From Milestone 5** three parts appear, all about walking trips: the topic *Walking trip: how your steps count*, the last line of *Following someone*, and the sentence about real steps in the card. Until then `howto` has eight topics, and its card says that daily steps don't count.
+- **From Home:** a row under the games, "How to play", "All the rules on one page". *Help* in Settings opens it too.
+- **During a game:** the question mark. It opens the page with one topic open, its name just under the top bar:
+
+| From | Opens at |
+|---|---|
+| Choose a pace, Your turn | *Quick game: energy and your turn* |
+| The Headline, the Last Headline | *Reading the Headline* |
+| Sole Suspect, The Verdict | *Suspects and the vote* |
+| The main screen, Notes, Your role | The top, with nothing open |
+
+- *Your turn* in a walking trip opens at the top for now, because energy has no part there. Which topic it should open isn't decided: ask before Milestone 5.
+- **The way back:** the arrow, and *Back to the game* during a game, return to the same screen, at the same place, with your choices as you left them. Every cover is closed first. *Notes* and *Your role* return the same way.
+- It's never on the role reveal or in a clip.
+- **The app's sample screens don't have any of this yet.** They still show the old words, and no way to How to play. Milestone 2 replaces them.
+
+**Home grows with the game** (decided 30 December 2026). Milestone 2 uses `home2`, with only what works by then. `home` is the full approved screen. What isn't there yet is left out completely: no greyed-out rows and no "coming soon". The code is `homeAt()`.
+
+| Part of Home | Appears in |
+|---|---|
+| Quick game, How to play | Milestone 2 |
+| Postcards, and your portrait, which opens Settings | Milestone 4 |
+| Five-day trip | Milestone 5 |
+| Trip with friends | Milestone 6 |
+
+**The six shoes on Home** (approved 30 December 2026, shown in `../home-shoes.html`). They fill the space under the last row, down to the bottom edge, in `home2` and `home`. The code is `crew()`, with its sizes in `screens.css`.
+
+- **The scene** is `place('calais')`, by day or night, along the bottom edge. Its height is 90% of the space, but at least 105% and at most 130% of the screen's width. What doesn't fit goes behind the rows. The whole page takes the scene's sky colour, #CDB6F5 by day and #2A0B35 by night, in place of `bg`.
+- **The shoes**, left to right: Bramble, Pip and Magda at the back, then Rufus, Otto and Juno in front, overlapping them. All are the same size and in the `neutral` mood. Always these six, whoever is playing.
+- **The space left under the rows decides the layout.** Text size and new rows change it by themselves:
+
+| Space left | What shows |
+|---|---|
+| Over 230 | Two rows of three. Each shoe is 48% of the screen's width, or 56% of the space if that's smaller. The back row stands about half a shoe higher |
+| Over 75, up to 230 | One row on the road: Rufus, Bramble, Otto, Pip, Juno, Magda. Each is 20% of the width, or 88% of the space if that's smaller |
+| 75 or less | No scene and no shoes, only the sky colour, with at least 26 under the last row |
+
+- On a normal phone that means two rows of three in Milestones 2 and 4, then one row from Milestone 5. **The rows of buttons always come first:** the picture never squeezes one or makes the page scroll.
+- **Only decoration.** It can't be tapped, and screen readers skip it.
+- **Nothing moves,** so Reduce Motion looks the same. Nothing about it depends on a role or on the last game.
+
+**The bot's message on Home** (`home`) is left off until Milestone 3, when bots remember the last game. Nothing takes its place: the games move up. From then it shows only when there is a last game to refer to, with clearer words, such as "You framed me last time. I'm not sitting next to you." The final words get approved in Milestone 3. Decided on 30 December 2026.
 
 **After reaching Rome early,** later Headlines say "You're in Rome" where the kilometres to Rome, or "Did you make it?", would be (**G23**). In the last clip it fades in at the same moment. The sabotage box doesn't change.
 
@@ -379,10 +438,12 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 Screen ids from `screens.json`. Words that differ in a quick game are in Stage 1, flows `a` and `b`.
 
 1. **First game ever:** `welcome` → `shoe` → role reveal → `role` → the guided five days in Stage 1 `a4` to `a20`. You're innocent. One new idea a day. **The bots follow the script, you don't have to** (**G25**): your choices are real, the distances are worked out, and a sentence about what you did appears only if you did it. If you pick Otto's or Juno's shoe, Stan or Duchess takes that part, name and all.
-2. **After that:** `home` → `rolepick` → role reveal → `role` → `mybag`, only if you're the mole → day 1.
-3. **Days 1 to 4:** `energy` → `turn` (not after Easy) → lacing clip → Headline clip → `headline` → `suspect` → the errand page, after day 1 → `talk` (Milestone 3) → `morning` as a plain page, Stage 1 `b7` → next day.
-4. **Day 5:** `energy` → `turn` → Last Headline clip → `last` → `hour`, without the clock → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
-5. **Reaching Rome early:** `early` comes after that night's Headline.
+2. **After that:** `home2` (`home` later) → `rolepick` → role reveal → `role` → `mybag`, only if you're the mole → day 1.
+3. **Days 1 to 4:** `energy`, with Notes and Your role → `turn` (not after Easy) → lacing clip → Headline clip → `headline` → `suspect` → the errand page, after day 1 → `talk` (Milestone 3) → `morning` as a plain page, Stage 1 `b7` → next day.
+4. **Day 5:** `energy` → `turn` → Last Headline clip → `last`, with Notes → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
+   From Milestone 3 it's `last3` → `hour`, without the clock → `verdict`. Until then the Verdict's arrow goes back to `last`.
+5. **How to play:** `howto` opens from Home and from the question mark on any of these screens that has one, and goes back to the same place.
+6. **Reaching Rome early:** `early` comes after that night's Headline.
 
 `votes` ("4 of 6 have voted") is skipped, because bots vote at once.
 

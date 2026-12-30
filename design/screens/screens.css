@@ -37,7 +37,7 @@
 .sec .b.two{min-height:46px}
 
 /* choosing */
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ph .seg button,.ph .pill{min-height:48px;border-radius:24px;background:var(--soft);font-weight:700;text-align:center;padding:4px 10px}.ph .seg [aria-pressed=true],.ph .pill[aria-pressed=true]{background:var(--on);color:var(--ont)}.seg [aria-pressed=true]::before,.pill[aria-pressed=true]::before{content:"";display:inline-block;width:.5em;height:.85em;border:solid;border-width:0 3px 3px 0;transform:rotate(42deg) translate(-2px,-1px);margin-inline-end:10px}.huge .seg{grid-template-columns:1fr}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ph .seg button{min-height:48px;border-radius:24px;background:var(--soft);font-weight:700;text-align:center;padding:4px 10px}.ph .seg [aria-pressed=true]{background:var(--on);color:var(--ont)}.seg [aria-pressed=true]::before{content:"";display:inline-block;width:.5em;height:.85em;border:solid;border-width:0 3px 3px 0;transform:rotate(42deg) translate(-2px,-1px);margin-inline-end:10px}.huge .seg{grid-template-columns:1fr}
 .pick{display:grid;grid-template-columns:repeat(var(--c,5),minmax(0,1fr));gap:14px 13px}.pick button{position:relative;display:grid;gap:5px;justify-items:center;text-align:center;font-size:.875em;font-weight:600;align-content:start;padding-top:4px}.pick .pt{width:100%;max-width:76px}.pick [aria-pressed=true]{font-weight:800}.pick [aria-pressed=true] .pt>span{box-shadow:0 0 0 3px var(--bg),0 0 0 6.500px var(--on)}.pick button::after{content:attr(data-n);position:absolute;right:-5px;top:0;min-width:25px;height:25px;border-radius:13px;background:var(--on);color:var(--ont);font-weight:800;font-size:15px;line-height:25px;display:none;box-shadow:0 0 0 2px var(--bg)}.pick [aria-pressed=true]::after{display:block}.card .pick [aria-pressed=true] .pt>span{box-shadow:0 0 0 3px var(--card),0 0 0 7px var(--on)}.huge .pick{grid-template-columns:repeat(2,minmax(0,1fr))}.huge .pick .pt{max-width:96px}.huge .pick button{font-size:.8em;overflow-wrap:anywhere}
 .li{display:grid;gap:1px;background:var(--card)!important;border-radius:var(--r);padding:12px 16px!important;min-height:60px;align-content:center;width:100%}.li b{font-size:1.0625em}.li[aria-pressed]{grid-template-columns:1fr 26px;column-gap:12px}.li[aria-pressed]>*{grid-column:1}.li[aria-pressed]::after{content:"";grid-column:2;grid-row:1/3;align-self:center;width:26px;height:26px;border-radius:50%;border:2.5px solid var(--t)}.li[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--t)}.li[aria-pressed=true]::after{background:radial-gradient(var(--t) 0 6px,#0000 6.500px)}
 .stack{display:grid;gap:9px}
@@ -90,7 +90,7 @@
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.said .g>div{position:relative}
 .nt .tag{display:none}.small .scr:has(.hl) .ft{position:static;margin-top:0}
 .huge .nt,.huge .nt tbody,.huge .nt tr,.huge .nt th,.huge .nt td{display:block;white-space:normal}.huge .nt thead{display:none}.huge .nt tbody th{position:static;padding:14px 0 4px}.huge .nt tbody th>div{flex-wrap:wrap}.huge .nt td,.huge .nt td:first-of-type,.huge .nt td:last-child{border-radius:13px;margin-bottom:6px}.huge .nt td::before,.huge .nt td.aw::before{content:attr(data-d) ": ";display:inline;width:auto;height:auto;background:none;margin:0}.huge .nt .tag{display:inline-block}.huge .nt .pt{display:inline-block}
-.trail{display:grid;gap:4px;padding:4px 2px 6px}.goal .pill{width:100%}.stamp{display:inline-block}
+.trail{display:grid;gap:4px;padding:4px 2px 6px}.stamp{display:inline-block}
 .wk>div:only-child{width:24%;flex:none}.ph.small .trail .pick{grid-template-columns:repeat(3,1fr)}
 .sw{height:44px;border-block:6px solid #0000;background-clip:padding-box!important;border-radius:22px}
 .said .g{row-gap:14px}.huge .said .g{row-gap:3px}.scr:has(.said .g>div:nth-child(7)) .pic{height:26cqh}
@@ -104,3 +104,32 @@
 .ph.huge .nt td{width:auto;min-width:0}.huge .nt .pr th>div{position:static;width:auto}.huge .nt .fc td::before{content:attr(data-d);display:block;font-weight:800}.ph.huge.small .nt tbody th>div:has(.pt){display:flex}
 /* A table that scrolls sideways can be focused by keyboard. The outline stays inside the screen, so all four sides show. */
 .ph .gw:focus-visible{outline:3px solid var(--t);outline-offset:-4px;border-radius:18px}
+/* How to play */
+.howto .nav{position:sticky;top:0;z-index:5;background:var(--bg)}.howto .nav::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:47px;background:var(--bg)}.howto h2{text-wrap:balance}
+.howto .short{gap:5px}.howto .wk{position:static;margin:0 -6px 4px}
+.howto .topics{padding-block:0;gap:0}.howto .topic+.topic{border-top:2px solid var(--soft)}
+.howto .tq{width:100%;min-height:50px;display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:12px;align-items:center;font-weight:700;font-size:1.0625em;line-height:1.2;padding:6px 0}
+.howto .tq svg{height:16px;transition:transform .2s}.howto .tq[aria-expanded=true] svg{transform:rotate(90deg)}
+.howto .ta{display:grid;gap:10px;padding:2px 0 18px}.howto .ta[hidden]{display:none}
+.howto .ta ul,.howto .ta ol{padding-inline-start:1.25em;display:grid;gap:6px;margin:0}.howto .ta ol{padding-inline-start:1.4em}.howto .ta li::marker{font-weight:800}
+.howto .ta h3{margin-top:4px}.howto .kv{border-color:var(--soft)}.howto .kv span b{display:block;text-align:start}.ph:not(.huge) .howto .kv>b{flex:none}.howto .kvs{border-block:2px solid var(--soft)}
+.huge .howto .kv>b{text-align:start}.huge .howto .tq{font-size:1em;grid-template-columns:minmax(0,1fr) 14px;gap:6px}.huge .howto .ta ul,.huge .howto .ta ol{padding-inline-start:.8em}
+.howto .walkt{width:100%;border-collapse:collapse}.howto .walkt th,.howto .walkt td{padding:8px 0;border-bottom:2px solid var(--soft);text-align:start;vertical-align:middle;font-weight:700;line-height:1.25}.howto .walkt td{padding-inline-start:12px;width:48%}.howto .walkt thead th{font-size:.9375em;font-weight:600;color:var(--mut)}.howto .walkt thead th+th{padding-inline-start:12px}.howto .walkt small{display:block;font-weight:500}
+.huge .howto .walkt,.huge .howto .walkt tbody,.huge .howto .walkt tr,.huge .howto .walkt tbody th,.huge .howto .walkt td{display:block;width:auto;padding:0;border:0}.huge .howto .walkt thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.huge .howto .walkt tr{padding:12px 0;border-bottom:2px solid var(--soft)}.huge .howto .walkt tbody th::before{content:"You walk "}.huge .howto .walkt td::before{content:"You add "}
+/* Its ways in. A clip leaves the question mark out until it has finished. */
+.nav .q>svg,.pic .q>svg{width:26px}.ph .pic .q{position:absolute;z-index:3;right:12px;bottom:12px;width:44px;height:44px;border-radius:22px;background:var(--card);display:grid;place-items:center}
+.sky .mapb.hlp{left:auto;right:12px}.huge .sky .mapb.hlp{width:44px;padding:0;justify-content:center}.huge .hlp span{display:none}
+.ph:not(.huge) .dock.two{grid-template-columns:1fr 1fr}
+.mo .q{visibility:hidden}
+/* The six shoes on Home. The picture takes only the room the rows leave, so it never squeezes a row or makes the page scroll. */
+.scr:has(>.crew){background:var(--lilac)}.night .scr:has(>.crew){background:#2A0B35}
+.scr:has(>.crew)>:not(.crew){position:relative;z-index:1}
+.crew{flex:1 1 0;min-height:26px;position:relative;container-type:size;pointer-events:none}
+.crew svg{overflow:visible}
+.crew .bg{position:absolute;left:0;right:0;bottom:0;height:clamp(105cqw,90cqh,130cqw)}.crew .bg svg{height:100%;overflow:hidden}
+.crew .g6{position:absolute;inset:0;overflow:clip}
+.crew .g6>div{--s:min(48cqw,56cqh);position:absolute;width:var(--s);left:calc(50% + (var(--x) - .5)*var(--s));bottom:calc(var(--y)*var(--s))}
+/* Less room: one row on the road, as on the opening screen. */
+@container (max-height:230px){.crew .g6>div{--s:min(20cqw,88cqh);left:calc(50% + var(--i)*15.800cqw - var(--s)/2);bottom:3px}}
+/* No room: no picture. */
+@container (max-height:75px){.crew .g6,.crew .bg{display:none}}

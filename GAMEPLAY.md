@@ -16,7 +16,7 @@ Your movement carries the group. Reach your daily goal and you get a turn: **sta
 Every night the **Headline** says how many slipped away and how many lied, but never who.
 
 - **The group wins** by reaching Rome **or** naming the mole.
-- **The mole wins** only by stopping both.
+- **The mole wins** if the group doesn't reach Rome **and** doesn't name the mole.
 
 ## 2. Setting up
 
@@ -51,8 +51,9 @@ Nothing above the extra mile counts, so nobody is pushed to overdo it.
 - **Not enough history?** Pick a usual day of 2,500, 5,000 or 7,500 steps.
 - **Upper limit:** goals stop rising at 10,000 steps and the extra mile at 15,000.
 - **Goals are fixed** once the game starts.
-- **Other ways to move:** steps, wheelchair pushes or active minutes. Or use the honest "I've moved today" button, where you choose goal or extra mile yourself. We trust people.
+- **Ways to move:** steps, wheelchair pushes or active minutes. **Movement counts only if your phone or watch measured it.** *(Changed on 30 December 2026: you can no longer say for yourself that you moved.)*
 - **Hand-typed steps don't count.**
+- **Nothing to measure with?** Then you can't join a walking trip yet. Quick games work for everyone. How to include people fairly is an open question for Milestone 5.
 - **Rest day:** once per game you can count as reaching your goal without moving. Nobody is told. It can't be combined with a free extra mile.
 - **Late data:** movement counts if your phone reports it before the Headline. A finished day never changes.
 
@@ -357,8 +358,8 @@ The choice needs a cost, or everyone would go the extra mile every day. There is
 
 - **An energy bar** shows what's left, with the days still to come beside it.
 - **Each pace shows its cost and what it leaves:** *"Extra mile: 2 energy. Leaves 3 for 3 days."*
-- **A plain warning** appears if a choice means losing turns later: *"You'll have to take it easy on at least 1 later day. No turn that day."*
-- **If you're the mole,** it adds: *"No turn means no sabotage."*
+- **A plain warning** appears if a choice means losing turns later: *"You'll have to choose Easy on at least 1 later day. You can't follow anyone that day."*
+- **If you're the mole,** it adds: *"You can't sabotage on an Easy day."*
 - **It never blocks you.** Spending everything early is a real strategy.
 - **Nothing is carried over.** If you have more energy than you can use, the bar says so.
 - You can change your pace until you end the day.
