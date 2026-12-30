@@ -14,12 +14,12 @@ export const goOn = (day: number, balance: Balance) => `Quick game, ${dayTitle(d
 
 /* ---------- your role ---------- */
 
-/** GAMEPLAY.md, section 7. Number 4's words are still being decided. */
+/** GAMEPLAY.md, section 7. */
 const ERRANDS: Record<ErrandId, string> = {
   1: 'Slip away and say you stayed.',
   2: 'Stay and say you slipped away.',
   3: 'Be the top suspect one morning. A tie counts.',
-  4: 'Pick a different suspect three nights in a row, starting tonight.',
+  4: 'Suspect a different player on each of the first three nights.',
   5: 'Follow the same person twice.',
   6: 'Suspect the same person as at least two others.',
   7: 'Get followed on a day you stayed.',
