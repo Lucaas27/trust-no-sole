@@ -1,5 +1,5 @@
-import { View, type ViewStyle } from 'react-native';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { AccessibilityInfo, View, type ViewStyle } from 'react-native';
 
 import { tokens, NightContext, useColours, useLayout } from '@/theme';
 import type { useHolding } from '@/use-holding';
@@ -9,11 +9,24 @@ import { Body, Small } from './text';
 
 type Props = { label: string; holding: ReturnType<typeof useHolding>; children: ReactNode };
 
-function CoverButton({ label, holding }: Omit<Props, 'children'>) {
+type GreenButton = ComponentRef<typeof View>;
+/** When a cover shuts, a screen reader goes back to its green button. */
+function useReturnTo(open: boolean) {
+  const button = useRef<GreenButton>(null);
+  const was = useRef(false);
+  useEffect(() => {
+    if (was.current && !open && button.current) AccessibilityInfo.sendAccessibilityEvent(button.current, 'focus');
+    was.current = open;
+  }, [open]);
+  return button;
+}
+
+function CoverButton({ label, holding, ref }: Omit<Props, 'children'> & { ref: Ref<GreenButton> }) {
   const c = useColours();
   const { stacked } = useLayout();
   return (
     <View
+      ref={ref}
       {...holding.touch}
       accessible
       accessibilityRole="button"
@@ -34,10 +47,11 @@ function CoverButton({ label, holding }: Omit<Props, 'children'>) {
 export function PeekCover({ label, holding, children }: Props) {
   const c = useColours();
   const { stacked } = useLayout();
+  const button = useReturnTo(holding.open);
   const place: ViewStyle = stacked ? { marginTop: 11 } : { position: 'absolute', left: 0, right: 0, bottom: '100%', marginBottom: 8 };
   return (
     <View style={{ zIndex: 6 }}>
-      <CoverButton label={label} holding={holding} />
+      <CoverButton ref={button} label={label} holding={holding} />
       {holding.open && (
         // White by day and by night.
         <NightContext value={false}>
@@ -51,7 +65,8 @@ export function PeekCover({ label, holding, children }: Props) {
 /** Replaces the button with its panel until Hide, 15 seconds without a touch, or leaving. */
 export function StayCover({ label, holding, children }: Props) {
   const c = useColours();
-  if (!holding.open) return <CoverButton label={label} holding={holding} />;
+  const button = useReturnTo(holding.open);
+  if (!holding.open) return <CoverButton ref={button} label={label} holding={holding} />;
   return (
     <View onTouchStart={holding.touched} style={{ backgroundColor: c.card, borderRadius: tokens.radius.card, paddingTop: 16, paddingHorizontal: 14, paddingBottom: 12, gap: 7 }}>
       {children}

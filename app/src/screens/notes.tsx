@@ -1,0 +1,149 @@
+import type { ReactNode } from 'react';
+import { View, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
+
+import type { Seen } from '@/game/flow';
+import { useColours, useLayout } from '@/theme';
+import { TopBar } from '@/ui/controls';
+import { PeekCover } from '@/ui/cover';
+import { Content, Page } from '@/ui/page';
+import { others, Portrait, spoken } from '@/ui/players';
+import { Body, Heading3, Small } from '@/ui/text';
+import { useHolding } from '@/use-holding';
+import { dayFacts, youSaw } from '@/words/words';
+
+const FACTS = ['What really happened', 'Facts from the Headline.'] as const;
+const CLAIMS = ['What they told you', 'Anyone could be lying.'] as const;
+const said = (move: 'stay' | 'slip') => (move === 'slip' ? 'Said they slipped away' : 'Said they stayed');
+
+/** Stays put while the days scroll sideways. */
+function Stuck({ x, style, children }: { x: SharedValue<number>; style?: ViewStyle; children?: ReactNode }) {
+  const c = useColours();
+  const still = useAnimatedStyle(() => ({ transform: [{ translateX: Math.max(0, x.get()) }] }));
+  return <Animated.View style={[{ zIndex: 1, backgroundColor: c.bg }, style, still]}>{children}</Animated.View>;
+}
+
+/** One table, so the days line up. Newest day first. */
+function Table({ view }: { view: Seen['view'] }) {
+  const c = useColours();
+  const { width, side, small } = useLayout();
+  const x = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => x.set(e.contentOffset.x));
+  const days = [...view.days].reverse();
+  const names = small ? 84 : 116;
+  const room = width - 2 * side;
+  const day = Math.max(days.length > 2 ? 120 : 100, (room - names) / Math.max(1, days.length));
+  const wide = names + day * days.length;
+  const cell = (i: number): ViewStyle => ({
+    width: day,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    justifyContent: 'center',
+    borderTopLeftRadius: i ? 0 : 13,
+    borderBottomLeftRadius: i ? 0 : 13,
+    borderTopRightRadius: i === days.length - 1 ? 13 : 0,
+    borderBottomRightRadius: i === days.length - 1 ? 13 : 0,
+  });
+  const part = ([title, about]: readonly [string, string], top: number) => (
+    <Stuck x={x} style={{ width: room, paddingTop: top }}>
+      <Heading3>{title}</Heading3>
+      <Small>{about}</Small>
+    </Stuck>
+  );
+  return (
+    <Animated.ScrollView horizontal onScroll={onScroll} scrollEventThrottle={16} scrollEnabled={wide > room} showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -side }} contentContainerStyle={{ paddingHorizontal: side }}>
+      <View style={{ width: Math.max(room, wide), gap: 6 }}>
+        {days.length > 0 && (
+          <View style={{ flexDirection: 'row' }}>
+            <Stuck x={x} style={{ width: names }} />
+            {days.map((one) => <Body key={one.day} weight={800} size={15} style={{ width: day, paddingHorizontal: 8 }}>{`Day ${one.day}`}</Body>)}
+          </View>
+        )}
+        {part(FACTS, 8)}
+        {days.length > 0 && (
+          <View style={{ flexDirection: 'row' }}>
+            <Stuck x={x} style={{ width: names, paddingTop: 9, paddingRight: 8 }}><Body weight={700} size={15}>The Headline</Body></Stuck>
+            {days.map((one, i) => (
+              <View key={one.day} accessible style={[cell(i), { backgroundColor: c.soft, justifyContent: 'flex-start', paddingVertical: 9, gap: 3 }]}>
+                {dayFacts(one).map((fact) => <Body key={fact} size={15} line={1.25}>{fact}</Body>)}
+              </View>
+            ))}
+          </View>
+        )}
+        {part(CLAIMS, 12)}
+        {others(view.players, view.seat).map((one) => (
+          <View key={one.id} style={{ flexDirection: 'row', minHeight: 56 }}>
+            <Stuck x={x} style={{ width: names, flexDirection: small ? 'column' : 'row', alignItems: small ? 'flex-start' : 'center', justifyContent: small ? 'center' : 'flex-start', gap: small ? 2 : 8, paddingVertical: 6 }}>
+              <Portrait player={one} />
+              <Body weight={700} size={15} numberOfLines={1} accessibilityLabel={spoken(one)} style={{ flexShrink: 1 }}>{one.name}</Body>
+            </Stuck>
+            {days.map(({ day: n, alibis }, i) => {
+              const move = alibis[one.id]!;
+              return (
+                <View key={n} accessible accessibilityLabel={`Day ${n}: ${said(move)}`} style={[cell(i), { backgroundColor: c.card }]}>
+                  <Body size={15} line={1.25} weight={move === 'slip' ? 800 : 500}>
+                    {move === 'slip' && '● '}
+                    {said(move)}
+                  </Body>
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+    </Animated.ScrollView>
+  );
+}
+
+/** At large text sizes, each day goes under its player. */
+function List({ view }: { view: Seen['view'] }) {
+  const c = useColours();
+  const days = [...view.days].reverse();
+  return (
+    <View style={{ gap: 6 }}>
+      <Heading3>{FACTS[0]}</Heading3>
+      <Small>{FACTS[1]}</Small>
+      {days.map((one) => (
+        <View key={one.day} accessible style={{ borderRadius: 13, backgroundColor: c.soft, paddingVertical: 9, paddingHorizontal: 8, gap: 3 }}>
+          <Body weight={800} size={15}>{`Day ${one.day}`}</Body>
+          {dayFacts(one).map((fact) => <Body key={fact} size={15} line={1.25}>{fact}</Body>)}
+        </View>
+      ))}
+      <Heading3 style={{ paddingTop: 12 }}>{CLAIMS[0]}</Heading3>
+      <Small>{CLAIMS[1]}</Small>
+      {others(view.players, view.seat).map((one) => (
+        <View key={one.id} style={{ gap: 6 }}>
+          <View accessible accessibilityLabel={spoken(one)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 14, paddingBottom: 4 }}>
+            <Portrait player={one} />
+            <Body weight={700} size={15} style={{ flexShrink: 1 }}>{one.name}</Body>
+          </View>
+          {days.map(({ day, alibis }) => (
+            <View key={day} style={{ borderRadius: 13, backgroundColor: c.card, paddingVertical: 6, paddingHorizontal: 8 }}>
+              <Body size={15} line={1.25} weight={alibis[one.id] === 'slip' ? 800 : 500}>{`Day ${day}: ${said(alibis[one.id]!)}`}</Body>
+            </View>
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function Notes({ game: { view } }: { game: Seen }) {
+  const c = useColours();
+  const { stacked } = useLayout();
+  const cover = useHolding('peek');
+  const last = view.phase === 'vote';
+  const saw = youSaw(view.you.days, view.players);
+  return (
+    <Page
+      buttons={
+        <PeekCover label="Only for you" holding={cover}>
+          <Heading3 colour={c.ink}>What you saw</Heading3>
+          {(saw.length ? saw : [last ? 'You stayed' : 'Slip away one day to follow someone.']).map((line) => <Body key={line} colour={c.ink}>{line}</Body>)}
+        </PeekCover>
+      }>
+      <TopBar title="Notes" help="" />
+      <Content>{stacked ? <List view={view} /> : <Table view={view} />}</Content>
+    </Page>
+  );
+}

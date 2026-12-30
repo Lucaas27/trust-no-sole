@@ -1,22 +1,24 @@
-import { pictures, travellers } from '@trust-no-sole/art';
+import { pictures, travellers, type ShoeId } from '@trust-no-sole/art';
 import { Picture } from '@trust-no-sole/art/svg';
-import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { role } from '@/samples';
+import type { Seen } from '@/game/flow';
+import { useNext } from '@/game/show';
+import { game as store } from '@/game/store';
 import { tokens, useColours, useLayout } from '@/theme';
 import { Button, TopBar } from '@/ui/controls';
 import { Page } from '@/ui/page';
 import { Body, Display } from '@/ui/text';
 import { useHolding, useLeavingApp } from '@/use-holding';
+import { ROLE } from '@/words/words';
 
 /** The shoe that turns over while you hold it. The sole is only on the page while it can be seen. */
-function Shoe({ holding, height }: { holding: ReturnType<typeof useHolding>; height: number }) {
-  const { width: screen, small, stacked } = useLayout();
+function Shoe({ shoe: mine, holding, height }: { shoe: ShoeId; holding: ReturnType<typeof useHolding>; height: number }) {
+  const { width: screen, height: phone, small, stacked } = useLayout();
   const reduced = useReducedMotion();
   const { open, pressed } = holding;
   const width = height / 2;
@@ -50,9 +52,9 @@ function Shoe({ holding, height }: { holding: ReturnType<typeof useHolding>; hei
   const front = useAnimatedStyle(flip(0));
   const back = useAnimatedStyle(flip(180));
   const shake = useAnimatedStyle(() => ({ transform: [{ rotate: `${shaking ? interpolate(tremble.get(), [0, 1], [-1.5, 1.5]) : 0}deg` }] }));
-  // Large text leaves no spare room, so there the pool stops short of the words above and below it.
+  // Large text and short phones leave little spare room, so there the pool stops short of the words above and below it.
   const shape = small ? 0.9 : 0.86;
-  const pool = Math.min(small ? screen * 0.94 : Math.min(440, screen * 1.18), stacked ? (height + 16) * shape : Infinity);
+  const pool = Math.min(small ? screen * 0.94 : Math.min(440, screen * 1.18), stacked ? (height + 16) * shape : phone < 750 ? (height + 56) * shape : Infinity);
   const poolHeight = pool / shape;
   const ring = Math.min(screen, pool);
   const shoe = width * 1.12;
@@ -66,15 +68,15 @@ function Shoe({ holding, height }: { holding: ReturnType<typeof useHolding>; hei
       {/* The turning faces need a flat layer of their own. As neighbours of the pool, an iPhone hides the half that turns behind it. */}
       <View collapsable={false} style={StyleSheet.absoluteFill}>
         <Animated.View style={[middle(width, height), styles.face, front]}>
-          <Animated.View style={shake}><Picture drawing={travellers.rufus.stand.neutral} width={shoe} height={shoe} /></Animated.View>
+          <Animated.View style={shake}><Picture drawing={travellers[mine].stand.neutral} width={shoe} height={shoe} /></Animated.View>
         </Animated.View>
         {soleShown && (
           <Animated.View style={[middle(width, height), styles.face, back]}>
             <Picture drawing={pictures.roleInnocent} width={width} height={height} />
             {!stacked && (
               <View style={{ position: 'absolute', top: '49%', left: small ? '24%' : '26%', right: small ? '24%' : '26%', gap: 6 }}>
-                <Display size={small ? 13.5 : words * 1.14} line={1.12} colour="#FFFFFF" center>{role.title}</Display>
-                <Body size={words} line={1.28} colour="#FFFFFF" center>{role.onSole}</Body>
+                <Display size={small ? 13.5 : words * 1.14} line={1.12} colour="#FFFFFF" center>{ROLE.title}</Display>
+                <Body size={words} line={1.28} colour="#FFFFFF" center>{ROLE.onSole}</Body>
               </View>
             )}
           </Animated.View>
@@ -85,24 +87,27 @@ function Shoe({ holding, height }: { holding: ReturnType<typeof useHolding>; hei
   );
 }
 
-export function Role() {
+/** The end of the role reveal: your own shoe, waiting to be turned over. */
+export function Role({ game: { view, turned: seen } }: { game: Seen }) {
   const c = useColours();
   const { height, small, stacked, side } = useLayout();
   const holding = useHolding('peek');
-  const [seen, setSeen] = useState(false);
-  if (holding.open && !seen) setSeen(true);
+  const next = useNext('role');
+  useEffect(() => {
+    if (holding.open) store.turned();
+  }, [holding.open]);
   const tall = small ? height * 0.52 : Math.min(450, height * 0.54);
   return (
     <Page
       // Hidden until the shoe has been turned once, for everybody. It keeps its place, so nothing moves.
-      buttons={<View style={{ opacity: seen ? 1 : 0 }} pointerEvents={seen ? 'auto' : 'none'} accessibilityElementsHidden={!seen} importantForAccessibility={seen ? 'auto' : 'no-hide-descendants'}><Button label="Continue" onPress={router.back} /></View>}>
-      <TopBar title="Your role" onBack={router.back} />
-      <View style={{ flex: 1, justifyContent: 'center', minHeight: tall + 16 }}><Shoe holding={holding} height={tall} /></View>
+      buttons={<View style={{ opacity: seen ? 1 : 0 }} pointerEvents={seen ? 'auto' : 'none'} accessibilityElementsHidden={!seen} importantForAccessibility={seen ? 'auto' : 'no-hide-descendants'}><Button label="Continue" onPress={() => next()} /></View>}>
+      <TopBar title="Your role" back={false} />
+      <View style={{ flex: 1, justifyContent: 'center', minHeight: tall + 16 }}><Shoe shoe={view.players[view.seat]!.shoe} holding={holding} height={tall} /></View>
       <View style={{ paddingHorizontal: side, gap: stacked ? 8 : 12, backgroundColor: 'transparent' }}>
         {stacked && holding.open ? (
           <>
-            <Display center>{role.title}</Display>
-            <Body center>{role.onSole}</Body>
+            <Display center>{ROLE.title}</Display>
+            <Body center>{ROLE.onSole}</Body>
           </>
         ) : (
           <>
