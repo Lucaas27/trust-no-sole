@@ -1,0 +1,192 @@
+/** A traveller's place in the group, from 0. The order never changes during a game. */
+export type Seat = number;
+export type ShoeId = 'bramble' | 'pip' | 'otto' | 'magda' | 'rufus' | 'juno' | 'stan' | 'duchess';
+export type Player = { name: string; shoe: ShoeId; bot: boolean };
+
+export type Move = 'stay' | 'slip';
+/** The four rows in the role panel. The mole uses one. For anybody else it's a private guess, with no effect. */
+export type Row = 'nothing' | 'sabotage' | 'falseTrail' | 'coverStory';
+export type Bag = { sabotage: number; falseTrail: number; coverStory: number };
+/** GAMEPLAY.md, section 7. */
+export type ErrandId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+
+/** A whole turn. The alibi is part of it, so a changed turn can't keep an old alibi. */
+export type Turn = {
+  move: Move;
+  /** Who to follow, first pick first. Empty when staying. */
+  follow: Seat[];
+  alibi: Move;
+  row: Row;
+  /** Who should look guilty. Only a False Trail uses it, and it may be left empty. */
+  trail: Seat | null;
+  /** Use the errand's reward: a free extra mile. */
+  free: boolean;
+};
+
+export type Action =
+  /** How far this seat gets today, in tenths of a goal. In a quick game it's the pace: 5, 10 or 20. */
+  | { type: 'pace'; seat: Seat; tenths: number }
+  | { type: 'turn'; seat: Seat; turn: Turn }
+  | { type: 'suspect'; seat: Seat; who: Seat }
+  | { type: 'vote'; seat: Seat; who: Seat }
+  /** Finished with this part of the day. In a quick game it ends when everyone has. */
+  | { type: 'done'; seat: Seat };
+
+/** Day: choose a pace and a turn. Night: after the Headline. Vote: after the Last Headline. */
+export type Phase = 'day' | 'night' | 'vote' | 'over';
+
+/** The numbers that decide how hard a game is. Each way of playing has its own, and a trip keeps the set it began with. */
+export type Balance = {
+  rome: number;
+  /** One goal is worth this many kilometres, divided by the number of players. */
+  groupKm: number;
+  days: number;
+  /** For the whole game. Null when real movement is used instead. */
+  energy: number | null;
+  bag: Bag;
+  /** Errands must be finished by this day's Headline. */
+  errandsBy: number;
+};
+
+/** What one seat really did on a finished day. */
+export type Deed = {
+  /** In tenths, with a free extra mile counted and before halving. */
+  tenths: number;
+  move: Move;
+  alibi: Move;
+  follows: { who: Seat; saw: Move }[];
+  row: Row;
+  trail: Seat | null;
+  free: boolean;
+};
+export type Strike = { strength: 'half' | 'all'; row: Exclude<Row, 'nothing'>; trail: Seat | null };
+export type DayRecord = {
+  deeds: Deed[];
+  strike: Strike | null;
+  covered: number;
+  lost: number;
+  /** Everyone's Sole Suspect that night. Null until they're counted in the morning, and on the last day. */
+  suspects: (Seat | null)[] | null;
+};
+
+/** The whole truth, as plain data. Save it as JSON. Screens and bots never get it: they get `viewFor`. */
+export type Trip = {
+  version: 1;
+  balance: Balance;
+  /** When each part ends: day 1, night 1, day 2 and so on, then the vote. Null when a part ends once everyone is done. */
+  schedule: number[] | null;
+  /** For the unmasking's light. Picked by chance on its own, because players may see it. */
+  light: number;
+  players: Player[];
+  mole: Seat;
+  errands: ErrandId[];
+  /** One for each seat, so one bot's luck never depends on another's. */
+  luck: number[];
+  day: number;
+  phase: Phase;
+  seats: {
+    energy: number | null;
+    tenths: number | null;
+    turn: Turn | null;
+    done: boolean;
+    suspect: Seat | null;
+    vote: Seat | null;
+    errandDone: number | null;
+    freeUsed: boolean;
+  }[];
+  bag: Bag;
+  history: DayRecord[];
+  /** Everything anyone chose, to find out what went wrong. Never played again through newer rules. */
+  log: { at: number; action: Action }[];
+};
+
+/* ---------- what one player may know ---------- */
+
+/** What the Headline told everybody. */
+export type PublicDay = {
+  day: number;
+  /** Null for the last day, until the end. */
+  covered: number | null;
+  slippedAway: number;
+  lied: number;
+  /** 'hidden' is a sabotage on the last day: how much was lost stays secret until the end. */
+  sabotage: 'none' | 'half' | 'all' | 'hidden';
+  lost: number | null;
+  left: number | null;
+  alibis: Move[];
+  /** How many suspect each player, from the next morning. Null before that. */
+  suspected: number[] | null;
+};
+
+/** What only you know about a finished day. */
+export type PrivateDay = {
+  day: number;
+  move: Move;
+  saw: { who: Seat; saw: Move }[];
+  followed: boolean;
+  /** You were followed, and your Cover Story made you look as if you stayed. */
+  covered: boolean;
+  /** The mole chose this but stayed, so it didn't happen and wasn't used up. */
+  noSabotage: Exclude<Row, 'nothing'> | null;
+  /** Your errand was finished at this Headline. */
+  errandDone: boolean;
+  suspect: Seat | null;
+};
+
+export type ReplayDay = {
+  day: number;
+  strike: Strike | null;
+  players: {
+    move: Move;
+    alibi: Move;
+    lied: boolean;
+    /** Fooled: a trick changed what they saw. */
+    follows: { who: Seat; saw: Move; fooled: boolean }[];
+    suspect: Seat | null;
+  }[];
+};
+export type Ending = {
+  mole: Seat;
+  votes: (Seat | null)[];
+  counts: number[];
+  /** Null after a tie, or if nobody voted. */
+  named: Seat | null;
+  /** Kilometres past Rome, or below nothing if they fell short. */
+  spare: number;
+  /** 'perfect': reached Rome and named the mole. 'rome' and 'named': only one of them. 'mole': neither. */
+  result: 'perfect' | 'rome' | 'named' | 'mole';
+  replay: ReplayDay[];
+  errands: { errand: ErrandId; doneOn: number | null }[];
+  /** Your own guesses at the mole's move, one for each day. */
+  guesses: Row[];
+};
+
+export type View = {
+  seat: Seat;
+  players: Player[];
+  balance: Balance;
+  light: number;
+  day: number;
+  phase: Phase;
+  /** At the last Headline that showed it. */
+  left: number;
+  days: PublicDay[];
+  you: {
+    mole: boolean;
+    /** What's left. Null unless you're the mole. */
+    bag: Bag | null;
+    /** Left before today's pace is taken off. */
+    energy: number | null;
+    tenths: number | null;
+    turn: Turn | null;
+    done: boolean;
+    suspect: Seat | null;
+    vote: Seat | null;
+    /** Null until the first Headline. */
+    errand: { errand: ErrandId; doneOn: number | null; ended: boolean } | null;
+    /** You have a free extra mile to use today or later. */
+    free: boolean;
+    days: PrivateDay[];
+  };
+  ending: Ending | null;
+};

@@ -1,0 +1,1064 @@
+[
+ {
+  "players": [
+   {
+    "name": "You",
+    "bot": false
+   },
+   {
+    "name": "Bramble",
+    "bot": true
+   },
+   {
+    "name": "Pip",
+    "bot": true
+   },
+   {
+    "name": "Otto",
+    "bot": true
+   },
+   {
+    "name": "Juno",
+    "bot": true
+   },
+   {
+    "name": "Magda",
+    "bot": true
+   }
+  ],
+  "mole": 0,
+  "errands": [
+   2,
+   4,
+   1,
+   5,
+   3,
+   8
+  ],
+  "levels": [
+   [
+    10,
+    20,
+    10,
+    20,
+    10
+   ],
+   [
+    10,
+    10,
+    20,
+    10,
+    20
+   ],
+   [
+    10,
+    10,
+    20,
+    20,
+    10
+   ],
+   [
+    20,
+    10,
+    10,
+    10,
+    20
+   ],
+   [
+    20,
+    20,
+    5,
+    10,
+    20
+   ],
+   [
+    10,
+    10,
+    20,
+    20,
+    10
+   ]
+  ],
+  "free": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "turns": [
+   {
+    "day": 1,
+    "seat": 4,
+    "follows": [
+     {
+      "who": 3,
+      "saw": "stay"
+     },
+     {
+      "who": 0,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "slip",
+    "row": "nothing",
+    "trail": null
+   },
+   {
+    "day": 2,
+    "seat": 0,
+    "follows": [
+     {
+      "who": 3,
+      "saw": "stay"
+     },
+     {
+      "who": 4,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "stay",
+    "row": "sabotage",
+    "trail": null
+   },
+   {
+    "day": 2,
+    "seat": 5,
+    "follows": [
+     {
+      "who": 4,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "slip",
+    "row": "nothing",
+    "trail": null
+   },
+   {
+    "day": 3,
+    "seat": 2,
+    "follows": [
+     {
+      "who": 1,
+      "saw": "stay"
+     },
+     {
+      "who": 4,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "stay",
+    "row": "nothing",
+    "trail": null
+   },
+   {
+    "day": 4,
+    "seat": 0,
+    "follows": [
+     {
+      "who": 3,
+      "saw": "stay"
+     },
+     {
+      "who": 5,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "stay",
+    "row": "falseTrail",
+    "trail": 2
+   },
+   {
+    "day": 4,
+    "seat": 1,
+    "follows": [
+     {
+      "who": 2,
+      "saw": "slip"
+     }
+    ],
+    "alibi": "slip",
+    "row": "nothing",
+    "trail": null
+   },
+   {
+    "day": 5,
+    "seat": 0,
+    "follows": [
+     {
+      "who": 1,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "stay",
+    "row": "coverStory",
+    "trail": null
+   },
+   {
+    "day": 5,
+    "seat": 3,
+    "follows": [
+     {
+      "who": 0,
+      "saw": "stay"
+     },
+     {
+      "who": 2,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "slip",
+    "row": "nothing",
+    "trail": null
+   }
+  ],
+  "suspects": [
+   [
+    5,
+    5,
+    4,
+    4,
+    5,
+    2
+   ],
+   [
+    5,
+    5,
+    4,
+    5,
+    5,
+    0
+   ],
+   [
+    2,
+    5,
+    5,
+    2,
+    5,
+    2
+   ],
+   [
+    2,
+    2,
+    0,
+    2,
+    2,
+    2
+   ]
+  ],
+  "votes": [
+   2,
+   2,
+   0,
+   4,
+   2,
+   2
+  ],
+  "claims": [
+   {
+    "seat": 1,
+    "day": 4,
+    "who": 2,
+    "saw": "slip",
+    "stamp": "fooled"
+   },
+   {
+    "seat": 3,
+    "day": 5,
+    "who": 0,
+    "saw": "stay",
+    "stamp": "fooled"
+   },
+   {
+    "seat": 3,
+    "day": 5,
+    "who": 2,
+    "saw": "stay",
+    "stamp": null
+   }
+  ],
+  "expected": {
+   "days": [
+    {
+     "covered": 560,
+     "slippedAway": 1,
+     "lied": 0,
+     "lost": 0,
+     "left": 1120,
+     "followed": [
+      0,
+      3
+     ]
+    },
+    {
+     "covered": 520,
+     "slippedAway": 2,
+     "lied": 1,
+     "lost": 520,
+     "left": 1120,
+     "followed": [
+      3,
+      4
+     ]
+    },
+    {
+     "covered": 600,
+     "slippedAway": 1,
+     "lied": 1,
+     "lost": 0,
+     "left": 520,
+     "followed": [
+      1,
+      4
+     ]
+    },
+    {
+     "covered": 600,
+     "slippedAway": 2,
+     "lied": 1,
+     "lost": 600,
+     "left": 520,
+     "followed": [
+      2,
+      3,
+      5
+     ]
+    },
+    {
+     "covered": 600,
+     "slippedAway": 2,
+     "lied": 1,
+     "lost": 300,
+     "left": 220,
+     "followed": [
+      0,
+      1,
+      2
+     ]
+    }
+   ],
+   "errandsDone": [
+    null,
+    null,
+    3,
+    null,
+    null,
+    null
+   ],
+   "votes": [
+    1,
+    0,
+    4,
+    0,
+    1,
+    0
+   ],
+   "named": 2,
+   "spare": -220,
+   "result": "mole"
+  }
+ },
+ {
+  "players": [
+   {
+    "name": "Lena",
+    "bot": false
+   },
+   {
+    "name": "Sam",
+    "bot": false
+   },
+   {
+    "name": "Bramble",
+    "bot": true
+   },
+   {
+    "name": "Pip",
+    "bot": true
+   },
+   {
+    "name": "Otto",
+    "bot": true
+   },
+   {
+    "name": "Magda",
+    "bot": true
+   }
+  ],
+  "mole": 5,
+  "errands": [
+   1,
+   8,
+   4,
+   2,
+   5,
+   7
+  ],
+  "levels": [
+   [
+    10,
+    20,
+    6,
+    10,
+    20
+   ],
+   [
+    20,
+    10,
+    10,
+    20,
+    20
+   ],
+   [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   [
+    10,
+    10,
+    10,
+    10,
+    10
+   ]
+  ],
+  "free": [
+   [
+    5
+   ],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "turns": [
+   {
+    "day": 1,
+    "seat": 4,
+    "follows": [
+     {
+      "who": 0,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "slip",
+    "row": "nothing",
+    "trail": null
+   },
+   {
+    "day": 2,
+    "seat": 0,
+    "follows": [
+     {
+      "who": 5,
+      "saw": "slip"
+     },
+     {
+      "who": 3,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "stay",
+    "row": "nothing",
+    "trail": null
+   },
+   {
+    "day": 2,
+    "seat": 5,
+    "follows": [
+     {
+      "who": 1,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "stay",
+    "row": "sabotage",
+    "trail": null
+   },
+   {
+    "day": 3,
+    "seat": 1,
+    "follows": [
+     {
+      "who": 0,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "slip",
+    "row": "nothing",
+    "trail": null
+   },
+   {
+    "day": 4,
+    "seat": 2,
+    "follows": [
+     {
+      "who": 3,
+      "saw": "slip"
+     }
+    ],
+    "alibi": "slip",
+    "row": "nothing",
+    "trail": null
+   },
+   {
+    "day": 4,
+    "seat": 5,
+    "follows": [
+     {
+      "who": 4,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "stay",
+    "row": "falseTrail",
+    "trail": 3
+   },
+   {
+    "day": 5,
+    "seat": 5,
+    "follows": [
+     {
+      "who": 0,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "stay",
+    "row": "coverStory",
+    "trail": null
+   }
+  ],
+  "suspects": [
+   [
+    4,
+    3,
+    4,
+    2,
+    3,
+    4
+   ],
+   [
+    5,
+    3,
+    3,
+    2,
+    3,
+    3
+   ],
+   [
+    5,
+    3,
+    3,
+    2,
+    3,
+    3
+   ],
+   [
+    5,
+    3,
+    3,
+    2,
+    3,
+    3
+   ]
+  ],
+  "votes": [
+   5,
+   5,
+   3,
+   2,
+   5,
+   3
+  ],
+  "claims": [
+   {
+    "seat": 1,
+    "day": 3,
+    "who": 0,
+    "saw": "stay",
+    "stamp": null
+   },
+   {
+    "seat": 2,
+    "day": 4,
+    "who": 3,
+    "saw": "slip",
+    "stamp": "fooled"
+   },
+   {
+    "seat": 0,
+    "day": 2,
+    "who": 5,
+    "saw": "slip",
+    "stamp": null
+   }
+  ],
+  "expected": {
+   "days": [
+    {
+     "covered": 520,
+     "slippedAway": 1,
+     "lied": 0,
+     "lost": 0,
+     "left": 1160,
+     "followed": [
+      0
+     ]
+    },
+    {
+     "covered": 440,
+     "slippedAway": 2,
+     "lied": 2,
+     "lost": 220,
+     "left": 940,
+     "followed": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "covered": 410,
+     "slippedAway": 1,
+     "lied": 0,
+     "lost": 0,
+     "left": 530,
+     "followed": [
+      0
+     ]
+    },
+    {
+     "covered": 480,
+     "slippedAway": 2,
+     "lied": 1,
+     "lost": 240,
+     "left": 290,
+     "followed": [
+      3,
+      4
+     ]
+    },
+    {
+     "covered": 600,
+     "slippedAway": 1,
+     "lied": 1,
+     "lost": 300,
+     "left": 0,
+     "followed": [
+      0
+     ]
+    }
+   ],
+   "errandsDone": [
+    2,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "votes": [
+    0,
+    0,
+    1,
+    2,
+    0,
+    3
+   ],
+   "named": 5,
+   "spare": 10,
+   "result": "perfect"
+  }
+ },
+ {
+  "players": [
+   {
+    "name": "Maya",
+    "bot": false
+   },
+   {
+    "name": "Tom",
+    "bot": false
+   },
+   {
+    "name": "Priya",
+    "bot": false
+   },
+   {
+    "name": "Gus",
+    "bot": false
+   },
+   {
+    "name": "Elif",
+    "bot": false
+   },
+   {
+    "name": "Jonah",
+    "bot": false
+   }
+  ],
+  "mole": 1,
+  "errands": [
+   5,
+   2,
+   4,
+   1,
+   3,
+   7
+  ],
+  "levels": [
+   [
+    10,
+    10,
+    10,
+    10,
+    20
+   ],
+   [
+    10,
+    10,
+    20,
+    20,
+    10
+   ],
+   [
+    20,
+    20,
+    10,
+    20,
+    20
+   ],
+   [
+    10,
+    5,
+    10,
+    10,
+    20
+   ],
+   [
+    20,
+    10,
+    10,
+    10,
+    20
+   ],
+   [
+    10,
+    20,
+    10,
+    10,
+    10
+   ]
+  ],
+  "free": [
+   [],
+   [],
+   [],
+   [
+    5
+   ],
+   [],
+   []
+  ],
+  "turns": [
+   {
+    "day": 1,
+    "seat": 5,
+    "follows": [
+     {
+      "who": 3,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "slip",
+    "row": "nothing",
+    "trail": null
+   },
+   {
+    "day": 2,
+    "seat": 2,
+    "follows": [
+     {
+      "who": 3,
+      "saw": "stay"
+     },
+     {
+      "who": 0,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "slip",
+    "row": "nothing",
+    "trail": null
+   },
+   {
+    "day": 2,
+    "seat": 1,
+    "follows": [
+     {
+      "who": 0,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "stay",
+    "row": "sabotage",
+    "trail": null
+   },
+   {
+    "day": 3,
+    "seat": 0,
+    "follows": [
+     {
+      "who": 1,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "slip",
+    "row": "nothing",
+    "trail": null
+   },
+   {
+    "day": 3,
+    "seat": 3,
+    "follows": [
+     {
+      "who": 4,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "stay",
+    "row": "nothing",
+    "trail": null
+   },
+   {
+    "day": 4,
+    "seat": 1,
+    "follows": [
+     {
+      "who": 2,
+      "saw": "stay"
+     },
+     {
+      "who": 5,
+      "saw": "slip"
+     }
+    ],
+    "alibi": "stay",
+    "row": "falseTrail",
+    "trail": 4
+   },
+   {
+    "day": 4,
+    "seat": 5,
+    "follows": [
+     {
+      "who": 4,
+      "saw": "slip"
+     }
+    ],
+    "alibi": "slip",
+    "row": "nothing",
+    "trail": null
+   },
+   {
+    "day": 5,
+    "seat": 3,
+    "follows": [
+     {
+      "who": 4,
+      "saw": "stay"
+     },
+     {
+      "who": 1,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "slip",
+    "row": "nothing",
+    "trail": null
+   },
+   {
+    "day": 5,
+    "seat": 1,
+    "follows": [
+     {
+      "who": 0,
+      "saw": "stay"
+     }
+    ],
+    "alibi": "stay",
+    "row": "coverStory",
+    "trail": null
+   }
+  ],
+  "suspects": [
+   [
+    5,
+    2,
+    3,
+    5,
+    1,
+    3
+   ],
+   [
+    3,
+    2,
+    1,
+    2,
+    2,
+    3
+   ],
+   [
+    3,
+    2,
+    1,
+    2,
+    2,
+    3
+   ],
+   [
+    1,
+    4,
+    4,
+    4,
+    1,
+    4
+   ]
+  ],
+  "votes": [
+   1,
+   4,
+   4,
+   1,
+   1,
+   4
+  ],
+  "claims": [
+   {
+    "seat": 0,
+    "day": 3,
+    "who": 1,
+    "saw": "stay",
+    "stamp": null
+   },
+   {
+    "seat": 5,
+    "day": 4,
+    "who": 4,
+    "saw": "slip",
+    "stamp": "fooled"
+   },
+   {
+    "seat": 3,
+    "day": 5,
+    "who": 4,
+    "saw": "stay",
+    "stamp": null
+   },
+   {
+    "seat": 3,
+    "day": 5,
+    "who": 1,
+    "saw": "stay",
+    "stamp": "fooled"
+   }
+  ],
+  "expected": {
+   "days": [
+    {
+     "covered": 600,
+     "slippedAway": 1,
+     "lied": 0,
+     "lost": 0,
+     "left": 1080,
+     "followed": [
+      3
+     ]
+    },
+    {
+     "covered": 480,
+     "slippedAway": 2,
+     "lied": 1,
+     "lost": 240,
+     "left": 840,
+     "followed": [
+      0,
+      3
+     ]
+    },
+    {
+     "covered": 480,
+     "slippedAway": 2,
+     "lied": 1,
+     "lost": 0,
+     "left": 360,
+     "followed": [
+      1,
+      4
+     ]
+    },
+    {
+     "covered": 520,
+     "slippedAway": 2,
+     "lied": 1,
+     "lost": 520,
+     "left": 360,
+     "followed": [
+      2,
+      4,
+      5
+     ]
+    },
+    {
+     "covered": 680,
+     "slippedAway": 2,
+     "lied": 1,
+     "lost": 340,
+     "left": 20,
+     "followed": [
+      0,
+      1,
+      4
+     ]
+    }
+   ],
+   "errandsDone": [
+    null,
+    null,
+    null,
+    3,
+    null,
+    null
+   ],
+   "votes": [
+    0,
+    3,
+    0,
+    0,
+    3,
+    0
+   ],
+   "named": null,
+   "spare": -20,
+   "result": "mole"
+  }
+ }
+]

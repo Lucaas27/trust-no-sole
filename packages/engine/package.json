@@ -1,0 +1,10 @@
+{
+  "name": "@trust-no-sole/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./examples": "./src/examples.ts"
+  }
+}
