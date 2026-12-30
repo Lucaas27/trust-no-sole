@@ -11,7 +11,7 @@
 
 Four to eight players travel to Rome together over five days. One of them is secretly the mole.
 
-Your movement carries the group. Reach your daily goal and you get a turn: **stay** with the group, or **slip away** to follow someone. Go the **extra mile** and your turn counts double. Then you tell everyone what you did. You can lie.
+Your movement carries the group. Reach your daily goal and you get a turn: **stay** with the group, or **slip away** to spy on someone. Go the **extra mile** and your turn counts double. Then you tell everyone what you did. You can lie.
 
 Every night the **Headline** says how many slipped away and how many lied, but never who.
 
@@ -65,7 +65,7 @@ Rome is always **1,680 km** away. One player reaching their goal and staying is 
 |---|---|---|---|---|---|
 | One goal is worth | 120 km | 96 km | 80 km | about 69 km | 60 km |
 
-If everyone just reached their goal every day, with no following and no sabotage, they'd pass Rome with room to spare: Rome is 70% of that distance. **This 70% is the main balance dial.** *(Provisional)*
+If everyone just reached their goal every day, with no spying and no sabotage, they'd pass Rome with room to spare: Rome is 70% of that distance. **This 70% is the main balance dial.** *(Provisional)*
 
 ### Working out a day
 
@@ -103,14 +103,14 @@ Choose one, at any time of day. It counts if you reach your goal by the Headline
 | | Goal | Extra mile |
 |---|---|---|
 | **Stay** | Your full distance counts | Double distance |
-| **Slip away** | Half distance. Follow one player | Follow two different players |
+| **Slip away** | Half distance. Spy on one player | Spy on two different players |
 | **Slip away and sabotage** (mole only) | Destroy half the day | Destroy the whole day |
 
-- **Following** is pretend. It tells you, and only you, whether that player slipped away. You learn at the Headline.
-- **Anyone followed** is told "You were followed today", with no name and no number.
-- **The mole follows too.** The mole picks someone to follow like anybody else and gets a true answer, and is never fooled by their own False Trail. This keeps the screens identical and gives the mole something believable to say.
+- **Spying on someone** is pretend. It tells you, and only you, whether that player slipped away. You learn at the Headline.
+- **Anyone spied on** is told "Someone spied on you today", with no name and no number.
+- **The mole does it too.** The mole picks someone to spy on like anybody else and gets a true answer, and is never fooled by their own False Trail. This keeps the screens identical and gives the mole something believable to say.
 - **The mole can slip away without sabotaging.**
-- **Strength is decided at the Headline,** by how far you got that day. You can name a second person to follow in case you make the extra mile. The first person you pick always comes first.
+- **Strength is decided at the Headline,** by how far you got that day. You can name a second person to spy on in case you make the extra mile. The first person you pick always comes first.
 - **No turn, or no choice made?** You stayed, and your alibi says so.
 
 ### Planning ahead
@@ -119,8 +119,8 @@ You can choose before reaching your goal. *(Approved in Stage 1.)*
 
 | By the Headline you reached | What happens to the plan |
 |---|---|
-| The extra mile | You follow everyone you picked. A sabotage destroys the whole day |
-| Your goal only | You follow the first person you picked. A mole's sabotage goes ahead at half strength and uses one up, and a trick chosen with it works |
+| The extra mile | You spy on everyone you picked. A sabotage destroys the whole day |
+| Your goal only | You spy on the first person you picked. A mole's sabotage goes ahead at half strength and uses one up, and a trick chosen with it works |
 | Neither | **The whole plan is cancelled.** You stayed, and everyone is told "I stayed", whatever you had planned to say. So it's never a lie |
 
 - **A cancelled plan uses nothing up:** no sabotage, no trick and no free extra mile. It doesn't count towards an errand either.
@@ -128,7 +128,7 @@ You can choose before reaching your goal. *(Approved in Stage 1.)*
 - **A rest day** counts as reaching your goal, so the plan goes ahead.
 - **A False Trail with nobody chosen** isn't used. The sabotage still happens.
 - **A plan lasts one day.** It never carries over.
-- **You're told privately at the Headline** how it went. *Done in full* means everything you chose happened. *Partly done* means you picked a second person but didn't reach the extra mile, so only the first was followed. A sabotage works at whatever strength you reached, and the panel says which. *Cancelled* means you missed your goal. It also says why, and what you still have. *No sabotage* is only for a mole who reached their goal and chose a sabotage, but stayed. It says "You stayed, so the sabotage didn't happen and wasn't used up." The same goes for a trick chosen with it. If they missed their goal as well, the plan is *Cancelled* as usual. The panel is there for everyone, every night of a walking trip. Quick games have no goals to miss, so they leave this out, except for *No sabotage*.
+- **You're told privately at the Headline** how it went. *Done in full* means everything you chose happened. *Partly done* means you picked a second person but didn't reach the extra mile, so you only spied on the first. A sabotage works at whatever strength you reached, and the panel says which. *Cancelled* means you missed your goal. It also says why, and what you still have. *No sabotage* is only for a mole who reached their goal and chose a sabotage, but stayed. It says "You stayed, so the sabotage didn't happen and wasn't used up." The same goes for a trick chosen with it. If they missed their goal as well, the plan is *Cancelled* as usual. The panel is there for everyone, every night of a walking trip. Quick games have no goals to miss, so they leave this out, except for *No sabotage*.
 
 ### Your alibi
 
@@ -139,19 +139,19 @@ With your turn you tell the group "I stayed" or "I slipped away". If you change 
 | Item | Uses | Effect |
 |---|---|---|
 | **Sabotage** | 3 | Destroys half the day's distance, or all of it with the extra mile. Earlier days are safe |
-| **False Trail** | 1 | Anyone following a chosen player today sees them slip away |
-| **Cover Story** | 1 | Anyone following the mole today sees them stay |
+| **False Trail** | 1 | Anyone spying on a chosen player today sees them slip away |
+| **Cover Story** | 1 | Anyone spying on the mole today sees them stay |
 
 - At most one sabotage a day.
 - A trick can only be used with a sabotage, and only one trick at a time.
 - Everyone knows what is in the bag. Nobody is told when a trick was used until the reveal.
-- The Headline always says when there was a sabotage.
+- The Headline always says when there was a sabotage, and how many players could have done it: everyone who slipped away.
 
 ## 6. The Headline
 
 > *480 km travelled today. Two of you slipped away. One of you is lying. The mole blew up the bridge: 240 km lost. So you moved 240 km. 840 km left to Rome.*
 
-Order: distance, how many slipped away, how many lied, sabotage, then the alibis. Then, privately, what you saw if you followed someone.
+Order: distance, how many slipped away, how many lied, sabotage, then the alibis. Then, privately, what you saw if you spied on someone, and what it means.
 
 **What a careful player can work out**
 
@@ -178,9 +178,9 @@ Starting set *(Provisional)*:
 2. Stay and say you slipped away.
 3. Be the top suspect one morning. A tie counts.
 4. Suspect a different player on each of the first three nights.
-5. Follow the same person twice.
+5. Spy on the same person twice.
 6. Suspect the same person as at least two others.
-7. Get followed on a day you stayed.
+7. Have someone spy on you on a day you stayed.
 8. Go the extra mile on a day you slip away.
 
 About half should give people a reason to lie or look guilty. That is what stops a perfectly honest group from winning every time.
@@ -191,7 +191,7 @@ Friends already have a group chat, but bots can't read WhatsApp. Solo and mixed 
 
 Table Talk is a feed of ready-made statements. You tap them; you don't type.
 
-- **Claim:** "I followed Pip on Thursday. Pip slipped away."
+- **Claim:** "I spied on Pip on Thursday. Pip slipped away."
 - **Ask:** "Magda, where were you on Tuesday?"
 - **Accuse:** "I think it's Otto."
 - **Defend:** "I trust Bramble."
@@ -256,10 +256,10 @@ Day 5 ends an hour early, to leave time for the vote. With a 9pm Headline:
 | Your role | Yes | No | Yes |
 | Your step count | Only on your phone | Never | Never |
 | Whether you reached your goal | Yes | Never | Never stated. Slipping away does imply it |
-| Stay or slip away | Yes | Only a follower | Yes |
+| Stay or slip away | Yes | Only someone who spies on you | Yes |
 | Your alibi | Yes | Yes, at the Headline | Yes |
-| Whom you followed, and what you saw | Yes | Only if you say so | Yes |
-| Being followed | "You were followed" | No | Yes |
+| Whom you spied on, and what you saw | Yes | Only if you say so | Yes |
+| Being spied on | "Someone spied on you" | No | Yes |
 | Your errand, and whether you have a free extra mile | Yes | No | Yes |
 | Your Sole Suspect | Yes | Group totals only | Yes |
 | That you opted out of being the mole | Yes | Never | Never |
@@ -274,7 +274,7 @@ During the day the map moves forward without showing numbers, and updates only a
 
 **Anything that gives away your turn is covered,** on every screen: your set turn, what you saw (in Notes too), and your free extra mile.
 
-**Private guesses.** *(Provisional, to be playtested.)* An innocent can tap a row to guess the mole's move. It's never asked for, never reminded and has no effect on the game. It appears only in that player's own replay. If fewer than one in four innocent players in the beta use it more than once, or testers find it confusing, the guess goes and the four rows stay as a plain explanation.
+**An innocent has nothing to choose there.** *(Decided on 30 December 2026.)* Their four rows are a plain explanation, under "What the mole can do". An earlier version let them guess the mole's move, but the guess had no effect and nobody else saw it.
 
 **A missed goal stays private, always.** Only the player sees it, and only on their own phone.
 
@@ -299,7 +299,7 @@ This can be tested: change the hidden facts, keep what the bot can see the same,
 
 1. **Remember.** It keeps its own notes: alibis, claims, Headlines, what it saw, who accused it.
 2. **Suspect.** Every player has a suspicion level, moved by the evidence below.
-3. **Decide.** Stay or slip away, whom to follow, what to say.
+3. **Decide.** Stay or slip away, whom to spy on, what to say.
 4. **Slip up.** It sometimes misremembers a day, trusts a friend too long or clings to a hunch.
 
 | Evidence | Effect on suspicion |
@@ -316,7 +316,7 @@ This can be tested: change the hidden facts, keep what the bot can see the same,
 
 Bots know that a False Trail or Cover Story may be in play, so no single sighting makes them certain. They vote for whoever they suspect most.
 
-**As the mole,** a bot picks a loose plan at the start (strike early, spread out, wait, or react to the race) and adapts. It saves its Cover Story for when it feels suspected and aims its False Trail at someone people already doubt. It never knows if it was seen, only that it was followed.
+**As the mole,** a bot picks a loose plan at the start (strike early, spread out, wait, or react to the race) and adapts. It saves its Cover Story for when it feels suspected and aims its False Trail at someone people already doubt. It never knows if it was seen, only that someone spied on it.
 
 ### A starting cast
 
@@ -359,7 +359,7 @@ The choice needs a cost, or everyone would go the extra mile every day. There is
 
 - **An energy bar** shows what's left, with the days still to come beside it.
 - **Each pace shows its cost and what it leaves:** *"Extra mile: 2 energy. Leaves 3 for 3 days."*
-- **A plain warning** appears if a choice means losing turns later: *"You'll have to choose Easy on at least 1 later day. You can't follow anyone that day."*
+- **A plain warning** appears if a choice means losing turns later: *"You'll have to choose Easy on at least 1 later day. You can't spy on anyone that day."*
 - **If you're the mole,** it adds: *"You can't sabotage on an Easy day."*
 - **It never blocks you.** Spending everything early is a real strategy.
 - **Nothing is carried over.** If you have more energy than you can use, the bar says so.
@@ -416,7 +416,7 @@ Movement counts for a trip only while you're in it. On the day you switch, only 
 |---|---|
 | Stay with the group, if innocent | Walk any distance |
 | Use one remaining sabotage each day, if the mole. Always half strength, with no goal needed | Use tricks, talk, react, accuse or vote, even by an earlier Sole Suspect |
-| Always say "I stayed", which counts as a lie if it isn't true | Give itself away: anyone following it learns only "on autopilot" |
+| Always say "I stayed", which counts as a lie if it isn't true | Give itself away: anyone spying on it learns only "on autopilot" |
 
 ### Making up the distance
 
@@ -434,7 +434,7 @@ Movement counts for a trip only while you're in it. On the day you switch, only 
 
 So a returning player can't undo an arrival, and nobody needs to recalculate the whole journey. On day 5 the adjustment is part of the last stretch.
 
-**Worked example.** Six players, no following or sabotage, everyone reaching their goal. Tom is innocent, disappears after day 1 and comes back on day 5.
+**Worked example.** Six players, no spying or sabotage, everyone reaching their goal. Tom is innocent, disappears after day 1 and comes back on day 5.
 
 | Day | Tom | Walked | Adjustment | Left to Rome |
 |---|---|---|---|---|
@@ -477,7 +477,7 @@ I checked the arithmetic in all three against the rules above. All have six play
 | 4 | **Extra mile. Sabotage, with a False Trail on Pip** | 600 km. Two slipped away. One lied. **All 600 lost** | 520 |
 | 5 | Goal. Last sabotage, behind your Cover Story | Two slipped away. One lied. Sabotage | hidden |
 
-On day 3 the liar was Pip, doing an errand and sweating about it. On day 4 Bramble followed Pip, "saw" Pip slip away, and never let it go. On day 5 Otto followed both you and Pip. Both seemed to stay, and Otto said so. Bramble ignored it, because Bramble always does.
+On day 3 the liar was Pip, doing an errand and sweating about it. On day 4 Bramble spied on Pip, "saw" Pip slip away, and never let it go. On day 5 Otto spied on both you and Pip. Both seemed to stay, and Otto said so. Bramble ignored it, because Bramble always does.
 
 **Verdict:** Pip gets four votes. **Last stretch:** 220 km short. **You win.**
 
@@ -487,9 +487,9 @@ Pip, next game: "I'm not sitting next to you."
 
 | Day | What really happened | Headline | To Rome |
 |---|---|---|---|
-| 1 | Sam goes the extra mile. Otto follows Lena | 520 km. One slipped away. Nobody lied | 1,160 |
-| 2 | Lena's errand: slip away and lie. She goes the extra mile and follows Magda and Pip. **Magda slipped away.** Magda sabotages | 440 km. Two slipped away. **Two lied.** 220 lost | 940 |
-| 3 | Busy day: Lena gets 60% of the way. Sam follows Lena and says so | 410 km. One slipped away. Nobody lied | 530 |
+| 1 | Sam goes the extra mile. Otto spies on Lena | 520 km. One slipped away. Nobody lied | 1,160 |
+| 2 | Lena's errand: slip away and lie. She goes the extra mile and spies on Magda and Pip. **Magda slipped away.** Magda sabotages | 440 km. Two slipped away. **Two lied.** 220 lost | 940 |
+| 3 | Busy day: Lena gets 60% of the way. Sam spies on Lena and says so | 410 km. One slipped away. Nobody lied | 530 |
 | 4 | Sam goes the extra mile. Magda sabotages with a False Trail on Pip. Bramble falls for it | 480 km. Two slipped away. One lied. 240 lost | 290 |
 | 5 | Lena spends her errand reward. Magda sabotages behind her Cover Story | One slipped away. One lied. Sabotage | hidden |
 
@@ -502,11 +502,11 @@ Lena has a problem. She knows about Magda but lied to Sam about where she was. A
 
 | Day | What really happened | Headline | To Rome |
 |---|---|---|---|
-| 1 | Jonah follows Gus and says so | 600 km. One slipped away. Nobody lied | 1,080 |
-| 2 | Priya goes the extra mile and follows Gus and Maya. Tom sabotages | 480 km. Two slipped away. One lied. 240 lost | 840 |
-| 3 | Gus's errand is to lie. Maya follows Tom, who stayed | 480 km. Two slipped away. One lied. No sabotage | 360 |
+| 1 | Jonah spies on Gus and says so | 600 km. One slipped away. Nobody lied | 1,080 |
+| 2 | Priya goes the extra mile and spies on Gus and Maya. Tom sabotages | 480 km. Two slipped away. One lied. 240 lost | 840 |
+| 3 | Gus's errand is to lie. Maya spies on Tom, who stayed | 480 km. Two slipped away. One lied. No sabotage | 360 |
 | 4 | Tom goes the extra mile, wipes out the day and lays a False Trail on Elif. Jonah falls for it | 520 km. Two slipped away. One lied. **All 520 lost** | 360 |
-| 5 | Gus uses his reward to follow Elif and Tom. Tom sabotages behind his Cover Story | Two slipped away. One lied. Sabotage | hidden |
+| 5 | Gus uses his reward to spy on Elif and Tom. Tom sabotages behind his Cover Story | Two slipped away. One lied. Sabotage | hidden |
 
 **Verdict:** three votes for Elif, three for Tom. **A tie names nobody.**
 **Last stretch:** they needed 360 km and made 340. **20 km short. Tom wins.**
@@ -541,7 +541,7 @@ The replay ends: "One more extra mile on day 1, from any of you, would have reac
 | **Rome at 70% (approved start)** | about 30% | about 37% | The mole may feel weak |
 | **Move Rome to 75% (try next)** | about 37% | about 21 to 25% | Walking wins fewer games |
 | Move Rome to 80% | about 46% | about 10% | Walking hardly wins games |
-| Extra-mile sabotage destroys three quarters, not all, with Rome at 78% | about 36% | about 24% | A group that never follows anyone wins about 80% |
+| Extra-mile sabotage destroys three quarters, not all, with Rome at 78% | about 36% | about 24% | A group that never spies on anyone wins about 80% |
 
 There is a real trade-off: **a stronger mole means a Rome that's harder to reach.** I'd start at 70% and judge by whether moles say they had fun, not by the percentage. When a person is the mole against steady bots, they already win about 41 to 44%, though the bots then reach Rome only about one game in ten. That needs checking early in solo play.
 
@@ -550,7 +550,7 @@ There is a real trade-off: **a stronger mole means a Rome that's harder to reach
 | Concern | What would worry us | First thing to try |
 |---|---|---|
 | Mole wins too rarely | People groan when they get the role | Rome at 75% |
-| Never following anyone works | Groups stop following anyone | More errands that involve following someone, then a Rome further away |
+| Never spying on anyone works | Groups stop spying on anyone | More errands that involve spying on someone, then a Rome further away |
 | Losing a whole day feels cruel | People stop walking after it happens | Three quarters instead of all, **together with** a Rome further away |
 | Autopilot feels unfair | Complaints after a dropout | Start it after one missed day |
 | Autopilot clears someone | Players rule out an absent player because no sabotage happened | Let an autopilot mole skip some days at random |
@@ -591,7 +591,7 @@ For automatic checks later. Each game lists everything that was chosen, then wha
 
 **Turns.** Anyone not listed stayed and said so.
 
-| Day | Slipped away | Follows, and what they're told | Alibi | Mole's action |
+| Day | Slipped away | Spies on, and what they're told | Alibi | Mole's action |
 |---|---|---|---|---|
 | 1 | Juno | Otto: stayed; You: stayed | I slipped away | None |
 | 2 | You | Otto: stayed; Juno: stayed | I stayed (**lie**) | Sabotage |
@@ -617,13 +617,13 @@ For automatic checks later. Each game lists everything that was chosen, then wha
 
 | Said after | Claim | Stamp |
 |---|---|---|
-| Day 4 | Bramble: "I followed Pip on day 4. Pip slipped away." | FOOLED |
-| Day 5 | Otto: "I followed You on day 5. You stayed." | FOOLED |
-| Day 5 | Otto: "I followed Pip on day 5. Pip stayed." | None |
+| Day 4 | Bramble: "I spied on Pip on day 4. Pip slipped away." | FOOLED |
+| Day 5 | Otto: "I spied on You on day 5. You stayed." | FOOLED |
+| Day 5 | Otto: "I spied on Pip on day 5. Pip stayed." | None |
 
 **Expected results**
 
-| Day | Covered | Slipped away | Lied | Lost | Left to Rome | Told "You were followed" |
+| Day | Covered | Slipped away | Lied | Lost | Left to Rome | Told "Someone spied on you" |
 |---|---|---|---|---|---|---|
 | 1 | 560 | 1 | 0 | 0 | 1120 | You, Otto |
 | 2 | 520 | 2 | 1 | 520 | 1120 | Otto, Juno |
@@ -650,7 +650,7 @@ Votes: Pip 4, You 1, Juno 1. Named: **Pip**. Journey: **220 km short**. Result: 
 
 **Turns.** Anyone not listed stayed and said so.
 
-| Day | Slipped away | Follows, and what they're told | Alibi | Mole's action |
+| Day | Slipped away | Spies on, and what they're told | Alibi | Mole's action |
 |---|---|---|---|---|
 | 1 | Otto | Lena: stayed | I slipped away | None |
 | 2 | Lena | Magda: slipped away; Pip: stayed | I stayed (**lie**) | None |
@@ -675,13 +675,13 @@ Votes: Pip 4, You 1, Juno 1. Named: **Pip**. Journey: **220 km short**. Result: 
 
 | Said after | Claim | Stamp |
 |---|---|---|
-| Day 3 | Sam: "I followed Lena on day 3. Lena stayed." | None |
-| Day 4 | Bramble: "I followed Pip on day 4. Pip slipped away." | FOOLED |
-| Day 5 | Lena: "I followed Magda on day 2. Magda slipped away." | None |
+| Day 3 | Sam: "I spied on Lena on day 3. Lena stayed." | None |
+| Day 4 | Bramble: "I spied on Pip on day 4. Pip slipped away." | FOOLED |
+| Day 5 | Lena: "I spied on Magda on day 2. Magda slipped away." | None |
 
 **Expected results**
 
-| Day | Covered | Slipped away | Lied | Lost | Left to Rome | Told "You were followed" |
+| Day | Covered | Slipped away | Lied | Lost | Left to Rome | Told "Someone spied on you" |
 |---|---|---|---|---|---|---|
 | 1 | 520 | 1 | 0 | 0 | 1160 | Lena |
 | 2 | 440 | 2 | 2 | 220 | 940 | Sam, Pip, Magda |
@@ -708,7 +708,7 @@ Votes: Magda 3, Pip 2, Bramble 1. Named: **Magda**. Journey: **Rome reached with
 
 **Turns.** Anyone not listed stayed and said so.
 
-| Day | Slipped away | Follows, and what they're told | Alibi | Mole's action |
+| Day | Slipped away | Spies on, and what they're told | Alibi | Mole's action |
 |---|---|---|---|---|
 | 1 | Jonah | Gus: stayed | I slipped away | None |
 | 2 | Priya | Gus: stayed; Maya: stayed | I slipped away | None |
@@ -735,14 +735,14 @@ Votes: Magda 3, Pip 2, Bramble 1. Named: **Magda**. Journey: **Rome reached with
 
 | Said after | Claim | Stamp |
 |---|---|---|
-| Day 3 | Maya: "I followed Tom on day 3. Tom stayed." | None |
-| Day 4 | Jonah: "I followed Elif on day 4. Elif slipped away." | FOOLED |
-| Day 5 | Gus: "I followed Elif on day 5. Elif stayed." | None |
-| Day 5 | Gus: "I followed Tom on day 5. Tom stayed." | FOOLED |
+| Day 3 | Maya: "I spied on Tom on day 3. Tom stayed." | None |
+| Day 4 | Jonah: "I spied on Elif on day 4. Elif slipped away." | FOOLED |
+| Day 5 | Gus: "I spied on Elif on day 5. Elif stayed." | None |
+| Day 5 | Gus: "I spied on Tom on day 5. Tom stayed." | FOOLED |
 
 **Expected results**
 
-| Day | Covered | Slipped away | Lied | Lost | Left to Rome | Told "You were followed" |
+| Day | Covered | Slipped away | Lied | Lost | Left to Rome | Told "Someone spied on you" |
 |---|---|---|---|---|---|---|
 | 1 | 600 | 1 | 0 | 0 | 1080 | Gus |
 | 2 | 480 | 2 | 1 | 240 | 840 | Maya, Gus |

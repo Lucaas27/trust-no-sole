@@ -45,7 +45,7 @@ Flat, loud poster shapes. Every player *is* a shoe with a face, and the truth is
 
 **Changes to approved screens, also approved on 29 December 2026:**
 
-1. Stay says "Walk with the group. Reach your step goal to add 80 km." Slip away says "Follow one player. Reach your step goal to add 40 km." The action is called "follow" everywhere, never "spy".
+1. Stay says "Walk with the group. Reach your step goal to add 80 km." Slip away says "Follow one player. Reach your step goal to add 40 km." The action is called "follow" everywhere, never "spy". *(The words changed on 30 December 2026, below.)*
 2. Today's goal, once opened, shows both numbers: the goal and the extra mile.
 3. Notes are split into "What really happened" and "What they told you".
 
@@ -60,6 +60,14 @@ The kilometres are for six players and follow GAMEPLAY.md's Distance table.
 5. Home has no message from a bot until Milestone 3. In Milestone 2 it shows only the quick game and How to play, and grows from there. The six shoes stand in Calais in the space under the rows, as in `design/home-shoes.html`.
 6. Movement counts only if the phone or a watch measured it. The screen for saying so yourself is gone, and so is that choice on *How do you move?*
 7. Notes has a "You" row at the top of its second part, which is now called "What everyone said". It shows only what you told everyone.
+8. The action is called "spy on" everywhere, instead of "follow". It's only something you do: nobody is "a spy". You "move the group", instead of "adding" distance.
+9. Choose a pace and a quick game's Your turn show the distance if you stay, and if you spy.
+10. Clearer clues: the Headline says how many could be the mole, *Only for you* says what each result means, and *What you know* lists it all on Sole Suspect and on the Verdict.
+11. "What really happened" in Notes is three rows: slipped away, lied and sabotage.
+12. Notes, *Only for you*, has your own days: what you did, what you said, who you spied on and whether someone spied on you.
+13. Home has a *Name and shoe* row, last, until Settings arrives in Milestone 4.
+14. The distance left says "left to Rome" everywhere.
+15. An innocent no longer guesses the mole's move. The four rows stay, as "What the mole can do", with nothing to tap.
 8. The Headline says what each distance is: "480 km travelled today", "So you moved 240 km. 800 km left to Rome."
 
 ## Rules for each part

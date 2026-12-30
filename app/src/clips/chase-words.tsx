@@ -6,7 +6,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { useLayout } from '@/theme';
 import { Body, Display } from '@/ui/text';
-import { arrival, CLIP, thousands, toRome } from '@/words/words';
+import { arrival, CLIP, LEFT_TO_ROME, thousands, toRome } from '@/words/words';
 
 import { Timed } from './stage';
 import type { Playing } from './use-clip';
@@ -32,7 +32,7 @@ export function ChaseWords({ clip: { t }, from, spare }: { clip: Pick<Playing, '
           ) : (
             <>
               <Display size={Math.min(60, width * 0.16)} line={1.05} spacing={-0.03} colour={WHITE}>{`${thousands(km)} km`}</Display>
-              <Body weight={800} size={18} colour={WHITE}>to Rome</Body>
+              <Body weight={800} size={18} colour={WHITE}>{LEFT_TO_ROME}</Body>
             </>
           )}
         </Timed>

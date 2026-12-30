@@ -31,7 +31,7 @@
           "p": "In the game, Rome is 1,680 km away. You all travel together, but the game counts each player's kilometres. It adds up all six, and the group moves that far."
         },
         {
-          "p": "On a normal day, you add 80 km. If all six players do that on day 1:"
+          "p": "On a normal day, you move the group 80 km. If all six players do that on day 1:"
         },
         {
           "kv": [
@@ -48,7 +48,7 @@
           ]
         },
         {
-          "p": "Five days like that are more than enough. But some players will add less, and the mole can make the group lose part of a day's distance."
+          "p": "Five days like that are more than enough. But some players won't move the group as far, and the mole can make the group lose part of a day's distance."
         }
       ]
     },
@@ -75,19 +75,19 @@
     },
     {
       "id": "follow",
-      "title": "Following someone",
+      "title": "Spying on someone",
       "blocks": [
         {
           "p": "The mole has to slip away to make the group lose distance. So it helps to know who slipped away."
         },
         {
-          "p": "To **follow** a player, choose Slip away and tap their face. That's all you do. At the end of the day, only you are told if they slipped away or stayed."
+          "p": "To **spy on** a player, choose Slip away and tap their face. That's all you do. At the end of the day, only you are told if they slipped away or stayed."
         },
         {
           "ul": [
-            "Someone who slipped away isn't always the mole. They may have been following someone too.",
-            "On an Extra mile day, when you travel the furthest, you can follow two players. You're told about each.",
-            "If someone follows you, you're told, but not who or how many."
+            "Someone who slipped away isn't always the mole. They may have been spying on someone too.",
+            "On an Extra mile day, when you travel the furthest, you can spy on two players. You're told about each.",
+            "If someone spies on you, you're told, but not who or how many."
           ]
         }
       ]
@@ -106,23 +106,23 @@
           "kv": [
             [
               "Easy",
-              "You add 40 km. You can't follow anyone.",
+              "You move the group 40 km. You can't spy on anyone.",
               "0 energy"
             ],
             [
               "Goal",
-              "You add 80 km, or 40 if you follow someone.",
+              "You move the group 80 km, or 40 if you spy on someone.",
               "1 energy"
             ],
             [
               "Extra mile",
-              "You add 160 km, or 80 if you follow two players.",
+              "You move the group 160 km, or 80 if you spy on two players.",
               "2 energy"
             ]
           ]
         },
         {
-          "p": "Goal and Extra mile give you a **turn**: stay, or slip away to follow. Slipping away halves what you add. Easy has no turn. You stay, and everyone is told so."
+          "p": "Goal and Extra mile give you a **turn**: stay, or slip away to spy on someone. Slipping away halves how far you move the group. Easy has no turn. You stay, and everyone is told so."
         },
         {
           "p": "Every player gets 7 energy for all five days. Five Extra miles would cost 10, so you can't travel far every day."
@@ -152,18 +152,18 @@
           ]
         },
         {
-          "p": "With a sabotage, the mole can also use one trick on anyone following:"
+          "p": "With a sabotage, the mole can also use one trick on anyone who is spying:"
         },
         {
           "kv": [
             [
               "False Trail",
-              "The mole picks a player. Anyone following them is told they slipped away, even if they stayed",
+              "The mole picks a player. Anyone spying on them is told they slipped away, even if they stayed",
               "1 use"
             ],
             [
               "Cover Story",
-              "Anyone following the mole is told the mole stayed",
+              "Anyone spying on the mole is told the mole stayed",
               "1 use"
             ]
           ]
@@ -200,7 +200,7 @@
         {
           "ul": [
             "**After a sabotage:** the mole is one of the players who slipped away that day.",
-            "**With no sabotage:** there was no trick, so what you're told about a player you followed is true.",
+            "**With no sabotage:** there was no trick, so what you're told about a player you spied on is true.",
             "**A liar isn't always the mole.** Innocent players sometimes lie for a reward. See Secret errands."
           ]
         },

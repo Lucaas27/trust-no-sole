@@ -25,9 +25,7 @@ export function workOutDay(trip: Trip): DayRecord {
     // Without the goal the whole plan is cancelled: they stayed, and that's what everyone is told.
     const plan = reached >= GOAL && turn ? turn : STAYED;
     const free = plan.free && reached < EXTRA && hasFree(trip, seat);
-    // A guess has nothing to do with the goal, so an innocent player keeps theirs.
-    const row = seat === mole ? plan.row : (turn?.row ?? 'nothing');
-    return { ...plan, row, free, tenths: free ? EXTRA : reached };
+    return { ...plan, free, tenths: free ? EXTRA : reached };
   });
   const { row, trail, move, tenths } = plans[mole]!;
   const strike: Strike | null = move === 'slip' && row !== 'nothing' && inBag(trip, row) ? { strength: tenths >= EXTRA ? 'all' : 'half', row, trail } : null;

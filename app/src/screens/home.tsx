@@ -4,12 +4,12 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import type { Seen } from '@/game/flow';
+import type { Player, Seen } from '@/game/flow';
 import { useShow } from '@/game/show';
 import { game as store } from '@/game/store';
 import { tokens, useLayout } from '@/theme';
 import { LinkRow } from '@/ui/controls';
-import { goOn } from '@/words/words';
+import { goOn, nameAndShoe } from '@/words/words';
 
 // Only a picture: the same six for everyone, all in the plain mood, and nothing moves.
 // Across and up are in shoe widths. The back three come first, so the front three overlap them. `row` is the place in a single row.
@@ -47,7 +47,7 @@ function Crew() {
   );
 }
 
-export function Home({ game }: { game: Seen | null }) {
+export function Home({ player, game }: { player: Player; game: Seen | null }) {
   const { insets, side } = useLayout();
   const show = useShow();
   const start = () => {
@@ -62,6 +62,8 @@ export function Home({ game }: { game: Seen | null }) {
       <View style={{ zIndex: 1, paddingHorizontal: side, gap: tokens.space.list }}>
         {game ? <LinkRow title="Continue" about={goOn(game.view.day, game.view.balance)} onPress={show} /> : <LinkRow title="Quick game" about="10 to 15 minutes, no walking" onPress={start} />}
         <LinkRow title="How to play" about="All the rules on one page" onPress={() => router.push('/howto')} />
+        {/* It moves to Settings in Milestone 4. */}
+        <LinkRow title="Name and shoe" about={nameAndShoe(player)} onPress={() => router.push('/shoe')} />
       </View>
       <Crew />
     </ScrollView>

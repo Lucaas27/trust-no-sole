@@ -8,7 +8,7 @@
 
 **Tested on a real iPhone:** the [drawing test and the app switcher test](drawing-test.md) passed.
 
-**Built so far:** the app shell, automatic checks, the drawing test, the rules and simple bots, and the quick game from Home to the replay, saved on the phone after every tap. You always play as an innocent. The clips are in: the role reveal, lacing up, both Headlines and the unmasking, with vibration, skipping and a short version for reduced motion. Five fixes followed, approved on 30 December 2026: no bot has your name, the ending says when the group named you, the errand comes before the first Sole Suspect, the replay shows your own guesses, and the Headline's picture makes room for everyone's faces. Then, also approved that day: Notes starts with what you said yourself, and the Headline says what each distance is. Table Talk and smarter bots (Milestone 3) and sound (Milestone 4) come next.
+**Built so far:** the app shell, automatic checks, the drawing test, the rules and simple bots, and the quick game from Home to the replay, saved on the phone after every tap. You always play as an innocent. The clips are in: the role reveal, lacing up, both Headlines and the unmasking, with vibration, skipping and a short version for reduced motion. Five fixes followed, approved on 30 December 2026: no bot has your name, the ending says when the group named you, the errand comes before the first Sole Suspect, the replay showed your own guesses, and the Headline's picture makes room for everyone's faces. Then, also approved that day: Notes starts with what you said yourself, and the Headline says what each distance is. Then clearer clues, approved the same day: what you know about each player is on Sole Suspect and on the Verdict, Notes privately keeps what you did, said and saw each day, the paces show both distances, and the game says "spy on" instead of "follow". Home has a *Name and shoe* row, for the next game. Guessing the mole's move is gone: *Your role* only explains what the mole can do. Table Talk and smarter bots (Milestone 3) and sound (Milestone 4) come next.
 
 **App ID:** `com.trustnosole.app`, for iPhone and Android. Registered with Apple on 30 December 2026, and it doesn't change. HealthKit gets added to it in Milestone 5. **App Store record:** made on 30 December 2026, as "Trust No Sole" in English (UK). **Signing keys for TestFlight** wait for step 8. **Opening splash:** the logo on lilac, approved on 30 December 2026. It's always the day version, because a splash can't know whether it's night in the game. **Before anyone else gets a build:** show the fonts' licences inside the app. **Before anyone gets an Android build:** pass the same two tests on a real Android phone. Until then Android is simulated only, and SVG and Skia both stay.
 
@@ -22,7 +22,7 @@
 | 6. First feature | In progress: Milestone 2, approved to start on 30 December 2026 |
 | 7 to 9 | Not started |
 
-**Version on a phone:** a build of `0b40394`, installed by cable on 30 December 2026. Nothing is on TestFlight yet.
+**Version on a phone:** a build of `5e77480`, installed by cable on 30 December 2026. Nothing is on TestFlight yet.
 
 ## Where to read
 

@@ -354,6 +354,13 @@
    ]
   },
   {
+   "id": "myshoe",
+   "name": "Name and shoe",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
    "id": "invite",
    "name": "The invitation",
    "usual": "day",

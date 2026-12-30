@@ -1,20 +1,52 @@
-import { EXTRA } from '@trust-no-sole/engine';
+import { EXTRA, kmAdded } from '@trust-no-sole/engine';
 import { useState } from 'react';
+import { View } from 'react-native';
 
 import { Lacing } from '@/clips/lacing';
 import { mostFollows, type Seen } from '@/game/flow';
 import { useShow } from '@/game/show';
 import { game as store } from '@/game/store';
-import { Button, Missing, Pair, TopBar } from '@/ui/controls';
+import { tokens, useColours, useLayout } from '@/theme';
+import { Button, Missing, Pair, Tap, Tick, TopBar } from '@/ui/controls';
 import { StayCover } from '@/ui/cover';
 import { Content, Page } from '@/ui/page';
 import { others, Picker } from '@/ui/players';
 import { RolePanel } from '@/ui/role-panel';
-import { Heading3, Small } from '@/ui/text';
+import { Body, Heading3, Km, Small } from '@/ui/text';
 import { useHolding } from '@/use-holding';
-import { moveLine } from '@/words/words';
+import { MOLE_MUST, moveLine, moveSpoken, spyOn } from '@/words/words';
 
 const MOVES = ['stay', 'slip'] as const;
+
+/** Stay or slip away, each with its distance: the same numbers as on the pace you chose. */
+function Moves({ chosen, pace, view: { balance, players }, onChoose }: { chosen: (typeof MOVES)[number]; pace: number; view: Seen['view']; onChoose: (move: (typeof MOVES)[number]) => void }) {
+  const c = useColours();
+  const { stacked, body } = useLayout();
+  return (
+    <View accessibilityRole="radiogroup" style={{ flexDirection: stacked ? 'column' : 'row', gap: tokens.space.pair }}>
+      {MOVES.map((move) => {
+        const on = move === chosen;
+        const colour = on ? c.ont : c.t;
+        return (
+          <Tap
+            key={move}
+            onPress={() => onChoose(move)}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            accessibilityLabel={moveSpoken(move, pace, balance, players.length)}
+            style={{ flex: stacked ? undefined : 1, minHeight: 84, borderRadius: 22, backgroundColor: on ? c.on : c.soft, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, paddingVertical: stacked ? 10 : 4 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 * body }}>
+              {on && <Tick size={body} />}
+              <Body weight={800} line={1.2} colour={colour}>{move === 'stay' ? 'Stay' : 'Slip away'}</Body>
+            </View>
+            <Body weight={600} size={14} line={1.2} colour={colour} center>{move === 'stay' ? 'With the group' : spyOn(pace)}</Body>
+            <Km km={kmAdded(balance, players.length, pace, move)} line={1.2} colour={colour} />
+          </Tap>
+        );
+      })}
+    </View>
+  );
+}
 
 export function Turn({ game }: { game: Seen }) {
   const cover = useHolding('stay');
@@ -41,7 +73,7 @@ export function Turn({ game }: { game: Seen }) {
       <Page
         buttons={
           <>
-            {missing && <Missing>Pick one player to follow.</Missing>}
+            {missing && <Missing>Pick one player to spy on.</Missing>}
             <Button label="Done" onPress={done} />
           </>
         }>
@@ -53,8 +85,9 @@ export function Turn({ game }: { game: Seen }) {
             <>
               <Heading3>{"What you'll do"}</Heading3>
               {/* What you'll say goes back to the truth, so nobody lies by accident. */}
-              <Pair options={['Stay', 'Slip away']} chosen={slip ? 1 : 0} onChoose={(i) => change({ move: MOVES[i], alibi: MOVES[i] })} />
+              <Moves chosen={turn.move} pace={pace} view={view} onChoose={(move) => change({ move, alibi: move })} />
               <Small>{moveLine(turn.move, pace, view.balance, view.players.length)}</Small>
+              {slip && <Small style={{ marginBottom: 4 }}>{MOLE_MUST}</Small>}
               {slip && <Picker choices={others(view.players, view.seat)} chosen={turn.follow} max={mostFollows(game.pace, turn.free)} onChoose={(follow) => change({ follow })} />}
               <Heading3>{"What you'll tell everyone"}</Heading3>
               <Pair options={['I stayed', 'I slipped away']} chosen={turn.alibi === 'slip' ? 1 : 0} onChoose={(i) => change({ alibi: MOVES[i] })} />

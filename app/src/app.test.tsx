@@ -29,7 +29,7 @@ const KEY = 'trust-no-sole';
 const PLAYER = { name: 'Lena', shoe: 'rufus' } as const;
 
 /** What only you may see, and only inside an open cover. */
-const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Find the mole\./, /You were followed/, /What you saw/, /Your errand/, /Guess if you like/, /Finish by day 4/, /False Trail/];
+const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Find the mole\./, /Someone spied on you/, /Day \d: (?!Said|Nobody|\d)/, /probably isn't|could (still )?be the mole|tell you much|said the opposite/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/];
 
 let lib: typeof Library;
 /** Starts the app with nothing but what is saved, as after closing it. */
@@ -97,9 +97,9 @@ async function playScreen() {
       if (trip.day === 2) await press(/^Easy/, 'radio');
       return press('Continue');
     case 'turn':
-      await press('Slip away', 'radio');
+      await press(/^Slip away\. /, 'radio');
       await press(/^Done$/);
-      lib.screen.getByText('Pick one player to follow.');
+      lib.screen.getByText('Pick one player to spy on.');
       await press(new RegExp(`^${trip.players[2]!.name}, bot`));
       await press('Done');
       // The laces close, and then the Headline comes.
@@ -180,7 +180,7 @@ test('choices that are not finished survive closing the app', async () => {
   await launch();
   await press(/^Extra mile/, 'radio');
   await press('Continue');
-  await press('Slip away', 'radio');
+  await press(/^Slip away\. /, 'radio');
   const [, , first, second] = saved()!.trip.players;
   await press(new RegExp(`^${first!.name}, bot`));
   await press(new RegExp(`^${second!.name}, bot`));
@@ -257,7 +257,7 @@ test('a cover holds nothing until it opens, and shuts when you leave the page or
   await doubleTap(/^Only for you/);
   expect(words().join('\n')).toMatch(/You stayed/);
   await phone('inactive');
-  expect(words().join('\n')).not.toMatch(/Slip away one day to follow someone/);
+  expect(words().join('\n')).not.toMatch(/Slip away one day to spy on someone/);
 });
 
 test('with every cover shut, the mole sees the same pages as everyone else', async () => {
@@ -323,6 +323,57 @@ test('the Headline says how far you moved, and never on the last day', async () 
   expect(words().join('\n')).not.toMatch(/\d km|moved|left to Rome|travelled/);
 });
 
+test('after a sabotage the Headline says how many it could be, with the true number', async () => {
+  for (const at of ['headline', 'last'] as const) {
+    const game = headline({ lost: 240, at });
+    const { deeds } = game.trip.history.at(-1)!;
+    for (const slipped of [3, 1]) {
+      deeds.forEach((deed, seat) => (deed.move = seat && seat <= slipped ? 'slip' : 'stay'));
+      put(game);
+      await launch();
+      lib.screen.getByText(slipped === 1 ? 'The only player who slipped away did it' : 'One of the 3 who slipped away did it');
+    }
+  }
+  put(headline({}));
+  await launch();
+  expect(words().join('\n')).not.toMatch(/slipped away did it/);
+});
+
+test('What you know is behind a cover before each vote, and shut it looks the same whatever you saw', async () => {
+  for (const [step, day, url] of [['suspect', 2, '/'], ['verdict', 5, '/']] as const) {
+    const shut: string[] = [];
+    for (const who of [2, 3]) {
+      const game = structuredClone(gameAt(step, day));
+      const deed = game.trip.history[0]!.deeds[0]!;
+      Object.assign(deed, { move: 'slip', alibi: 'slip', follows: [{ who, saw: game.trip.history[0]!.deeds[who]!.move }] });
+      put(game);
+      await launch(url);
+      noSecrets();
+      shut.push(JSON.stringify(lib.screen.toJSON()));
+      const label = /^What you know\. Hold/;
+      await doubleTap(label);
+      lib.screen.getByText(new RegExp(`^Day 1: ${game.trip.players[who]!.name} (stayed|slipped away)$`));
+      await doubleTap(label);
+      noSecrets();
+    }
+    expect(shut[1]).toBe(shut[0]);
+  }
+});
+
+test('the distances are the same on the pace cards and on Your turn', async () => {
+  put(gameAt('energy', 2));
+  await launch();
+  button('Goal, 1 energy. Stay, 80 kilometres. Spy on 1 player, 40 kilometres.', 'radio');
+  await press('Extra mile, 2 energy. Stay, 160 kilometres. Spy on 2 players, 80 kilometres.', 'radio');
+  await press('Continue');
+  button('Stay with the group, 160 kilometres.', 'radio');
+  lib.screen.getByText('Travel with the group. You move it 160 km today.');
+  expect(words().join('\n')).not.toMatch(/The mole must slip away/);
+  await press('Slip away. Spy on 2 players, 80 kilometres.', 'radio');
+  lib.screen.getByText("Pick 1 or 2 players to spy on. You'll find out if they slipped away too. You move the group 80 km today.");
+  lib.screen.getByText('The mole must slip away to blow up the bridge.');
+});
+
 test('Notes starts with what you said, and never with what you did', async () => {
   // Day 1: you slipped away and said you stayed. The other page is the same day, but it was Otto or another bot who did that.
   const lied = next(chooseTurn(gameAt('turn'), { move: 'slip', follow: [2], alibi: 'stay' }), 0);
@@ -343,20 +394,98 @@ test('Notes starts with what you said, and never with what you did', async () =>
     expect(said.slice(0, 2)).toEqual(['You', 'Day 1: Said you stayed']);
     expect(said.filter((one) => /you|Lena/i.test(one))).toHaveLength(2);
     expect(words().join('\n')).not.toMatch(/you slipped/i);
+    noSecrets();
     pages.push(JSON.stringify(lib.screen.toJSON()));
+    // Inside the cover it's the truth, and only while it's open.
+    await doubleTap(/^Only for you/);
+    const label = game === lied ? 'Day 1. You slipped away. You said you stayed, which was a lie.' : 'Day 1. You stayed. You said you stayed.';
+    expect(words().filter((one) => one.startsWith('Day 1. '))).toEqual([expect.stringContaining(label)]);
+    expect(words().filter((one) => one === 'Lie')).toHaveLength(game === lied ? 1 : 0);
+    expect(words().filter((one) => one === "You didn't spy on anyone.")).toHaveLength(game === lied ? 0 : 1);
+    await doubleTap(/^Only for you/);
+    noSecrets();
+    expect(JSON.stringify(lib.screen.toJSON())).toBe(pages.at(-1));
   }
   expect(pages[1]).toBe(pages[0]);
 });
 
-test('the replay shows your own guesses, on the days you made one', async () => {
-  let game = newGame(PLAYER, 11, 5);
-  while (game.at !== 'replay') {
-    if (game.at === 'turn' && game.trip.day === 2) game = chooseTurn(game, { row: 'falseTrail' });
-    game = next(game, 0, game.pick === null);
+test('before the first Headline, Only for you in Notes says when your days will come', async () => {
+  put(gameAt('energy'));
+  await launch('/notes');
+  noSecrets();
+  await doubleTap(/^Only for you/);
+  lib.screen.getByText('Your days will show here after each Headline.');
+});
+
+test('Name and shoe changes the next game and never the one you are in, from Home and from a link', async () => {
+  for (const url of ['/', '/shoe']) {
+    const game = gameAt('energy', 3);
+    put(game);
+    await launch(url);
+    const openPage = async () => {
+      if (path() === '/shoe') return;
+      if (path() !== '/') await press('Back');
+      await press(/^Name and shoe/);
+    };
+    const field = () => lib.screen.getByLabelText('Your name');
+    await openPage();
+    expect(path()).toBe('/shoe');
+    expect(field().props.value).toBe('Lena');
+    expect(lib.screen.queryByText('Continue')).toBeNull();
+
+    // The arrow changes nothing.
+    await press(/^Otto/);
+    await lib.fireEvent.changeText(field(), 'Pip');
+    const before = mockDisk.get(KEY);
+    await press('Back');
+    expect(mockDisk.get(KEY)).toBe(before);
+
+    await openPage();
+    expect(field().props.value).toBe('Lena');
+    await lib.fireEvent.changeText(field(), ' ');
+    await press('Save');
+    lib.screen.getByText('Enter your name.');
+    await press(/^Otto/);
+    await lib.fireEvent.changeText(field(), 'Pip');
+    await press('Save');
+    expect(path()).toBe('/');
+    lib.screen.getByText('Pip, sandal');
+    expect(saved()).toEqual(JSON.parse(JSON.stringify(game)));
+    await press(/^Continue/);
+    expect(path()).toBe('/game/energy');
+
+    // The next game has the new ones, and no bot has your name.
+    mockDisk.set(KEY, JSON.stringify({ ...(JSON.parse(mockDisk.get(KEY)!) as object), game: null }));
+    await launch();
+    await press(/^Quick game/);
+    const [you, ...bots] = saved()!.trip.players;
+    expect(you).toEqual({ name: 'Pip', shoe: 'otto', bot: false });
+    expect(bots.map(({ name }) => name)).not.toContain('Pip');
   }
-  put(game);
+});
+
+test('what the mole can do is only something to read, and an old guess shows nowhere', async () => {
+  const saves = require('./game/old-guesses.json') as Record<'turn' | 'replay', object>;
+  mockDisk.set(KEY, JSON.stringify(saves.turn));
+  for (const url of ['/', '/panel']) {
+    await launch(url);
+    if (path() === '/') await press(/^Continue/);
+    noSecrets();
+    await doubleTap(/^Your role\. Hold/);
+    lib.screen.getByText('What the mole can do');
+    // A screen reader hears each row in one go, as text.
+    for (const row of ['No sabotage. The mole does nothing today', 'Sabotage, 3 a trip. Destroys half the day, or all of it with an extra mile', 'Sabotage + False Trail, 1 a trip. Someone else looks as if they slipped away', 'Sabotage + Cover Story, 1 a trip. The mole looks as if they stayed']) {
+      const { props } = lib.screen.getByLabelText(row);
+      expect([props.accessibilityRole, props.accessibilityState, props.onClick, props.onResponderGrant]).toEqual([undefined, undefined, undefined, undefined]);
+    }
+    expect(lib.screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(words().join('\n')).not.toMatch(/guess/i);
+  }
+  mockDisk.set(KEY, JSON.stringify(saves.replay));
   await launch();
-  expect(lib.screen.getAllByText(/^Your guess/).map((one) => one.props.children)).toEqual(['Your guess: Sabotage + False Trail.']);
+  if (path() === '/') await press(/^Continue/);
+  expect(path()).toBe('/game/replay');
+  expect(words().join('\n')).not.toMatch(/guess/i);
 });
 
 test('the mole is not on show under the unmasking, until the clip gets there', async () => {
@@ -365,6 +494,7 @@ test('the mole is not on show under the unmasking, until the clip gets there', a
   await press(new RegExp(`^${saved()!.trip.players[2]!.name}, bot`));
   await press('Cast my vote');
   expect(playing()).toBeDefined();
+  expect(words()).toContain('left to Rome');
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { StyleSheet } = require('react-native') as typeof import('react-native');
   const shown = () => {
@@ -401,7 +531,7 @@ test('leaving the app ends a clip in silence, and it goes on only once you are b
 test('the choices are off the page before the laces move', async () => {
   put(gameAt('turn', 2));
   await launch();
-  await press('Slip away', 'radio');
+  await press(/^Slip away\. /, 'radio');
   await press(new RegExp(`^${saved()!.trip.players[2]!.name}, bot`));
   await press('I stayed', 'radio');
   await press('Done');
@@ -413,7 +543,7 @@ test('the role reveal looks and feels the same for the mole, until the shoe is t
   for (const role of ['innocent', 'mole'] as const) {
     mockRole = role;
     mockFelt.length = 0;
-    put(null);
+    mockDisk.clear();
     await launch('/shoe');
     await lib.fireEvent.changeText(lib.screen.getByLabelText('Your name'), 'Lena');
     await press('Continue');

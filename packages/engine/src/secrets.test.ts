@@ -50,7 +50,7 @@ function twin(trip: Trip, seat: Seat, random: Random): Trip {
         if (record.strike) record.strike.strength = random.pick(['half', 'all']);
       }
     }
-    // Never told to anyone, even in the replay: how far somebody got, and an innocent player's guess.
+    // Never told to anyone, even in the replay: how far somebody got, or a guess in an older save.
     for (const i of others) Object.assign(deeds[i]!, { tenths: random.below(21), free: random.chance(50), row: random.pick(['nothing', 'sabotage', 'coverStory']) });
   });
   return next;
@@ -107,7 +107,7 @@ test('a view holds only these things, so nothing new slips in unnoticed', () => 
     mine: 'covered day errandDone followed move noSabotage saw suspect',
     saw: 'saw who',
     player: 'bot name shoe',
-    ending: 'counts errands guesses mole named replay result spare votes',
+    ending: 'counts errands mole named replay result spare votes',
     replay: 'day players strike',
     replayed: 'alibi follows lied move suspect',
     followed: 'fooled saw who',

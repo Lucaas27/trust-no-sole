@@ -1,5 +1,6 @@
 import { travellers, type ShoeId } from '@trust-no-sole/art';
 import { Picture } from '@trust-no-sole/art/svg';
+import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, TextInput, View, type ScrollView } from 'react-native';
 
@@ -15,12 +16,15 @@ import { SHOES } from '@/words/words';
 const CHOICES = SHOES.map(({ shoe }, id) => ({ id, shoe, name: travellers[shoe].name }));
 const LONGEST_NAME = 10;
 
+/** From Welcome it starts your first game. Once you've played, it only changes your name and shoe, for the next game. */
 export function Shoe() {
   const c = useColours();
   const { body, insets, stacked } = useLayout();
   const show = useShow();
-  const [shoe, setShoe] = useState<ShoeId>('rufus');
-  const [name, setName] = useState('');
+  // As the page opened, so it never turns into the other one while it's closing.
+  const [before] = useState(() => game.now().player);
+  const [shoe, setShoe] = useState<ShoeId>(before?.shoe ?? 'rufus');
+  const [name, setName] = useState(before?.name ?? '');
   const [missing, setMissing] = useState(false);
   // The page ends where the keyboard begins. A tall phone still shows the shoes, and a short one moves to the name and the button.
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -45,6 +49,7 @@ export function Shoe() {
   const go = () => {
     if (!name.trim()) return setMissing(true);
     game.setPlayer({ name: name.trim(), shoe });
+    if (before) return router.dismissTo('/');
     game.start();
     show();
   };
@@ -59,7 +64,7 @@ export function Shoe() {
         buttons={
           <>
             {missing && <Missing>Enter your name.</Missing>}
-            <Button label="Continue" onPress={go} />
+            <Button label={before ? 'Save' : 'Continue'} onPress={go} />
           </>
         }>
         <TopBar title="Your shoe" />

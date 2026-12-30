@@ -19,7 +19,7 @@ import { Portrait, spoken } from '@/ui/players';
 import { StatusBar } from '@/ui/status-bar';
 import { Body, Display, Heading3 } from '@/ui/text';
 import { useHolding } from '@/use-holding';
-import { alibiGroups, movedLines, onlyForYou, thousands, toRome, TRAVELLED } from '@/words/words';
+import { alibiGroups, movedLines, onlyForYou, thousands, toRome, TRAVELLED, whoDid } from '@/words/words';
 
 import { pictureHeight } from './headline-height';
 
@@ -58,6 +58,8 @@ export function Headline({ game: { view }, clip: plays, last = false }: { game: 
   const today = view.days.at(-1)!;
   const mine = view.you.days.at(-1)!;
   const struck = today.sabotage !== 'none';
+  // A sabotage has the most to say, so its lines stand closer together. The picture is already as small as it may be.
+  const snug = struck && !stacked;
   const moved = struck && !last ? movedLines(today.covered!, today.lost!, today.left!) : [];
   const share = last ? (small ? 0.27 : 0.31) : small ? 0.31 : 0.395;
   const top = insets.top + (small ? 26 : 32);
@@ -97,7 +99,7 @@ export function Headline({ game: { view }, clip: plays, last = false }: { game: 
           buttons={
             <Timed id="foot" style={{ gap: small ? 7 : tokens.space.list }}>
               <PeekCover label="Only for you" holding={cover}>
-                {onlyForYou(mine, players, last).map(({ big: heading, text }) => (heading ? <Display key={text} size={tokens.size.h2InCover} colour={c.ink}>{text}</Display> : <Body key={text} colour={c.ink}>{text}</Body>))}
+                {onlyForYou(mine, today, players, { last, mole: view.you.mole }).map(({ big: heading, text }, i) => (heading ? <Display key={i} size={tokens.size.h2InCover} colour={c.ink}>{text}</Display> : <Body key={i} colour={c.ink}>{text}</Body>))}
               </PeekCover>
               <Button label={last ? 'Vote now' : 'Continue'} onPress={() => next()} />
               {last && <Button second label="Notes" onPress={() => router.push('/notes')} />}
@@ -108,7 +110,7 @@ export function Headline({ game: { view }, clip: plays, last = false }: { game: 
             <Display size={tokens.size.bar} line={1.1} center accessibilityRole="header" style={{ paddingTop: insets.top, paddingHorizontal: stacked ? 14 : 0 }}>{last ? 'The Last Headline' : `The Headline, day ${today.day}`}</Display>
             {!clip.on && <View style={{ position: 'absolute', right: 12, bottom: 12 }}><Question topic="headline" round /></View>}
           </View>
-          <View ref={words} style={{ paddingHorizontal: side, paddingTop: 10, gap: 9 }}>
+          <View ref={words} style={{ paddingHorizontal: side, paddingTop: 10, gap: snug ? 7 : 9 }}>
             {last ? (
               <Timed id="question"><Display size={31} line={1.05} spacing={-0.03}>{view.left ? 'Did you make it?' : toRome(0)}</Display></Timed>
             ) : (
@@ -120,16 +122,17 @@ export function Headline({ game: { view }, clip: plays, last = false }: { game: 
             </View>
             <Timed id="box">
               {struck ? (
-                <View style={{ backgroundColor: c.orange, borderRadius: tokens.radius.box, paddingVertical: 9, paddingHorizontal: 15, transform: [{ rotate: '-1.5deg' }] }}>
+                <View style={{ backgroundColor: c.orange, borderRadius: tokens.radius.box, paddingVertical: snug ? 7 : 9, paddingHorizontal: 15, transform: [{ rotate: '-1.5deg' }] }}>
                   <Body weight={800} size={18} line={1.2} colour={c.ink}>The mole blew up the bridge</Body>
+                  <Body weight={600} line={1.2} colour={c.ink}>{whoDid(today.slippedAway)}</Body>
                   {last ? (
                     <Body weight={600} colour={c.ink}>How much was lost stays hidden for now</Body>
                   ) : (
                     <>
-                      <View style={{ marginVertical: 2 }}><Display size={27} line={1.05} colour={c.ink}>{`${thousands(today.lost!)} km lost`}</Display></View>
+                      <View style={{ marginVertical: snug ? 0 : 2 }}><Display size={27} line={1.05} colour={c.ink}>{`${thousands(today.lost!)} km lost`}</Display></View>
                       {/* When both don't fit on one line, the second goes under the first whole. */}
                       <View accessible accessibilityLabel={moved.join(' ')} style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 4 }}>
-                        {moved.map((line) => <Body key={line} weight={600} colour={c.ink}>{line}</Body>)}
+                        {moved.map((line) => <Body key={line} weight={600} line={snug ? 1.2 : undefined} colour={c.ink}>{line}</Body>)}
                       </View>
                     </>
                   )}
@@ -142,7 +145,7 @@ export function Headline({ game: { view }, clip: plays, last = false }: { game: 
               )}
             </Timed>
             {/* An open cover hides what everyone said, so the two are never read together. */}
-            <View style={{ flexDirection: stacked ? 'column' : 'row', flexWrap: stacked ? 'nowrap' : 'wrap', gap: 16, opacity: cover.open && !stacked ? 0 : 1 }}>
+            <View style={{ flexDirection: stacked ? 'column' : 'row', flexWrap: stacked ? 'nowrap' : 'wrap', columnGap: 16, rowGap: snug ? 10 : 16, opacity: cover.open && !stacked ? 0 : 1 }}>
               {groups.map(({ title, seats }) => (
                 <View key={title} style={{ gap: 12 }}>
                   <Timed id="said"><Heading3>{title}</Heading3></Timed>

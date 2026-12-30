@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { EASY, EXTRA, GOAL, quickGame } from '@trust-no-sole/engine';
 
 import { BACK, canResume, choosePace, chooseTurn, newGame, next, seen, type Game, type Step } from './flow.ts';
-import { EMPTY, pack, unpack } from './save.ts';
+import { EMPTY, pack, unpack, type Save } from './save.ts';
 
 const LENA = { name: 'Lena', shoe: 'rufus' } as const;
 const start = (seed = 1) => newGame(LENA, seed, 99);
@@ -74,14 +75,7 @@ test('a smaller pace drops the second pick, and Easy drops the turn', () => {
   let game = choosePace({ ...start(), at: 'energy' }, EXTRA);
   game = chooseTurn(game, { move: 'slip', alibi: 'stay', follow: [1, 2], row: 'sabotage' });
   assert.deepEqual(choosePace(game, GOAL).turn.follow, [1]);
-  assert.deepEqual(choosePace(game, EASY).turn, { move: 'stay', alibi: 'stay', follow: [], row: 'sabotage', trail: null, free: false });
-});
-
-test('a guess made before changing to Easy is kept', () => {
-  let game = chooseTurn(next({ ...start(), at: 'energy' }, 0), { row: 'sabotage', move: 'slip', follow: [1] });
-  game = next(choosePace({ ...game, at: 'energy' }, EASY), 0);
-  while (game.at !== 'again') game = next(game, 0, game.pick === null);
-  assert.deepEqual(seen(game).view.ending!.guesses, ['sabotage', 'nothing', 'nothing', 'nothing', 'nothing']);
+  assert.deepEqual(choosePace(game, EASY).turn, { move: 'stay', alibi: 'stay', follow: [], row: 'nothing', trail: null, free: false });
 });
 
 /** Plays to a step of the first evening. */
@@ -98,12 +92,28 @@ test('the errand is known before the first Sole Suspect', () => {
   assert.equal(next(errand, 0).at, 'suspect');
 });
 
-test('a guess made on the errand page is for the next day', () => {
-  let game = next(chooseTurn(evening('errand'), { row: 'coverStory' }), 0);
-  game = next(game, 0, true);
-  assert.deepEqual([game.at, game.trip.day, game.turn.row], ['morning', 2, 'coverStory']);
-  while (game.at !== 'again') game = next(game, 0, game.pick === null);
-  assert.deepEqual(seen(game).view.ending!.guesses, ['nothing', 'coverStory', 'nothing', 'nothing', 'nothing']);
+test('games saved with guesses in them open, go on to the end and ignore them', () => {
+  // Real saves, made by the version from before guessing was removed.
+  const saves = JSON.parse(readFileSync(new URL('old-guesses.json', import.meta.url), 'utf8')) as Record<string, Save>;
+  const without = (value: unknown): unknown => JSON.parse(JSON.stringify(value), (key, one: unknown) => (key === 'row' ? 'nothing' : one));
+  assert.deepEqual(Object.values(saves).map(({ game }) => game!.at), ['morning', 'turn', 'energy', 'replay']);
+  for (const [name, save] of Object.entries(saves)) {
+    const old = unpack(JSON.stringify(save)).game!;
+    assert.deepEqual(old, save.game, name);
+    assert.match(JSON.stringify([old.turn, old.trip.history.map(({ deeds }) => deeds[0])]), /"row":"(sabotage|falseTrail|coverStory)"/);
+    // The same game, as if nobody had ever guessed. The mole's own choices stay.
+    const clean = structuredClone(old);
+    clean.turn = without(clean.turn) as Game['turn'];
+    for (const { deeds } of clean.trip.history) deeds[0] = without(deeds[0]) as (typeof deeds)[0];
+    const end = (game: Game) => {
+      for (let i = 0; game.at !== 'again'; i++) {
+        assert.ok(i < 60, name);
+        game = next(game, 0, game.pick === null);
+      }
+      return seen(game).view;
+    };
+    assert.deepEqual(end(old), end(clean), name);
+  }
 });
 
 test('a game saved when the errand came after Sole Suspect goes on, and shows the errand once', () => {

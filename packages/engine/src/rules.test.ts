@@ -97,7 +97,7 @@ test('a mole who stays makes no sabotage, uses nothing up and is told so private
   assert.equal(viewFor(trip, 1).you.days[0]!.noSabotage, null);
 });
 
-test("an innocent's row is only a guess", () => {
+test("an innocent's row does nothing: older saves hold guesses", () => {
   const trip = playDay(start(), { 1: { tenths: 20, turn: slip([2], { row: 'sabotage' }) } });
   assert.equal(viewFor(trip, 0).days[0]!.sabotage, 'none');
   assert.equal(viewFor(trip, 1).you.days[0]!.noSabotage, null);
@@ -146,7 +146,7 @@ test('what a choice adds, in whole kilometres', () => {
   assert.deepEqual(added(5), [96, 48, 192, 96, 48]);
 });
 
-test('a slower pace takes away the second pick, and an easy one all but the guess', () => {
+test('a slower pace takes away the second pick, and an easy one the whole turn', () => {
   let trip = act(start(), { type: 'pace', seat: 1, tenths: 20 }, { type: 'turn', seat: 1, turn: slip([2, 3], { alibi: 'stay' }) });
   trip = act(trip, { type: 'pace', seat: 1, tenths: 10 });
   assert.deepEqual(viewFor(trip, 1).you.turn, slip([2], { alibi: 'stay' }));
@@ -154,21 +154,13 @@ test('a slower pace takes away the second pick, and an easy one all but the gues
   assert.equal(viewFor(trip, 1).you.turn, null);
   assert.equal(viewFor(act(trip, { type: 'pace', seat: 1, tenths: 10 }), 1).you.turn, null);
   trip = act(trip, { type: 'pace', seat: 1, tenths: 20 }, { type: 'turn', seat: 1, turn: slip([2, 3], { row: 'falseTrail', trail: 4 }) }, { type: 'pace', seat: 1, tenths: 5 });
-  assert.deepEqual(viewFor(trip, 1).you.turn, { ...STAY, row: 'falseTrail' });
+  assert.equal(viewFor(trip, 1).you.turn, null);
 });
 
-test('an easy day has no turn, only a row: a guess for an innocent player, and nothing for the mole', () => {
-  const easy = (seat: Seat, turn: Turn) => act(start(), { type: 'pace', seat, tenths: 5 }, { type: 'turn', seat, turn });
+test('an easy day has no turn, whoever you are', () => {
   for (const seat of [0, 1]) {
-    for (const turn of [slip([2]), { ...STAY, alibi: 'slip' }, { ...STAY, free: true }, { ...STAY, row: 'falseTrail', trail: 2 }] as Turn[]) refuses('no-turn', () => easy(seat, turn));
-    easy(seat, { ...STAY, row: 'sabotage' });
+    for (const turn of [slip([2]), STAY, { ...STAY, alibi: 'slip' }, { ...STAY, free: true }, { ...STAY, row: 'sabotage' }] as Turn[]) refuses('no-turn', () => act(start(), { type: 'pace', seat, tenths: 5 }, { type: 'turn', seat, turn }));
   }
-  const rows = { 0: { tenths: 5, turn: { ...STAY, row: 'sabotage' } }, 1: { tenths: 5, turn: { ...STAY, row: 'coverStory' } } } as const;
-  let trip = playDay(start(), rows);
-  assert.equal(viewFor(trip, 2).days[0]!.sabotage, 'none');
-  assert.deepEqual(viewFor(trip, 0).you.bag, balances.quick.bag);
-  trip = [2, 3, 4, 5].reduce((now) => playDay(playNight(now)), trip);
-  assert.deepEqual(viewFor(playVote(trip), 1).ending!.guesses, ['coverStory', 'nothing', 'nothing', 'nothing', 'nothing']);
 });
 
 test('turns that make no sense are refused', () => {
@@ -319,7 +311,7 @@ test('reaching Rome is permanent', () => {
   assert.deepEqual([viewFor(trip, 1).ending!.result, viewFor(trip, 1).ending!.spare], ['rome', 240]);
 });
 
-test('the replay shows lies, tricks and errands, and only your own guesses', () => {
+test('the replay shows lies, tricks and errands', () => {
   let trip = dayAndNight(start(), {
     0: { turn: slip([3], { row: 'falseTrail', trail: 2, alibi: 'stay' }) },
     1: { turn: slip([2], { row: 'coverStory' }) },
@@ -335,7 +327,6 @@ test('the replay shows lies, tricks and errands, and only your own guesses', () 
       ...[2, 3, 4, 5].map(() => ({ move: 'stay', alibi: 'stay', lied: false, follows: [], suspect: null })),
     ],
   });
-  assert.deepEqual(ending.guesses, ['coverStory', 'nothing', 'nothing', 'nothing', 'nothing']);
 });
 
 test('walking: the plan depends on how far you got', () => {

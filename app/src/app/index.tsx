@@ -9,7 +9,7 @@ export default function Index() {
   return (
     <NightContext value={false}>
       <StatusBar />
-      {player ? <Home game={game} /> : <Welcome />}
+      {player ? <Home player={player} game={game} /> : <Welcome />}
     </NightContext>
   );
 }
