@@ -16,7 +16,7 @@ export const suspicions = (view: View, luck: number): number[] =>
  * Everyone who lied either hid that they slipped away or made it up. The Headline's two counts and the alibis say exactly how many did each,
  * so they also say how many of those who told the same story really slipped away.
  */
-function reallyAway({ alibis, slippedAway, lied }: PublicDay): Record<Move, number> {
+export function reallyAway({ alibis, slippedAway, lied }: PublicDay): Record<Move, number> {
   const claimed = alibis.filter((alibi) => alibi === 'slip').length;
   const hid = (slippedAway - claimed + lied) / 2;
   return { stay: hid, slip: claimed - (lied - hid) };
@@ -125,7 +125,8 @@ export function suspect(view: View, { hunch, mood, clings, crowd, sways }: Habit
     const struck = sabotage !== 'none';
     /** A sabotage may have come with a trick, so a wrong sighting may be an honest one. */
     const wrong = struck ? 5 : 14;
-    const truth = who === seat ? mine.move : mine.saw.find((one) => one.who === who)?.saw;
+    // About itself a bot goes by what it told everyone. If only a liar turned on whoever got it wrong, its next lines would show the lie.
+    const truth = who === seat ? alibis[seat] : mine.saw.find((one) => one.who === who)?.saw;
     if (truth !== undefined) {
       suspicion[speaker]! += truth === saw ? -5 : wrong;
       return;

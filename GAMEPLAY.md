@@ -349,6 +349,8 @@ Bots know that a False Trail or Cover Story may be in play, so no single sightin
 
 **Innocent bots sometimes say something untrue about what they saw.** *(Decided on 30 December 2026.)* Otherwise one caught lie would name the mole. What the mole says follows the same habits, a little more often.
 
+**Nothing a bot says shows that its own story was a lie,** unless it admits it. *(30 December 2026.)* What it says aloud goes by the story it told, so it answers a true and a made-up story the same way, and blames people as if its story were true. Its Sole Suspect and its vote use everything it knows. Asked whom she spied on, Magda always says she'd rather not say.
+
 **As the mole,** a bot picks a loose plan at the start (strike early, spread out, wait, or react to the race) and adapts. It saves its Cover Story for when it feels suspected and aims its False Trail at someone people already doubt. It never knows if it was seen, only that someone spied on it.
 
 ### A starting cast

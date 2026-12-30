@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import { apply, openTalk, play, quickGame, viewFor } from './index.ts';
 import type { Action, Line, Said, Seat, Trip, View } from './index.ts';
+import { offers } from './chat.ts';
 import { botOffers } from './quick.ts';
 import { suspicions } from './suspicion.ts';
 import { GAMES, playThrough } from './random-games.ts';
@@ -243,7 +244,7 @@ test('Magda only accuses somebody who was just accused, and never gets her own s
       assert.ok(trip.said!.slice(0, at).some((one) => one.night === night && one.seat !== magda && one.line.type === 'accuse' && one.line.who === line.who));
     });
   }
-  assert.ok(accused > 500 && saw > 300, `${accused}, ${saw}`);
+  assert.ok(accused > 500 && saw > 200, `${accused}, ${saw}`);
 });
 
 test('innocent bots sometimes say something untrue about what they saw, so a caught lie does not name the mole', () => {
@@ -331,4 +332,146 @@ test('no bot, innocent or mole, ever blames a player the Headlines prove innocen
     }
   }
   assert.ok(seen.proven > 10_000 && seen.exposed > 0, JSON.stringify(seen));
+});
+
+/* ---------- nothing a bot says shows whether its own story is true ---------- */
+
+type Told = { trip: Trip; bot: Seat; shoe: string; mole: boolean; told: 'stay' | 'slip'; lied: boolean };
+/** Every bot on many evenings, with what it told everyone today and whether that was true. The person said they slipped away, so they can be asked about it. */
+const stories: Told[] = upTo(4000).flatMap((seed) => {
+  let trip = start(seed);
+  const last = 1 + (seed % 4);
+  while (trip.phase !== 'talk' || trip.day < last) {
+    if (trip.phase === 'day') {
+      trip = play(trip, { type: 'pace', seat: 0, tenths: 10 }, 0);
+      trip = play(trip, { type: 'turn', seat: 0, turn: { move: 'slip', follow: [1 + (seed % 5)], alibi: 'slip', row: 'nothing', trail: null, free: false } }, 0);
+    }
+    trip = play(trip, DONE, 0);
+  }
+  return bots.map((bot) => {
+    const { move, alibi } = trip.history.at(-1)!.deeds[bot]!;
+    return { trip, bot, shoe: trip.players[bot]!.shoe, mole: bot === trip.mole, told: alibi, lied: move !== alibi };
+  });
+});
+const replyOf = (trip: Trip, bot: Seat, from: number) => trip.said!.slice(from).find(({ seat }) => seat === bot)?.line.type ?? 'nothing';
+/** How often each reply comes, for each shoe and role, when the story was true and when it was a lie. */
+function compare(of: (one: Told) => string | null) {
+  const groups = new Map<string, Record<'true' | 'lie', Map<string, number>>>();
+  for (const one of stories) {
+    const reply = of(one);
+    if (reply === null) continue;
+    // "It was a False Trail" needs a sabotage, so those days are compared with each other.
+    const day = one.trip.history.at(-1)!.strike ? 'sabotage' : 'quiet';
+    for (const key of [`${one.shoe}, ${one.mole ? 'mole' : 'innocent'}, said ${one.told}, ${day}`, `everyone, said ${one.told}, ${day}`]) {
+      const group = groups.get(key) ?? groups.set(key, { true: new Map(), lie: new Map() }).get(key)!;
+      const count = group[one.lied ? 'lie' : 'true'];
+      count.set(reply, (count.get(reply) ?? 0) + 1);
+    }
+  }
+  const total = (count: Map<string, number>) => [...count.values()].reduce((sum, n) => sum + n, 0);
+  return [...groups].flatMap(([key, { true: honest, lie }]) => {
+    const [a, b] = [total(honest), total(lie)];
+    return a < 40 || b < 40 ? [] : [...new Set([...honest.keys(), ...lie.keys()])].map((reply) => ({ key, reply, honest: (honest.get(reply) ?? 0) / a, lie: (lie.get(reply) ?? 0) / b, least: Math.min(a, b) }));
+  });
+}
+/** Chance alone makes small groups differ. */
+const close = ({ honest, lie, least }: { honest: number; lie: number; least: number }) => Math.abs(honest - lie) < 0.08 + 1.6 / Math.sqrt(least);
+
+test('a claim that fits what a bot told everyone gets the same reply, and the same thought, whether that was true or a lie', () => {
+  const thoughts = new Set<number>();
+  const shares = compare(({ trip: before, bot, told }) => {
+    // Something neutral first: bots start counting once anybody speaks, and that isn't about this claim.
+    const trip = apply(before, { type: 'say', seat: 1 + (bot % 5), line: { type: 'ask', who: 0, day: before.day }, to: null }, 0);
+    const line: Line = { type: 'claim', who: bot, day: trip.day, saw: told };
+    const heard = apply(trip, { type: 'say', seat: 0, line, to: null }, 0);
+    thoughts.add(suspects(heard, bot)[0]! - suspects(trip, bot)[0]!);
+    return botOffers(heard, bot).find(({ to }) => to === trip.said!.length)?.line.type ?? 'nothing';
+  });
+  assert.ok(shares.length > 16, `${shares.length}`);
+  // Exactly the same for each shoe and role. All together the shoes are mixed differently.
+  for (const one of shares) if (!one.key.startsWith('everyone')) assert.equal(one.lie, one.honest, JSON.stringify(one));
+  assert.equal(thoughts.size, 1, [...thoughts].join(', '));
+});
+
+test('naming the bot that asked you gets the same reply whether its own story was true or a lie', () => {
+  const shares = compare(({ trip, bot, told }) => {
+    const asked = apply(trip, { type: 'say', seat: bot, line: { type: 'ask', who: 0, day: trip.day }, to: null }, 0);
+    const to = trip.said!.length;
+    return replyOf(say(asked, { type: 'claim', who: bot, day: trip.day, saw: told }, to), bot, to + 2);
+  });
+  assert.ok(shares.length > 16);
+  for (const one of shares) assert.ok(close(one), JSON.stringify(one));
+});
+
+test('asked whom it spied on, a bot answers the same way whether it did or made it up', () => {
+  const shares = compare(({ trip, bot, told }) => (told === 'slip' ? replyOf(say(trip, { type: 'ask', who: bot, day: trip.day }), bot, trip.said!.length + 1) : null));
+  assert.ok(shares.length > 4);
+  for (const one of shares) assert.ok(close(one), JSON.stringify(one));
+});
+
+test('unless it owns up, a bot denies the truth just as it denies a lie', () => {
+  for (const line of ['ask', 'claim'] as const) {
+    const shares = compare(({ trip, bot, told }) => {
+      if (told !== 'stay') return null;
+      const reply = replyOf(say(trip, line === 'ask' ? { type: 'ask', who: bot, day: trip.day } : { type: 'claim', who: bot, day: trip.day, saw: 'slip' }), bot, trip.said!.length + 1);
+      return reply === 'errand' ? null : reply;
+    });
+    assert.ok(shares.length > 8);
+    for (const one of shares) assert.ok(close(one), `${line}: ${JSON.stringify(one)}`);
+  }
+});
+
+test('a bot never says it believes, or agrees with, something against its own words', () => {
+  let checked = 0;
+  for (const { trip: before, bot } of stories) {
+    const trip = openTalk(before, 0);
+    for (const claim of claimsOf(trip, bot)) {
+      // The person can't say what they saw themselves do.
+      if (claim.who === 0) continue;
+      const turned: Line = { ...claim, saw: claim.saw === 'stay' ? 'slip' : 'stay' };
+      const heard = apply(trip, { type: 'say', seat: 0, line: turned, to: null }, 0);
+      checked++;
+      for (const { line, to } of botOffers(heard, bot)) if (to === trip.said!.length) assert.notEqual(line.type, 'believe');
+    }
+  }
+  assert.ok(checked > 1000, `${checked}`);
+});
+
+test('who a bot blames, trusts or asks is the same whether it really stayed or only said so', () => {
+  let checked = 0;
+  for (const { trip, bot, told } of stories) {
+    if (told !== 'stay') continue;
+    const view = viewFor(trip, bot);
+    const { alibis } = view.days.at(-1)!;
+    // It saw nothing worth owning up for, so all that differs is where it was.
+    const who = alibis.findIndex((alibi, seat) => seat !== bot && alibi === 'stay');
+    if (who < 0) continue;
+    const today = view.you.days.at(-1)!;
+    const says = (move: 'stay' | 'slip') => {
+      const days = [...view.you.days.slice(0, -1), { ...today, move, saw: move === 'slip' ? [{ ...today.saw[0], who, saw: 'stay' as const }] : [] }];
+      return offers({ ...view, you: { ...view.you, days } }, trip.luck[bot]!).filter(({ to }) => to === null);
+    };
+    assert.deepEqual(says('slip'), says('stay'));
+    checked++;
+  }
+  assert.ok(checked > 5000, `${checked}`);
+});
+
+test('a bot that said it slipped away is as likely to say whom it spied on when it made that up', () => {
+  const says = { struck: { lied: { n: 0, claims: 0 }, true: { n: 0, claims: 0 } }, quiet: { lied: { n: 0, claims: 0 }, true: { n: 0, claims: 0 } } };
+  for (const { trip: before, bot, shoe, told, lied } of stories) {
+    if (told !== 'slip') continue;
+    const claims = botOffers(openTalk(before, 0), bot).some(({ line }) => line.type === 'claim' && line.day === before.day);
+    if (shoe === 'magda') {
+      assert.ok(!claims, 'Magda keeps it to herself either way');
+      continue;
+    }
+    const one = says[before.history.at(-1)!.strike ? 'struck' : 'quiet'][lied ? 'lied' : 'true'];
+    one.n++;
+    if (claims) one.claims++;
+  }
+  for (const { lied, true: honest } of Object.values(says)) {
+    assert.ok(lied.n > 100, JSON.stringify(says));
+    assert.ok(Math.abs(lied.claims / lied.n - honest.claims / honest.n) < 0.1, JSON.stringify(says));
+  }
 });

@@ -1,6 +1,6 @@
 import { type Habits, HABITS, LIES_AS_MOLE } from './habits.ts';
 import { mix, type Random, randomFrom } from './random.ts';
-import { couldBeMole, suspicions, trustIn } from './suspicion.ts';
+import { couldBeMole, reallyAway, suspicions, trustIn } from './suspicion.ts';
 import type { Line, Move, Said, Seat, View } from './types.ts';
 
 // What a bot would say at Table Talk. It gets its seat's view and its own luck, like the rest of the bot.
@@ -12,12 +12,15 @@ export type Offer = { seat: Seat; line: Line; to: number | null; weight: number 
 /** Below this a bot says nothing, so some nights are quiet. */
 const WORTH_SAYING = 46;
 
-type Mind = { view: View; luck: number; habits: Habits; suspicion: number[]; others: Seat[] };
+type Self = { view: View; luck: number; habits: Habits; others: Seat[] };
+/** Whom it suspects aloud goes by the story it told, not by what only it knows. See asTold. */
+type Mind = Self & { suspicion: number[] };
 
 export function offers(view: View, luck: number): Offer[] {
   const { seat, players, phase, you, said, day, balance } = view;
   if (phase !== 'talk' || you.done) return [];
-  const mind: Mind = { view, luck, habits: HABITS[players[seat]!.shoe], suspicion: suspicions(view, luck), others: players.map((_, i) => i).filter((i) => i !== seat) };
+  const self: Self = { view, luck, habits: HABITS[players[seat]!.shoe], others: players.map((_, i) => i).filter((i) => i !== seat) };
+  const mind: Mind = { ...self, suspicion: suspicions(asTold(self), luck) };
   const offer = (line: Line | null, to: number | null, weight: number): Offer[] => (line && weight >= WORTH_SAYING ? [{ seat, line, to, weight }] : []);
   const talks = (weight: number) => Math.round((weight * mind.habits.talks) / 100);
 
@@ -41,30 +44,37 @@ export function offers(view: View, luck: number): Offer[] {
 /* ---------- what it says it saw ---------- */
 
 type Sighting = { who: Seat; saw: Move };
-/** What this bot says about a day, true or not. It never changes, so it can't contradict itself. `asked` is what it would only say when somebody asks. */
-function story({ view, luck, habits, others }: Mind, day: number): { free: Sighting[]; asked: Sighting[] } {
+/**
+ * What this bot says about a day, true or not. It never changes, so it can't contradict itself. Whoever said they slipped away has a story,
+ * whether they did or made it up, or having none would show that they lied.
+ */
+function story({ view, luck, habits, others }: Self, day: number): Sighting[] {
   const { move, saw } = view.you.days[day - 1]!;
   const { alibis, sabotage } = view.days[day - 1]!;
   const random = randomFrom(mix(luck, 6, day));
   const untrue = random.chance(habits.fudges * (view.you.mole ? LIES_AS_MOLE : 1));
-  const told = alibis[view.seat];
-  if (told === 'slip' && move === 'slip') {
-    const all = saw.map((one, i): Sighting => (untrue && i === 0 ? { who: one.who, saw: one.saw === 'slip' ? 'stay' : 'slip' } : one));
-    return { free: all, asked: all };
+  const told = stance(view, day);
+  if (alibis[view.seat] === 'slip') {
+    // Whoever never gets it wrong won't make one up either. If she only told when she had one, keeping quiet would show that she lied, so she always does.
+    if (told === 'admitted' || !habits.fudges) return [];
+    if (move === 'slip') return saw.map((one, i): Sighting => (untrue && i === 0 ? { who: one.who, saw: one.saw === 'slip' ? 'stay' : 'slip' } : one));
+    // As likely to be "slipped away" as what it would say after really spying on that player, mistakes included.
+    const who = random.pick(others);
+    const alike = others.filter((one) => alibis[one] === alibis[who]).length;
+    const away = random.chance((100 * reallyAway(view.days[day - 1]!)[alibis[who]!]) / alike);
+    return [{ who, saw: away !== untrue ? 'slip' : 'stay' }];
   }
-  // Said they slipped away, but stayed. Asked whom they spied on, they have to make it up. Whoever never gets it wrong won't say.
-  if (told === 'slip') return { free: [], asked: habits.fudges ? [{ who: random.pick(others), saw: random.chance(75) ? 'stay' : 'slip' }] : [] };
   // Said they stayed, but spied on somebody and saw something that matters. Now and then that's worth owning up for.
   const matters = saw.filter((one) => one.saw === 'slip' && (sabotage !== 'none' || alibis[one.who] === 'stay'));
-  const all = random.chance(35) && stance(view, day) !== 'denied' ? matters : [];
-  return { free: all, asked: all };
+  return random.chance(35) && told !== 'denied' ? matters : [];
 }
 
-/** What this bot has already told the table about a day it said it stayed: that it slipped away after all, or that it really stayed. */
-function stance({ seat, said }: View, day: number): 'admitted' | 'denied' | null {
+/** Whether this bot has already taken back what it told everyone about a day, or stuck to it. */
+function stance({ seat, said, days }: View, day: number): 'admitted' | 'denied' | null {
   for (const one of said) {
     if (one.seat !== seat) continue;
-    if (one.line.type === 'claim' && one.line.day === day) return 'admitted';
+    // Saying whom they spied on is what they'd say if they slipped away.
+    if (one.line.type === 'claim' && one.line.day === day) return days[day - 1]!.alibis[seat] === 'stay' ? 'admitted' : 'denied';
     const about = one.to === null ? null : said[one.to]!.line;
     if (!about || !('day' in about) || about.day !== day || about.who !== seat) continue;
     if (one.line.type === 'errand') return 'admitted';
@@ -72,6 +82,36 @@ function stance({ seat, said }: View, day: number): 'admitted' | 'denied' | null
   }
   return null;
 }
+
+/**
+ * What this bot can openly know about where somebody was: about itself, what it told the table, and about others, what it says it saw.
+ * Whatever it says aloud goes by this and never by the truth, or its replies would show which of its stories are lies.
+ */
+function openly(mind: Self, who: Seat, day: number): Move | undefined {
+  const { view } = mind;
+  const told = view.days[day - 1]!.alibis[view.seat]!;
+  if (who === view.seat) return stance(view, day) === 'admitted' ? (told === 'stay' ? 'slip' : 'stay') : told;
+  const claimed = view.said.flatMap(({ seat, line }) => (seat === view.seat && line.type === 'claim' && line.day === day && line.who === who ? [line.saw] : []))[0];
+  // Somebody who said they stayed can't have seen anybody.
+  return claimed ?? (told === 'slip' ? story(mind, day).find((one) => one.who === who)?.saw : undefined);
+}
+
+/**
+ * The view it would have if what it told everyone were true. A bot that hid slipping away knows who the Headline's numbers clear,
+ * and blaming by that would show that it hid something. Its Sole Suspect and its vote still go by all it knows.
+ */
+const asTold = (self: Self): View => {
+  const { view, others } = self;
+  const days = view.you.days.map((one) => ({
+    ...one,
+    move: openly(self, view.seat, one.day)!,
+    saw: others.flatMap((who) => {
+      const saw = openly(self, who, one.day);
+      return saw ? [{ who, saw }] : [];
+    }),
+  }));
+  return { ...view, you: { ...view.you, days } };
+};
 
 /* ---------- its own statements ---------- */
 
@@ -85,7 +125,7 @@ function statements(mind: Mind): Idea[] {
   const ideas: Idea[] = [];
 
   for (const { day: about, sabotage, alibis } of days) {
-    for (const { who, saw } of story(mind, about).free) {
+    for (const { who, saw } of story(mind, about)) {
       if (mine.some(({ line }) => line.type === 'claim' && line.day === about && line.who === who)) continue;
       const struck = sabotage !== 'none';
       const useful = saw === 'slip' ? (struck ? 80 : alibis[who] === 'stay' ? 65 : 25) : struck ? 55 : 28;
@@ -126,7 +166,7 @@ function lastWord(mind: Mind): Idea[] {
 }
 
 /** Magda only repeats what others say. */
-const repeats = ({ view }: Mind) => view.players[view.seat]!.shoe === 'magda';
+const repeats = ({ view }: Self) => view.players[view.seat]!.shoe === 'magda';
 function justAccused({ view }: Mind): Seat | null {
   const { said, day, seat } = view;
   const possible = couldBeMole(view);
@@ -138,7 +178,7 @@ const ranked = ({ suspicion, others }: Mind, from = others) => [...from].sort((a
 /* ---------- its answers ---------- */
 
 /** What it answers when somebody names it or asks. The mole answers as anybody would who did the same. */
-function answer(mind: Mind): Line {
+function answer(mind: Mind): Line | null {
   const { view, luck } = mind;
   const { you, said, players } = view;
   const { to, lines, spied } = you.answer!;
@@ -146,11 +186,9 @@ function answer(mind: Mind): Line {
   const random = randomFrom(mix(luck, view.day, 5, to));
   const day = 'day' in heard ? heard.day : null;
   const before = day === null ? null : stance(view, day);
-  /** One of these by chance, if it's on offer and doesn't contradict what this bot said before. */
+  /** One of these by chance, if it's on offer. */
   const choose = (...wanted: [Line['type'], number][]): Line => {
-    const offered = wanted.flatMap(([type, share]) => lines.filter((line) => line.type === type).map((line) => ({ line, share })));
-    const fits = offered.filter(({ line: { type } }) => (before === 'admitted' ? type === 'errand' || type === 'whyAsk' : before !== 'denied' || type !== 'errand'));
-    const allowed = fits.length ? fits : offered;
+    const allowed = wanted.flatMap(([type, share]) => lines.filter((line) => line.type === type).map((line) => ({ line, share })));
     let at = random.below(allowed.reduce((sum, { share }) => sum + share, 0));
     return allowed.find(({ share }) => (at -= share) < 0)!.line;
   };
@@ -158,25 +196,32 @@ function answer(mind: Mind): Line {
   if (day === null) return lines[0]!;
   if (spied !== null) {
     // It never starts a second conversation with a person: one line a night is enough.
-    const free = story(mind, day).asked.filter(({ who, saw }) => players[who]!.bot || view.days[day - 1]!.alibis[who] === saw);
+    const free = story(mind, day).filter(({ who, saw }) => players[who]!.bot || view.days[day - 1]!.alibis[who] === saw);
     const one = free.find(({ who }) => said.some((one) => one.seat === view.seat && one.line.type === 'claim' && one.line.day === day && one.line.who === who)) ?? free[0];
     return one && random.chance(80) ? { type: 'claim', day, ...one } : { type: 'ratherNot' };
   }
   const stayed = you.days[day - 1]!.move === 'stay';
-  if (heard.type === 'ask') return stayed ? choose(['stayed', 80], ['whyAsk', 20]) : choose(['stayed', 40], ['errand', 45], ['whyAsk', 15]);
-  if (heard.type === 'claim' && heard.saw === 'slip') return stayed ? choose(['notTrue', 65], ['trick', 35]) : choose(['notTrue', 35], ['errand', 50], ['trick', 15]);
-  return stayed ? choose(['errand', 60], ['notTrue', 40]) : choose(['notTrue', 100]);
+  // First, does it own up? If not, it denies a lie exactly as it would deny something untrue.
+  if (before === 'admitted' || (stayed !== (view.days[day - 1]!.alibis[view.seat] === 'stay') && random.chance(50))) {
+    const admits = lines.find(({ type }) => type === 'errand');
+    if (admits && before !== 'denied') return admits;
+  }
+  if (heard.type === 'ask') return before === 'admitted' ? choose(['whyAsk', 100]) : choose(['stayed', 80], ['whyAsk', 20]);
+  // It has said so itself, but it can't blame an errand on this day.
+  if (before === 'admitted') return null;
+  return choose(['notTrue', 65], ['trick', 35]);
 }
 
 /* ---------- what it makes of what it heard ---------- */
 
 /** Does it believe this answer? Null when there's nothing to believe. */
-function judge({ view, luck, habits, suspicion }: Mind, { seat: speaker, line, to }: Said, at: number): Line | null {
-  const { said, days, you } = view;
+function judge(mind: Mind, { seat: speaker, line, to }: Said, at: number): Line | null {
+  const { view, luck, habits, suspicion } = mind;
+  const { said, days } = view;
   const question = said[to!]!.line;
   const about = 'day' in question ? question.day : null;
   const struck = about !== null && days[about - 1]!.sabotage !== 'none';
-  const seen = about === null ? undefined : you.days[about - 1]!.saw.find(({ who }) => who === speaker)?.saw;
+  const seen = about === null ? undefined : openly(mind, speaker, about);
   /** They've used this excuse before, about another day. */
   const again = said.slice(0, at).some((one) => one.seat === speaker && one.line.type === line.type && one.night !== view.day);
   let chance: number;
@@ -197,7 +242,7 @@ function judge({ view, luck, habits, suspicion }: Mind, { seat: speaker, line, t
       chance = seen === 'slip' ? 8 : 55;
       break;
     case 'claim': {
-      const known = line.who === view.seat ? you.days[line.day - 1]!.move : you.days[line.day - 1]!.saw.find(({ who }) => who === line.who)?.saw;
+      const known = openly(mind, line.who, line.day);
       chance = known === undefined ? 60 : known === line.saw ? 90 : 5;
       break;
     }
@@ -209,7 +254,8 @@ function judge({ view, luck, habits, suspicion }: Mind, { seat: speaker, line, t
 }
 
 /** What it says when somebody else says something that isn't to it. */
-function react({ view, luck, suspicion, others }: Mind, { seat: speaker, line }: Said, at: number): { line: Line | null; weight: number } {
+function react(mind: Mind, { seat: speaker, line }: Said, at: number): { line: Line | null; weight: number } {
+  const { view, luck, suspicion, others } = mind;
   const random: Random = randomFrom(mix(luck, view.day, 7, at));
   const nothing = { line: null, weight: 0 };
   if (line.type === 'accuse' && line.who !== view.seat) {
@@ -219,9 +265,9 @@ function react({ view, luck, suspicion, others }: Mind, { seat: speaker, line }:
     return { line: { type: gap > 0 && couldBeMole(view).includes(line.who) ? 'agree' : 'doubt' }, weight: 14 + Math.min(40, Math.abs(gap)) + random.below(20) };
   }
   if (line.type !== 'claim') return nothing;
-  const mine = view.you.days[line.day - 1]!;
-  if (line.who === view.seat) return line.saw === view.days[line.day - 1]!.alibis[view.seat] ? { line: { type: mine.move === line.saw ? 'believe' : 'doubt' }, weight: 40 } : nothing;
-  const known = mine.saw.find(({ who }) => who === line.who)?.saw;
+  const known = openly(mind, line.who, line.day);
+  // A claim against what it told everyone gets an answer instead.
+  if (line.who === view.seat) return line.saw === view.days[line.day - 1]!.alibis[view.seat] ? { line: { type: known === line.saw ? 'believe' : 'doubt' }, weight: 40 } : nothing;
   if (known) return { line: { type: known === line.saw ? 'believe' : 'doubt' }, weight: 70 };
   return { line: { type: random.chance(trustIn(suspicion, speaker, view.seat) - 35) ? 'believe' : 'doubt' }, weight: 22 + random.below(25) };
 }
