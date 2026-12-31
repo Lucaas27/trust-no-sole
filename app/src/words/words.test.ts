@@ -13,7 +13,7 @@ import { hintFor } from './hint.ts';
 import { TRICKS } from './tricks.ts';
 import { AFTER_THE_VOTE, closerToday, lostWords, mapNow, roadNow, type Road } from './road.ts';
 import { A_TRICK, CANT_BE, EVERYONE, NO_DAYS, SPY_ONE_DAY, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
-import { alibiGroups, ASKS, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, NEXT_MILE, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, PACE_HALVES, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, thousands, type Said } from './words.ts';
+import { alibiGroups, ASKS, askNew, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, NEXT_MILE, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, PACE_HALVES, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, thousands, type Said } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 /** A made-up game in the design: what the Headlines said, and what only you know. */
@@ -129,6 +129,12 @@ test('Your turn: the buttons have the distances, and the text under Slip away on
 
 test('Your turn: what Done asks for is what the design says, on the page and above Done', () => {
   for (const [id, words] of [['turnask', ASKS.do], ['turnwho', ASKS.who], ['turnsay', ASKS.say]] as const) assert.equal(screen(id).split(words).length, 3, id);
+});
+
+test('Home with a game: the design has the same rows, and the question never says more than the day', () => {
+  assert.ok(screen('homegame').includes(`Continue ${goOn(3, quick)} ${NEW_GAME} ${HOW_LONG}`));
+  assert.equal(askNew(3, quick).message, "Your game on day 3 will end. You can't get it back.");
+  assert.equal(askNew(5, quick).message, "Your game on the last day will end. You can't get it back.");
 });
 
 /** Everything the explanation shows, from the top. */

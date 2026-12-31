@@ -712,6 +712,13 @@
    "stage1": []
   },
   {
+   "id": "homegame",
+   "name": "Home, with a game running",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
    "id": "hometrip",
    "name": "Home, on a trip",
    "usual": "day",

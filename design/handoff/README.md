@@ -116,7 +116,8 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Main button** | `B(text)`, `.b` | Normal, pressed. Never greyed out: see G3 |
 | **Second button** | `.b.two` | `soft` with `t` text |
 | **Text button** | `.b.txt` | Underlined, 4 below the letters |
-| **Top bar** | `nav` | Back arrow or cross, 22 in a 44 area. Title in the middle |
+| **Top bar** | `nav` | Back arrow or cross, 22 in a 44 area. Title in the middle. In a quick game, a page with nothing to go back to has the house instead: `navHome` |
+| **House** | `navHome`, `homeB` | Goes Home from a page without an arrow. 22 in a 44 area in the top bar. On a picture or a map it's 24 in a round `card` button of 44. Read as "Home". See *The way Home* in section 12 |
 | **Dock** | `dock(n)` | Table Talk, Notes, Your role. A count pill only on Table Talk, never on the others. Only on the main screen of a walking trip. A quick game never shows that screen: it has *Your notes* and *Your role* instead. The walking-trip screens still say *Notes* and *Only for you*, until they are designed again before Milestone 5 |
 | **Your notes** | `yourNotes(…)` | The green button just above the main one, on nearly every page. See section 12 |
 | **The road to Rome bar** | `roadBar(…)` | How far is left, on every page of a quick game where it helps. A tap opens the map. See *The road to Rome bar* in section 12 |
@@ -537,6 +538,30 @@ The line above says "3 energy left" or "No energy left" (31 December 2026, inste
 
 **Home grows with the game** (decided 30 December 2026). Milestone 2 uses `home2`, with only what works by then. `home` is the full approved screen. What isn't there yet is left out completely: no greyed-out rows and no "coming soon". The code is `homeAt()`.
 
+**With a game running** (`homegame`; approved 31 December 2026), Home starts with *Continue*, "Quick game, day 3 of 5", and under it *New game*, "10 to 15 minutes, no walking". New game asks first, in the phone's own box, so it looks different on an iPhone and on Android:
+
+| Part | Words |
+|---|---|
+| Title | "Start a new game?" |
+| Text | "Your game on day 3 will end. You can't get it back.", or "on the last day" |
+| Buttons | "Cancel", which changes nothing, and "New game", red on an iPhone |
+
+It says nothing else about the old game: not who the mole was, and not how it was going. A game that has reached *When are we playing again?* is over, so there it doesn't ask.
+
+**The way Home** (approved 31 December 2026): every page of a quick game that waits for you has one you can see. Pages with an arrow keep it. The others have the house:
+
+| Page | Where |
+|---|---|
+| Your role, Your errand, Your errand is done, Who the group suspects, What really happened | In the top bar, in the arrow's place. On the first *Your role* it comes together with *Continue* |
+| Both Headlines, the unmasking | Round, at the top left of the picture. On the unmasking it's in that page's card colour, #FF9A4F |
+| The map that opens a day, Rome early | Round, at the bottom left, 14 above *Continue*, clear of every town |
+| Welcome, When are we playing again? | None. *Done* goes Home |
+
+- **Not while a clip plays.** A tap skips the clip first, as before.
+- **Going Home never ends or changes the game.** *Continue* comes back to the same page, and its clip doesn't play again.
+- The swipe on an iPhone and Android's own Back still work.
+- A walking trip has its own way Home, from its main screen. Its Headlines are drawn with the house too, and its other pages are settled before Milestone 5.
+
 | Part of Home | Appears in |
 |---|---|
 | Quick game, How to play | Milestone 2 |
@@ -571,7 +596,7 @@ The line above says "3 energy left" or "No energy left" (31 December 2026, inste
 
 **The number on the main screen and map is last Headline's.** The picture and the marker may move on during the day. The number doesn't.
 
-**The map that opens a new day** (`newday1`, `newday`, `newdaystay`, `newdayfog`, `newdayrome`; approved 30 December 2026, and `newday1` on 31 December) is a page of its own, every day of a quick game, just before Choose a pace. Its only button is *Continue*, which works during the movement too.
+**The map that opens a new day** (`newday1`, `newday`, `newdaystay`, `newdayfog`, `newdayrome`; approved 30 December 2026, and `newday1` on 31 December) is a page of its own, every day of a quick game, just before Choose a pace. Its buttons are *Continue* and the round house, and both work during the movement too.
 - **Day 1** (`newday1`) says where the trip is going, before anyone has moved. Its marker holds everyone's shoe, 4 to 8 of them in two rows, you first (`crewMarker()`). The point and the right edge stay where one shoe has them. The title is 21 and the distance 27, the other way round from later days. Nothing moves, with or without reduced motion. No bot has its antenna here. The words also go above the map when they would touch the shoes, which only a 360-wide phone with text 1.2 times larger needed. A screen reader hears "Reach Rome together", "1,680 km in 5 days" and the line.
 - **From day 2 the marker holds your own shoe.** It moves from where the group was yesterday to where it is now. The road behind it turns white, each town it reaches does too, and Rome wakes up when it gets there.
 - **It shows only what everyone knows,** so it's the same for every role.

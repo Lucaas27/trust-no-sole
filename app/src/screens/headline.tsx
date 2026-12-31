@@ -11,7 +11,7 @@ import { useClip, useReached, type Playing } from '@/clips/use-clip';
 import type { Seen } from '@/game/flow';
 import { useNext } from '@/game/show';
 import { tokens, useColours, useLayout, useNight } from '@/theme';
-import { Button, Question } from '@/ui/controls';
+import { Button, HomeButton, Question } from '@/ui/controls';
 import { Page } from '@/ui/page';
 import { Portrait, spoken } from '@/ui/players';
 import { RoadBar } from '@/ui/road';
@@ -120,6 +120,7 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
               <View style={{ position: 'absolute', top, left: 0 }}>{withClip ? <SvgScene layers={parts} frame={frame} width={width} height={large - top} spills /> : <Picture drawing={still} width={width} height={tall - top} fit="slice-top" />}</View>
             </View>
             <Display size={tokens.size.bar} line={1.1} center accessibilityRole="header" style={{ paddingTop: insets.top, paddingHorizontal: stacked ? 14 : 0 }}>{last ? 'The Last Headline' : `The Headline, day ${today.day}`}</Display>
+            {!clip.on && <View style={{ position: 'absolute', left: 10, top: insets.top + 2 }}><HomeButton round /></View>}
             {!clip.on && <View style={{ position: 'absolute', right: 12, bottom: 12 }}><Question topic="headline" round /></View>}
           </View>
           <View ref={words} style={{ paddingHorizontal: side, paddingTop: 10, gap: snug ? 7 : 9 }}>

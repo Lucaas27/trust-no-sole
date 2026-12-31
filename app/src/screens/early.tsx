@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import type { Seen } from '@/game/flow';
 import { useNext } from '@/game/show';
 import { tokens, useColours, useLayout } from '@/theme';
-import { Button } from '@/ui/controls';
+import { Button, HomeButton } from '@/ui/controls';
 import { Marker, TownNames } from '@/ui/map';
 import { TIP } from '@/ui/marker';
 import { Body, Display } from '@/ui/text';
@@ -34,7 +34,10 @@ export function Early({ game: { view } }: { game: Seen }) {
             <Body weight={700} line={1.2} style={{ textAlign: 'right' }}>{"Nothing can take that away. Name the mole too, and it's a perfect win."}</Body>
           </View>
         </View>
-        <View style={{ paddingHorizontal: side }}><Button label="Continue" onPress={() => next()} /></View>
+        <View style={{ paddingHorizontal: side, gap: tokens.space.block + 2 }}>
+          <HomeButton round />
+          <Button label="Continue" onPress={() => next()} />
+        </View>
       </ScrollView>
     </View>
   );

@@ -52,17 +52,31 @@ export function Question({ topic = '', round }: { topic?: string; round?: boolea
   );
 }
 
-/** `back` is off where there's nothing to go back to. `help` is the topic its question mark opens. */
-export function TopBar({ title, back = true, help }: { title: string; back?: boolean; help?: string }) {
+/** Goes Home from a page of a game that has no arrow. The game stays as it is, and Continue comes back to the page. `round` is for on a picture. */
+export function HomeButton({ round, colour }: { round?: boolean; colour?: string }) {
+  const c = useColours();
+  return (
+    <Tap
+      onPress={() => router.dismissTo('/')}
+      accessibilityLabel="Home"
+      style={[{ width: tokens.height.tap, height: tokens.height.tap, alignItems: 'center', justifyContent: 'center' }, round && { borderRadius: 22, backgroundColor: colour ?? c.card }]}>
+      <Svg width={round ? 24 : 22} height={round ? 24 : 22} viewBox="0 0 24 24"><Path d={HOUSE} fill="none" stroke={c.t} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+    </Tap>
+  );
+}
+const HOUSE = 'M3 11.5L12 4L21 11.5M6 10V20H18V10';
+
+/** `home` is for a page with nothing to go back to: a house in place of the arrow. `help` is the topic its question mark opens. */
+export function TopBar({ title, home, help }: { title: string; home?: boolean; help?: string }) {
   const c = useColours();
   const { insets } = useLayout();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingTop: insets.top + 2, paddingHorizontal: 10, paddingBottom: 8 }}>
-      {back ? (
+      {home ? <HomeButton /> : (
         <Tap onPress={() => router.back()} accessibilityLabel="Back" style={{ width: tokens.height.tap, height: tokens.height.tap, alignItems: 'center', justifyContent: 'center' }}>
           <Svg width={22} height={22} viewBox="0 0 24 24"><Path d="M14 4L6 12L14 20" fill="none" stroke={c.t} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </Tap>
-      ) : <View style={{ width: tokens.height.tap, height: tokens.height.tap }} />}
+      )}
       <Display size={tokens.size.bar} line={1.1} center accessibilityRole="header" style={{ flex: 1 }}>{title}</Display>
       {help === undefined ? <View style={{ width: tokens.height.tap }} /> : <Question topic={help} />}
     </View>

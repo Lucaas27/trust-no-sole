@@ -1650,3 +1650,104 @@ test("until the vote is over the map stays at this morning's place in fog, wheth
     expect(new Set(seen).size).toBe(1);
   }
 });
+
+/** The same game on every page, by its step. */
+const everyPage = () => new Map(Object.values(require('./game/before-choosing.json') as Record<string, { game: Game }>).map(({ game }) => [game.at, game]));
+const HOUSE: Step[] = ['role', 'map', 'headline', 'early', 'errand', 'finished', 'morning', 'last', 'unmask', 'replay'];
+const house = () => lib.screen.queryAllByRole('button', { name: 'Home' });
+
+test('a page that waits for you has a way Home, which changes nothing, and Continue comes back to it without its clip', async () => {
+  for (const [at, game] of everyPage())
+    for (const fontScale of [1, 1.6]) {
+      put({ ...game, turned: true });
+      await launch('/', undefined, fontScale);
+      if (path() === '/') await press(/^Continue/);
+      // The rest have an arrow, or Done.
+      expect([at, house().length]).toEqual([at, HOUSE.includes(at) ? 1 : 0]);
+      if (!house().length) continue;
+      const disk = mockDisk.get(KEY);
+      const before = words();
+      await press('Home');
+      expect(path()).toBe('/');
+      expect(mockDisk.get(KEY)).toBe(disk);
+      await press(/^Continue\. Quick game/);
+      expect(path()).toBe(`/game/${at}`);
+      expect(playing()).toBeUndefined();
+      expect(words()).toEqual(expect.arrayContaining(before));
+      expect(mockDisk.get(KEY)).toBe(disk);
+    }
+});
+
+test('there is no way Home while a clip plays, nor before the shoe has been turned over', async () => {
+  await launch('/shoe');
+  await lib.fireEvent.changeText(lib.screen.getByLabelText('Your name'), 'Lena');
+  await press('Continue');
+  expect(playing()).toBeDefined();
+  expect(house()).toHaveLength(0);
+  await skipClip();
+  expect(house()).toHaveLength(0);
+  await doubleTap(/^Your role/);
+  await doubleTap(/^Your role/);
+  // Together with Continue.
+  button('Continue');
+  expect(house()).toHaveLength(1);
+
+  for (const [from, start] of [[stayed(gameAt('turn', 2)), 'Done'], [{ ...gameAt('verdict'), pick: 2 }, 'Cast my vote']] as const) {
+    put(from);
+    await launch();
+    await press(start);
+    // The laces come before the Headline.
+    if (start === 'Done') await skipClip();
+    expect(playing()).toBeDefined();
+    expect(house()).toHaveLength(0);
+    await skipClip();
+    expect(house()).toHaveLength(1);
+    // Its clip has played, so it doesn't again.
+    const at = path();
+    await press('Home');
+    await press(/^Continue\. Quick game/);
+    expect([path(), playing()]).toEqual([at, undefined]);
+  }
+});
+
+test('Home asks before a new game ends the one you are in, and Cancel changes nothing', async () => {
+  for (const [at, day] of [['energy', 'on day 3'], ['turn', 'on day 1'], ['last', 'on the last day'], ['replay', 'on the last day']] as const) {
+    put(at === 'energy' ? gameAt('energy', 3) : gameAt(at));
+    await launch('/shoe');
+    await press('Back');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const ask = jest.spyOn((require('react-native') as typeof import('react-native')).Alert, 'alert').mockImplementation(() => {});
+    const disk = mockDisk.get(KEY);
+    await press('New game. 10 to 15 minutes, no walking');
+    expect(ask).toHaveBeenCalledTimes(1);
+    const [title, message, buttons, options] = ask.mock.calls[0]!;
+    expect([title, message]).toEqual(['Start a new game?', `Your game ${day} will end. You can't get it back.`]);
+    expect(buttons!.map(({ text, style }) => [text, style])).toEqual([['Cancel', 'cancel'], ['New game', 'destructive']]);
+    // Android's Back is Cancel.
+    expect(options).toEqual({ cancelable: true });
+    await lib.act(async () => buttons![0]!.onPress?.());
+    expect([path(), mockDisk.get(KEY)]).toEqual(['/', disk]);
+
+    mockLuck.push(1234, 99);
+    await lib.act(async () => buttons![1]!.onPress!());
+    expect(path()).toBe('/game/role');
+    expect(playing()).toBeDefined();
+    expect(saved()).toEqual(JSON.parse(JSON.stringify(newGame(PLAYER, 1234, 99))));
+    // Nothing of the old game is on the way.
+    expect(words().join('\n')).not.toMatch(/It was|really happened|voted/);
+  }
+});
+
+test('Home without a game has no New game, and once a game is over it asks nothing', async () => {
+  put(null);
+  await launch();
+  expect(lib.screen.queryByText('New game')).toBeNull();
+  put(gameAt('again'));
+  await launch('/shoe');
+  await press('Back');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const ask = jest.spyOn((require('react-native') as typeof import('react-native')).Alert, 'alert').mockImplementation(() => {});
+  await press(/^New game/);
+  expect(ask).not.toHaveBeenCalled();
+  expect(path()).toBe('/game/role');
+});
