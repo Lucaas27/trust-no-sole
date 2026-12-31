@@ -305,7 +305,9 @@ During the day the map moves forward without showing numbers, and updates only a
 
 **Anything that gives away your turn is covered,** on every screen: your set turn, what you saw (in Your notes, on every page that has it), your errand, and in a walking trip your free extra mile. In a quick game nobody else is playing, so Choose a pace shows the errand's reward openly.
 
-**Your notes also holds public facts:** what everyone said, and a hint about who can't be the mole. The hint uses only the Headlines' numbers and what everyone said, so it's the same for every role and no trick can change it. It never names the last player left. *(Decided on 31 December 2026.)*
+**A hint says who can't be the mole,** on Sole Suspect and the Verdict. It uses only the Headlines' numbers and what everyone said, so it's the same for every role and no trick can change it. It never names the last player left. *(Decided on 31 December 2026.)*
+
+**Your notes adds what only you know:** your own days and what you saw. It works out what is certain even if a trick was used, says why, and never names the last player left. It's behind the green cover. The mole's own notes have only what everybody can work out. *(Decided on 31 December 2026.)*
 
 **An innocent has nothing to choose there.** *(Decided on 30 December 2026.)* Their four rows are a plain explanation, under "What the mole can do". An earlier version let them guess the mole's move, but the guess had no effect and nobody else saw it.
 

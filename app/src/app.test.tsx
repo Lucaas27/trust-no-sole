@@ -31,7 +31,7 @@ const KEY = 'trust-no-sole';
 const PLAYER = { name: 'Lena', shoe: 'rufus' } as const;
 
 /** What only you may see, and only inside an open cover. */
-const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /You added|group's/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /before you got this errand/, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|cheaper Fast day/, /next Fast day costs 1 energy instead of 2\.$/m];
+const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /You added|group's/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /The others may not know this/, /before you got this errand/, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|cheaper Fast day/, /next Fast day costs 1 energy instead of 2\.$/m];
 
 /** What the paces were called before they became Slow, Steady and Fast. */
 const OLD_NAMES = /extra mile|\b(Goal|Easy)\b/i;
@@ -678,10 +678,12 @@ test('the hint says who it can\'t be, on Sole Suspect, on the Verdict and in You
     put(game);
     await launch('/', undefined, 1);
     noSecrets();
-    expect(words().join(' ')).toContain(`It isn't ${out.join(' or ')}. Nobody lied on day 2, so they really stayed, while the mole slipped away.`.replace('. Nobody', '.  Nobody'));
+    expect(words().join(' ')).toContain(`It isn't ${out.join(' or ')}. Nobody lied on day 2, so they really stayed, while the mole slipped away. Your notes add what only you know.`.replace('. Nobody', '.  Nobody'));
     await doubleTap(/^Your notes/);
-    lib.screen.getByText("Can't be the mole");
-    lib.screen.getByText("Nobody lied on day 2, so they really stayed. Tricks can't change the Headline.");
+    // What only you know can add to it, and it comes first, as one item.
+    lib.screen.getByLabelText(/^(It isn't .* or .*|Only (one|two) players? could be the mole)\. /);
+    if (lib.screen.queryByLabelText(/^Only one/)) continue;
+    lib.screen.getByRole('header', { name: "Can't be the mole" });
     // What they said waits for a tap.
     const theirs = new RegExp(`^${out[0]}, day 2, said they stayed\\.$`);
     expect(lib.screen.queryByLabelText(theirs)).toBeNull();
@@ -796,8 +798,7 @@ test('Your notes has every day in order on both tabs, also in large text, and sh
       const shut = JSON.stringify(lib.screen.toJSON());
       await doubleTap(/^Your notes/);
       // The table reads as sentences, one for each square. In large text it's lines.
-      const { name } = game.trip.players[1]!;
-      expect(words().join('\n')).toMatch(fontScale < 1.2 ? new RegExp(`^${name}, day ${day}, said they`, 'm') : /^Said they \w.*: day/m);
+      expect(words().join('\n')).toMatch(fontScale < 1.2 ? new RegExp(`^\\w+, day ${day}, said they`, 'm') : /^Said they \w.*: day/m);
       await lib.fireEvent.press(tab(1));
       expect(dayHeads()).toEqual(Array.from({ length: day }, (_, i) => `Day ${i + 1}`));
       expect(lib.screen.getAllByText('What you saw')).toHaveLength(1);
@@ -809,16 +810,23 @@ test('Your notes has every day in order on both tabs, also in large text, and sh
 });
 
 test('"a trick" in Your notes opens the explanation there, and Back returns', async () => {
-  const game = ruledOut('headline');
-  const { deeds } = game.trip.history[1]!;
-  Object.assign(deeds[0]!, { move: 'slip', alibi: 'slip', follows: [{ who: 1, saw: 'slip' }] });
+  const game = structuredClone(gameAt('headline', 2));
+  const { mole, history } = game.trip;
+  const [who, away] = [1, 2, 3].filter((seat) => seat !== mole) as [number, number];
+  // You saw somebody stay. The mole hid that they slipped away, so it could be this one.
+  history[1]!.deeds.forEach((deed, seat) => Object.assign(deed, { move: [0, away, mole].includes(seat) ? 'slip' : 'stay', alibi: [0, away].includes(seat) ? 'slip' : 'stay', follows: seat ? [] : [{ who, saw: 'stay' }] }));
+  Object.assign(history[0]!, { strike: null, lost: 0 });
+  Object.assign(history[1]!, { strike: { strength: 'half', row: 'sabotage', trail: null }, lost: 100 });
   put(game);
   await launch('/', undefined, 1);
   await doubleTap(/^Your notes/);
   for (const one of [0, 1] as const) {
     await lib.fireEvent.press(tab(one));
     const before = words();
-    await lib.fireEvent.press(lib.screen.getByRole('link', { name: /a trick/ }));
+    const links = lib.screen.getAllByRole('link', { name: /a trick/ });
+    // The box and the line under the table, and one line on Your days.
+    expect(links).toHaveLength(2 - one);
+    await lib.fireEvent.press(links[0]!);
     lib.screen.getByText(TRICKS.intro);
     expect(lib.screen.queryAllByRole('tab')).toHaveLength(0);
     await press('Back to your notes');

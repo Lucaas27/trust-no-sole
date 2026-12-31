@@ -9,7 +9,8 @@ import { examples } from '@trust-no-sole/engine/examples';
 
 import { newGame, next } from '../game/flow.ts';
 import { mixedGame, playThrough } from '../../../packages/engine/src/random-games.ts';
-import { hintFor } from './hint.ts';
+import { hintFor, NOTES_ADD } from './hint.ts';
+import { OTHERS_MAY_NOT } from './what-you-know.ts';
 import { TRICKS } from './tricks.ts';
 import { AFTER_THE_VOTE, closerToday, lostWords, mapNow, roadNow, type Road } from './road.ts';
 import { A_TRICK, CANT_BE, EVERYONE, NO_DAYS, SPY_ONE_DAY, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
@@ -195,11 +196,13 @@ const sample = ({ names, days }: Sample, n: number, mole = false) => ({
 const inFull = ({ text, trick, end }: Line) => text + (trick ? A_TRICK : '') + end;
 
 test('Your notes says exactly the approved words, in both tabs', () => {
-  for (const [game, n] of [[D.GAME1, 2], [D.GAME1, 5], [D.GAME2, 3], [D.GAME2, 5]] as const) {
+  for (const [game, n] of [[D.GAME1, 2], [D.GAME1, 3], [D.GAME1, 5], [D.GAME2, 3], [D.GAME2, 5]] as const) {
     const view = sample(game, n);
-    const { bold, text, out } = hintFor(view);
-    const [approved, why, who = []] = game.hint[n]!;
-    assert.deepEqual([bold, text, out], [approved, why, Array.from(who)]);
+    if (game.hint[n]) {
+      const { bold, text, out } = hintFor(view);
+      const [approved, why, who = []] = game.hint[n]!;
+      assert.deepEqual([bold, text, out], [approved, why, Array.from(who)]);
+    }
 
     const html = D.yourNotes(game, n, '').replace(/<div class="yw">.*?(?=<\/div><div class="tp|<div class="ys")/g, '').split('<div class="yk"')[0]!;
     const design = plain(html.replaceAll(' .', '.'));
@@ -207,7 +210,8 @@ test('Your notes says exactly the approved words, in both tabs', () => {
     const low = (move: Move) => (move === 'slip' ? 'slipped away' : 'stayed');
     const heads = said.days.map(({ day, sabotage }) => `Day ${day}${sabotage ? ' Sabotage' : ''}`).join(' ');
     const rows = (all: typeof said.rows) => all.map(({ name, squares }) => [name, ...squares.map((one) => (one.said === 'slip' ? 'Slipped away' : 'Stayed')), ...squares.flatMap(({ clash }) => (clash ? [`You saw: ${low(clash)}`] : []))].join(' ')).join(' ');
-    const first = [...TABS, said.title, said.text, heads, rows(said.rows), ...said.saw.map(inFull), ...(said.ruledOut ? [said.ruledOut.title, said.ruledOut.text, ...said.ruledOut.rows.map(({ name }) => name), WHAT_THEY_SAID, rows(said.ruledOut.rows)] : [])].join(' ');
+    const { box } = said;
+    const first = [...TABS, box.bold, box.text + (box.trick ? A_TRICK : '') + box.end, ...(box.yours ? [OTHERS_MAY_NOT] : []), heads, rows(said.rows), ...said.saw.map(inFull), ...(said.ruledOut ? [said.ruledOut.title, ...(said.ruledOut.text ? [said.ruledOut.text] : []), ...said.ruledOut.rows.map(({ name }) => name), WHAT_THEY_SAID, rows(said.ruledOut.rows)] : [])].join(' ');
     assert.ok(design.replaceAll(' .', '.').includes(first), `${first}\n${design}`);
 
     const { days, saw, waits } = yourDays(view);
@@ -227,7 +231,7 @@ test('Your notes says exactly the approved words, in both tabs', () => {
 test('the hint is on both pages where you pick someone', () => {
   for (const [id, n] of [['suspect', 2], ['verdict', 5]] as const) {
     const { bold, text } = hintFor(sample(D.GAME1, n));
-    assert.ok(screen(id).includes(`${bold} ${text}`), id);
+    assert.ok(screen(id).includes(`${bold} ${text} ${NOTES_ADD}`), id);
   }
 });
 

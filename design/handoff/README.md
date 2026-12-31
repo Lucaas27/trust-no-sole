@@ -120,7 +120,7 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Dock** | `dock(n)` | Table Talk, Notes, Your role. A count pill only on Table Talk, never on the others. Only on the main screen of a walking trip. A quick game never shows that screen: it has *Your notes* and *Your role* instead. The walking-trip screens still say *Notes* and *Only for you*, until they are designed again before Milestone 5 |
 | **Your notes** | `yourNotes(…)` | The green button just above the main one, on nearly every page. See section 12 |
 | **The road to Rome bar** | `roadBar(…)` | How far is left, on every page of a quick game where it helps. A tap opens the map. See *The road to Rome bar* in section 12 |
-| **The hint** | `hintBox(…)` | On Sole Suspect and the Verdict, between the text and the faces: a `soft` box, radius 16, the answer in 800 and the reason after it in 600 |
+| **The hint** | `hintBox(…)` | On Sole Suspect and the Verdict, between the text and the faces: a `soft` box, radius 16, the answer in 800 and the reason after it in 600. After the first sabotage it ends "Your notes add what only you know." |
 | **The tricks** | `molesTricks(…)` | One explanation in three places. See section 12 |
 | **Question mark** | `Q(topic)` | Opens How to play. A question mark, 26 in a 44 area, in the empty right corner of the top bar. On the Headline's picture it's a round `card` button, bottom right. On the main screen it's a pill opposite *Map*, with the words "How to play"; only the question mark at stacked sizes. Always read out as "How to play". Never shown during a clip |
 | **Topic list** | `howTo()` | One card of rows at least 50 high, with an arrow that turns when a topic opens. Several can be open at once |
@@ -446,12 +446,16 @@ The line above says "3 energy left" or "No energy left" (31 December 2026, inste
 - **Days run from 1, left to right.** "Sabotage", with an orange line under it, marks the days the bridge blew up. The only kilometres are in *You added*, and the last day's give nothing away.
 
 *What everyone said:*
-- **Could be the mole** has a row for each player the hint leaves: "Stayed" quiet, "Slipped away" bold. With fewer than 5 days the name is beside the face, with 5 it's under it.
-- **A sighting that isn't what they said** is in a green box under its day, "You saw: slipped away", with a small arrow. Boxes that would touch go on the next line. Green lines under the table have the sightings that match, and after a sabotage all of them, with "or a trick".
-- **Everything you saw has a mark** (`sawMark()`, approved 31 December 2026): a white tick on green when it's what they said, "≠" in a green ring when it isn't, and none if you didn't spy on them that day. It's beside the word for up to 3 days and under "Stayed" from day 4, and before each green line. The rows don't get taller. After a sabotage, sightings that match and ones that don't have a line each. **A mark never says that someone lied:** the mole can fake what you see.
-- **Can't be the mole** has those the hint rules out, small and dimmed, with the reason and "Tricks can't change the Headline." *What they said* opens their rows. When the hint names nobody there are no groups: its two sentences come first and everyone is in the table.
+- **What you can be certain of comes first** (approved 31 December 2026): a bold sentence, and why. It adds your own days and what you saw to everybody's numbers. When it says more than the hint, it ends in green: "The others may not know this."
+  - The answers: "It could be anyone.", "It could still be anyone.", "It isn't Pip or Otto.", "Only two players could be the mole." and "Only one player could be the mole." The newest reason is here. Older ones are under *Can't be the mole*.
+  - **It never says who the last one is,** and then no line on either tab says what a sighting means. "You can work out who."
+  - The reasoning is `packages/engine/src/certain.ts` and the words are `app/src/words/what-you-know.ts`. Its test tries every possible story behind thousands of games, with 4 to 8 players and both tricks.
+- **The table** has a row for each player it could still be: "Stayed" quiet, "Slipped away" bold. With fewer than 5 days the name is beside the face, with 5 it's under it.
+- **A sighting that isn't what they said** is in a green box under its day, "You saw: slipped away", with a small arrow. Boxes that would touch go on the next line. Green lines under the table have only the sightings that a trick could still explain: "Day 2: you saw Pip stay, or a trick.", or "Day 2: Magda is the mole, or was framed by a trick."
+- **Everything you saw has a mark** (`sawMark()`, approved 31 December 2026): a white tick on green when it's what they said, "≠" in a green ring when it isn't, and none if you didn't spy on them that day. It's beside the word for up to 3 days and under "Stayed" from day 4, and before each green line. The rows don't get taller. Sightings that match and ones that don't have a line each. On a phone under 700 high, the table keeps 8 free on the right until day 4, so the last day's mark doesn't touch the edge. **A mark never says that someone lied:** the mole can fake what you see.
+- **Can't be the mole** has those who are ruled out, small and dimmed, with any reasons that aren't at the top. *What they said* opens their rows. When nobody can be named it isn't there, and everyone is in the table.
 
-*Your days:* what you did, what you said, with "Lie" under a lie, and whether someone spied on you. Then how many slipped away and lied, counting you, and *What you saw*. On day 1 only, "You didn't spy on anyone. Slip away one day to spy on someone."
+*Your days:* what you did, what you said, with "Lie" under a lie, and whether someone spied on you. Then how many slipped away and lied, counting you, and *What you saw*, each with what it's worth: "Can't be the mole", "Not the mole, unless it was a trick", "Could be the mole, unless it was a trick", or "Is the mole, or was framed by a trick". "Really slipped away" means that no trick could explain it. On day 1 only, "You didn't spy on anyone. Slip away one day to spy on someone."
 - **"Yes" and "No" under *Spied on you* are true even after a trick. Never add that they saw you stay:** a False Trail can make that false, and the player isn't told.
 - **You added** (approved 31 December 2026) is under *Spied on you*: "80 km" and "of 480", your part of what everyone covered before any loss. Before the vote the last day says "80 km" and "of ?", and under the table "The group's km for day 5 come after the vote.", with the last day's own number. In words: "You added: 80 of 480 km". A screen reader hears "You added 80 of the group's 480 kilometres." With 5 or 7 players the shares can miss the total by a few kilometres, because each is rounded.
 - *What others say they saw* comes with Table Talk.
@@ -460,13 +464,14 @@ The line above says "3 energy left" or "No energy left" (31 December 2026, inste
 - **"a trick" is always a link,** at least 44 high. It opens the explanation in the same panel, with *Back*.
 - **At stacked sizes the tables become sentences,** a block for each player or day (`.yw`). The app also does this whenever the table's words would have to shrink by more than 15%.
 - On a phone under 700 high the faces are smaller and ruled-out names sit beside their faces. They do with any name over 8 letters too.
-- A screen reader hears each square as a sentence, "Otto, day 2, said they stayed. You saw something else: slipped away." or "Magda, day 4, said they stayed. You saw the same.", with ", or a trick" after a sabotage. It hears each of your days as one: "Day 2. You slipped away and said you stayed, a lie. Someone spied on you."
-- **The mole gets no "or a trick" and no meanings,** because they know. Their own words aren't written yet.
+- A screen reader hears each square as a sentence, "Otto, day 2, said they stayed. You saw something else: slipped away." or "Magda, day 4, said they stayed. You saw the same.", with ", or a trick" where one could explain it. The sentences at the top are one item, and *Can't be the mole* is a heading. It hears each of your days as one: "Day 2. You slipped away and said you stayed, a lie. Someone spied on you."
+- **The mole gets only what everybody can work out,** with no "or a trick", no meanings and nothing in green after it, because they know. Their own words aren't written yet.
 
-**The hint** (approved 31 December 2026) says who can't be the mole, and why. It's in *Your notes*, on Sole Suspect and on the Verdict.
+**The hint** (approved 31 December 2026) says who can't be the mole, and why. It's on Sole Suspect and on the Verdict, and *Your notes* starts from it.
 - **It uses only what everybody was told:** the Headlines' numbers and what everyone said. So no trick can fool it, it's the same for every role, and it can sit outside a cover.
 - The proof: after a sabotage, the two numbers say how many hid that they slipped away. If nobody did, everyone who said they stayed really stayed, while the mole slipped away.
 - **It never names who is left.** With fewer than two others left it says only how many players it could be.
+- After the first sabotage it ends "Your notes add what only you know.", for every role and whatever they saw.
 - The code is `app/src/words/hint.ts`. Its test tries every possible truth behind thousands of games.
 
 **The mole's tricks** (`molesTricks()`, screen `tricks`; approved 31 December 2026). One explanation, with the same words, pictures and layout in three places.

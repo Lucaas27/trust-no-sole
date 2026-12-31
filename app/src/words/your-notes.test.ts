@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { viewFor, type Move, type View } from '@trust-no-sole/engine';
 
 import { playThrough } from '../../../packages/engine/src/random-games.ts';
+import { hintFor } from './hint.ts';
+import { OTHERS_MAY_NOT, whatYouKnow } from './what-you-know.ts';
 import { A_TRICK, placeBoxes, whatEveryoneSaid, yourDays, type Line } from './your-notes.ts';
 
 const NAMES = ['Lena', 'Otto', 'Duchess', 'Magda', 'Juno', 'Bramble'];
@@ -27,24 +30,58 @@ const GAME = [
 const view = (days: typeof GAME, mole = false) => ({ seat: 0, players: NAMES.map((name) => ({ name })), balance: { days: 5 }, days: days.map(({ open }) => open), you: { mole, days: days.map(({ mine }) => mine) } }) as unknown as View;
 const flat = ({ text, trick, end }: Line) => `${text}${trick ? A_TRICK : ''}${end}`;
 
-test('the first tab on day 3 and on the last day, as approved', () => {
+const boxed = ({ box: { bold, text, trick, end, yours } }: ReturnType<typeof whatEveryoneSaid>) => `${bold} ${text}${trick ? A_TRICK : ''}${end}${yours ? ` ${OTHERS_MAY_NOT}` : ''}`;
+
+test('the first tab on day 3, when the numbers alone rule out two players', () => {
   const third = whatEveryoneSaid(view(GAME.slice(0, 3)));
-  assert.deepEqual([third.title, third.text], ['Could be the mole', 'The mole slipped away on day 3.']);
+  assert.equal(boxed(third), "It isn't Duchess or Bramble. Nobody lied on day 3, so they really stayed, while the mole slipped away.");
   assert.deepEqual(third.rows.map(({ name }) => name), ['Otto', 'Magda', 'Juno']);
   assert.deepEqual(third.rows[0]!.squares.map(({ day: n, said, clash }) => [n, said, clash]), [[1, 'stay', null], [2, 'stay', 'slip'], [3, 'slip', null]]);
   assert.deepEqual(third.saw, []);
+  assert.deepEqual([third.ruledOut!.title, third.ruledOut!.text, third.ruledOut!.rows.map(({ name }) => name)], ["Can't be the mole", '', ['Duchess', 'Bramble']]);
+});
+
+test('with one player left it never says who, on either tab', () => {
   const last = whatEveryoneSaid(view(GAME));
-  assert.equal(last.text, 'The mole slipped away on days 3 and 5.');
+  assert.equal(boxed(last), `Only one player could be the mole. Nobody else fits the numbers. You can work out who. ${OTHERS_MAY_NOT}`);
+  assert.deepEqual([last.ruledOut, last.rows.length], [null, 5]);
   assert.deepEqual(last.days, [1, 2, 3, 4, 5].map((n) => ({ day: n, sabotage: n === 3 || n === 5 })));
-  assert.deepEqual(last.saw.map(flat), ['Day 4: you saw Magda and Bramble stay.', 'Day 5: you saw Juno and Otto stay, or a trick.']);
-  for (const { ruledOut } of [third, last]) {
-    assert.deepEqual([ruledOut!.title, ruledOut!.text], ["Can't be the mole", "Nobody lied on day 3, so they really stayed. Tricks can't change the Headline."]);
-    assert.deepEqual(ruledOut!.rows.map(({ name }) => name), ['Duchess', 'Bramble']);
-  }
+  assert.deepEqual(last.saw.map(flat), ['Day 5: you saw Juno and Otto stay, or a trick.']);
+  assert.deepEqual(yourDays(view(GAME)).saw.map(flat), ['Otto slipped away, but said stayed', 'Magda and Bramble stayed', 'Juno and Otto stayed']);
+});
+
+/** The approved pictures: what really happened on each day, and what the two sentences and the lines say. */
+const slip = (saw: Mine['saw']) => ({ did: 'slip', saw }) as const;
+const quiet = (n: number) => day(n, 0, 0, []);
+const MOMENTS: [what: string, days: typeof GAME, box: string, under: string[], saw: string[]][] = [
+  ['no sabotage yet', [day(1, 2, 1, [0], false, slip([[3, 'slip']])), quiet(2)], "It could be anyone. There's been no sabotage yet.", [], ['Magda slipped away, but said stayed']],
+  ['a sighting that clears no one', [quiet(1), day(2, 3, 1, [0, 5], true, slip([[1, 'stay']]))], `It could still be anyone. But it isn't Otto, unless you saw a trick. ${OTHERS_MAY_NOT}`, ['Day 2: you saw Otto stay, or a trick.'], ['Otto stayed. Not the mole, unless it was a trick']],
+  ['a sighting that clears someone', [quiet(1), day(2, 2, 1, [0], true, slip([[1, 'slip'], [3, 'stay']]))], `It isn't Magda. Two slipped away on day 2, and one was you. You saw Otto slip away and Magda stay. One trick can't fake both. ${OTHERS_MAY_NOT}`, ['Day 2: Otto is the mole, or was framed by a trick.'], ['Otto slipped away, but said stayed. Is the mole, or was framed by a trick', "Magda stayed. Can't be the mole"]],
+  ['two sightings on different days', [quiet(1), day(2, 3, 1, [0, 5], true, slip([[1, 'stay']])), quiet(3), day(4, 3, 1, [0, 4], true, slip([[1, 'stay']]))], `It isn't Otto. You saw Otto stay on days 2 and 4, both with a sabotage. The mole can fake that only once a game. ${OTHERS_MAY_NOT}`, [], ["Otto stayed. Can't be the mole", "Otto stayed. Can't be the mole"]],
+  ['only two left', [quiet(1), quiet(2), day(3, 2, 1, [0], true, slip([[4, 'slip'], [5, 'slip']]))], `Only two players could be the mole. Two slipped away on day 3, and one was you. You saw Juno and Bramble slip away, so the mole is one of them. ${OTHERS_MAY_NOT}`, ['Day 3: Juno is the mole, or was framed by a trick.', 'Day 3: Bramble is the mole, or was framed by a trick.'], ['Juno slipped away, but said stayed. Is the mole, or was framed by a trick', 'Bramble slipped away, but said stayed. Is the mole, or was framed by a trick']],
+  ['only one left', [quiet(1), day(2, 2, 1, [0], true, slip([[4, 'slip']])), quiet(3), day(4, 2, 1, [0], true, slip([[4, 'slip']]))], `Only one player could be the mole. Nobody else fits the numbers and what you saw. You can work out who. ${OTHERS_MAY_NOT}`, ['Day 2: you saw Juno slip away, or a trick.', 'Day 4: you saw Juno slip away, or a trick.'], ['Juno slipped away, but said stayed', 'Juno slipped away, but said stayed']],
+  ['you saw nothing', [quiet(1), day(2, 2, 1, [3], true), quiet(3)], "It could still be anyone. The mole slipped away on day 2, but the numbers don't rule out anyone.", [], []],
+  ['your own lie clears people', [quiet(1), day(2, 3, 1, [3, 4], true, slip([[3, 'slip']]))], `Only two players could be the mole. The one who lied on day 2 was you, so Otto, Duchess and Bramble really stayed, while the mole slipped away. ${OTHERS_MAY_NOT}`, [], ['Magda really slipped away. Could be the mole']],
+  ['someone who is the mole or was framed, and nobody ruled out', [day(1, 2, 1, [0], true, slip([[4, 'slip']]))], `It could still be anyone. The mole slipped away on day 1. Juno is the mole, or was framed by a trick. ${OTHERS_MAY_NOT}`, ['Day 1: you saw Juno slip away, or a trick.'], ['Juno slipped away, but said stayed. Is the mole, or was framed by a trick']],
+  ['someone slipped away, and that rules out nobody', [day(1, 3, 1, [0, 4], true, slip([[4, 'slip']]))], "It could still be anyone. The mole slipped away on day 1, but what you saw and the numbers don't rule out anyone.", [], ['Juno really slipped away. Could be the mole']],
+  ['the same, when it could be a trick', [day(1, 3, 2, [0, 4, 5], true, slip([[4, 'slip']]))], "It could still be anyone. The mole slipped away on day 1, but what you saw and the numbers don't rule out anyone.", ['Day 1: you saw Juno slip away, or a trick.'], ['Juno slipped away. Could be the mole, unless it was a trick']],
+];
+for (const [what, days, box, under, saw] of MOMENTS)
+  test(`Your notes, in the approved words: ${what}`, () => {
+    const said = whatEveryoneSaid(view(days));
+    assert.equal(boxed(said), box);
+    assert.deepEqual(said.saw.map(flat), under);
+    assert.deepEqual(yourDays(view(days)).saw.map(flat), saw);
+  });
+
+test('the newest reason is in the box, and older ones are under Can\'t be the mole', () => {
+  const { ruledOut, ...said } = whatEveryoneSaid(view([day(1, 3, 0, [1, 3, 4], true), day(2, 2, 1, [0], true, slip([[1, 'slip'], [3, 'stay']]))]));
+  assert.equal(boxed({ ruledOut, ...said }), `Only two players could be the mole. Two slipped away on day 2, and one was you. You saw Otto slip away and Magda stay. One trick can't fake both. ${OTHERS_MAY_NOT}`);
+  assert.equal(ruledOut!.text, 'Nobody lied on day 1, so Duchess and Bramble really stayed, while the mole slipped away.');
 });
 
 test('every square is a whole sentence for a screen reader', () => {
-  const [otto, magda] = whatEveryoneSaid(view(GAME)).rows;
+  const [otto, , magda] = whatEveryoneSaid(view(GAME)).rows;
   assert.equal(otto!.squares[1]!.spoken, 'Otto, day 2, said they stayed. You saw something else: slipped away.');
   assert.equal(otto!.squares[2]!.spoken, 'Otto, day 3, said they slipped away.');
   assert.equal(otto!.squares[4]!.spoken, 'Otto, day 5, said they stayed. You saw the same, or a trick.');
@@ -58,13 +95,6 @@ test('the same facts as words, for large text', () => {
   assert.deepEqual([...rows[0]!.said, ...rows[0]!.saw.map(flat)], ['Said they slipped away: day 3', 'Said they stayed: days 1, 2, 4 and 5', 'You saw: slipped away, day 2', 'You saw: stayed, day 5, or a trick']);
 });
 
-test('without a name to rule out there are no groups, and everyone stays in the table', () => {
-  const none = whatEveryoneSaid(view(GAME.slice(0, 2)));
-  assert.deepEqual([none.title, none.text, none.ruledOut, none.rows.length], ['It could be anyone.', "There's been no sabotage yet.", null, 5]);
-  const two = whatEveryoneSaid(view([day(1, 2, 0, [0, 1], true)]));
-  assert.deepEqual([two.title, two.ruledOut, two.rows.length], ['Only two players could be the mole.', null, 5]);
-});
-
 test('the second tab, as approved', () => {
   const { days, saw, tip } = yourDays(view(GAME));
   assert.deepEqual(days.map(({ did, said, lie, spied, slippedAway, lied }) => [did, said, lie, spied, slippedAway, lied]), [
@@ -74,9 +104,8 @@ test('the second tab, as approved', () => {
     ['slip', 'stay', true, false, 1, 1],
     ['slip', 'stay', true, true, 3, 1],
   ]);
-  assert.deepEqual(saw.map((line) => [line.day, flat(line)]), [[2, 'Otto slipped away, but said stayed'], [4, 'Magda and Bramble stayed'], [5, 'Juno and Otto stayed. Probably not the mole, unless it was a trick']]);
+  assert.deepEqual(saw.map(({ day: n }) => n), [2, 4, 5]);
   assert.equal(tip, null);
-  assert.deepEqual(yourDays(view([day(1, 2, 0, [0, 1], true, { did: 'slip', saw: [[1, 'slip']] })])).saw.map(flat), ['Otto slipped away. Could be the mole, unless it was a trick']);
 });
 
 test('what you added, of what everyone added, and never the last day before the vote', () => {
@@ -90,16 +119,11 @@ test('what you added, of what everyone added, and never the last day before the 
 
 test('a mark on everything you saw: the same as they said, or not', () => {
   const marks = (days: typeof GAME) => whatEveryoneSaid(view(days)).rows.map(({ name, squares }) => [name, squares.map(({ mark }) => mark)]);
-  assert.deepEqual(marks(GAME), [['Otto', [null, 'other', null, null, 'same']], ['Magda', [null, null, null, 'same', null]], ['Juno', [null, null, null, null, 'same']]]);
-  assert.deepEqual(whatEveryoneSaid(view(GAME)).saw.map(({ mark }) => mark), ['same', 'same']);
+  assert.deepEqual(marks(GAME), [['Otto', [null, 'other', null, null, 'same']], ['Duchess', [null, null, null, null, null]], ['Magda', [null, null, null, 'same', null]], ['Juno', [null, null, null, null, 'same']], ['Bramble', [null, null, null, 'same', null]]]);
+  assert.deepEqual(whatEveryoneSaid(view(GAME)).saw.map(({ mark }) => mark), ['same']);
   // Players who can't be the mole have them too, and so do the lines in large text.
-  assert.deepEqual(whatEveryoneSaid(view(GAME)).ruledOut!.rows.map(({ squares, saw }) => [squares[3]!.mark, saw[0]?.mark]), [[null, undefined], ['same', 'same']]);
+  assert.deepEqual(whatEveryoneSaid(view(GAME.slice(0, 4))).ruledOut!.rows.map(({ squares, saw }) => [squares[3]!.mark, saw[0]?.mark]), [[null, undefined], ['same', 'same']]);
   assert.deepEqual(whatEveryoneSaid(view(GAME)).rows[0]!.saw.map(({ mark }) => mark), ['other', 'same']);
-});
-
-test('after a sabotage, a sighting that matches and one that does not get a line each', () => {
-  const { saw } = whatEveryoneSaid(view([day(1, 2, 1, [0, 2], true, { did: 'slip', saw: [[1, 'slip'], [2, 'slip']] })]));
-  assert.deepEqual(saw.map((line) => [line.mark, flat(line)]), [['same', 'Day 1: you saw Duchess slip away, or a trick.'], ['other', 'Day 1: you saw Otto slip away, or a trick.']]);
 });
 
 test('a mark never says that someone lied', () => {
@@ -112,12 +136,12 @@ test('on day 1 only, someone who stayed is told what slipping away is for', () =
   assert.equal(yourDays(view([day(1, 1, 0, [0], false, { did: 'slip', saw: [[1, 'stay']] })])).tip, null);
 });
 
-test('a trick is mentioned on every sabotage day and on no other, so it never says that one was used', () => {
+test('a trick is mentioned only after a sabotage, and whatever the mole really did the words are the same', () => {
   for (let seed = 0; seed < 400; seed++) {
     const { trip } = playThrough(seed, 'chance', { role: 'innocent' });
     const seen = viewFor(trip, 0);
     const struck = new Set(seen.days.filter(({ sabotage }) => sabotage !== 'none').map((one) => one.day));
-    for (const line of [...whatEveryoneSaid(seen).saw, ...yourDays(seen).saw]) assert.equal(line.trick, struck.has(line.day));
+    for (const line of [...whatEveryoneSaid(seen).saw, ...yourDays(seen).saw]) if (line.trick) assert.ok(struck.has(line.day));
     // Another trick on the same days, with the same sightings, reads the same.
     const other = structuredClone(trip);
     for (const { strike } of other.history) if (strike) Object.assign(strike, { row: strike.row === 'sabotage' ? 'falseTrail' : 'sabotage', trail: null });
@@ -126,11 +150,47 @@ test('a trick is mentioned on every sabotage day and on no other, so it never sa
   }
 });
 
-test('the mole gets what they saw, and nothing about what it means', () => {
-  const mole = view(GAME, true);
-  assert.ok([...whatEveryoneSaid(mole).saw, ...yourDays(mole).saw].every((line) => !line.trick && !/mole|trick/.test(line.text)));
-  const words = ({ title, text, ruledOut }: ReturnType<typeof whatEveryoneSaid>) => [title, text, ruledOut?.text, ruledOut?.rows.map(({ name }) => name)];
-  assert.deepEqual(words(whatEveryoneSaid(mole)), words(whatEveryoneSaid(view(GAME))));
+test('the mole gets what everybody can work out and what they saw, and nothing about what it means', () => {
+  for (const days of [GAME.slice(0, 3), GAME.slice(0, 4), GAME, ...MOMENTS.map(([, one]) => one)]) {
+    const mole = view(days, true);
+    const { bold, text, out } = hintFor(mole);
+    const said = whatEveryoneSaid(mole);
+    assert.equal(boxed(said), `${bold} ${text}`);
+    assert.deepEqual(said.ruledOut?.rows.map(({ seat }) => seat) ?? [], out);
+    assert.equal(said.ruledOut?.text ?? '', '');
+    assert.deepEqual(said.saw, []);
+    assert.ok(yourDays(mole).saw.every((line) => !line.trick && !/mole|trick/.test(line.text)));
+    assert.doesNotMatch(JSON.stringify(said.rows), /a trick/);
+  }
+});
+
+test('over many games of 4 to 8 players: the hint never knows more, the last player is never named, and "the others may not know this" is true', () => {
+  const kinds: Record<string, number> = {};
+  for (let seed = 0; seed < 1500; seed++) {
+    const { trip } = playThrough(seed, seed % 2 ? 'bot' : 'chance', { role: 'innocent', talk: false, cast: 4 + (seed % 5), others: seed % 3 ? 'bot' : 'chance' });
+    const full = viewFor(trip, 0);
+    for (let n = 1; n <= 5; n++) {
+      const now = { ...full, days: full.days.slice(0, n), you: { ...full.you, days: full.you.days.slice(0, n) } };
+      const [hint, said, known] = [hintFor(now), whatEveryoneSaid(now), whatYouKnow(now)];
+      const words = [boxed(said), said.ruledOut?.text, ...said.saw.map(flat), ...yourDays(now).saw.map(flat)].join(' ');
+      assert.doesNotMatch(words, /undefined|NaN|\bnull\b/);
+      const one = said.box.bold.startsWith('Only one');
+      if (!one) for (const seat of hint.out) assert.ok(known.out.includes(seat));
+      if (one) {
+        assert.equal(said.ruledOut, null);
+        for (const { name } of now.players.slice(1)) assert.ok(!boxed(said).includes(name));
+        assert.doesNotMatch(yourDays(now).saw.map(flat).join(' '), /mole/);
+        for (const { squares } of said.rows) for (const { day: on, mark, spoken } of squares) if (mark) assert.equal(spoken.includes('or a trick'), now.days[on - 1]!.sabotage !== 'none');
+      }
+      if (!said.box.yours && hint.kind !== 'one') assert.ok(!said.ruledOut || said.ruledOut.rows.every(({ seat }) => hint.out.includes(seat)));
+      kinds[said.box.bold.split(' ').slice(0, 4).join(' ')] = (kinds[said.box.bold.split(' ').slice(0, 4).join(' ')] ?? 0) + 1;
+    }
+  }
+  assert.ok(kinds['Only one player could']! > 50 && kinds['Only two players could']! > 50 && kinds['It could still be']! > 50, JSON.stringify(kinds));
+});
+
+test('the hint and the pages never import what only you know', () => {
+  for (const file of ['hint.ts', 'words.ts', 'road.ts', 'tricks.ts', '../screens/vote.tsx', '../screens/headline.tsx']) assert.doesNotMatch(readFileSync(new URL(file, import.meta.url), 'utf8'), /from '.*what-you-know|\bcertain\(/, file);
 });
 
 test('a box sits under its day, stays inside the row, and never touches another', () => {
