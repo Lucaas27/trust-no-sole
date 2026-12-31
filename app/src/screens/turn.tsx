@@ -56,6 +56,8 @@ function Moves({ chosen, pace, view: { balance, players }, onChoose }: { chosen:
 
 /** How far the frame reaches out over the page's side margins, and how thick its line is. */
 const [OUT, LINE] = [10, 3.5];
+/** The faces' antennas stick out above them, so the frame keeps this much more room. */
+const ANTENNA = 8;
 
 /** One question with its answers. The one Done is waiting for gets a frame, and in large text its message too: above Done it would be out of sight. */
 function Group({ title, message, gap, children, ref }: { title?: string; message: string | null; gap: number; children: ReactNode; ref: Ref<ComponentRef<typeof View>> }) {
@@ -63,7 +65,7 @@ function Group({ title, message, gap, children, ref }: { title?: string; message
   const { stacked } = useLayout();
   const inside = message !== null && { paddingTop: 2, paddingHorizontal: OUT };
   return (
-    <View ref={ref} style={[{ gap }, message !== null && { marginHorizontal: -OUT, padding: OUT - LINE, borderWidth: LINE, borderColor: c.t, borderRadius: 32, backgroundColor: c.soft }]}>
+    <View ref={ref} style={[{ gap }, message !== null && { marginHorizontal: -OUT, padding: OUT - LINE, borderWidth: LINE, borderColor: c.t, borderRadius: 32, backgroundColor: c.soft }, message !== null && title === undefined && { paddingTop: OUT - LINE + ANTENNA }]}>
       {title !== undefined && <Heading3 style={inside}>{title}</Heading3>}
       {stacked && message !== null && <View style={inside}><Missing>{message}</Missing></View>}
       {children}
