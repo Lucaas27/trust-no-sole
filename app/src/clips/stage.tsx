@@ -5,6 +5,8 @@ import { AccessibilityInfo, BackHandler, Pressable, StyleSheet, View, type Style
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
 import { hasReader } from './calm';
+import { useMap } from '@/ui/map-open';
+
 import type { Playing } from './use-clip';
 
 /** Where everything is at this moment of the clip. Null on a page that opened without one. */
@@ -30,6 +32,7 @@ export function Timed(props: { id: string; style?: StyleProp<ViewStyle>; childre
  */
 export function Stage({ clip, frame, cover, colour, children }: { clip: Playing; frame: SharedValue<Frame> | null; cover?: ReactNode; colour: string; children?: ReactNode }) {
   const { on, skip, fade } = clip;
+  const map = useMap();
   const fading = useAnimatedStyle(() => ({ opacity: fade.get() }));
   useEffect(() => {
     if (!on) return;
@@ -50,7 +53,7 @@ export function Stage({ clip, frame, cover, colour, children }: { clip: Playing;
   return (
     <FrameContext value={frame}>
       <View style={[styles.fill, { backgroundColor: colour }]}>
-        <Stack.Screen options={{ gestureEnabled: !on }} />
+        <Stack.Screen options={{ gestureEnabled: !on && !map.open }} />
         <Animated.View style={[styles.fill, fading]} accessibilityElementsHidden={on} importantForAccessibility={on ? 'no-hide-descendants' : 'auto'}>
           <View ref={page} style={styles.fill}>{children}</View>
           {on && cover && <View style={StyleSheet.absoluteFill} pointerEvents="none">{cover}</View>}

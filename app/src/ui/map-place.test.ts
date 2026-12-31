@@ -5,8 +5,8 @@ import vm from 'node:vm';
 
 import { maps, roadAt } from '@trust-no-sole/art';
 
-import { crewMarker } from '../ui/marker.ts';
-import { placeMap, shortest, touchesShoes, WORDS } from './new-day-place.ts';
+import { crewMarker } from './marker.ts';
+import { placeMap, shortest, touchesShoes, WORDS } from './map-place.ts';
 
 const SHOES = ['rufus', 'otto', 'duchess', 'magda', 'juno', 'bramble', 'pip', 'stan'] as const;
 

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useReducer, useRef } from 'rea
 import { AppState, Platform, type GestureResponderEvent } from 'react-native';
 
 import { buzz } from './clips/buzz';
+import { useMap } from './ui/map-open';
 import { CLOSE_AFTER_MS, CLOSED, HOLD_MS, move, type Holding, type Kind, type Move } from './holding';
 
 /** Runs when the app stops being in front, before the phone takes its picture for the app switcher. */
@@ -25,6 +26,11 @@ export function useHolding(kind: Kind, { holdMs = HOLD_MS, closeAfterMs = CLOSE_
     step({ type: 'close' });
   }, []);
   useLeavingApp(close);
+  // The map opening over the page shuts it, before the map is seen.
+  const map = useMap();
+  useLayoutEffect(() => {
+    if (map.open) close();
+  }, [map.open, close]);
   // Leaving the screen shuts it too.
   useFocusEffect(useCallback(() => close, [close]));
 

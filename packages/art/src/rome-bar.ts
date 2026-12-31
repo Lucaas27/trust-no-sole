@@ -1,11 +1,10 @@
 // The road to Rome: a slim bar that says how far is left. It's given only what a Headline told everyone.
 import { mix, out, part } from './curves.ts';
-import { pictures } from './data.ts';
 import type { Frame, Layer, Place } from './layers.ts';
 import type { Drawing } from './shapes.ts';
 
-/** The room beside the bar for Rome, the space above it for Rome's top, and how high the whole is. */
-const [ROOM, TOP] = [40, 7];
+/** The space above the bar, and how high the whole is. */
+const TOP = 7;
 export const barTall = (high: number) => Math.ceil(TOP + high + 5);
 /** A broken piece is at least this wide, so that it can be seen. */
 const PIECE = 26;
@@ -22,14 +21,26 @@ export type BarOptions = {
   /** The last day, until the vote is over. */
   fog?: boolean;
 };
-export type BarColours = { on: string; soft: string; fog: string; orange: string };
+export type BarColours = { on: string; soft: string; fog: string; orange: string; sign: string };
 /** What the Headline's clip counts: from last night's place, up by the whole day, then back by what was lost. `covered` is null on the last day, when nothing may move. */
 export type DayMoved = { from: number; covered: number | null; lost: number };
+
+/** The folded map at the end of the bar says that the map opens. It's larger with large text, when the bar is thicker. */
+const signSize = (high: number) => {
+  'worklet';
+  return high > 16 ? 32 : 24;
+};
+/** How long the bar is beside its sign. */
+export const barLong = (w: number, high: number) => {
+  'worklet';
+  return w - signSize(high) - 8;
+};
+const SIGN = 'M2.500 5.500L9 2.500L15 5.500L21.500 2.500V18.500L15 21.500L9 18.500L2.500 21.500ZM9 2.500V18.500M15 5.500V21.500';
 
 /** Where the bar's full part ends. It never looks finished before Rome. */
 export function barEnd(left: number, { w, high, rome }: Pick<BarOptions, 'w' | 'high' | 'rome'>) {
   'worklet';
-  const long = w - ROOM;
+  const long = barLong(w, high);
   return left > 0 ? Math.min(Math.max(high, ((rome - left) / rome) * long), long - 3) : long;
 }
 
@@ -76,9 +87,9 @@ export function barFrame(t: number, options: BarOptions, { from, covered, lost }
 const TORN = [[0, 0], [-3.5, 0.28], [2.5, 0.52], [-3, 0.78], [0, 1]] as const;
 const n = (x: number) => Math.round(x * 100) / 100;
 
-export function barLayers(options: BarOptions, night: boolean, { on, soft, fog: cloud, orange }: BarColours): Layer[] {
+export function barLayers(options: BarOptions, { on, soft, fog: cloud, orange, sign }: BarColours): Layer[] {
   const { w, high, rome, left, lost = 0, fog } = options;
-  const long = w - ROOM;
+  const long = barLong(w, high);
   const round = high / 2;
   const tall = barTall(high);
   const whole = { x: 0, y: 0, w, h: tall };
@@ -88,9 +99,9 @@ export function barLayers(options: BarOptions, night: boolean, { on, soft, fog: 
     { id: 'window', x: 0, y: TOP, w: long, h: high, round: true, clip: true, children: [{ id: 'fill', key: 'fill', x: -long, y: 0, w: long, h: high, colour: on, round: true }] },
   ];
   if (lost > 0 && left > 0) {
-    // Not barEnd: this is where the design tears it, also right in front of Rome.
+    // Not barEnd: this is where the design tears it. Right in front of Rome there's still room for the piece before the sign.
     const at = (km: number) => Math.max(high, ((rome - km) / rome) * long);
-    const x = at(left);
+    const x = Math.min(at(left), long - PIECE);
     const end = Math.max(Math.min(long, at(left - lost)), x + PIECE);
     const edge = (from: number, corners: readonly (readonly [number, number])[], top = TOP) => corners.map(([a, b]) => `${n(from + a)} ${n(top + b * high)}`).join('L');
     layers.push({ id: 'broken', key: 'broken', ...drawn([{ d: `M${round} ${TOP}L${edge(x, TORN)}L${round} ${TOP + high}A${round} ${round} 0 0 1 ${round} ${TOP}Z`, fill: on }]) });
@@ -102,7 +113,7 @@ export function barLayers(options: BarOptions, night: boolean, { on, soft, fog: 
     });
   }
   if (fog && left > 0) {
-    const from = barEnd(left, options) + 13;
+    const from = Math.min(barEnd(left, options) + 13, long - 4);
     const to = Math.max(from, long - 9);
     const last = Math.max(1, Math.round((to - from) / 11));
     layers.push({
@@ -113,8 +124,7 @@ export function barLayers(options: BarOptions, night: boolean, { on, soft, fog: 
       })),
     });
   }
-  const city = night ? pictures.smallRomeNight : pictures.smallRomeDay;
-  const [, , cw, ch] = city.box;
-  layers.push({ id: 'rome', x: w - cw, y: TOP + high + 1 - ch, w: cw, h: ch, drawing: city });
+  const size = signSize(high);
+  layers.push({ id: 'sign', x: w - size * 0.95, y: TOP + round - size / 2, w: size, h: size, drawing: { box: [0, 0, 24, 24], shapes: [{ d: SIGN, stroke: sign, width: 2.7, cap: 'round', join: 'round' }] } });
   return layers;
 }

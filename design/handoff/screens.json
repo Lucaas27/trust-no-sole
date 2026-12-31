@@ -604,6 +604,41 @@
    "stage1": []
   },
   {
+   "id": "barmap",
+   "name": "The map, from the bar",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "barmapnight",
+   "name": "The map, from the bar at night",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "barmapfog",
+   "name": "The map, until the vote is over",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "barmaprome",
+   "name": "The map, in Rome",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "barmapend",
+   "name": "The map, after the vote",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
    "id": "mybag",
    "name": "Your bag",
    "usual": "day",

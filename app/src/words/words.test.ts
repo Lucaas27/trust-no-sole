@@ -11,7 +11,7 @@ import { newGame, next } from '../game/flow.ts';
 import { mixedGame, playThrough } from '../../../packages/engine/src/random-games.ts';
 import { hintFor } from './hint.ts';
 import { TRICKS } from './tricks.ts';
-import { AFTER_THE_VOTE, closerToday, lostWords, roadNow, type Road } from './road.ts';
+import { AFTER_THE_VOTE, closerToday, lostWords, mapNow, roadNow, type Road } from './road.ts';
 import { A_TRICK, CANT_BE, EVERYONE, NO_DAYS, SPY_ONE_DAY, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
 import { alibiGroups, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, NEXT_MILE, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, PACE_HALVES, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, thousands, type Said } from './words.ts';
 
@@ -181,7 +181,7 @@ test('the bar has the approved words on every page', () => {
   for (const id of ['last', 'verdict']) has(id, roadNow({ ...told, day: 5, phase: 'vote', left: 290, days: [day(480, 240, 290), day(null, null, null)] }));
   has('replay', roadNow({ ...told, day: 5, phase: 'over', left: 0, days: [day(440, 220, 940), day(480, 240, 290), day(600, 300, 0)], ending: { spare: 10 } }));
   // It stays off the private pages, the map and the ending, which say it themselves or shouldn't.
-  for (const id of ['role', 'errand', 'finished', 'suspects', 'newday', 'unmask', 'howto']) assert.ok(!html(id).includes('class="road"'), id);
+  for (const id of ['role', 'errand', 'finished', 'suspects', 'newday', 'barmap', 'unmask', 'howto']) assert.ok(!html(id).includes('class="road"'), id);
 });
 
 /** What the player of one of the design's games may know after some days. */
@@ -236,6 +236,21 @@ test('who could have done it', () => {
   assert.equal(whoDid(1), 'The only player who slipped away did it');
   for (const n of [1, 2, 5]) assert.equal(whoDid(n), D.whoDid(n));
   for (const id of ['headline', 'last']) assert.match(screen(id), /The mole blew up the bridge (One of the \d|The only player) who slipped away did it/);
+});
+
+test('the map that opens from the bar has the approved words', () => {
+  const told = { balance: quick, ending: null };
+  const day = (covered: number | null, lost: number | null, left: number | null) => ({ day: 1, covered, lost, left, sabotage: 'none' as const, slippedAway: 0, lied: 0, alibis: [], suspected: null });
+  const said = (view: Parameters<typeof mapNow>[0]) => {
+    const { title, distance, under, line } = mapNow(view);
+    return [title, distance, under, line].filter(Boolean).join(' ');
+  };
+  const approved = (id: string) => screen(id).replace(/^ ?Calais Paris Lyon Milan Pisa Rome /, '');
+  assert.equal(said({ ...told, day: 3, phase: 'day', left: 940, days: [day(440, 220, 940)] }), approved('barmap'));
+  assert.equal(said({ ...told, day: 2, phase: 'night', left: 940, days: [day(440, 220, 940)] }), approved('barmapnight'));
+  assert.equal(said({ ...told, day: 5, phase: 'vote', left: 290, days: [day(480, 240, 290), day(null, null, null)] }), approved('barmapfog'));
+  assert.equal(said({ ...told, day: 4, phase: 'night', left: 0, days: [day(480, 0, 0)] }), approved('barmaprome'));
+  assert.equal(said({ ...told, day: 5, phase: 'over', left: 20, days: [day(480, 240, 290), day(540, 180, 20)], ending: { spare: -20 } }), approved('barmapend'));
 });
 
 test('the map that opens a new day', () => {

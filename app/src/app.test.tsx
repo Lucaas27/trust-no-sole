@@ -585,9 +585,9 @@ function headline({ covered = 480, lost = 0, first = 400, at = 'headline' as Ste
 
 test('the Headline says how far you moved, and never on the last day', async () => {
   for (const [options, said] of [
-    [{ lost: 240 }, ['240 kilometres closer today. 1,040 kilometres left to Rome. 240 of 480 kilometres lost.', '240 km', '1,040 km left to Rome', '240 of 480 km lost']],
+    [{ lost: 240 }, ['240 kilometres closer today.', '1,040 kilometres left to Rome. 240 of 480 kilometres lost.', '240 km', '1,040 km left to Rome', '240 of 480 km lost']],
     [{ lost: 480 }, ['0 km', '1,280 km left to Rome', '480 of 480 km lost']],
-    [{}, ['480 kilometres closer today. 800 kilometres left to Rome.', '480 km', '800 km left to Rome', 'No sabotage today']],
+    [{}, ['480 kilometres closer today.', '800 kilometres left to Rome.', '480 km', '800 km left to Rome', 'No sabotage today']],
     [{ lost: 240, first: 1680 }, ['240 km', "You're in Rome", '240 of 480 km lost']],
     [{ first: 1680 }, ["You're in Rome"]],
   ] as const) {
@@ -1284,7 +1284,7 @@ function morningAfter(...moved: number[]): Game {
   moved.forEach((covered, i) => Object.assign(game.trip.history[i]!, { covered, lost: 0, strike: null }));
   return { ...game, cheered: true };
 }
-const onPage = (line: string) => lib.screen.queryAllByText(line).length > 0;
+const onPage = (line: string | RegExp) => lib.screen.queryAllByText(line).length > 0;
 
 test('day 1 opens at the start, with everyone, the same for the mole, and nothing moves', async () => {
   const pages: string[] = [];
@@ -1371,5 +1371,144 @@ test('the map on a day nothing moved, on the last day, and in Rome', async () =>
     expect(path()).toBe('/game/map');
     for (const line of said) lib.screen.getByText(line);
     expect(words().join('\n')).not.toMatch(not);
+  }
+});
+
+/** The road to Rome bar, which opens the map. */
+const bar = () => lib.screen.getByRole('button', { name: /left to Rome|left this morning|You're in Rome|short of Rome/ });
+const mapOpen = () => lib.screen.queryAllByRole('button', { name: 'Close' }).length > 0;
+const wait = (ms: number) => lib.act(async () => jest.advanceTimersByTime(ms));
+/** Shuts the map, and waits until it has faded away. */
+const shutMap = async () => {
+  await press('Close');
+  await wait(400);
+  expect(mapOpen()).toBe(false);
+};
+/** What a screen reader finds on the open map. */
+const mapSays = () => ['Close'].concat(lib.screen.getAllByRole('header').map((one) => one.props.accessibilityLabel as string));
+
+test('a tap on the bar opens the map over the page, and the cross brings the same page back, with its choices', async () => {
+  for (const fontScale of [1, 1.6]) {
+    put(gameAt('turn', 3));
+    await launch('/', undefined, fontScale);
+    await press(/^Slip away/, 'radio');
+    await press('I slipped away', 'radio');
+    const before = JSON.stringify(lib.screen.toJSON());
+    expect(bar().props.accessibilityHint).toBe('Opens the map');
+    await lib.fireEvent.press(bar());
+    expect(path()).toBe('/game/turn');
+    expect(mapSays()).toEqual(['Close', 'Day 3 of 5']);
+    lib.screen.getByLabelText(/^[\d,]+ kilometres left to Rome$/);
+    expect(onPage(/^Next town: /)).toBe(true);
+    expect(onPage('Continue')).toBe(false);
+    // Nothing under it can be reached.
+    expect(lib.screen.queryByRole('button', { name: 'Done' })).toBeNull();
+    noSecrets();
+    // The page takes no taps until the map has gone.
+    await press('Close');
+    expect(lib.screen.queryByRole('button', { name: 'Done' })).toBeNull();
+    await wait(400);
+    expect(JSON.stringify(lib.screen.toJSON())).toBe(before);
+    expect(saved()!.turn).toMatchObject({ move: 'slip', alibi: 'slip' });
+  }
+});
+
+test("with an open green panel, one tap on the bar shuts it and opens the map, and it's still shut afterwards", async () => {
+  for (const [step, name, inside] of [['energy', /^Your notes/, TABS[0]], ['energy', /^Your role/, 'You are innocent'], ['suspect', /^Your notes/, TABS[0]]] as const) {
+    put(gameAt(step, 3));
+    await launch('/', undefined, 1);
+    await doubleTap(name);
+    lib.screen.getByText(inside);
+    await lib.fireEvent.press(bar());
+    expect(mapOpen()).toBe(true);
+    noSecrets();
+    await shutMap();
+    noSecrets();
+    expect(button(name).props.accessibilityState).toEqual({ expanded: false });
+  }
+});
+
+test('the page stays scrolled while the map is over it: an iPhone counts a tap near the top as "scroll up"', async () => {
+  put(gameAt('energy', 2));
+  await launch();
+  const scrollsUp = () => JSON.stringify(lib.screen.toJSON()).match(/"scrollsToTop":(true|false)/g);
+  expect(scrollsUp()).toEqual(['"scrollsToTop":true']);
+  await lib.fireEvent.press(bar());
+  expect(scrollsUp()).toEqual(['"scrollsToTop":false']);
+  await shutMap();
+  expect(scrollsUp()).toEqual(['"scrollsToTop":true']);
+});
+
+test("Android's back closes only the map, the swipe back waits, and leaving the app keeps it open", async () => {
+  put(gameAt('energy', 2));
+  await launch();
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { BackHandler } = require('react-native') as typeof import('react-native');
+  const listening = jest.spyOn(BackHandler, 'addEventListener');
+  const noSwipe = () => JSON.stringify(lib.screen.toJSON()).includes('"gestureEnabled":false');
+  expect(noSwipe()).toBe(false);
+  await lib.fireEvent.press(bar());
+  expect(noSwipe()).toBe(true);
+  await phone('inactive');
+  await phone('active');
+  expect(mapOpen()).toBe(true);
+  // True keeps it from going on to Home.
+  await lib.act(async () => expect(listening.mock.calls.at(-1)![1]({} as never)).toBe(true));
+  await wait(400);
+  expect(mapOpen()).toBe(false);
+  expect(noSwipe()).toBe(false);
+  expect(path()).toBe('/game/energy');
+});
+
+test('with Reduce Motion or a screen reader on, the map comes and goes at once', async () => {
+  for (const calm of ['isReduceMotionEnabled', 'isScreenReaderEnabled'] as const) {
+    put(gameAt('energy', 2));
+    await launch('/', calm);
+    await lib.fireEvent.press(bar());
+    expect(mapOpen()).toBe(true);
+    await press('Close');
+    expect(mapOpen()).toBe(false);
+  }
+});
+
+test("the Headline's map waits for its clip, and then shows where the group is tonight, without what was lost", async () => {
+  put(headline({ lost: 240 }));
+  await launch();
+  await lib.fireEvent.press(bar());
+  expect([onPage('Day 2 of 5'), onPage('1,040 km'), onPage('Next town: Lyon')]).toEqual([true, true, true]);
+  await shutMap();
+  // While the clip plays there's only its Skip.
+  put(gameAt('turn', 2));
+  await launch();
+  await press('Done');
+  await skipClip();
+  expect(path()).toBe('/game/headline');
+  expect(playing()).toBeDefined();
+  expect(lib.screen.queryByRole('button', { name: /left to Rome/ })).toBeNull();
+  await skipClip();
+  await lib.fireEvent.press(bar());
+  expect(mapOpen()).toBe(true);
+});
+
+test("until the vote is over the map stays at this morning's place in fog, whether or not the mole struck, and for the mole too", async () => {
+  for (const at of ['last', 'verdict'] as const) {
+    const seen: string[] = [];
+    for (const lost of [240, 480, 0])
+      for (const role of ['innocent', 'mole'] as const) {
+        const game = { ...headline({ lost, at: 'last' }), at };
+        if (role === 'mole') game.trip.mole = 0;
+        put(game);
+        await launch('/', undefined, 1);
+        await lib.fireEvent.press(bar());
+        expect([onPage('Last day'), onPage('left this morning'), onPage('Today: after the vote')]).toEqual([true, true, true]);
+        noSecrets();
+        await shutMap();
+        await lib.fireEvent.press(bar());
+        const cross = lib.screen.getByRole('button', { name: 'Close' });
+        let map = cross.parent!;
+        while (!map.props.accessibilityViewIsModal) map = map.parent!;
+        seen.push(JSON.stringify(map.toJSON()));
+      }
+    expect(new Set(seen).size).toBe(1);
   }
 });

@@ -18,7 +18,7 @@ import { RoadBar } from '@/ui/road';
 import { StatusBar } from '@/ui/status-bar';
 import { Body, Display, Heading3 } from '@/ui/text';
 import { useNotes, YourNotes } from '@/ui/your-notes';
-import { roadToday } from '@/words/road';
+import { closerSpoken, roadToday } from '@/words/road';
 import { alibiGroups, CLOSER, inRome, thousands, whoDid } from '@/words/words';
 
 import { approvedHeight, facePlace, pictureHeight, wordsRise } from './headline-height';
@@ -124,10 +124,12 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
           </View>
           <View ref={words} style={{ paddingHorizontal: side, paddingTop: 10, gap: snug ? 7 : 9 }}>
             {clip.on && <Timed id="panel" style={{ position: 'absolute', top: 0, left: 0, right: 0, height, backgroundColor: c.bg }} />}
-            {/* One item for a screen reader: what the day came to, how far is left and what was lost. */}
-            <View ref={distance} accessible accessibilityLabel={last ? `${lastTitle}${road.left ? ` ${road.spoken}` : '.'}` : road.spoken} style={{ gap: 10 }}>
+            {/* Two items for a screen reader: what the day came to, then the bar's button, with how far is left and what was lost. */}
+            <View ref={distance} style={{ gap: 10 }}>
               <Timed id="distance">
+                <View accessible accessibilityLabel={last ? lastTitle : closerSpoken(today.covered! - today.lost!)}>
                 {last ? <Timed id="question"><Display size={31} line={1.05} spacing={-0.03}>{lastTitle}</Display></Timed> : <Closer covered={today.covered!} lost={today.lost!} clip={clip} size={big} />}
+                </View>
               </Timed>
               <Timed id="bar"><RoadBar road={road} rome={view.balance.rome} news={news} bare={last && !road.left} /></Timed>
             </View>

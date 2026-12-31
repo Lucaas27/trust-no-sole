@@ -1,6 +1,6 @@
 import { maps, place, roadAt, type Box } from '@trust-no-sole/art';
 
-import { TIP } from '../ui/marker.ts';
+import { TIP } from './marker.ts';
 
 const { box } = maps.day.ground;
 /** A short phone cuts off this much at the top, and the rest at the bottom, so that Calais stays under the words and Rome above the button. */

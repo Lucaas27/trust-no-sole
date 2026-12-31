@@ -176,14 +176,18 @@ export const suspectYou = (n: number) => (n ? `${NUMBERS[n]} player${n === 1 ? '
 const GOAL_OF_TRIP = 'Reach Rome together';
 const MOLE_WANTS = 'The mole wants the trip to fail';
 
+/** What any map says about the road ahead. */
+export const PERFECT_NEXT = "Name the mole too, and it's a perfect win";
+export const FOG_AHEAD = 'Fog hides the road ahead';
+export const nextTown = (left: number) => `Next town: ${maps.day.towns[maps.road.findIndex(({ km }) => km < left)]!.name}`;
+
 /** The map that opens a new day: where the group was, where it is now, and the words around the distance. `first` is day 1, before anyone has moved. It takes only what everyone was told. */
 export function newDay({ day, balance, days, left: to }: Pick<View, 'day' | 'balance' | 'left'> & { days: readonly Pick<PublicDay, 'left'>[] }) {
   if (day === 1) return { title: GOAL_OF_TRIP, from: to, to, under: `in ${plural(balance.days, 'day')}`, line: MOLE_WANTS, fog: false, first: true };
   const from = days.at(-2)?.left ?? balance.rome;
   // Nothing is hidden any more once they're in Rome.
   const fog = day === balance.days && to > 0;
-  const town = maps.road.findIndex(({ km }) => km < to);
-  const line = !to ? "Name the mole too, and it's a perfect win" : fog ? 'Fog hides the road ahead' : from === to ? 'No closer than yesterday' : `Next town: ${maps.day.towns[town]!.name}`;
+  const line = !to ? PERFECT_NEXT : fog ? FOG_AHEAD : from === to ? 'No closer than yesterday' : nextTown(to);
   return { title: dayTitle(day, balance), from, to, under: LEFT_TO_ROME, line, fog, first: false };
 }
 
