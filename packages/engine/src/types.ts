@@ -154,6 +154,8 @@ export type PublicDay = {
 export type PrivateDay = {
   day: number;
   move: Move;
+  /** What you added to the group's kilometres. The shares can miss the group's number by a few, because that one is rounded. */
+  km: number;
   saw: { who: Seat; saw: Move }[];
   followed: boolean;
   /** You were followed, and your Cover Story made you look as if you stayed. */

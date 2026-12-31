@@ -99,6 +99,11 @@ test('a mole who stays makes no sabotage, uses nothing up and is told so private
   assert.equal(viewFor(trip, 1).you.days[0]!.noSabotage, null);
 });
 
+test('you are told what you added each day, and nobody else is', () => {
+  const trip = playDay(start(), { 1: { tenths: 20, turn: slip([2, 3]) }, 2: { tenths: 20 }, 3: { tenths: 5 } });
+  assert.deepEqual([0, 1, 2, 3].map((seat) => viewFor(trip, seat).you.days[0]!.km), [80, 80, 160, 40]);
+});
+
 test("an innocent's row does nothing: older saves hold guesses", () => {
   const trip = playDay(start(), { 1: { tenths: 20, turn: slip([2], { row: 'sabotage' }) } });
   assert.equal(viewFor(trip, 0).days[0]!.sabotage, 'none');

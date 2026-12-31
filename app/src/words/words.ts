@@ -102,16 +102,17 @@ export const PACES = [
   { pace: EXTRA, name: 'Fast' },
 ] as const;
 const paceName = (pace: number) => PACES.find((one) => one.pace === pace)!.name;
-export const PACE_LEAD = "How far you'll move the group today.";
+export const PACE_LEAD = "Everyone's km are added together.";
 /** After it, in bold. */
-export const PACE_HALVES = 'Spying on the next page halves it.';
+export const PACE_HALVES = 'Spying on the next page halves yours.';
 /** What slipping away gives you at this pace, on its card and on Your turn. */
 export const spying = (pace: number) => (pace === EASY ? 'No spying' : `Spy on ${pace === EXTRA ? 'up to 2 players' : '1 player'}`);
 export const ERRAND_REWARD = 'Errand reward';
-const kilometres = (balance: Balance, players: number, pace: number, move: Move) => `${kmAdded(balance, players, pace, move)} kilometres`;
+/** What a choice gives the group, for a screen reader. On the screen it's "+80 km". */
+const adds = (balance: Balance, players: number, pace: number, move: Move) => `adds ${kmAdded(balance, players, pace, move)} kilometres`;
 /** A card on Choose a pace, for a screen reader. `reward` is an errand's, ready to use. */
 export const paceSpoken = (pace: number, balance: Balance, players: number, reward = false) =>
-  `${paceName(pace)}, ${kilometres(balance, players, pace, 'stay')}, ${costOf(pace, reward)} energy${reward && pace === EXTRA ? `, ${ERRAND_REWARD.toLowerCase()}` : ''}. ${spying(pace)}.`;
+  `${paceName(pace)}, ${adds(balance, players, pace, 'stay')}, ${costOf(pace, reward)} energy${reward && pace === EXTRA ? `, ${ERRAND_REWARD.toLowerCase()}` : ''}. ${spying(pace)}.`;
 /** In How to play. */
 export function paceWorth(pace: number, balance: Balance, players: number) {
   const [stay, slip] = [kmAdded(balance, players, pace, 'stay'), kmAdded(balance, players, pace, 'slip')];
@@ -141,7 +142,7 @@ export const notEnough = (energy: number) => (energy ? `You have ${energy} energ
 export const SPY_FINDS = "You'll find out if they slipped away too.";
 export const MOLE_MUST = 'The mole must slip away to blow up the bridge.';
 /** The two big buttons on Your turn, for a screen reader. */
-export const moveSpoken = (move: Move, pace: number, balance: Balance, players: number) => `${move === 'stay' ? 'Stay with the group' : `Slip away. ${spying(pace)}`}, ${kilometres(balance, players, pace, move)}.`;
+export const moveSpoken = (move: Move, pace: number, balance: Balance, players: number) => `${move === 'stay' ? 'Stay with the group' : `Slip away. ${spying(pace)}`}, ${adds(balance, players, pace, move)}.`;
 
 /* ---------- the Headline ---------- */
 

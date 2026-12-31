@@ -138,7 +138,7 @@ test('a view holds only these things, so nothing new slips in unnoticed', () => 
     errand: 'chances daysLeft doneOn ended errand soFar status',
     soFar: 'day who',
     day: 'alibis covered day left lied lost sabotage slippedAway suspected',
-    mine: 'covered day errandDone followed move noSabotage saw suspect',
+    mine: 'covered day errandDone followed km move noSabotage saw suspect',
     saw: 'saw who',
     player: 'bot name shoe',
     ending: 'counts errands mole named replay result spare votes',

@@ -31,7 +31,7 @@ const KEY = 'trust-no-sole';
 const PLAYER = { name: 'Lena', shoe: 'rufus' } as const;
 
 /** What only you may see, and only inside an open cover. */
-const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /before you got this errand/, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|cheaper Fast day/, /next Fast day costs 1 energy instead of 2\.$/m];
+const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /You added|group's/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /before you got this errand/, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|cheaper Fast day/, /next Fast day costs 1 energy instead of 2\.$/m];
 
 /** What the paces were called before they became Slow, Steady and Fast. */
 const OLD_NAMES = /extra mile|\b(Goal|Easy)\b/i;
@@ -510,7 +510,7 @@ test('a finished errand: its page, then Done on the buttons, and the reward on C
   noSecrets();
   await press('Continue');
   expect(path()).toBe('/game/energy');
-  const reward = 'Fast, 160 kilometres, 1 energy, errand reward. Spy on up to 2 players.';
+  const reward = 'Fast, adds 160 kilometres, 1 energy, errand reward. Spy on up to 2 players.';
   expect(button(reward, 'radio').props.accessibilityState).toEqual({ checked: true });
   lib.screen.getByText('Errand reward');
   const { energy } = saved()!.trip.seats[0]!;
@@ -525,14 +525,14 @@ test('a finished errand: its page, then Done on the buttons, and the reward on C
   expect(saved()!.trip.seats[0]).toMatchObject({ energy: energy! - 1, freeUsed: true });
   while (saved()!.at !== 'energy') await playScreen();
   expect(lib.screen.queryByText('Errand reward')).toBeNull();
-  button(/^Fast, 160 kilometres, 2 energy/, 'radio');
+  button(/^Fast, adds 160 kilometres, 2 energy/, 'radio');
 });
 
 test('with 1 energy left, the reward still buys a Fast day', async () => {
   put(withErrand(gameAt('energy', 5), 1, { errandDone: 4, energy: 1 }, { cheered: true, pace: 20 }));
   await launch();
   await press(/^Steady/, 'radio');
-  await press(/^Fast, 160 kilometres, 1 energy, errand reward/, 'radio');
+  await press(/^Fast, adds 160 kilometres, 1 energy, errand reward/, 'radio');
   expect(saved()!.pace).toBe(20);
   expect(words().join(' ')).not.toMatch(/You have 1 energy left/);
 });
@@ -989,16 +989,26 @@ test('the last Headline keeps every distance hidden, also inside its cover', asy
   const game = headline({ lost: 240, at: 'last' });
   // A bridge blown up on an earlier day, which everyone was told about.
   Object.assign(game.trip.history[1]!, { covered: 480, lost: 480, strike: { strength: 'all', row: 'sabotage', trail: null } });
-  put(withErrand(spied(game), 7));
-  await launch();
-  await doubleTap(/^Your notes/);
-  for (const one of [0, 1] as const) {
-    await lib.fireEvent.press(tab(one));
-    expect(words().join('\n')).toMatch(/Sabotage/);
-    // This morning's place is the only one.
-    const distances = words().filter((one) => /\d (km|kilometres)|closer|\blost\b/.test(one));
-    expect(distances).toHaveLength(2);
-    for (const one of distances) expect(one).toMatch(/left this morning/);
+  for (const fontScale of [1, 1.6]) {
+    put(withErrand(spied(game), 7));
+    await launch('/', undefined, fontScale);
+    await doubleTap(/^Your notes/);
+    for (const one of [0, 1] as const) {
+      await lib.fireEvent.press(tab(one));
+      expect(words().join('\n')).toMatch(/Sabotage/);
+      // This morning's place is the only one. What you added is only yours, and the last day's stands alone.
+      const mine = (line: string) => /^(\d+|\d+ of \d+) km$|^You added /.test(line);
+      const distances = words().filter((line) => /\d (km|kilometres)|closer|\blost\b/.test(line) && !mine(line));
+      expect(distances).toHaveLength(2);
+      for (const line of distances) expect(line).toMatch(/left this morning/);
+    }
+    // A shared number for four days, and none for the fifth.
+    const said = words().filter((line) => /^You added \d/.test(line));
+    expect(said).toHaveLength(5);
+    for (const line of said.slice(0, 4)) expect(line).toMatch(/^You added \d+ of the group's \d+ kilometres\.$/);
+    expect(said[4]).toMatch(/^You added \d+ kilometres\. The group's kilometres for day 5 come after the vote\.$/);
+    expect(words().filter((line) => (fontScale === 1 ? /^of (\d+|\?)$/ : /^\d+ of \d+ km$/).test(line))).toHaveLength(fontScale === 1 ? 5 : 4);
+    lib.screen.getByText("The group's km for day 5 come after the vote.", { includeHiddenElements: true });
   }
 });
 
@@ -1013,6 +1023,8 @@ test('a game saved by an earlier version opens Your notes on Your turn and on th
   await doubleTap(/^Your notes/);
   await lib.fireEvent.press(tab(1));
   expect(dayHeads()).toHaveLength(day - 1);
+  // What you added comes from what was saved.
+  expect(words().filter((one) => /^You added \d+ of the group's \d+ kilometres\.$/.test(one))).toHaveLength(day - 1);
   await doubleTap(/^Your notes/);
   // It was saved with its choices made.
   await press('Done');
@@ -1072,15 +1084,15 @@ test('the energy box comes and goes with the pace, is read out, and never moves 
 test('a pace card has one distance, the one for staying on Your turn', async () => {
   put(gameAt('energy', 2));
   await launch();
-  button('Steady, 80 kilometres, 1 energy. Spy on 1 player.', 'radio');
-  expect(words().filter((text) => /^\d+ km$/.test(text))).toEqual(['40 km', '80 km', '160 km']);
-  await press('Fast, 160 kilometres, 2 energy. Spy on up to 2 players.', 'radio');
+  button('Steady, adds 80 kilometres, 1 energy. Spy on 1 player.', 'radio');
+  expect(words().filter((text) => /^\+?\d+ km$/.test(text))).toEqual(['+40 km', '+80 km', '+160 km']);
+  await press('Fast, adds 160 kilometres, 2 energy. Spy on up to 2 players.', 'radio');
   await press('Continue');
-  button('Stay with the group, 160 kilometres.', 'radio');
+  button('Stay with the group, adds 160 kilometres.', 'radio');
   // The buttons say the distances and how many you can spy on, so the text doesn't.
   lib.screen.getByText('Spy on up to 2 players');
   expect(words().join('\n')).not.toMatch(/Travel with the group|You move|must slip away|find out/);
-  await press('Slip away. Spy on up to 2 players, 80 kilometres.', 'radio');
+  await press('Slip away. Spy on up to 2 players, adds 80 kilometres.', 'radio');
   lib.screen.getByText("You'll find out if they slipped away too. The mole must slip away to blow up the bridge.");
   expect(words().join('\n')).not.toMatch(/Pick 1|You move/);
 });
