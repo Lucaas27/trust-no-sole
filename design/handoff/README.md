@@ -102,7 +102,7 @@ The same by day and night: `ink` #2A1238, `lilac` #CDB6F5, `tile` #AE92E6 (behin
 | Picture | Height, normal | Small |
 |---|---|---|
 | Main screen | 55% (44% when it says `short`) | 49% |
-| Headline | 39.5%. 31% on the Last Headline and on the first Headline of a first game. 26% with seven or eight travellers. **Shorter when needed** (approved 30 December 2026), so that nobody's face ends up behind the buttons: it gives up what the page under it lacks, down to the bridge showing for 32% of the screen's width. If that isn't enough, the page scrolls. It has its height from the start of the clip. **Never by what the private panel holds:** a long panel simply covers part of the picture. (`missed` is drawn at 31% only to show its panel open.) | 31%. 27% on those two |
+| Headline | 39.5%. 31% on the Last Headline and on the first Headline of a first game. 26% with seven or eight travellers. **Shorter when needed** (approved 30 December 2026), so that nobody's face ends up behind the buttons: it gives up what the page under it lacks, down to the bridge showing for 32% of the screen's width. If that isn't enough, the page scrolls. **The whole bridge always shows** (approved 31 December 2026): where it would be cut off at full width it gets smaller instead, and the hills and the ground go on to both edges. It has its height from the start of the clip. **Never by what the private panel holds:** a long panel simply covers part of the picture. (`missed` is drawn at 31% only to show its panel open.) | 31%. 27% on those two |
 
 Everything between the picture and the buttons scrolls. The buttons stay at the bottom with a 14-point fade above them. On a small phone the Headline's buttons scroll with the page instead.
 
