@@ -5,7 +5,7 @@ import { getRandomValues } from 'expo-crypto';
 import Storage from 'expo-sqlite/kv-store';
 import { useSyncExternalStore } from 'react';
 
-import { BACK, choosePace, chooseTurn, newGame, next, seen, type Game, type Player, type Seen, type Step } from './flow';
+import { back, choosePace, chooseTurn, newGame, next, seen, type Game, type Player, type Seen, type Step } from './flow';
 import { pack, unpack, type Save } from './save';
 
 const KEY = 'trust-no-sole';
@@ -59,7 +59,8 @@ export const game = {
   /** Only from the screen you're on, so a double tap can't jump over one. */
   next: (from: Step, skip?: boolean) => {
     if (save.game?.at !== from) return;
-    change((one) => next(one, Date.now(), skip));
+    // Its Continue is what counts as having seen the page, so closing the app on it loses nothing.
+    write({ game: next(save.game, Date.now(), { skip, knows: save.tricks }), tricks: save.tricks || from === 'tricks' });
     arriving = save.game.at;
   },
   isArriving: (at: Step) => arriving === at,
@@ -68,6 +69,6 @@ export const game = {
   },
   /** You went back to this screen. */
   back: (to: Step) => {
-    if (save.game && BACK[save.game.at] === to) change((one) => ({ ...one, at: to }));
+    if (open.game && back(open.game) === to) change((one) => ({ ...one, at: to }));
   },
 };

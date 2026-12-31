@@ -1,6 +1,5 @@
 import { bridgeAt, bridgeLayers, headlineFrame, headlineLayers, kmCounted, NIGHT_AT, pictures } from '@trust-no-sole/art';
 import { Picture, SvgScene } from '@trust-no-sole/art/svg';
-import { router } from 'expo-router';
 import { useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useAnimatedReaction, useDerivedValue } from 'react-native-reanimated';
@@ -13,12 +12,11 @@ import type { Seen } from '@/game/flow';
 import { useNext } from '@/game/show';
 import { tokens, useColours, useLayout, useNight } from '@/theme';
 import { Button, Question } from '@/ui/controls';
-import { OnlyForYou } from '@/ui/know';
 import { Page } from '@/ui/page';
 import { Portrait, spoken } from '@/ui/players';
 import { StatusBar } from '@/ui/status-bar';
 import { Body, Display, Heading3 } from '@/ui/text';
-import { useHolding } from '@/use-holding';
+import { useNotes, YourNotes } from '@/ui/your-notes';
 import { alibiGroups, movedLines, thousands, toRome, TRAVELLED, whoDid } from '@/words/words';
 
 import { pictureHeight } from './headline-height';
@@ -53,7 +51,7 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
   const c = useColours();
   const night = useNight();
   const { width, height, small, stacked, side, insets, display, body } = useLayout();
-  const cover = useHolding('peek');
+  const notes = useNotes();
   const next = useNext(last ? 'last' : 'headline');
   const { players } = view;
   const today = view.days.at(-1)!;
@@ -98,9 +96,8 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
           foot={foot}
           buttons={
             <Timed id="foot" style={{ gap: small ? 7 : tokens.space.list }}>
-              <OnlyForYou game={game} holding={cover} />
+              <YourNotes game={game} holding={notes} />
               <Button label={last ? 'Vote now' : 'Continue'} onPress={() => next()} />
-              {last && <Button second label="Notes" onPress={() => router.push('/notes')} />}
             </Timed>
           }>
           <View style={{ height: tall, backgroundColor: scene.sky, overflow: 'hidden' }}>
@@ -143,7 +140,7 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
               )}
             </Timed>
             {/* An open cover hides what everyone said, so the two are never read together. */}
-            <View style={{ flexDirection: stacked ? 'column' : 'row', flexWrap: stacked ? 'nowrap' : 'wrap', columnGap: 16, rowGap: snug ? 10 : 16, opacity: cover.open && !stacked ? 0 : 1 }}>
+            <View style={{ flexDirection: stacked ? 'column' : 'row', flexWrap: stacked ? 'nowrap' : 'wrap', columnGap: 16, rowGap: snug ? 10 : 16, opacity: notes.open && !stacked ? 0 : 1 }}>
               {groups.map(({ title, seats }) => (
                 <View key={title} style={{ gap: 12 }}>
                   <Timed id="said"><Heading3>{title}</Heading3></Timed>

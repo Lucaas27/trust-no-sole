@@ -13,7 +13,7 @@ const n = (l, i, v) => l.filter(q => q[i] === v).length, R = H.rules;
 put('#fit', `I compared ${R.rules.length} rules with the design. ${n(R.rules, 2, 'fits')} fit. ${n(R.rules, 2, 'gap')} had gaps, which the build notes fill or list. The rest are the five below, or have nothing to see.`);
 
 // The three approved changes
-[['turn', 'Stay', () => turn({})], ['turn', 'Slip away', null], ['day', 'Today\'s goal, after tapping Show', null], ['notes', 'Notes', null], ['notes5', 'Notes on the last day. Swipe the table', null]].forEach(([id, cap, html], i) => { const f = document.createElement('figure'); f.innerHTML = `<div></div><figcaption class="r5-cap">${cap}</figcaption>`; $('#chg').append(f); const el = f.firstChild; el.style.width = '390px'; const r = sealed(el, phone(html ? { ...scr(id), html } : scr(id)), { zoom: .76, css: '.ph{width:372px}' }); if (i === 2) r.querySelector('[data-goal]').click(); });
+[['turn', 'Stay', () => turn({})], ['turn', 'Slip away', null], ['day', 'Today\'s goal, after tapping Show', null], ['notes', 'Your notes, held open', null], ['notes5', 'Your notes on the last day', null]].forEach(([id, cap, html], i) => { const f = document.createElement('figure'); f.innerHTML = `<div></div><figcaption class="r5-cap">${cap}</figcaption>`; $('#chg').append(f); const el = f.firstChild; el.style.width = '390px'; const r = sealed(el, phone(html ? { ...scr(id), html } : scr(id)), { zoom: .76, css: '.ph{width:372px}' }); if (i === 2) r.querySelector('[data-goal]').click(); });
 
 // The five disagreements, each beside the approved screen it is about
 const SHOW = [['panelm', 'The mole\'s panel, opened'], ['replay', 'The replay'], ['auto', 'Autopilot, said once'], ['answer', 'Answering a question'], ['energy', 'Slow, seen by an innocent']];
@@ -39,7 +39,7 @@ const SPEC = N => [
   ['Cover: closed, then pressed', tonight2() + pressed(tonight2()), ''],
   ['Cover: open', `<div style="padding-top:${V.huge ? 0 : 150}px">${tonight2(true)}</div>`, 'The panel covers what is above it, only while you hold.'],
   ['Role cover, innocent', hold('Your role', 'Hold, or tap twice', roleSec(false), { stay: 1, open: 1 }), 'Same rows, same places.'],
-  ['Role cover, mole', hold('Your role', 'Hold, or tap twice', roleSec(true, errand, 1, [2, 1, 0]), { stay: 1, open: 1 }), 'A row with 0 left looks the same and does nothing.'],
+  ['Role cover, mole', hold('Your role', 'Hold, or tap twice', roleSec(true, '', 1, [2, 1, 0]), { stay: 1, open: 1 }), 'A row with 0 left looks the same and does nothing.'],
   ['Choice pair', seg('Stay', 'Slip away') + seg('Stay', 'Slip away', 1), ''],
   ['Player picker, two picks', pick(LENA, ['Magda', 'Pip'], { max: 2 }), 'The antenna means bot.'],
   ['Player picker, one pick', pick(LENA, ['Otto']) + sub('Nothing picked') + pick(LENA), ''],

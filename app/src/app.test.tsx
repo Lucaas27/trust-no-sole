@@ -3,8 +3,10 @@
 import { quickGame } from '@trust-no-sole/engine';
 import type * as Library from 'expo-router/testing-library';
 
-import { chooseTurn, newGame, next, type Game, type Step } from './game/flow';
+import { newGame, next, type Game, type Step } from './game/flow';
 import { pack } from './game/save';
+import { TRICKS, trickSpoken } from './words/tricks';
+import { SPY_ONE_DAY, TABS } from './words/your-notes';
 
 const mockDisk = new Map<string, string>();
 const mockLuck: number[] = [];
@@ -29,7 +31,7 @@ const KEY = 'trust-no-sole';
 const PLAYER = { name: 'Lena', shoe: 'rufus' } as const;
 
 /** What only you may see, and only inside an open cover. */
-const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /[Pp]robably isn't|[Cc]ould (still )?be the mole|tell you much|(probably )?a lie\b/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|cheaper Fast day/, /next Fast day costs 1 energy instead of 2\.$/m];
+const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|cheaper Fast day/, /next Fast day costs 1 energy instead of 2\.$/m];
 
 /** What the paces were called before they became Slow, Steady and Fast. */
 const OLD_NAMES = /extra mile|\b(Goal|Easy)\b/i;
@@ -62,6 +64,9 @@ const noSecrets = () => {
   const page = words();
   // The page that gives out the errand has it as its title, for everyone.
   if (path() === '/game/errand') page.splice(page.indexOf('Your errand'), 1);
+  // The page about the tricks says only the rules, to everyone.
+  const rules = path() === '/game/tricks' ? [...TRICKS.list.map((one) => trickSpoken(one)), ...TRICKS.list.map(({ name }) => name), ...words().filter((one) => /it could be a trick|Can you trust what you saw/.test(one))] : [];
+  rules.forEach((one) => page.includes(one) && page.splice(page.indexOf(one), 1));
   SECRETS.forEach((secret) => expect(page.join('\n')).not.toMatch(secret));
 };
 
@@ -70,18 +75,21 @@ const press = (name: string | RegExp, role?: 'radio' | 'switch') => lib.fireEven
 /** A screen reader's double tap, which opens or shuts a cover. */
 const doubleTap = (name: RegExp) => lib.fireEvent(button(name), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
 const saved = () => (JSON.parse(mockDisk.get(KEY)!) as { game: Game | null }).game;
-const put = (game: Game | null) => mockDisk.set(KEY, pack({ version: 1, player: PLAYER, game }));
+/** `tricks`: this phone has already shown the page about the mole's tricks. */
+const put = (game: Game | null, tricks = true) => mockDisk.set(KEY, pack({ version: 1, player: PLAYER, game, tricks }));
 
 /** A game that has reached a step, played by its main button. */
 function gameAt(step: Step, day = 1, start = newGame(PLAYER, 11, 5)): Game {
   let game: Game = { ...start, turned: true };
   while (game.at !== step || game.trip.day < day) {
     if (game.at === 'again') throw new Error(`No ${step} on day ${day}`);
-    game = next(game, 0, game.pick === null);
+    game = next(game, 0, { skip: game.pick === null });
   }
   return game;
 }
 
+/** One of the two tabs in Your notes. */
+const tab = (i: 0 | 1) => lib.screen.getByRole('tab', { name: TABS[i] });
 /** Is a clip playing? Then a tap anywhere ends it. */
 const playing = () => lib.screen.queryAllByRole('button', { name: 'Skip' }).at(-1);
 const skipClip = async () => {
@@ -227,14 +235,14 @@ test('Home says Continue during a game, and goes back to it', async () => {
   expect(path()).toBe('/game/energy');
 });
 
-test('Notes and How to play go back to the same page, with its choices', async () => {
+test('How to play goes back to the same page, with its choices', async () => {
   put(gameAt('energy', 2));
   await launch();
   await press(/^Fast/, 'radio');
   const before = words();
-  for (const [name, at, out] of [['Notes', '/notes', 'Back'], ['How to play', '/howto', 'Back to the game'], ['How to play', '/howto', 'Back']] as const) {
-    await press(name);
-    expect(path()).toBe(at);
+  for (const out of ['Back to the game', 'Back']) {
+    await press('How to play');
+    expect(path()).toBe('/howto');
     noSecrets();
     await press(out);
     expect(path()).toBe('/game/energy');
@@ -242,21 +250,19 @@ test('Notes and How to play go back to the same page, with its choices', async (
   }
 });
 
-test('Your role opens on Choose a pace itself, and shuts when you tap again, leave the page or leave the app', async () => {
+test('Your role opens at the top of Choose a pace, without the errand, and shuts when you hide it, leave the page or leave the app', async () => {
   for (const fontScale of [1, 1.6]) {
     put(gameAt('energy', 3));
     await launch('/', undefined, fontScale);
     const shut = words();
     noSecrets();
-    expect(button(/^Your role/).props.accessibilityLabel).toBe('Your role. Hold, or tap twice. Errands, 2 days left.');
+    expect(button(/^Your role/).props.accessibilityLabel).toBe('Your role. Hold, or tap twice');
     expect(button(/^Your role/).props.accessibilityState).toEqual({ expanded: false });
     const open = async () => {
       await doubleTap(/^Your role/);
       expect(path()).toBe('/game/energy');
-      expect(button(/^Your role/).props.accessibilityState).toEqual({ expanded: true });
-      for (const line of ['You are innocent', 'Your errand', 'What the mole can do']) lib.screen.getByText(line);
-      // Still the same page, with everything it had.
-      expect(words()).toEqual(expect.arrayContaining(shut));
+      for (const line of ['You are innocent', 'What the mole can do']) lib.screen.getByText(line);
+      expect(words().join('\n')).not.toMatch(/Your errand/);
     };
     const isShut = () => {
       expect(path()).toBe('/game/energy');
@@ -264,12 +270,11 @@ test('Your role opens on Choose a pace itself, and shuts when you tap again, lea
       expect(words()).toEqual(shut);
     };
     await open();
-    await doubleTap(/^Your role/);
+    await press('Hide');
     isShut();
     await open();
-    await press('Notes');
-    expect(path()).toBe('/notes');
-    expect(words().join('\n')).not.toMatch(/You are innocent|Your errand|What the mole can do/);
+    await press('How to play');
+    expect(words().join('\n')).not.toMatch(/You are innocent|The mole does nothing today/);
     await press('Back');
     isShut();
     await open();
@@ -278,14 +283,14 @@ test('Your role opens on Choose a pace itself, and shuts when you tap again, lea
   }
 });
 
-test('holding Your role on Choose a pace shows it only for as long as the finger stays', async () => {
+test('holding Your notes shows them only for as long as the finger stays, and two taps keep them open for 30 seconds', async () => {
   put(gameAt('energy', 3));
   await launch('/', undefined, 1);
-  const touch = (name: string, timestamp: number) => lib.fireEvent(button(/^Your role/), name, { nativeEvent: { timestamp } });
+  const touch = (name: string, timestamp: number) => lib.fireEvent(button(/^Your notes/), name, { nativeEvent: { timestamp } });
   await touch('responderGrant', 1000);
   noSecrets();
   await lib.act(async () => jest.advanceTimersByTime(350));
-  lib.screen.getByText('You are innocent');
+  lib.screen.getByText(TABS[0]);
   await touch('responderRelease', 1400);
   noSecrets();
   // One tap isn't enough. Two are.
@@ -294,23 +299,24 @@ test('holding Your role on Choose a pace shows it only for as long as the finger
   noSecrets();
   await touch('responderGrant', 3300);
   await touch('responderRelease', 3350);
-  lib.screen.getByText('You are innocent');
+  lib.screen.getByText(TABS[0]);
+  // A tap inside starts the 30 seconds again, also when a screen reader makes it.
+  await lib.act(async () => jest.advanceTimersByTime(20_000));
+  await lib.fireEvent.press(tab(1));
+  await lib.act(async () => jest.advanceTimersByTime(20_000));
+  expect(tab(1).props.accessibilityState).toEqual({ selected: true });
+  await lib.act(async () => jest.advanceTimersByTime(11_000));
+  noSecrets();
 });
 
-test('the panel on Choose a pace is as wide as Notes and Your role together', async () => {
+test('Your role still shuts after 15 seconds', async () => {
   put(gameAt('energy', 3));
   await launch('/', undefined, 1);
   await doubleTap(/^Your role/);
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { StyleSheet } = require('react-native') as typeof import('react-native');
-  let panel = lib.screen.getByText('You are innocent').parent;
-  while (panel && (StyleSheet.flatten(panel.props.style) as { position?: string } | undefined)?.position !== 'absolute') panel = panel.parent;
-  expect(StyleSheet.flatten(panel!.props.style)).toMatchObject({ left: 0, right: 0 });
-  // It's measured from the box around it, which holds both buttons.
-  const around = lib.within(panel!.parent!);
-  around.getByRole('button', { name: 'Notes' });
-  around.getByRole('button', { name: /^Your role/ });
-  expect(around.queryByRole('button', { name: 'Continue' })).toBeNull();
+  await lib.act(async () => jest.advanceTimersByTime(14_000));
+  lib.screen.getByText('You are innocent');
+  await lib.act(async () => jest.advanceTimersByTime(1_500));
+  noSecrets();
 });
 
 test('a game saved before the paces were renamed keeps its choice and goes on to the end', async () => {
@@ -348,8 +354,7 @@ test('a cover holds nothing until it opens, and shuts when you leave the page or
   noSecrets();
   await doubleTap(/^Your role\. Hold/);
   lib.screen.getByText('You are innocent');
-  lib.screen.getByText('Your errand');
-  expect(words().join('\n')).toMatch(/Finish by day 4 and your next Fast day costs 1 energy instead of 2\./);
+  expect(words().join('\n')).not.toMatch(/Your errand/);
   await press('How to play');
   noSecrets();
   await press('Back');
@@ -358,17 +363,21 @@ test('a cover holds nothing until it opens, and shuts when you leave the page or
   put(gameAt('headline', 2));
   await launch();
   noSecrets();
-  await doubleTap(/^Only for you/);
+  await doubleTap(/^Your notes/);
+  await lib.fireEvent.press(tab(1));
   expect(lib.screen.getAllByText('You did')).toHaveLength(2);
   await phone('inactive');
   noSecrets();
 });
 
 test('with every cover shut, the mole sees the same pages as everyone else', async () => {
-  for (const [step, day] of [['role', 1], ['energy', 1], ['turn', 1], ['turn', 3], ['errand', 1]] as const) {
+  for (const [step, day] of [['role', 1], ['energy', 1], ['turn', 1], ['turn', 3], ['headline', 2], ['tricks', 2], ['suspect', 2], ['morning', 3], ['errand', 1]] as const) {
     const pages: string[] = [];
     for (const role of ['innocent', 'mole'] as const) {
-      const game = gameAt(step, day, { ...newGame(PLAYER, 11, 5), trip: quickGame({ seed: 11, light: 5, ...PLAYER, role }) });
+      // The same days for both, so that only the secret differs.
+      const game = structuredClone(step === 'tricks' ? { ...gameAt('headline', day), at: step } : gameAt(step, day));
+      expect(game.trip.mole).not.toBe(0);
+      if (role === 'mole') game.trip.mole = 0;
       put(game);
       await launch();
       pages.push(JSON.stringify(lib.screen.toJSON()));
@@ -385,12 +394,29 @@ function withErrand(game: Game, errand: number, seat: Partial<Game['trip']['seat
   return { ...other, cheered: false, ...rest };
 }
 
+/** A game in which you spied on two players every day so far, so there is a lot to read. */
+function spied(game: Game): Game {
+  const other = structuredClone(game);
+  other.trip.history.forEach(({ deeds }, i) =>
+    Object.assign(deeds[0]!, { move: 'slip', alibi: 'slip', follows: [1 + (i % 5), 1 + ((i + 1) % 5)].map((who) => ({ who, saw: deeds[who]!.move })) }),
+  );
+  return other;
+}
+/** The part that scrolls around these words: what is in it, and how many things sit beside it. */
+function scroller(text: RegExp) {
+  let up = lib.screen.getAllByText(text)[0]!.parent;
+  while (up && !/ScrollView/.test(String(up.type))) up = up.parent;
+  return { inside: words(up!.toJSON() as Tree), beside: up!.parent!.children.length - 1 };
+}
+
+/** The days inside an open cover, in the order they are read. */
+const daysShown = () => lib.screen.queryAllByText(/^Day \d$/).map((one) => words(one.toJSON() as Tree).join(''));
 test('the clock on the green buttons is the same whatever your errand is, and whether or not it can still be done', async () => {
-  for (const [step, day, url, left] of [['energy', 2, '/', '3 days left'], ['energy', 2, '/notes', '3 days left'], ['turn', 3, '/', '2 days left'], ['headline', 3, '/', '1 day left'], ['suspect', 1, '/', '3 days left'], ['morning', 4, '/', '1 day left'], ['headline', 4, '/', 'Time is up'], ['last', 5, '/', 'Time is up'], ['verdict', 5, '/', 'Time is up']] as const) {
+  for (const [step, day, left] of [['energy', 2, '3 days left'], ['turn', 3, '2 days left'], ['headline', 3, '1 day left'], ['suspect', 1, '3 days left'], ['morning', 4, '1 day left'], ['headline', 4, 'Time is up'], ['last', 5, 'Time is up'], ['verdict', 5, 'Time is up']] as const) {
     const pages = new Set<string>();
     for (const errand of [1, 3, 4, 5, 6, 7, 8]) {
       put(withErrand(gameAt(step, day), errand));
-      await launch(url);
+      await launch();
       noSecrets();
       lib.screen.getByText(left);
       pages.add(JSON.stringify(lib.screen.toJSON()));
@@ -405,25 +431,40 @@ test('before the page that gives out the errands, no button mentions them', asyn
     await launch();
     expect(words().join('\n')).not.toMatch(/Errands?\b.*(left|Done|up)|days? left/);
   }
-  await launch('/notes');
-  await doubleTap(/^Only for you/);
-  expect(lib.screen.queryByText('Your errand')).toBeNull();
+  for (const step of ['energy', 'turn', 'headline'] as const) {
+    put(gameAt(step));
+    await launch();
+    await doubleTap(/^Your notes/);
+    expect(words().join('\n')).not.toMatch(/Your errand/);
+  }
 });
 
-test('your errand and how far along it is are inside every cover that has the clock', async () => {
-  for (const [step, day, url, cover] of [['turn', 2, '/', /^Your role\. Hold/], ['turn', 2, '/', /^Only for you/], ['headline', 2, '/', /^Only for you/], ['suspect', 2, '/', /^Only for you/], ['morning', 3, '/', /^Only for you/], ['energy', 3, '/notes', /^Only for you/], ['energy', 3, '/', /^Your role\. Hold/], ['last', 5, '/', /^Only for you/], ['verdict', 5, '/', /^Only for you/]] as const) {
-    put(withErrand(gameAt(step, day), 7));
-    await launch(url);
-    noSecrets();
-    await doubleTap(cover);
-    lib.screen.getByText('Your errand');
-    expect(words().join(' ').replace(/ +/g, ' ')).toMatch(day === 5 ? /Not finished\. Time is up\. It costs you nothing\./ : /Not done yet\. \d days? left\./);
+test('your errand and how far along it is are inside Your notes, on every page that has it and in both tabs', async () => {
+  for (const [step, day] of [['energy', 2], ['turn', 2], ['headline', 2], ['suspect', 2], ['morning', 3], ['last', 5], ['verdict', 5]] as const) {
+    for (const fontScale of [1, 1.6]) {
+      put(withErrand(gameAt(step, day), 7));
+      await launch('/', undefined, fontScale);
+      noSecrets();
+      await doubleTap(/^Your notes/);
+      for (const one of [0, 1] as const) {
+        await lib.fireEvent.press(tab(one));
+        const page = words().join(' ').replace(/ +/g, ' ');
+        expect(page).toMatch(/Your errand: Have someone spy on you on a day you stayed\./);
+        expect(page).toMatch(day === 5 ? /Not finished\. Time is up\. It costs you nothing\./ : /Not done yet\. \d days? left\./);
+      }
+      // At ordinary sizes it stays in place while the rest scrolls.
+      if (fontScale === 1) {
+        const { inside, beside } = scroller(/^Day 1$/);
+        expect(inside.join()).not.toContain('Your errand');
+        expect(beside).toBe(1);
+      }
+    }
   }
   // Certain, though the clock outside still runs.
   put(withErrand(gameAt('energy', 4), 3));
-  await launch('/notes');
+  await launch();
   lib.screen.getByText('1 day left');
-  await doubleTap(/^Only for you/);
+  await doubleTap(/^Your notes/);
   expect(words().join(' ')).toMatch(/This can't be finished now\./);
 });
 
@@ -556,105 +597,95 @@ test('after a sabotage the Headline says how many it could be, with the true num
   expect(words().join('\n')).not.toMatch(/slipped away did it/);
 });
 
-test('Only for you before each vote is the same view of your days as in Notes, and shut it looks the same whatever you saw', async () => {
-  for (const [step, day] of [['suspect', 2], ['verdict', 5]] as const) {
+test('shut, Your notes looks the same whatever you saw, on every page that has it', async () => {
+  for (const [step, day] of [['energy', 3], ['turn', 3], ['headline', 2], ['suspect', 2], ['morning', 3], ['last', 5], ['verdict', 5]] as const) {
     const shut: string[] = [];
     for (const who of [2, 3]) {
       const game = structuredClone(gameAt(step, day));
-      const deed = game.trip.history[0]!.deeds[0]!;
-      Object.assign(deed, { move: 'slip', alibi: 'slip', follows: [{ who, saw: game.trip.history[0]!.deeds[who]!.move }] });
+      const { deeds } = game.trip.history[0]!;
+      Object.assign(deeds[0]!, { move: 'slip', alibi: 'slip', follows: [{ who, saw: deeds[who]!.move }] });
       put(game);
-      const inside: string[] = [];
-      for (const url of ['/', '/notes']) {
-        await launch(url);
-        noSecrets();
-        const page = JSON.stringify(lib.screen.toJSON());
-        if (url === '/') shut.push(page);
-        const before = words();
-        await doubleTap(/^Only for you/);
-        // Notes has its own table of days above.
-        expect(daysShown().slice(-day)).toEqual(Array.from({ length: day }, (_, i) => `Day ${day - i}`));
-        lib.screen.getByText(new RegExp(`^${game.trip.players[who]!.name} (stayed|slipped away)$`));
-        // Only what opened: the page around it is another one.
-        const all = words();
-        for (const one of before) all.splice(all.indexOf(one), 1);
-        inside.push(all.join('\n'));
-        await doubleTap(/^Only for you/);
-        noSecrets();
-        expect(JSON.stringify(lib.screen.toJSON())).toBe(page);
-      }
-      expect(inside[1]).toBe(inside[0]);
+      await launch();
+      noSecrets();
+      const page = JSON.stringify(lib.screen.toJSON());
+      shut.push(page);
+      await doubleTap(/^Your notes/);
+      await lib.fireEvent.press(tab(1));
+      expect(words().join('\n')).toMatch(new RegExp(`${game.trip.players[who]!.name} (stayed|slipped away)`));
+      await doubleTap(/^Your notes/);
+      noSecrets();
+      expect(JSON.stringify(lib.screen.toJSON())).toBe(page);
     }
     expect(shut[1]).toBe(shut[0]);
   }
 });
 
-/** A game in which you spied on two players every day so far, so there is a lot to read. */
-function spied(game: Game): Game {
-  const other = structuredClone(game);
-  other.trip.history.forEach(({ deeds }, i) =>
-    Object.assign(deeds[0]!, { move: 'slip', alibi: 'slip', follows: [1 + (i % 5), 1 + ((i + 1) % 5)].map((who) => ({ who, saw: deeds[who]!.move })) }),
-  );
-  return other;
-}
-/** The part that scrolls around these words: what is in it, and how many things sit beside it. */
-function scroller(text: RegExp) {
-  let up = lib.screen.getAllByText(text)[0]!.parent;
-  while (up && !/ScrollView/.test(String(up.type))) up = up.parent;
-  return { inside: words(up!.toJSON() as Tree), beside: up!.parent!.children.length - 1 };
+/** Nobody lied on day 2 and the bridge blew up, so whoever said they stayed that day did. */
+function ruledOut(at: Step = 'suspect', day = 2): Game {
+  const game = structuredClone(gameAt(at, day));
+  const { deeds } = game.trip.history[1]!;
+  const { mole } = game.trip;
+  const away = [mole, mole === 1 ? 2 : 1, mole === 3 ? 4 : 3];
+  deeds.forEach((deed, seat) => Object.assign(deed, { move: away.includes(seat) ? 'slip' : 'stay', alibi: away.includes(seat) ? 'slip' : 'stay', follows: [] }));
+  // You saw one of them do something else than they said: a trick, and you aren't told.
+  Object.assign(deeds[0]!, { move: 'stay', alibi: 'stay' });
+  Object.assign(game.trip.history[1]!, { strike: { strength: 'half', row: 'sabotage', trail: null }, lost: 100 });
+  game.trip.history.forEach((one, i) => i > 1 && Object.assign(one, { strike: null, lost: 0 }));
+  Object.assign(game.trip.history[0]!, { strike: null, lost: 0 });
+  return game;
 }
 
-test('before each vote your errand stays in place under your days, and there is no room for it before the errands are given out', async () => {
-  for (const [step, day] of [['suspect', 4], ['verdict', 5]] as const) {
-    put(withErrand(spied(gameAt(step, day)), 7));
+test('the hint says who it can\'t be, on Sole Suspect, on the Verdict and in Your notes, where they are set apart', async () => {
+  for (const [step, day] of [['suspect', 2], ['verdict', 5]] as const) {
+    const game = ruledOut(step, day);
+    const { players, history } = game.trip;
+    const out = players.filter((_, seat) => seat && history[1]!.deeds[seat]!.alibi === 'stay').map(({ name }) => name);
+    expect(out).toHaveLength(2);
+    put(game);
     await launch('/', undefined, 1);
     noSecrets();
-    await doubleTap(/^Only for you/);
-    lib.screen.getByText('Your errand');
-    const { inside, beside } = scroller(/^Day 1$/);
-    expect(inside.filter((one) => /^\w+ (stayed|slipped away)$/.test(one)).length).toBeGreaterThanOrEqual(8);
-    expect(inside).not.toContain('Your errand');
-    expect(beside).toBe(1);
-    await doubleTap(/^Only for you/);
-    noSecrets();
+    expect(words().join(' ')).toContain(`It isn't ${out.join(' or ')}. Nobody lied on day 2, so they really stayed, while the mole slipped away.`.replace('. Nobody', '.  Nobody'));
+    await doubleTap(/^Your notes/);
+    lib.screen.getByText("Can't be the mole");
+    lib.screen.getByText("Nobody lied on day 2, so they really stayed. Tricks can't change the Headline.");
+    // What they said waits for a tap.
+    const theirs = new RegExp(`^${out[0]}, day 2, said they stayed\\.$`);
+    expect(lib.screen.queryByLabelText(theirs)).toBeNull();
+    await press('What they said');
+    lib.screen.getByLabelText(theirs);
+    await press('What they said');
+    expect(lib.screen.queryByLabelText(theirs)).toBeNull();
   }
-  // A game saved when the errand still came after the first Sole Suspect.
-  put({ ...spied(gameAt('suspect', 1)), told: false });
-  await launch('/', undefined, 1);
-  await doubleTap(/^Only for you/);
-  expect(lib.screen.queryByText('Your errand')).toBeNull();
-  expect(scroller(/^Day 1$/).beside).toBe(0);
 });
 
-/** The days inside an open cover, in the order they are read. */
-const daysShown = () => lib.screen.queryAllByText(/^Day \d$/).map((one) => words(one.toJSON() as Tree).join(''));
+/** Each day once: the lines of what you saw name it too. */
+const dayHeads = () => [...new Set(daysShown())];
 const style = (one: { props: object }) => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { StyleSheet } = require('react-native') as typeof import('react-native');
   return StyleSheet.flatten((one.props as { style?: object }).style) as { minHeight?: number };
 };
 
-test('Your turn has your days behind a second green button from day 2, which then has the clock', async () => {
-  put(gameAt('turn'));
-  await launch();
-  expect(lib.screen.queryByRole('button', { name: /^Only for you/ })).toBeNull();
-  for (const fontScale of [1, 1.6]) {
-    put(withErrand(spied(gameAt('turn', 4)), 7));
-    await launch('/', undefined, fontScale);
-    noSecrets();
-    expect(button(/^Your role/).props.accessibilityLabel).toBe('Your role. Hold, or tap twice');
-    expect(button(/^Only for you/).props.accessibilityLabel).toBe('Only for you. Hold, or tap twice. Errands, 1 day left.');
-    await doubleTap(/^Only for you/);
-    expect(daysShown()).toEqual(['Day 3', 'Day 2', 'Day 1']);
-    lib.screen.getByText('Your errand');
-    // At ordinary text sizes the errand stays in place under the days.
-    if (fontScale === 1) {
-      const { inside, beside } = scroller(/^Day 1$/);
-      expect(inside).not.toContain('Your errand');
-      expect(beside).toBe(1);
+test('Choose a pace and Your turn have Your notes from day 1, and only that button has the clock', async () => {
+  for (const step of ['energy', 'turn'] as const) {
+    put(gameAt(step));
+    await launch();
+    expect(button(/^Your notes/).props.accessibilityLabel).toBe('Your notes. Hold, or tap twice');
+    await doubleTap(/^Your notes/);
+    lib.screen.getByText('Your days will show here after each Headline.');
+    expect(lib.screen.queryAllByRole('tab')).toHaveLength(0);
+    for (const fontScale of [1, 1.6]) {
+      put(withErrand(spied(gameAt(step, 4)), 7));
+      await launch('/', undefined, fontScale);
+      noSecrets();
+      expect(button(/^Your role/).props.accessibilityLabel).toBe('Your role. Hold, or tap twice');
+      expect(button(/^Your notes/).props.accessibilityLabel).toBe('Your notes. Hold, or tap twice. Errands, 1 day left.');
+      await doubleTap(/^Your notes/);
+      await lib.fireEvent.press(tab(1));
+      expect(dayHeads()).toEqual(['Day 1', 'Day 2', 'Day 3']);
+      await doubleTap(/^Your notes/);
+      noSecrets();
     }
-    await doubleTap(/^Only for you/);
-    noSecrets();
   }
 });
 
@@ -668,33 +699,33 @@ test('looking at your days on Your turn keeps your choices, and opening one gree
   await press('I stayed', 'radio');
   const before = words();
   const disk = mockDisk.get(KEY);
-  await doubleTap(/^Only for you/);
+  await doubleTap(/^Your notes/);
   // The page behind it stays as it was.
   expect(words()).toEqual(expect.arrayContaining(before));
-  expect(daysShown()).toHaveLength(3);
+  expect(dayHeads()).toHaveLength(3);
 
   await doubleTap(/^Your role/);
   lib.screen.getByText('You are innocent');
   expect(daysShown()).toEqual([]);
-  await doubleTap(/^Only for you/);
-  expect(daysShown()).toHaveLength(3);
+  await doubleTap(/^Your notes/);
+  expect(dayHeads()).toHaveLength(3);
   expect(lib.screen.queryByText('You are innocent')).toBeNull();
-  await doubleTap(/^Only for you/);
+  await doubleTap(/^Your notes/);
   expect(words()).toEqual(before);
   expect(mockDisk.get(KEY)).toBe(disk);
 
   // Leaving the page or the app shuts it too.
-  await doubleTap(/^Only for you/);
+  await doubleTap(/^Your notes/);
   await phone('inactive');
   expect(words()).toEqual(before);
 });
 
 test('Done shuts both green views before the laces start', async () => {
-  for (const cover of [/^Your role/, /^Only for you/]) {
+  for (const cover of [/^Your role/, /^Your notes/]) {
     put(gameAt('turn', 3));
     await launch();
     await doubleTap(cover);
-    expect(words().join('\n')).toMatch(/Your errand/);
+    expect(words().join('\n')).toMatch(/You are innocent|What everyone said/);
     await press('Done');
     expect(playing()).toBeDefined();
     noSecrets();
@@ -708,8 +739,8 @@ test('what is missing on Your turn is said between the green button and Done', a
   await press('Done');
   const page = words();
   const at = (line: RegExp) => page.findLastIndex((one) => line.test(one));
-  expect(at(/^Only for you/)).toBeGreaterThan(-1);
-  expect(at(/^Only for you/)).toBeLessThan(at(/^Pick one player to spy on\.$/));
+  expect(at(/^Your notes/)).toBeGreaterThan(-1);
+  expect(at(/^Your notes/)).toBeLessThan(at(/^Pick one player to spy on\.$/));
   expect(at(/^Pick one player to spy on\.$/)).toBeLessThan(at(/^Done$/));
 });
 
@@ -717,50 +748,137 @@ test('Your turn is tighter on a phone under 700 points high, and nowhere else', 
   for (const [size, green, done] of [[[375, 667], 46, 48], [[390, 844], 54, 54], [[428, 926], 54, 54]] as const) {
     put(gameAt('turn', 4));
     await launch('/', undefined, 1, [...size]);
-    expect([/^Your role/, /^Only for you/, 'Done'].map((name) => style(button(name)).minHeight)).toEqual([green, green, done]);
+    expect([/^Your role/, /^Your notes/, 'Done'].map((name) => style(button(name)).minHeight)).toEqual([green, green, done]);
   }
 });
 
-test('on every Headline, tonight is the first of your days, and nothing is said twice', async () => {
+test('Your notes has every day in order on both tabs, also in large text, and shuts back to the same page', async () => {
   for (const [step, day] of [['headline', 1], ['headline', 3], ['last', 5]] as const) {
-    for (const fontScale of [1, 1.6]) {
+    for (const fontScale of [1, 1.12, 1.6]) {
       const game = withErrand(spied(gameAt(step, day)), 7);
       put(game);
       await launch('/', undefined, fontScale);
       noSecrets();
       const shut = JSON.stringify(lib.screen.toJSON());
-      await doubleTap(/^Only for you/);
-      expect(daysShown()).toEqual(Array.from({ length: day }, (_, i) => `Day ${day - i}`));
-      // Tonight's results are under tonight's heading.
-      const page = words();
-      const { who, saw } = game.trip.history.at(-1)!.deeds[0]!.follows[0]!;
-      const news = page.indexOf(`${game.trip.players[who]!.name} ${saw === 'slip' ? 'slipped away' : 'stayed'}`);
-      expect(news).toBeGreaterThan(page.indexOf(`Day ${day}`));
-      if (day > 1) {
-        expect(news).toBeLessThan(page.indexOf(`Day ${day - 1}`));
-        lib.screen.getByText('Your errand');
-      } else expect(lib.screen.queryByText('Your errand')).toBeNull();
-      expect(page.join('\n')).not.toMatch(/Your days will show|Someone spied on you today|had to slip away today/);
-      if (fontScale === 1 && day > 1) {
-        const { inside, beside } = scroller(/^Day 1$/);
-        expect(inside[0]).toBe(`Day ${day}`);
-        expect(inside).not.toContain('Your errand');
-        expect(beside).toBe(1);
-      }
-      await doubleTap(/^Only for you/);
+      await doubleTap(/^Your notes/);
+      // The table reads as sentences, one for each square. In large text it's lines.
+      const { name } = game.trip.players[1]!;
+      expect(words().join('\n')).toMatch(fontScale < 1.2 ? new RegExp(`^${name}, day ${day}, said they`, 'm') : /^Said they \w.*: day/m);
+      await lib.fireEvent.press(tab(1));
+      expect(dayHeads()).toEqual(Array.from({ length: day }, (_, i) => `Day ${i + 1}`));
+      expect(lib.screen.getAllByText('What you saw')).toHaveLength(1);
+      expect(words().join('\n')).not.toMatch(/Your days will show|undefined|NaN/);
+      await doubleTap(/^Your notes/);
       expect(JSON.stringify(lib.screen.toJSON())).toBe(shut);
     }
   }
 });
 
+test('"a trick" in Your notes opens the explanation there, and Back returns', async () => {
+  const game = ruledOut('headline');
+  const { deeds } = game.trip.history[1]!;
+  Object.assign(deeds[0]!, { move: 'slip', alibi: 'slip', follows: [{ who: 1, saw: 'slip' }] });
+  put(game);
+  await launch('/', undefined, 1);
+  await doubleTap(/^Your notes/);
+  for (const one of [0, 1] as const) {
+    await lib.fireEvent.press(tab(one));
+    const before = words();
+    await lib.fireEvent.press(lib.screen.getByRole('link', { name: /a trick/ }));
+    lib.screen.getByText(TRICKS.intro);
+    expect(lib.screen.queryAllByRole('tab')).toHaveLength(0);
+    await press('Back to your notes');
+    expect(words()).toEqual(before);
+  }
+  await lib.fireEvent.press(lib.screen.getByRole('link', { name: /a trick/ }));
+  await phone('inactive');
+  noSecrets();
+});
+
+test('the mole is never told that what they saw could be a trick', async () => {
+  for (const role of ['innocent', 'mole'] as const) {
+    const game = structuredClone(gameAt('suspect', 2, { ...newGame(PLAYER, 11, 5), trip: quickGame({ seed: 11, light: 5, ...PLAYER, role }) }));
+    Object.assign(game.trip.history[1]!, { strike: { strength: 'half', row: 'falseTrail', trail: 2 }, lost: 100 });
+    Object.assign(game.trip.history[1]!.deeds[0]!, { move: 'slip', alibi: 'stay', follows: [{ who: 2, saw: 'slip' }] });
+    put(game);
+    await launch('/', undefined, 1);
+    await doubleTap(/^Your notes/);
+    await lib.fireEvent.press(tab(1));
+    expect(lib.screen.queryAllByRole('link')).toHaveLength(role === 'mole' ? 0 : 1);
+  }
+});
+
+test("the page about the mole's tricks comes once on each phone, straight after the first Headline with a sabotage", async () => {
+  for (const fontScale of [1, 1.6]) {
+    put(headline({}), false);
+    await launch('/', undefined, fontScale);
+    await press('Continue');
+    expect(path()).not.toBe('/game/tricks');
+
+    put(headline({ lost: 240 }), false);
+    await launch('/', undefined, fontScale);
+    await press('Continue');
+    expect(path()).toBe('/game/tricks');
+    noSecrets();
+    for (const line of [TRICKS.intro, 'False Trail', 'Cover Story', TRICKS.trust]) lib.screen.getByText(line);
+    expect(lib.screen.queryByRole('button', { name: 'How to play' })).toBeNull();
+    // Closing the app on it loses nothing, and it's still there.
+    const disk = mockDisk.get(KEY);
+    await launch('/', undefined, fontScale);
+    if (path() === '/') await press(/^Continue/);
+    expect(path()).toBe('/game/tricks');
+    expect(mockDisk.get(KEY)).toBe(disk);
+    // The arrow goes back to the Headline, and that comes here again.
+    await press('Back');
+    expect(path()).toBe('/game/headline');
+    await press('Continue');
+    expect(path()).toBe('/game/tricks');
+    await press('Continue');
+    expect(path()).toBe('/game/suspect');
+    // Going back over the Headline doesn't show it twice.
+    await press('Back');
+    await press('Continue');
+    expect(path()).toBe('/game/suspect');
+
+    // Nor does another game, or closing the app.
+    const { tricks } = JSON.parse(mockDisk.get(KEY)!) as { tricks: boolean };
+    expect(tricks).toBe(true);
+    put(headline({ lost: 240 }), tricks);
+    await launch('/', undefined, fontScale);
+    await press('Continue');
+    expect(path()).toBe('/game/suspect');
+  }
+});
+
+test("when the last day has the first sabotage, the page comes before the vote", async () => {
+  put(headline({ lost: 240, at: 'last' }), false);
+  await launch();
+  await press('Vote now');
+  expect(path()).toBe('/game/tricks');
+  await press('Back');
+  expect(path()).toBe('/game/last');
+  await press('Vote now');
+  await press('Continue');
+  expect(path()).toBe('/game/verdict');
+  await press('Back');
+  expect(path()).toBe('/game/last');
+});
+
+test('a phone with a save from before this page sees it once too', async () => {
+  const game = headline({ lost: 240 });
+  mockDisk.set(KEY, JSON.stringify({ version: 1, player: PLAYER, game }));
+  await launch();
+  await press('Continue');
+  expect(path()).toBe('/game/tricks');
+});
+
 test('on day 1 only, someone who stayed is told what slipping away is for', async () => {
-  const tip = "You didn't spy on anyone. Slip away one day to spy on someone.";
   for (const [step, day] of [['headline', 1], ['suspect', 1], ['turn', 2], ['headline', 2], ['last', 5]] as const) {
     put(gameAt(step, day));
     await launch();
-    await doubleTap(/^Only for you/);
-    expect(lib.screen.queryAllByText(tip)).toHaveLength(day === 1 ? 1 : 0);
-    expect(lib.screen.queryAllByText("You didn't spy on anyone.")).toHaveLength(day === 1 ? 0 : step === 'turn' ? day - 1 : day);
+    await doubleTap(/^Your notes/);
+    await lib.fireEvent.press(tab(1));
+    expect(lib.screen.queryAllByText(SPY_ONE_DAY)).toHaveLength(day === 1 || step === 'turn' ? 1 : 0);
   }
 });
 
@@ -839,13 +957,15 @@ test('the last Headline keeps every distance hidden, also inside its cover', asy
   Object.assign(game.trip.history[1]!, { covered: 480, lost: 480, strike: { strength: 'all', row: 'sabotage', trail: null } });
   put(withErrand(spied(game), 7));
   await launch();
-  await doubleTap(/^Only for you/);
-  expect(daysShown()).toEqual(['Day 5', 'Day 4', 'Day 3', 'Day 2', 'Day 1']);
-  expect(words().join('\n')).toMatch(/The bridge blew up that day/);
-  expect(words().join('\n')).not.toMatch(/\d km|moved|left to Rome|travelled|\blost\b(?! stays hidden)/);
+  await doubleTap(/^Your notes/);
+  for (const one of [0, 1] as const) {
+    await lib.fireEvent.press(tab(one));
+    expect(words().join('\n')).toMatch(/Sabotage/);
+    expect(words().join('\n')).not.toMatch(/\d km|moved|left to Rome|travelled|\blost\b(?! stays hidden)/);
+  }
 });
 
-test('a game saved by an earlier version opens your days on Your turn and on the Headline', async () => {
+test('a game saved by an earlier version opens Your notes on Your turn and on the Headline', async () => {
   const { turn } = require('./game/old-guesses.json') as { turn: { game: Game } };
   mockDisk.set(KEY, JSON.stringify(turn));
   await launch();
@@ -853,17 +973,19 @@ test('a game saved by an earlier version opens your days on Your turn and on the
   expect(path()).toBe('/game/turn');
   const { day } = saved()!.trip;
   expect(day).toBeGreaterThan(1);
-  await doubleTap(/^Only for you/);
-  expect(daysShown()).toHaveLength(day - 1);
-  await doubleTap(/^Only for you/);
+  await doubleTap(/^Your notes/);
+  await lib.fireEvent.press(tab(1));
+  expect(dayHeads()).toHaveLength(day - 1);
+  await doubleTap(/^Your notes/);
   // It was saved with its choices made.
   await press('Done');
   // The laces, then the Headline's own clip.
   await skipClip();
   await skipClip();
   expect(path()).toBe('/game/headline');
-  await doubleTap(/^Only for you/);
-  expect(daysShown()).toHaveLength(day);
+  await doubleTap(/^Your notes/);
+  await lib.fireEvent.press(tab(1));
+  expect(dayHeads()).toHaveLength(day);
 });
 
 test('the energy box comes and goes with the pace, is read out, and never moves the page', async () => {
@@ -924,49 +1046,6 @@ test('a pace card has one distance, the one for staying on Your turn', async () 
   await press('Slip away. Spy on up to 2 players, 80 kilometres.', 'radio');
   lib.screen.getByText("You'll find out if they slipped away too. The mole must slip away to blow up the bridge.");
   expect(words().join('\n')).not.toMatch(/Pick 1|You move/);
-});
-
-test('Notes starts with what you said, and never with what you did', async () => {
-  // Day 1: you slipped away and said you stayed. The other page is the same day, but it was Otto or another bot who did that.
-  const lied = next(chooseTurn(gameAt('turn'), { move: 'slip', follow: [2], alibi: 'stay' }), 0);
-  const { deeds } = lied.trip.history[0]!;
-  const honest = deeds.findIndex(({ move, alibi }, seat) => seat && seat !== lied.trip.mole && move === 'stay' && alibi === 'stay');
-  expect([deeds[0]!.move, deeds[0]!.alibi, honest > 0]).toEqual(['slip', 'stay', true]);
-  const swapped = structuredClone(lied);
-  const other = swapped.trip.history[0]!.deeds;
-  [other[0], other[honest]] = [other[honest]!, other[0]!];
-  const pages: string[] = [];
-  for (const game of [lied, swapped]) {
-    put(game);
-    await launch('/notes');
-    expect(path()).toBe('/notes');
-    lib.screen.getByText('What everyone said');
-    // The screen reader's words and the ones you see.
-    const said = [...new Set(words().filter((one) => /^(You|Lena|Day \d: Said .*)$/.test(one)))];
-    expect(said.slice(0, 2)).toEqual(['You', 'Day 1: Said you stayed']);
-    expect(said.filter((one) => /you|Lena/i.test(one))).toHaveLength(2);
-    expect(words().join('\n')).not.toMatch(/you slipped/i);
-    noSecrets();
-    pages.push(JSON.stringify(lib.screen.toJSON()));
-    // Inside the cover it's the truth, and only while it's open.
-    await doubleTap(/^Only for you/);
-    const label = game === lied ? 'Day 1. You slipped away. You said you stayed, which was a lie.' : 'Day 1. You stayed. You said you stayed.';
-    expect(words().filter((one) => one.startsWith('Day 1. '))).toEqual([expect.stringContaining(label)]);
-    expect(words().filter((one) => one === 'Lie')).toHaveLength(game === lied ? 1 : 0);
-    expect(words().filter((one) => one.startsWith("You didn't spy on anyone."))).toHaveLength(game === lied ? 0 : 1);
-    await doubleTap(/^Only for you/);
-    noSecrets();
-    expect(JSON.stringify(lib.screen.toJSON())).toBe(pages.at(-1));
-  }
-  expect(pages[1]).toBe(pages[0]);
-});
-
-test('before the first Headline, Only for you in Notes says when your days will come', async () => {
-  put(gameAt('energy'));
-  await launch('/notes');
-  noSecrets();
-  await doubleTap(/^Only for you/);
-  lib.screen.getByText('Your days will show here after each Headline.');
 });
 
 test('Name and shoe changes the next game and never the one you are in, from Home and from a link', async () => {
@@ -1053,8 +1132,7 @@ test('what the mole can do is only something to read, and an old guess shows now
       const { props } = lib.screen.getByLabelText(row);
       expect([props.accessibilityRole, props.accessibilityState, props.onClick, props.onResponderGrant]).toEqual([undefined, undefined, undefined, undefined]);
     }
-    // On Choose a pace, only the paces under the panel can be chosen.
-    expect(lib.screen.queryAllByRole('radio').length).toBe(at === 'energy' ? 3 : 0);
+    expect(lib.screen.queryAllByRole('radio')).toHaveLength(0);
     expect(words().join('\n')).not.toMatch(/guess/i);
   }
   mockDisk.set(KEY, JSON.stringify(saves.replay));

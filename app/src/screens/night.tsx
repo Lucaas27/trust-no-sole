@@ -7,11 +7,12 @@ import type { Seen } from '@/game/flow';
 import { useNext } from '@/game/show';
 import { tokens } from '@/theme';
 import { Button, TopBar } from '@/ui/controls';
-import { PeekCover, StayCover } from '@/ui/cover';
-import { ErrandBox, trackerLine } from '@/ui/errand';
+import { StayCover } from '@/ui/cover';
+import { ErrandBox } from '@/ui/errand';
 import { Content, Page } from '@/ui/page';
 import { Portrait, Votes } from '@/ui/players';
 import { Body, Display, Heading3 } from '@/ui/text';
+import { useNotes, YourNotes } from '@/ui/your-notes';
 import { useHolding } from '@/use-holding';
 import { dayTitle, errandReward, errandTask, suspectYou } from '@/words/words';
 
@@ -24,7 +25,7 @@ export function Errand({ game }: { game: Seen }) {
       <Content middle>
         <Display size={tokens.size.h1}>Everyone has a secret errand</Display>
         <Body>Finish yours by day 4 and your next Fast day costs 1 energy instead of 2. Nobody else sees it.</Body>
-        <StayCover label="Only for you" holding={cover}><ErrandBox game={game} handout /></StayCover>
+        <StayCover label="Only for you" holding={cover}><ErrandBox view={game.view} /></StayCover>
       </Content>
     </Page>
   );
@@ -32,14 +33,14 @@ export function Errand({ game }: { game: Seen }) {
 
 export function Morning({ game }: { game: Seen }) {
   const { view } = game;
-  const cover = useHolding('peek');
+  const notes = useNotes();
   const next = useNext('morning');
   const counts = view.days.at(-1)!.suspected ?? [];
   return (
     <Page
       buttons={
         <>
-          <PeekCover label="Only for you" holding={cover} errand={trackerLine(game)}><ErrandBox game={game} /></PeekCover>
+          <YourNotes game={game} holding={notes} />
           <Button label="Continue" onPress={() => next()} />
         </>
       }>

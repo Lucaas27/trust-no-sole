@@ -7,6 +7,7 @@ import { Headline } from './headline';
 import { NewDay } from './new-day';
 import { Errand, Finished, Morning } from './night';
 import { Role } from './role';
+import { MolesTricks } from './tricks';
 import { Turn } from './turn';
 import { Vote } from './vote';
 
@@ -18,6 +19,7 @@ export function GameScreen({ step, game, clip }: { step: Step; game: Seen; clip:
     case 'turn': return <Turn game={game} />;
     case 'headline': return <Headline game={game} clip={clip} />;
     case 'last': return <Headline game={game} clip={clip} last />;
+    case 'tricks': return <MolesTricks />;
     case 'early': return <Early game={game} />;
     case 'suspect':
     case 'verdict': return <Vote step={step} game={game} />;

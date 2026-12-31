@@ -1,6 +1,6 @@
 // The approved words that depend on the game. Most come from design/screens/screens.js, and words.test.ts compares them.
 import { maps } from '@trust-no-sole/art';
-import { costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, type Balance, type Ending, type ErrandId, type ErrandView, type Move, type Player, type PrivateDay, type PublicDay, type ReplayDay, type Seat, type ShoeId, type View } from '@trust-no-sole/engine';
+import { costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, type Balance, type Ending, type ErrandId, type ErrandView, type Move, type Player, type PublicDay, type ReplayDay, type Seat, type ShoeId, type View } from '@trust-no-sole/engine';
 
 export const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
@@ -30,7 +30,6 @@ const ERRANDS: Record<ErrandId, string> = {
 export const KEEPS_OLD = 'Your current game keeps your old name and shoe.';
 export const errandTask = (errand: ErrandId) => ERRANDS[errand];
 export const NEXT_MILE = 'Your next Fast day costs 1 energy instead of 2.';
-export const FINISH_ERRAND = 'Finish by day 4 and your next Fast day costs 1 energy instead of 2.';
 const either = (names: readonly string[]) => list(names).replace(/ and (?=[^ ]*$)/, ' or ');
 /** How far along it is: the first part in bold, then the rest. Only for inside a cover. */
 export function errandStatus({ errand, status, daysLeft, chances, soFar }: ErrandView, { free, energy }: { free: boolean; energy: number | null }, players: readonly Player[]): [string, string] {
@@ -166,55 +165,8 @@ export function alibiGroups(alibis: readonly Move[]): { title: string; seats: Se
 /** In the orange box after a sabotage. The number is the true one, and everyone is told it. */
 export const whoDid = (slippedAway: number) => (slippedAway > 1 ? `One of the ${slippedAway} who slipped away did it` : 'The only player who slipped away did it');
 
-const suspicion = (saw: Move, struck: boolean) =>
-  struck ? `${saw === 'slip' ? 'Could be' : "Probably isn't"} the mole. The bridge blew up that day.` : `${saw === 'slip' ? "Doesn't tell you much" : 'Could still be the mole'}. No sabotage that day.`;
+/* ---------- the morning ---------- */
 
-export type Clue = { who: Seat; title: string; text: string };
-/** Everyone you spied on that day, and what it means. It uses only what you saw and what everyone was told. The mole already knows who the mole is, so they get no meanings. */
-function dayClues({ day, saw: all }: PrivateDay, days: readonly PublicDay[], players: readonly Player[], mole: boolean): Clue[] {
-  const { alibis, sabotage } = days.find((one) => one.day === day)!;
-  const struck = sabotage !== 'none';
-  return all.map(({ who, saw }) => {
-    const { name } = players[who]!;
-    // After a sabotage a trick may have changed what you saw.
-    const lie = alibis[who] === saw ? '' : `${saidLine(alibis[who]!)}, ${struck ? 'probably ' : ''}a lie. `;
-    return { who, title: `${name} ${saw === 'slip' ? 'slipped away' : 'stayed'}`, text: mole ? '' : lie + suspicion(saw, struck) };
-  });
-}
-
-/* ---------- notes and the morning ---------- */
-
-export const NO_DAYS = 'Your days will show here after each Headline.';
-export const NOBODY_SEEN = "You didn't spy on anyone.";
-/** After it, on day 1 only. */
-export const SPY_ONE_DAY = 'Slip away one day to spy on someone.';
-const MOVED = { stay: 'Stayed', slip: 'Slipped away' };
-/**
- * "Only for you": your own days, the newest first. Only for inside a cover: it says what you really did.
- * "Someone" and "Nobody" are true even after a trick. Never add what they saw: a False Trail can change it, and you aren't told.
- */
-export function myDays(mine: readonly PrivateDay[], days: readonly PublicDay[], players: readonly Player[], seat: Seat, mole: boolean) {
-  return [...mine].reverse().map((one) => {
-    const { day, move, followed } = one;
-    const alibi = days.find((other) => other.day === day)!.alibis[seat]!;
-    const lie = alibi !== move;
-    const spied = followed ? 'Someone' : 'Nobody';
-    const spoken = `Day ${day}. You ${MOVED[move].toLowerCase()}. You said you ${MOVED[alibi].toLowerCase()}${lie ? ', which was a lie' : ''}. ${spied} spied on you.`;
-    return { day, did: MOVED[move], said: MOVED[alibi], lie, spied, spoken, seen: dayClues(one, days, players, mole) };
-  });
-}
-
-export type Fact = { title: string; text: string; about?: string; spoken: string };
-/** The three rows of "From the Headline" in Notes. */
-export function dayFacts({ slippedAway, lied, sabotage, lost }: PublicDay): [Fact, Fact, Fact] {
-  const about = sabotage === 'none' ? undefined : slippedAway > 1 ? 'One is the mole' : "That's the mole";
-  const loss = sabotage === 'none' ? 'None' : sabotage === 'hidden' ? 'Loss hidden until the vote' : `${thousands(lost!)} km lost`;
-  return [
-    { title: 'Slipped away', text: String(slippedAway), about, spoken: `${slippedAway || 'Nobody'} slipped away.${about ? ` ${about}.` : ''}` },
-    { title: 'Lied', text: String(lied), spoken: `${lied || 'Nobody'} lied.` },
-    { title: 'Sabotage', text: loss, spoken: sabotage === 'none' ? 'No sabotage.' : `Sabotage: ${loss}.` },
-  ];
-}
 /** What someone told everyone that day. `you` is for your own row. */
 export const saidLine = (alibi: Move, you = false) => `Said ${you ? 'you' : 'they'} ${alibi === 'slip' ? 'slipped away' : 'stayed'}`;
 

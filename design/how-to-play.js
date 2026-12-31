@@ -6,19 +6,18 @@ const swap = (html, from, to) => { if (!html.includes(from)) throw Error('Not in
 const real = id => SCREENS.find(s => s.id === id);
 // A quick game: you and five bots.
 const TEAM = ['Lena', 'Bramble', 'Pip', 'Otto', 'Juno', 'Magda'], BOTS5 = TEAM.slice(1);
-const turnAt = k => { let h = turn({ pace: k, slip: 1, follow: k === 2 ? ['Magda', 'Pip'] : ['Magda'], say: 1, list: BOTS5, days: MY2, e: errand }); h = swap(h, `<div class="tip">${RULE}</div>`, ''); h = swap(h, 'Save plan', 'Done'); return swap(h, 'data-to="day"', 'data-to="pace"'); };
+const turnAt = k => { let h = turn({ pace: k, slip: 1, follow: k === 2 ? ['Magda', 'Pip'] : ['Magda'], say: 1, list: BOTS5, notes: yourNotes(GAME1, 2, '') }); h = swap(h, `<div class="tip">${RULE}</div>`, ''); h = swap(h, 'Save plan', 'Done'); return swap(h, 'data-to="day"', 'data-to="pace"'); };
 let pace = 1, rules = 5;
 const G = {
   home: ['Home', 'day', n => homeAt(n, rules), '6:20'],
   pace: ['Choose a pace', 'day', () => pacing('Day 3 of 5', 0, 4, 2, 'Steady'), '6:41'],
   turn: ['Your turn', 'day', () => turnAt(pace), '6:42'],
-  headline: ['The Headline', 'night', n => headline(n, { day: 2, cov: 440, s: 2, l: 2, lost: 220, left: 940, said: all(TEAM), foot: [only('', 0, 0, MY2), B('Continue', 'suspect')] }), '6:43'],
+  headline: ['The Headline', 'night', n => headline(n, { day: 2, cov: 440, s: 2, l: 2, lost: 220, left: 940, said: all(TEAM), foot: [yourNotes(GAME1, 2, ''), B('Continue', 'suspect')] }), '6:43'],
   suspect: ['Sole Suspect', 'night', () => swap(real('suspect').html(), pick(LENA, ['Magda'], { c: 3 }), pick(BOTS5, ['Magda'], { c: 3 })).replaceAll('data-to="evening"', 'data-to="pace"'), '6:44'],
   day: ['The main screen', 'day', n => main(n, { ...D2, body: goal(.45), foot: [dock2(), B('Choose your turn', 'turn')] }), '1:20'],
-  last: ['The Last Headline', 'night', n => `<div class="tight" style="display:contents">${headline(n, { last: 1, s: 1, l: 1, lost: 1, said: all(TEAM), foot: [only('', 0, 0, MY5), B('Vote now', 'verdict'), B('Notes', 'notes5', 'two')] })}</div>`, '6:50'],
+  last: ['The Last Headline', 'night', n => `<div class="tight" style="display:contents">${headline(n, { last: 1, s: 1, l: 1, lost: 1, said: all(TEAM), foot: [yourNotes(GAME1, 5, ''), B('Vote now', 'verdict')] })}</div>`, '6:50'],
   verdict: ['The Verdict', 'night', () => swap(swap(real('verdict').html(), 'data-to="hour"', 'data-to="last"'), pick(LENA, ['Magda'], { c: 3 }), pick(BOTS5, ['Magda'], { c: 3 })), '6:51'],
-  notes: ['Notes', 'day', () => notes([2, 1], [[2, 2, 'half', 220], [1, 0, 'no']], [['You', 'Stayed', 'Stayed'], ['Bramble', 'Stayed', 'Stayed'], ['Pip', 'Stayed', 'Stayed'], ['Otto', 'Stayed', 'Away'], ['Juno', 'Stayed', 'Stayed'], ['Magda', 'Stayed', 'Stayed']], ft(hold('Only for you', 'Hold, or tap twice', myDays(MY2)))), '6:41'],
-  notes5: ['Notes, last day', 'night', () => notes([5, 4, 3, 2, 1], [[1, 1, 'hidden'], [2, 1, 'half', 240], [1, 0, 'no'], [2, 2, 'half', 220], [1, 0, 'no']], [['You', 'Stayed', 'Stayed', 'Stayed', 'Stayed', 'Stayed'], ['Bramble', 'Stayed', 'Away', 'Stayed', 'Stayed', 'Stayed'], ['Pip', 'Stayed', 'Stayed', 'Stayed', 'Stayed', 'Stayed'], ['Otto', 'Stayed', 'Stayed', 'Stayed', 'Stayed', 'Away'], ['Juno', 'Stayed', 'Stayed', 'Away', 'Stayed', 'Stayed'], ['Magda', 'Stayed', 'Stayed', 'Stayed', 'Stayed', 'Stayed']], ft(hold('Only for you', 'Hold, or tap twice', myDays(MY5)))), '6:50'],
+  notes: ['Your notes', 'night', () => real('notes').html(), '9:15'],
   panel: ['Your role', 'day', () => `${nav('Your role', 'prev', '', '')}<div class="in">${hold('Your role', 'Hold, or tap twice', roleSec(0), { stay: 1 })}</div>${ft(B('Done', 'prev'))}`, '6:41'],
 };
 const draw = (id, night, cls = '') => { const [name, nat, html, t] = G[id]; return phone({ id, name, nat, html, t }, { night, cls }); };
@@ -40,7 +39,7 @@ const go = (id, b) => {
   if (cur === 'pace' && id === 'turn') { pace = +$('.pace[aria-pressed=true]', el).dataset.c; if (!pace) id = 'headline'; }
   if (id === 'tie') id = 'headline';
   if (id !== 'howto' && !G[id]) return put('#lname', 'That button leads to a screen that isn\'t on this page.');
-  if (['howto', 'notes', 'notes5', 'panel'].includes(id)) { const top = $('.scr', el).scrollTop; shut(el); kept.push({ id: cur, el, top }); }
+  if (['howto', 'notes', 'panel'].includes(id)) { const top = $('.scr', el).scrollTop; shut(el); kept.push({ id: cur, el, top }); }
   else kept = [];
   if (id !== 'howto') return show(id, 1);
   const from = cur, how = wrap(drawHow({ game: from !== 'home' }, isNight(from), cls())); cur = 'howto';

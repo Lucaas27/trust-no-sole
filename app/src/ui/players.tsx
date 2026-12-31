@@ -17,9 +17,11 @@ export type Face = { shoe: ShoeId; bot?: boolean };
 export const spoken = ({ name, bot }: { name: string; bot?: boolean }) => `${name}${bot ? ', bot' : ''}`;
 
 /** A traveller's face in its frame. Bots have an antenna. */
-export function Portrait({ player, size = tokens.portrait[1], mood = 'neutral', tile }: { player: Face; size?: number; mood?: Mood; tile?: string }) {
+export function Portrait({ player, size = tokens.portrait[1], mood = 'neutral', tile, short }: { player: Face; size?: number; mood?: Mood; tile?: string; short?: boolean }) {
   const c = useColours();
   const moods = travellers[player.shoe].portrait;
+  // A bot's antenna. A short one leaves room for a name right above it.
+  const [stick, ball, top] = short ? [5, 5, -7] : [7, 7, -11];
   return (
     <View style={{ width: size, height: size }}>
       <View style={{ width: size, height: size, borderRadius: size * tokens.radius.portraitShare, backgroundColor: tile ?? c.tile, overflow: 'hidden' }}>
@@ -27,8 +29,8 @@ export function Portrait({ player, size = tokens.portrait[1], mood = 'neutral', 
       </View>
       {player.bot && (
         <>
-          <View style={{ position: 'absolute', left: size * 0.78 - 1.5, top: -6, width: 3, height: 7, backgroundColor: c.t }} />
-          <View style={{ position: 'absolute', left: size * 0.78 - 3.5, top: -11, width: 7, height: 7, borderRadius: 3.5, backgroundColor: c.t }} />
+          <View style={{ position: 'absolute', left: size * 0.78 - 1.5, top: 1 - stick, width: 3, height: stick, backgroundColor: c.t }} />
+          <View style={{ position: 'absolute', left: size * 0.78 - ball / 2, top, width: ball, height: ball, borderRadius: ball / 2, backgroundColor: c.t }} />
         </>
       )}
     </View>

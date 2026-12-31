@@ -1,0 +1,398 @@
+import type { Move, View as Seen } from '@trust-no-sole/engine';
+import { useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
+import { View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+
+import type { Seen as Game } from '@/game/flow';
+import { NOTES_CLOSE_AFTER_MS } from '@/holding';
+import { tokens, useColours, useLayout } from '@/theme';
+import { useHolding } from '@/use-holding';
+import { daysOf, hintFor } from '@/words/hint';
+import { TRICKS } from '@/words/tricks';
+import { A_TRICK, DID, EVERYONE, NO_DAYS, placeBoxes, SABOTAGE, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line, type Row, type Square } from '@/words/your-notes';
+
+import { Tap } from './controls';
+import { Panel, PeekCover } from './cover';
+import { ErrandLines, trackerLine } from './errand';
+import { Portrait, spoken } from './players';
+import { Body, Lie } from './text';
+import { Tricks } from './tricks';
+
+/** For the page that has the button. It stays open longer than the other covers. */
+export const useNotes = () => useHolding('peek', { closeAfterMs: NOTES_CLOSE_AFTER_MS });
+
+/** The green button on nearly every page: what everyone said, your own days, and your errand. */
+export function YourNotes({ game, holding, short }: { game: Game; holding: ReturnType<typeof useNotes>; short?: boolean }) {
+  return (
+    <PeekCover label="Your notes" holding={holding} errand={trackerLine(game)} short={short}>
+      <Notes game={game} touched={holding.touched} />
+    </PeekCover>
+  );
+}
+
+/** Who can't be the mole, and why, on a page where you pick someone. Everybody was told all it goes by. */
+export function HintBox({ view }: { view: Seen }) {
+  const c = useColours();
+  const { bold, text } = hintFor(view);
+  return (
+    <View accessible style={{ backgroundColor: c.soft, borderRadius: tokens.radius.box, paddingVertical: 10, paddingHorizontal: 15 }}>
+      <Body weight={600} line={1.3}><Body weight={800} line={1.3}>{bold}</Body>{` ${text}`}</Body>
+    </View>
+  );
+}
+
+/* ---------- the inside, which only exists while it's open ---------- */
+
+/** How much a table's words may shrink before the same facts are written out instead. */
+const SHRINKS_TO = 0.85;
+/** The width a day needs at the size it's drawn. */
+const DAY = 54;
+
+/** How the days fit across this phone. */
+function useTable(days: number) {
+  const { width, side, tight, stacked, body } = useLayout();
+  const room = width - 2 * side - 6 - (tight ? 14 : 20);
+  const each = (names: number) => (room - names) / days;
+  // The name goes beside the face while there's room for it.
+  const beside = each(108) >= 60;
+  const fit = Math.min(1, each(50) / (DAY * body));
+  return { beside, fit: beside ? 1 : fit, words: stacked || (!beside && fit < SHRINKS_TO) };
+}
+
+function Notes({ game, touched }: { game: Game; touched: () => void }) {
+  const { view, tracker } = game;
+  const { tight, stacked } = useLayout();
+  const [tab, setTab] = useState(0);
+  const [tricks, setTricks] = useState(false);
+  // The other tab is at least as tall, so the tabs stay under your finger.
+  const height = useRef(0);
+  const [atLeast, setAtLeast] = useState(0);
+  const { words } = useTable(view.days.length);
+  const foot = tracker && <ErrandLines view={view} />;
+  // A screen reader's taps don't count as touches, so these say it themselves.
+  const and = (then: () => void) => () => {
+    touched();
+    then();
+  };
+  if (!view.days.length) return <Panel key="none" foot={foot} look={{ paddingTop: 14, paddingBottom: 14, paddingHorizontal: 16 }}><Body>{NO_DAYS}</Body></Panel>;
+  if (tricks) return <Panel key="tricks" look={{ paddingHorizontal: stacked ? 14 : 15, paddingTop: stacked ? 8 : 4, paddingBottom: tight && !stacked ? 8 : 12, gap: stacked ? 4 : tight ? 0 : 6 }}><Back onPress={and(() => setTricks(false))} /><Tricks inside /></Panel>;
+  const why = and(() => setTricks(true));
+  // A small phone just fits the last day.
+  const gap = words ? 14 : tab ? 9 : tight ? 2 : 9;
+  const edge = tight && !words && !tab ? { paddingTop: 6, paddingBottom: 1 } : null;
+  return (
+    <Panel key={tab} foot={foot} look={{ gap, ...edge }} atLeast={atLeast} onHeight={(now) => void (height.current = now)}>
+      <Tabs chosen={tab} onChoose={(to) => and(() => {
+        setAtLeast(height.current);
+        setTab(to);
+      })()} />
+      {tab === 0 ? <Everyone view={view} why={why} touched={touched} /> : <Days view={view} why={why} />}
+    </Panel>
+  );
+}
+
+function Tabs({ chosen, onChoose }: { chosen: number; onChoose: (tab: number) => void }) {
+  const c = useColours();
+  const { stacked } = useLayout();
+  return (
+    <View accessibilityRole="tablist" style={{ flexDirection: stacked ? 'column' : 'row', gap: 4, backgroundColor: c.bg, borderRadius: 22, padding: 2 }}>
+      {TABS.map((name, i) => {
+        const on = i === chosen;
+        return (
+          <Tap key={name} onPress={() => onChoose(i)} hitSlop={{ top: 2, bottom: 2 }} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ flexGrow: 1, minHeight: 40, borderRadius: 19, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, paddingVertical: stacked ? 8 : 0, borderWidth: 2, borderColor: on ? c.t : c.bg, backgroundColor: on ? c.white : c.bg }}>
+            <Body size={stacked ? 16 : 15} line={1.15} weight={on ? 800 : 600} colour={on ? c.t : c.mut} center>{name}</Body>
+          </Tap>
+        );
+      })}
+    </View>
+  );
+}
+
+const Arrow = ({ turn }: { turn: number }) => {
+  const c = useColours();
+  return <View style={{ transform: [{ rotate: `${turn}deg` }] }}><Svg width={9} height={13} viewBox="0 0 15 22"><Path d="M4 3L11 11L4 19" fill="none" stroke={c.t} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></Svg></View>;
+};
+
+function Back({ onPress }: { onPress: () => void }) {
+  const { stacked } = useLayout();
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10 }}>
+      <Tap onPress={onPress} accessibilityLabel="Back to your notes" style={{ minHeight: 44, minWidth: 64, flexDirection: 'row', alignItems: 'center', gap: 9 }}>
+        <Arrow turn={180} />
+        <Body weight={700}>Back</Body>
+      </Tap>
+      <Body weight={800} center={!stacked} accessibilityRole="header" style={{ flexGrow: 1 }}>{TRICKS.title}</Body>
+      {!stacked && <View style={{ width: 64 }} />}
+    </View>
+  );
+}
+
+/** A day struck by the mole. Its line is orange, and it's always written too. */
+function Sabotage({ size }: { size: number }) {
+  const c = useColours();
+  const { tight } = useLayout();
+  return <View style={{ borderBottomWidth: 4, borderColor: c.orange, paddingTop: 1, paddingBottom: 2 }}><Body size={size} line={tight ? 1.05 : 1.15} weight={800} numberOfLines={1}>{SABOTAGE}</Body></View>;
+}
+
+function Heads({ days, names, fit, size }: { days: readonly { day: number; sabotage: boolean }[]; names: number; fit: number; size: 'wide' | 'snug' }) {
+  const { tight } = useLayout();
+  return (
+    <View style={{ flexDirection: 'row' }}>
+      <View style={{ width: names }} />
+      {days.map(({ day, sabotage }) => (
+        <View key={day} accessible accessibilityLabel={`Day ${day}${sabotage ? `, ${SABOTAGE.toLowerCase()}` : ''}`} style={{ flex: 1, alignItems: 'center', gap: 2 }}>
+          <Body size={(size === 'wide' ? 15 : 14) * fit} line={1.15} weight={600}>{`Day ${day}`}</Body>
+          {sabotage && <Sabotage size={(size === 'wide' ? 14 : tight ? 11.5 : 12) * fit} />}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** A line of what you saw. The whole line opens what "a trick" means. */
+function SawLine({ line: { text, trick, end }, why, size, weight, colour }: { line: Line; why: () => void; size: number; weight?: 500 | 600 | 700; colour?: string }) {
+  const { body, tight } = useLayout();
+  const look = { size, line: tight ? 1.2 : 1.3, weight, colour };
+  if (!trick) return <Body {...look}>{text}{end}</Body>;
+  // At least 44 high for a finger, without moving the lines apart.
+  const slop = Math.max(0, (44 - size * body * 1.3) / 2);
+  return <Tap onPress={why} hitSlop={{ top: slop, bottom: slop }} accessibilityRole="link" accessibilityHint={TRICKS.title}><Body {...look}>{text}<Body {...look} style={{ textDecorationLine: 'underline' }}>{A_TRICK}</Body>{end}</Body></Tap>;
+}
+
+const QUIET = '#6F5E84';
+/** Staying is the usual thing, so it's quiet. */
+const What = ({ move, size, dim }: { move: Move; size: number; dim?: boolean }) => {
+  const c = useColours();
+  return <Body size={size} line={1.15} weight={move === 'slip' && !dim ? 700 : 500} colour={move === 'stay' ? QUIET : dim ? c.mut : c.t} center>{DID[move]}</Body>;
+};
+
+/* ---------- what everyone said ---------- */
+
+function Text({ title, text }: { title: string; text: string }) {
+  const { stacked, tight } = useLayout();
+  const { size, line } = stacked ? { size: 16, line: 1.3 } : tight ? { size: 14, line: 1.2 } : { size: 15, line: 1.3 };
+  return (
+    <View style={{ paddingHorizontal: stacked ? 0 : 5 }}>
+      <Body size={tight ? 16 : 17} line={1.2} weight={800} accessibilityRole="header">{title}</Body>
+      <Body size={size} line={line}>{text}</Body>
+    </View>
+  );
+}
+
+function Everyone({ view, why, touched }: { view: Seen; why: () => void; touched: () => void }) {
+  const c = useColours();
+  const { tight, stacked } = useLayout();
+  const [open, setOpen] = useState(false);
+  const { title, text, struck, days, rows, saw, ruledOut } = whatEveryoneSaid(view);
+  const { beside, fit, words } = useTable(days.length);
+  const names = beside ? 108 : 50;
+  const players = (all: Row[]) => all.map((row) => <InWords key={row.seat} row={row} view={view} why={why} />);
+  if (words)
+    return (
+      <>
+        <Text title={title} text={text} />
+        {struck.length > 0 && <View accessible style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6, paddingHorizontal: stacked ? 0 : 5 }}><Sabotage size={14} /><Body line={1.3}>{`on ${daysOf(struck)}`}</Body></View>}
+        {players(rows)}
+        {ruledOut && <Text title={ruledOut.title} text={ruledOut.text} />}
+        {ruledOut && players(ruledOut.rows)}
+      </>
+    );
+  const table = (all: Row[], dim?: boolean) => all.map((row) => <TableRow key={row.seat} row={row} view={view} names={names} beside={beside} fit={fit} dim={dim} />);
+  /** On a small phone, or with a long name, the name goes beside its face. */
+  const low = tight || ruledOut?.rows.some(({ name }) => name.length > 8);
+  return (
+    <>
+      <Text title={title} text={text} />
+      <View>
+        <Heads days={days} names={names} fit={fit} size={beside ? 'wide' : 'snug'} />
+        <View style={{ gap: tight ? 0 : 9, marginTop: tight ? 0 : 3 }}>{table(rows)}</View>
+      </View>
+      {saw.length > 0 && <View style={{ paddingHorizontal: 5 }}>{saw.map((line) => <SawLine key={line.text} line={line} why={why} size={14} weight={600} colour={c.mine} />)}</View>}
+      {ruledOut && (
+        <>
+          <View style={{ borderTopWidth: 2, borderColor: c.soft, paddingTop: tight ? 3 : 6 }}><Text title={ruledOut.title} text={ruledOut.text} /></View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: tight ? 6 : 14, rowGap: tight ? 2 : 6, paddingHorizontal: 5, paddingTop: tight ? 1 : 9 }}>
+            {!open && ruledOut.rows.map(({ seat, name }) => (
+              <View key={seat} accessible accessibilityLabel={spoken(view.players[seat]!)} style={{ flexDirection: low ? 'row' : 'column', alignItems: 'center', gap: low ? 5 : 3, paddingTop: low ? 6 : 0 }}>
+                <View style={{ opacity: 0.6 }}><Portrait player={view.players[seat]!} size={low ? 26 : 36} short={low} /></View>
+                <Body size={13} line={1.15} weight={600} colour={c.mut}>{name}</Body>
+              </View>
+            ))}
+            <Tap
+              onPress={() => {
+                touched();
+                setOpen(!open);
+              }}
+              hitSlop={tight ? { top: 3, bottom: 3 } : undefined}
+              accessibilityState={{ expanded: open }}
+              style={{ marginLeft: 'auto', minHeight: tight ? 38 : 44, borderRadius: 22, backgroundColor: c.bg, flexDirection: 'row', alignItems: 'center', gap: tight ? 5 : 7, paddingHorizontal: tight ? 8 : 13 }}>
+              <Body size={tight ? 13 : 14} line={1.2} weight={700}>{WHAT_THEY_SAID}</Body>
+              <Arrow turn={open ? -90 : 90} />
+            </Tap>
+          </View>
+          {open && <View style={{ gap: tight ? 0 : 4 }}>{table(ruledOut.rows, true)}</View>}
+        </>
+      )}
+    </>
+  );
+}
+
+/** One player: what they said each day, and under it what you saw when that was something else. */
+function TableRow({ row: { seat, name, squares }, view, names, beside, fit, dim }: { row: Row; view: Seen; names: number; beside: boolean; fit: number; dim?: boolean }) {
+  const { tight } = useLayout();
+  const c = useColours();
+  const player = view.players[seat]!;
+  const face = tight ? 30 : dim ? 32 : beside ? 40 : 38;
+  const long = !beside && name.length > 8;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+      <View accessible accessibilityLabel={spoken(player)} style={{ width: names, zIndex: 1, flexDirection: beside ? 'row' : 'column', alignItems: beside ? 'center' : 'flex-start', gap: beside ? (dim ? 11 : 7) : tight ? 1 : 2, paddingTop: tight ? 7 : 8, paddingLeft: beside && dim ? 9 : 5 }}>
+        <View style={{ opacity: dim ? 0.5 : 1 }}><Portrait player={player} size={face} short={tight} /></View>
+        {/* A long name under its face runs on under the first days. */}
+        <Body size={13} line={1.15} weight={600} colour={dim ? c.mut : c.t} numberOfLines={1} style={beside ? { flexShrink: 1 } : { width: 110 }}>{name}</Body>
+      </View>
+      <View style={{ flex: 1, paddingTop: tight ? 5 : dim ? 7 : 11 }}>
+        <View style={{ flexDirection: 'row' }}>
+          {squares.map(({ day, said, spoken: aloud }) => (
+            <View key={day} accessible accessibilityLabel={aloud} style={{ flex: 1, minHeight: tight ? 29 : 35, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 1 }}><What move={said} size={(beside ? 14 : 13) * fit} dim={dim} /></View>
+          ))}
+        </View>
+        <Clashes squares={squares} lower={long} />
+      </View>
+    </View>
+  );
+}
+
+const LINE = 28;
+/** "You saw: slipped away", each under its own day with a small arrow. The square's own words already say it to a screen reader. */
+function Clashes({ squares, lower }: { squares: readonly Square[]; lower: boolean }) {
+  const c = useColours();
+  const { width: screen, body } = useLayout();
+  const clashes = squares.flatMap(({ clash }, column) => (clash ? [{ clash, column }] : []));
+  const row = useRef<ComponentRef<typeof View>>(null);
+  const boxes = useRef<(ComponentRef<typeof View> | null)[]>([]);
+  const [measured, setMeasured] = useState<{ room: number; widths: number[] }>();
+  // Measured before it's first drawn, so nothing jumps.
+  useLayoutEffect(() => {
+    if (row.current) setMeasured({ room: row.current.offsetWidth ?? 0, widths: boxes.current.map((box) => box?.offsetWidth ?? 0) });
+  }, [screen, body, clashes.length]);
+  if (!clashes.length) return null;
+  const places = placeBoxes(clashes.map(({ column }, i) => ({ column, width: measured?.widths[i] ?? 0 })), squares.length, measured?.room ?? 0);
+  const top = 5 + (lower ? 13 : 0);
+  const line = Math.max(LINE, 17 * body + 11);
+  return (
+    <View ref={row} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ height: top + line * (Math.max(...places.map((one) => one.line)) + 1) - 2, opacity: measured ? 1 : 0 }}>
+      {clashes.map(({ clash, column }, i) => {
+        const { x, at, line: down } = places[i]!;
+        return (
+          <View key={column} style={{ position: 'absolute', left: 0, right: 0, top: top + down * line }}>
+            <View style={{ position: 'absolute', left: at - 6, top: -5, borderLeftWidth: 6, borderRightWidth: 6, borderBottomWidth: 6, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: c.mine }} />
+            <View ref={(box) => void (boxes.current[i] = box)} style={{ position: 'absolute', left: x, borderWidth: 2, borderColor: c.mine, borderRadius: 9, backgroundColor: c.white, paddingTop: 2, paddingBottom: 3, paddingHorizontal: 8 }}>
+              <Body size={13} line={17 / 13} weight={700} colour={c.mine} numberOfLines={1}>{`You saw: ${DID[clash].toLowerCase()}`}</Body>
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+/** One player when the table doesn't fit: the same facts as lines. */
+function InWords({ row: { seat, name, said, saw }, view, why }: { row: Row; view: Seen; why: () => void }) {
+  const c = useColours();
+  const player = view.players[seat]!;
+  return (
+    <View style={{ gap: 4, borderTopWidth: 2, borderColor: c.soft, paddingTop: 14 }}>
+      <View accessible accessibilityLabel={spoken(player)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Portrait player={player} size={52} />
+        <Body weight={800} style={{ flexShrink: 1 }}>{name}</Body>
+      </View>
+      {said.map((line) => <Body key={line} line={1.3}>{line}</Body>)}
+      {saw.map((line) => <SawLine key={line.text} line={line} why={why} size={16} weight={700} colour={c.mine} />)}
+    </View>
+  );
+}
+
+/* ---------- your days ---------- */
+
+function Days({ view, why }: { view: Seen; why: () => void }) {
+  const { days, saw, tip } = yourDays(view);
+  const { words } = useTable(days.length);
+  return (
+    <>
+      {words ? <DaysInWords days={days} /> : <DaysTable days={days} />}
+      {saw.length > 0 && <WhatYouSaw saw={saw} why={why} words={words} />}
+      {tip && <Tip>{tip}</Tip>}
+    </>
+  );
+}
+type Day = ReturnType<typeof yourDays>['days'][number];
+
+function Tip({ children }: { children: string }) {
+  const c = useColours();
+  const { stacked } = useLayout();
+  return <Body size={15} line={1.3} colour={c.mut} style={{ paddingHorizontal: stacked ? 0 : 5 }}>{children}</Body>;
+}
+
+function DaysTable({ days }: { days: readonly Day[] }) {
+  const c = useColours();
+  const { beside, fit } = useTable(days.length);
+  const names = beside ? 112 : 62;
+  const size = (beside ? 14 : 13) * fit;
+  /** A screen reader hears a whole day at its first square, so the other two rows stay silent. */
+  const row = (label: string, square: (day: Day) => React.ReactNode, { height = 40, aloud }: { height?: number; aloud?: (day: Day) => string } = {}) => (
+    <View style={{ flexDirection: 'row', minHeight: height }} accessibilityElementsHidden={!aloud} importantForAccessibility={aloud ? 'auto' : 'no-hide-descendants'}>
+      <View style={{ width: names, justifyContent: 'center', paddingLeft: 5 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Body size={size} line={1.15} colour={c.mut}>{label}</Body></View>
+      {days.map((day) => <View key={day.day} accessible={!!aloud} accessibilityLabel={aloud?.(day)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 1 }}>{square(day)}</View>)}
+    </View>
+  );
+  const number = (n: number) => <Body size={17} line={1.2} weight={600}>{n}</Body>;
+  return (
+    <View>
+      <View style={{ paddingBottom: 8 }}><Heads days={days} names={names} fit={fit} size={beside ? 'wide' : 'snug'} /></View>
+      {row('You did', ({ did }) => <What move={did} size={size} />, { aloud: ({ spoken: all }) => all })}
+      {row('You said', ({ said, lie }) => <><What move={said} size={size} />{lie && <Lie plain />}</>)}
+      {row('Spied on you', ({ spied }) => <Body size={size} line={1.15} weight={spied ? 700 : 500} colour={spied ? c.t : QUIET}>{spied ? 'Yes' : 'No'}</Body>)}
+      <Body size={16} line={1.3} weight={800} accessibilityRole="header" style={{ paddingTop: 8, paddingHorizontal: 5, paddingBottom: 1 }}>{EVERYONE}</Body>
+      {row('Slipped away', ({ slippedAway }) => number(slippedAway), { height: beside ? 24 : 40, aloud: ({ counted }) => counted.slippedAway })}
+      {row('Lied', ({ lied }) => number(lied), { height: 24, aloud: ({ counted }) => counted.lied })}
+    </View>
+  );
+}
+
+function DaysInWords({ days }: { days: readonly Day[] }) {
+  const c = useColours();
+  const fact = (what: string, answer: string | number) => (
+    <View key={what} accessible style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
+      <Body line={1.3} colour={c.mut} style={{ flexShrink: 1 }}>{what}</Body>
+      <Body line={1.3} weight={800} style={{ flexShrink: 1, textAlign: 'right' }}>{answer}</Body>
+    </View>
+  );
+  return days.map(({ day, sabotage, did, said, lie, spied, slippedAway, lied }) => (
+    <View key={day} style={{ gap: 4, borderTopWidth: 2, borderColor: c.soft, paddingTop: 9 }}>
+      <View accessible accessibilityRole="header" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10 }}><Body line={1.3} weight={800}>{`Day ${day}`}</Body>{sabotage && <Sabotage size={14} />}</View>
+      {fact('You did', DID[did])}
+      {fact('You said', `${DID[said]}${lie ? ', a lie' : ''}`)}
+      {fact('Spied on you', spied ? 'Yes' : 'No')}
+      {fact('Slipped away, counting you', slippedAway)}
+      {fact('Lied, counting you', lied)}
+    </View>
+  ));
+}
+
+function WhatYouSaw({ saw, why, words }: { saw: readonly Line[]; why: () => void; words: boolean }) {
+  const c = useColours();
+  const { stacked } = useLayout();
+  const size = stacked ? 16 : 15;
+  return (
+    <View style={[{ gap: 3, paddingHorizontal: stacked ? 0 : 5 }, words && { borderTopWidth: 2, borderColor: c.soft, paddingTop: 9 }]}>
+      <Body size={16} line={1.3} weight={800} colour={c.mine} accessibilityRole="header">{YOU_SAW}</Body>
+      {saw.map((line) => (
+        <View key={line.day + line.text} style={{ flexDirection: stacked ? 'column' : 'row', columnGap: 4 }}>
+          <Body size={size} line={1.3} colour={c.mut} style={{ minWidth: stacked ? undefined : 52 }}>{`Day ${line.day}`}</Body>
+          <View style={stacked ? undefined : { flex: 1 }}><SawLine line={line} why={why} size={size} /></View>
+        </View>
+      ))}
+    </View>
+  );
+}

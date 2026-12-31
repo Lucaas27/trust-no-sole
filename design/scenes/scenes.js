@@ -131,3 +131,16 @@ ${crew.map((id, i) => `<svg x="${f1(lx(i))}" y="${f1(y0 - w * .9 + (i % 2) * 6)}
 }
 const cardBack = ({ to = 'Lena', day = 4, by = 'Duchess', line = 'It leans. I do not.', crew = CREW, rest = '290 km left to Rome' } = {}) => `<div class="pcb"><div class="msg"><p class="d">“${line}”</p><p>${by}</p></div><div class="adr"><div class="stampx">${LANDsmall('pisa')}</div><p><b>To ${to}</b><br>Day ${day} of 5<br>${rest}</p><div class="prn">${crew.map(id => print(id, { sole: '#2A1238', tread: '#CDB6F5' })).join('')}</div></div></div>`;
 const LANDsmall = (t, night = false) => `<svg viewBox="-70 -146 140 152" aria-hidden="true">${LANDMARK[t](night ? NIGHT : DAY)}</svg>`;
+
+// The mole's tricks: two little pictures side by side. Three shoes together, or one of them walking off.
+// The shoes are plain purple shapes, so nobody in the game is meant. "who" is 'any' or 'mole', who is out of the shoe. "tall" makes room for that.
+const trickScene = (() => {
+  const paint = (h, c) => h.replace(/fill="(?!none)[^"]*"/g, `fill="${c}"`).replace(/stroke="(?!none)[^"]*"/g, `stroke="${c}"`);
+  const at = (x, s, h, deep = 212) => `<g transform="translate(${x} ${64 - deep * s}) scale(${s})">${h}</g>`;
+  return (who, away, tall) => {
+    const q = parts('rufus', 'neutral', true), body = (c, k) => paint(q.behind + q.body + q.toe + q.trim + q.front, c) + paint(q.sole, k);
+    const other = x => at(x, .17, body('#D9C3F5', '#C3A3EC')), [rx, ry, k, deep, lift = 0] = CAST.rufus.rim;
+    const one = x => at(x, .21, who === 'mole' ? `<g transform="translate(${rx} ${ry - lift}) scale(${k})">${moleTop(deep, 1)}</g>${body('#7A4FB5', '#2A1238')}` : body('#7A4FB5', '#2A1238') + q.face);
+    return `<svg viewBox="0 ${tall ? -4 : 16} 150 ${tall ? 71 : 51}" aria-hidden="true"><path d="M6 65H144" fill="none" stroke="#B99CEC" stroke-width="2.5" stroke-linecap="round"/>${away ? `${other(0)}${other(30)}<path d="M77 57h4M86 57h4M95 57h4" fill="none" stroke="#533B6B" stroke-width="3" stroke-linecap="round"/>${one(99)}` : `${other(10)}${one(50)}${other(99)}`}</svg>`;
+  };
+})();

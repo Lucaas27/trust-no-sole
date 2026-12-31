@@ -1,5 +1,5 @@
 {
- "from": "design/screens/screens.js, by make.mjs. Do not edit. Two usual times are corrected: early and notes5.",
+ "from": "design/screens/screens.js, by make.mjs. Do not edit. One usual time is corrected: early.",
  "towns": [
   {
    "name": "Calais",
@@ -154,7 +154,7 @@
   },
   {
    "id": "found",
-   "name": "Only for you, held open",
+   "name": "Your notes, held open",
    "usual": "night",
    "milestone": 2,
    "stage1": [
@@ -217,7 +217,7 @@
   },
   {
    "id": "notes",
-   "name": "Notes",
+   "name": "Your notes, day 3",
    "usual": "night",
    "milestone": 2,
    "stage1": [
@@ -226,12 +226,33 @@
   },
   {
    "id": "notes5",
-   "name": "Notes, last day",
+   "name": "Your notes, the last day",
    "usual": "night",
    "milestone": 2,
    "stage1": [
     "i26 Notes on the last day"
    ]
+  },
+  {
+   "id": "notesdays",
+   "name": "Your notes, your days",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "notestrick",
+   "name": "The mole's tricks, inside Your notes",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "tricks",
+   "name": "The mole's tricks",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
   },
   {
    "id": "lastday",

@@ -10,7 +10,7 @@ The recommended answer to all five was approved on 29 December 2026. Numbers 1, 
    **Answer:** Change the rule. Picking a sabotage changes nothing outside. Inside, the panel says "This only works if you slip away." You change that yourself, like anyone else. *(Changes the rule. Needed by Milestone 3.)*
 2. **The replay leaves things out.** The rules say the reveal shows errands, suspicions, everyone who was spied on and stamped claims. The approved replay shows the main events and the votes.
    **Answer:** Keep the short replay, because it's the funny part. Tapping a day opens the rest. That needs one small new design before Milestone 3. *(Changes the design. Needed by Milestone 3.)*
-3. **Autopilot isn't marked everywhere.** The rules say it's always visible. The design says it once, on the main screen. On the Headline, in Notes and when voting, Tom looks normal.
+3. **Autopilot isn't marked everywhere.** The rules say it's always visible. The design says it once, on the main screen. On the Headline, in Your notes and when voting, Tom looks normal.
    **Answer:** Add an "Autopilot" tag wherever the "Bot" tag goes. Stage 1 had one. *(Changes the design. Needed by Milestone 6.)*
 4. **Two lists of answers.** The rules say agree, disagree, explain or say nothing. The approved screen answers "Where were you?" with I stayed, I slipped away, Why do you ask? or nothing.
    **Answer:** Keep the screen. Update the rule: the answers depend on the question. *(Changes the rule. Needed by Milestone 3.)*
@@ -24,7 +24,7 @@ Reported, not redrawn.
 - **The Pisa postcard is signed by someone who wasn't there.** The sample back says Duchess. The trip was Lena, Sam, Bramble, Pip, Otto and Magda. **I recommend:** Always sign with someone on the trip. The drawing doesn't change.
 - **Reaction names overlap at slightly larger text.** One step above normal text, "Suspicious" slides under the next face. Stage 4 only tested normal and largest. **I recommend:** Two columns above normal size. The small phone already does this.
 - **Shoes keep hopping while they rest.** The evening says "Resting for the night" and the paused trip says "Everyone is waiting", but they walk on the spot. **I recommend:** Stand still on both.
-- **Two pictures use the wrong time of day.** Rome, early (9:01 pm) and Notes on the last day (8:05 pm) come after the Headline, but are listed as daytime. **I recommend:** Use their night versions, which already exist.
+- **A picture uses the wrong time of day.** Rome, early (9:01 pm) comes after the Headline, but is listed as daytime. **I recommend:** Use its night version, which already exists.
 - **Some town distances aren't real.** I checked them online. Paris to Lyon is about 465 km by road, not 390. Milan to Pisa is about 280, not 230. The others are close, or I found no source. **I recommend:** Keep the numbers: they make the game work. Never describe them as real road distances.
 
 ## Every rule
@@ -82,7 +82,7 @@ Reported, not redrawn.
 | 10 | An innocent's four rows never change | Fits | "3 uses" on every day |
 | 7 | In a quick game, a finished errand makes the next Fast day cost 1 energy | Fits | On its card, until it's used |
 | 7 | How far along your errand is, only for you | Fits | Inside every cover that has the days left on its button |
-| 10 | Set turn, what you saw and a walking trip's free extra mile are covered everywhere | Fits | Notes included |
+| 10 | Set turn, what you saw and a walking trip's free extra mile are covered everywhere | Fits | Your notes included |
 | 10 | Bots and autopilot are always marked | Gap | Bots: yes, an antenna everywhere. Autopilot: settled, see 3. To design before Milestone 6 |
 | 10 | At the reveal: errands, suspicions, who spied on whom | Gap | Settled, see 2. To design before Milestone 3 |
 | 10 | The replay leaves out cancelled plans | Fits | Lena's missed day 3 isn't mentioned |

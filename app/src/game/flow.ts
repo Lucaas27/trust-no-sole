@@ -3,7 +3,7 @@
 import { EASY, EXTRA, GOAL, play, quickGame, viewFor, type Action, type Seat, type ShoeId, type Trip, type Turn, type View } from '@trust-no-sole/engine';
 
 export type Player = { name: string; shoe: ShoeId };
-export type Step = 'role' | 'energy' | 'turn' | 'headline' | 'early' | 'suspect' | 'errand' | 'finished' | 'morning' | 'map' | 'last' | 'verdict' | 'unmask' | 'replay' | 'again';
+export type Step = 'role' | 'energy' | 'turn' | 'headline' | 'tricks' | 'early' | 'suspect' | 'errand' | 'finished' | 'morning' | 'map' | 'last' | 'verdict' | 'unmask' | 'replay' | 'again';
 
 /** Everything about the game being played. Screens never get this: `trip` holds the mole. They get `seen`. */
 export type Game = {
@@ -28,12 +28,13 @@ export type Seen = Omit<Game, 'trip'> & { view: View; tracker: Tracker };
 const YOU: Seat = 0;
 export const STAYED: Turn = { move: 'stay', follow: [], alibi: 'stay', row: 'nothing', trail: null, free: false };
 
-/** Where the arrow goes. Only these screens have one that stays in the game. */
-export const BACK: Partial<Record<Step, Step>> = { turn: 'energy', suspect: 'headline', verdict: 'last' };
+/** Where the arrow goes. Only these screens have one that stays in the game. The page about the tricks comes after the last Headline when that has the first sabotage. */
+export const back = ({ at, view: { phase } }: Pick<Seen, 'at' | 'view'>): Step | undefined =>
+  at === 'turn' ? 'energy' : at === 'suspect' ? 'headline' : at === 'verdict' ? 'last' : at === 'tricks' ? (phase === 'vote' ? 'last' : 'headline') : undefined;
 
 const PHASE: Record<Step, View['phase']> = {
   role: 'day', energy: 'day', turn: 'day', morning: 'day', map: 'day',
-  headline: 'night', early: 'night', errand: 'night', finished: 'night', suspect: 'night',
+  headline: 'night', tricks: 'night', early: 'night', errand: 'night', finished: 'night', suspect: 'night',
   last: 'vote', verdict: 'vote',
   unmask: 'over', replay: 'over', again: 'over',
 };
@@ -52,7 +53,7 @@ function tracker({ told, cheered }: Omit<Game, 'trip'>, { day, you: { errand } }
 }
 
 /** A saved game this version can go on with. */
-export const canResume = ({ at, trip }: Game) => trip.version === 1 && (PHASE[at] === trip.phase || ((at === 'errand' || at === 'finished') && trip.phase === 'day'));
+export const canResume = ({ at, trip }: Game) => trip.version === 1 && (PHASE[at] === trip.phase || (at === 'tricks' && trip.phase === 'vote') || ((at === 'errand' || at === 'finished') && trip.phase === 'day'));
 
 /** Brings a game saved before the errand's reward changed up to date. */
 export function upgrade(game: Game): Game {
@@ -99,8 +100,8 @@ const justArrived = ({ trip }: Game) => {
   return lefts.at(-1) === 0 && lefts.at(-2) !== 0;
 };
 
-/** The main button. `skip` leaves the night without a new suspect. */
-export function next(game: Game, now: number, skip = false): Game {
+/** The main button. `skip` leaves the night without a new suspect. `knows` is whether this phone has shown the page about the mole's tricks. */
+export function next(game: Game, now: number, { skip = false, knows = true } = {}): Game {
   const { at, pick } = game;
   const go = (to: Step): Game => ({ ...game, at: to });
   const act = (trip: Trip, ...actions: Action[]) => actions.reduce((one, action) => play(one, action, now), trip);
@@ -108,6 +109,7 @@ export function next(game: Game, now: number, skip = false): Game {
   const finished = game.trip.seats[YOU]!.errandDone !== null && !game.cheered;
   // The errand comes first on day 1, because one of them starts with that night's suspect.
   const evening = () => go(game.trip.day === 1 ? 'errand' : finished ? 'finished' : 'suspect');
+  const afterHeadline = () => (game.trip.phase === 'vote' ? go('verdict') : justArrived(game) ? go('early') : evening());
   const endDay = (trip: Trip): Game => {
     const evening = act(trip, done);
     // Table Talk has no screen yet, so nobody says anything.
@@ -124,8 +126,12 @@ export function next(game: Game, now: number, skip = false): Game {
     }
     case 'turn':
       return endDay(act(game.trip, { type: 'turn', seat: YOU, turn: game.turn }));
+    // The first Headline with a sabotage explains the tricks, to everyone alike. It never looks at whether one was used.
     case 'headline':
-      return justArrived(game) ? go('early') : evening();
+    case 'last':
+      return !knows && viewFor(game.trip, YOU).days.at(-1)!.sabotage !== 'none' ? go('tricks') : afterHeadline();
+    case 'tricks':
+      return afterHeadline();
     case 'early':
       return evening();
     case 'errand':
@@ -141,8 +147,6 @@ export function next(game: Game, now: number, skip = false): Game {
     // Each day but the first opens with where the group is now.
     case 'map':
       return go('energy');
-    case 'last':
-      return go('verdict');
     case 'verdict': {
       const trip = act(game.trip, ...(pick === null ? [] : [{ type: 'vote', seat: YOU, who: pick } as const]), done);
       return { ...game, trip, at: 'unmask' };
