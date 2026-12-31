@@ -1,8 +1,9 @@
 // What stays on the phone. One text holds everything, so it can never be half saved.
 import { canResume, upgrade, type Game, type Player } from './flow.ts';
 
-export type Save = { version: 1; player: Player | null; game: Game | null };
-export const EMPTY: Save = { version: 1, player: null, game: null };
+/** `tricks`: this phone has shown the page about the mole's tricks. It isn't part of a game, so a new one doesn't show it again. */
+export type Save = { version: 1; player: Player | null; game: Game | null; tricks: boolean };
+export const EMPTY: Save = { version: 1, player: null, game: null, tricks: false };
 
 export const pack = (save: Save) => JSON.stringify(save);
 
@@ -12,7 +13,7 @@ export function unpack(text: string | null): Save {
     const save = JSON.parse(text ?? '') as Save;
     if (save.version !== 1) return EMPTY;
     const player = save.player?.name && save.player.shoe ? save.player : null;
-    return { version: 1, player, game: player && save.game && canResume(save.game) ? upgrade(save.game) : null };
+    return { version: 1, player, game: player && save.game && canResume(save.game) ? upgrade(save.game) : null, tricks: save.tricks === true };
   } catch {
     return EMPTY;
   }

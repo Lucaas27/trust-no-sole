@@ -9,7 +9,7 @@ const source = ['characters/cast.js', 'characters/mole.js', 'characters/soles.js
   .map((file) => readFileSync(new URL(file, design), 'utf8'))
   .join('\n');
 const D = vm.runInNewContext(
-  `${source}\n;({ CAST, CAUGHT, PLATE, DAY, NIGHT, P, shoe, face, parts, paw, moleTop, roleSole, PRINT, romeMap, ROAD, logo, iconMole, place, bridge, bridgeScene, fogBank, INK, TOWNS })`,
+  `${source}\n;({ CAST, CAUGHT, PLATE, DAY, NIGHT, P, shoe, face, parts, paw, moleTop, roleSole, PRINT, romeMap, ROAD, logo, iconMole, place, bridge, bridgeScene, fogBank, trickScene, INK, TOWNS })`,
   {},
 );
 
@@ -124,6 +124,11 @@ const pictures = {
   bridgeBlownNight: drawing(D.bridgeScene({ night: true, blown: true })),
   romeDay: drawing(D.place('rome')),
   calaisDay: drawing(D.place('calais')),
+  // The mole's tricks: what happened, then what a spy sees. The second pair is taller, because the mole is out of the shoe.
+  trailHappened: drawing(D.trickScene('any', false, false)),
+  trailSeen: drawing(D.trickScene('any', true, false)),
+  coverHappened: drawing(D.trickScene('mole', true, true)),
+  coverSeen: drawing(D.trickScene('any', false, true)),
 };
 
 // The map with everyone in Rome. Its words and the marker stay separate: the app writes them itself, with your own shoe.

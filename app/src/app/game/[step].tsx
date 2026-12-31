@@ -1,7 +1,7 @@
 import { Redirect, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 
-import { BACK, isNight, type Seen, type Step } from '@/game/flow';
+import { back, isNight, type Seen, type Step } from '@/game/flow';
 import { useFillIn } from '@/game/show';
 import { game as store, useSaved } from '@/game/store';
 import { GameScreen } from '@/screens/game';
@@ -12,7 +12,7 @@ export default function StepRoute() {
   const { step } = useLocalSearchParams<{ step: Step }>();
   const { game } = useSaved();
   // While the next screen slides in, this one keeps what it had. The game itself has already moved on.
-  const [shown, setShown] = useState<Seen | null>(() => (game && (game.at === step || BACK[game.at] === step) ? game : null));
+  const [shown, setShown] = useState<Seen | null>(() => (game && (game.at === step || back(game) === step) ? game : null));
   if (game?.at === step && shown !== game) setShown(game);
   useFillIn(step);
   // The arrow, a swipe and Android's back button all end up here.

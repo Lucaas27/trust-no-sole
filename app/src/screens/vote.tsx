@@ -6,11 +6,10 @@ import { useNext } from '@/game/show';
 import { game as store } from '@/game/store';
 import { tokens } from '@/theme';
 import { Button, Missing, TextButton, TopBar } from '@/ui/controls';
-import { OnlyForYou } from '@/ui/know';
 import { Content, Page } from '@/ui/page';
 import { others, Picker } from '@/ui/players';
 import { Body, Display } from '@/ui/text';
-import { useHolding } from '@/use-holding';
+import { HintBox, useNotes, YourNotes } from '@/ui/your-notes';
 
 type Words = { bar: string; title: string; about: string; button: string };
 const SUSPECT: Words = { bar: 'Sole Suspect', title: 'Who do you suspect?', about: 'Optional. Tomorrow everyone sees the totals, never who picked whom.', button: 'Save' };
@@ -20,14 +19,14 @@ const VERDICT: Words = { bar: 'The Verdict', title: 'Who is the mole?', about: '
 export function Vote({ step, game }: { step: 'suspect' | 'verdict'; game: Seen }) {
   const { view, pick } = game;
   const next = useNext(step);
-  const cover = useHolding('peek');
+  const notes = useNotes();
   const [missing, setMissing] = useState(false);
   const { bar, title, about, button } = step === 'suspect' ? SUSPECT : VERDICT;
   return (
     <Page
       buttons={
         <>
-          <OnlyForYou game={game} holding={cover} />
+          <YourNotes game={game} holding={notes} />
           {missing && <Missing>Pick one player.</Missing>}
           <Button label={button} onPress={() => (pick === null ? setMissing(true) : next())} />
           {step === 'suspect' && <TextButton label="Skip" onPress={() => next(true)} />}
@@ -37,6 +36,7 @@ export function Vote({ step, game }: { step: 'suspect' | 'verdict'; game: Seen }
       <Content middle>
         <Display size={tokens.size.h1}>{title}</Display>
         <Body>{about}</Body>
+        <HintBox view={view} />
         <View style={{ paddingTop: 10 }}>
           <Picker
             choices={others(view.players, view.seat)}

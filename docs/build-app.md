@@ -4,7 +4,7 @@
 
 **Step 6, the first complete game, is finished too.** This was Milestone 2. The project owner played a full quick game on their iPhone and confirmed on 30 December 2026 that it works.
 
-**Now: Milestone 3,** Table Talk and smarter bots. Authorised on 30 December 2026, designs first. Every design was approved the same day: Table Talk, with your own reaction faces left for games with friends, playing as the mole, the Last Headline with one button, "Talk before you vote", and Home's lines. **Next:** Table Talk's screen.
+**Now: Milestone 3,** Table Talk and smarter bots. Authorised on 30 December 2026, designs first. Every design was approved the same day: Table Talk, with your own reaction faces left for games with friends, playing as the mole, the Last Headline with one button, "Talk before you vote", and Home's lines.
 
 **How to play** was approved on 30 December 2026, with clearer words on three screens: [design/how-to-play.html](../design/how-to-play.html). It's in the approved screens, and was built in Milestone 2.
 
@@ -12,7 +12,9 @@
 
 **Built so far:** the app shell, automatic checks, the drawing test, the rules and simple bots, and the quick game from Home to the replay, saved on the phone after every tap. You always play as an innocent. The clips are in: the role reveal, lacing up, both Headlines and the unmasking, with vibration, skipping and a short version for reduced motion. Five fixes followed, approved on 30 December 2026: no bot has your name, the ending says when the group named you, the errand comes before the first Sole Suspect, the replay showed your own guesses, and the Headline's picture makes room for everyone's faces. Then, also approved that day: Notes starts with what you said yourself, and the Headline says what each distance is. Then clearer clues, approved the same day: what you know about each player is on Sole Suspect and on the Verdict, Notes privately keeps what you did, said and saw each day, the paces show both distances, and the game says "spy on" instead of "follow". Home has a *Name and shoe* row, for the next game. Guessing the mole's move is gone: *Your role* only explains what the mole can do. Then errands you can follow, approved the same day: the green buttons count the days left, each cover says how far along yours is, finishing it gets a page of its own, and the reward is a cheaper Fast day (then called Extra mile) on Choose a pace. That was pull request 10, merged as `3279d79`. Then a map opens days 2 to 5 and shows the group moving along the road to Rome, and your errand stays in view under the clues in *What you know*. That was pull request 11, merged as `e256850`. Then the paces of a quick game are called Slow, Steady and Fast, instead of Easy, Goal and Extra mile, and *Your role* opens on Choose a pace itself, from a green button beside Notes. That was pull request 12, merged as `a818b1b`. Then Choose a pace got simpler: each card shows one distance, and the energy box appears only when a different pace would help. That was pull request 13, merged as `013dadb`. Then your days came within reach: the *Only for you* view from Notes is also on Your turn from day 2 and on the Headline. That was pull request 14, merged as `eb6fd84`. Then simpler screens: *What really happened* is a card for each day, *Only for you* is the same view on every screen that has it, and several screens say less. That was pull request 15, merged as `5e484f8`. Then Spain and Portugal joined the map, and How to play lost a word. That was pull request 16, merged as `f99b7f8`. Walking trips get the same names in Milestone 5: until then their rules and screens keep the old ones. Sound (Milestone 4) comes after Milestone 3.
 
-**Change in progress:** the rules, engine and bots behind Table Talk. It waits for review in one pull request. The app skips each night's talk until its screen exists. Bots also stop blaming players the Headlines prove innocent, and that already changes today's games. In 8,000 simulated games each, the mole is named in 34% without talk and 41% with it, instead of 19%. The group wins 62% and 66%, instead of 53%. That stays until real people have played.
+**Merged, not on a phone yet:** the rules, engine and bots behind Table Talk. That was pull request 17, merged as `a907758`. The app skips each night's talk until its screen exists. Bots also stop blaming players the Headlines prove innocent, and that already changes today's games. In 8,000 simulated games each, the mole is named in 34% without talk and 41% with it, instead of 19%. The group wins 62% and 66%, instead of 53%. That stays until real people have played.
+
+**Change in progress:** *Your notes* and *The mole's tricks*, both approved on 31 December 2026, in one pull request. *Your notes* is one green button in the same place on nearly every page. It has what everyone said, your days, your errand and a hint about who can't be the mole, and it replaces the Notes page and *Only for you*. *The mole's tricks* is a page that comes once on each phone, after the first sabotage. The same explanation opens inside Your notes and in How to play. **Next:** Table Talk's screens, on top of this.
 
 **App ID:** `com.trustnosole.app`, for iPhone and Android. Registered with Apple on 30 December 2026, and it doesn't change. HealthKit gets added to it in Milestone 5. **App Store record:** made on 30 December 2026, as "Trust No Sole" in English (UK). **Signing keys for TestFlight** wait for step 8. **Opening splash:** the logo on lilac, approved on 30 December 2026. It's always the day version, because a splash can't know whether it's night in the game. **Before anyone else gets a build:** show the fonts' licences inside the app. **Before anyone gets an Android build:** pass the same two tests on a real Android phone. Until then Android is simulated only, and SVG and Skia both stay.
 
@@ -45,12 +47,11 @@
 
 ## Still to design
 
-- Whether a walking trip's Your turn gets the *Only for you* button too, before Milestone 5.
+- How a walking trip's screens get *Your notes*, before Milestone 5.
 - The walking screens with the names Slow, Steady and Fast, and the steps each one needs, before Milestone 5.
 - Words that still say "walk" for travelling in the game: the guided first game before it's built, the rest before Milestone 5. They're listed in the build notes, section 12.
 - What *How do you move?* and *We can't see any steps* tell someone whose phone can't measure movement, before Milestone 5. Whether and how they can join a walking trip is an open question in the roadmap.
-- Where Notes goes on the Last Headline once Table Talk exists, before Milestone 3.
-- Where a walking trip's plan and the mole's own news go in *Only for you*, before Milestone 5.
+- Where a walking trip's plan and the mole's own news go in *Your notes*, before Milestone 5.
 - An "Autopilot" tag, before Milestone 6.
 
 ## Not proven

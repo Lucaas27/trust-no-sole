@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef } from 'react';
 import { AppState, Platform, type GestureResponderEvent } from 'react-native';
 
 import { buzz } from './clips/buzz';
@@ -15,8 +15,8 @@ export function useLeavingApp(leave: () => void) {
   }, [leave]);
 }
 
-/** `holdMs` is how long to hold. `quiet` leaves the vibration to the screen. */
-export function useHolding(kind: Kind, { holdMs = HOLD_MS, quiet = false } = {}) {
+/** `holdMs` is how long to hold. `closeAfterMs` is how long it stays open without a touch. `quiet` leaves the vibration to the screen. */
+export function useHolding(kind: Kind, { holdMs = HOLD_MS, closeAfterMs = CLOSE_AFTER_MS, quiet = false } = {}) {
   const [now, step] = useReducer((state: Holding, next: Move) => move(kind, state, next), CLOSED);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const idle = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -28,11 +28,11 @@ export function useHolding(kind: Kind, { holdMs = HOLD_MS, quiet = false } = {})
   // Leaving the screen shuts it too.
   useFocusEffect(useCallback(() => close, [close]));
 
-  /** Any touch inside an open cover starts its 15 seconds again. */
+  /** Any touch inside an open cover starts its time again. */
   const touched = useCallback(() => {
     clearTimeout(idle.current);
-    idle.current = setTimeout(close, CLOSE_AFTER_MS);
-  }, [close]);
+    idle.current = setTimeout(close, closeAfterMs);
+  }, [close, closeAfterMs]);
   useEffect(() => {
     if (now.open === 'kept') touched();
     return () => clearTimeout(idle.current);
@@ -70,4 +70,15 @@ export function useHolding(kind: Kind, { holdMs = HOLD_MS, quiet = false } = {})
       onAccessibilityAction: () => step({ type: now.open === 'no' ? 'open' : 'close' }),
     },
   };
+}
+
+type Cover = Pick<ReturnType<typeof useHolding>, 'open' | 'close'>;
+/** Opening one green view shuts the other, before both are ever seen. */
+export function useOneOpen({ open: first, close: closeFirst }: Cover, { open: second, close: closeSecond }: Cover) {
+  useLayoutEffect(() => {
+    if (first) closeSecond();
+  }, [first, closeSecond]);
+  useLayoutEffect(() => {
+    if (second) closeFirst();
+  }, [second, closeFirst]);
 }

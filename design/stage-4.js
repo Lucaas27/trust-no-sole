@@ -31,7 +31,7 @@ put('#cuet', `<table><thead><tr><th>Moment</th><th>Length</th><th>Sound</th><th>
 
 // The live phone
 let cur = 'morning', LP, was = [];
-// How to play, Notes and Your role go back to where they were opened. This page shows the whole game, so How to play includes walking trips.
+// How to play, Your notes and Your role go back to where they were opened. This page shows the whole game, so How to play includes walking trips.
 const show = (id, at) => { LP?.stop(); LP = null; if (id === 'prev') id = was.pop() || 'home'; else if (['howto', 'notes', 'notes5', 'panel', 'panelm', 'panel5'].includes(id)) was.push(cur); else was = []; let s = scr(id); if (!s) return; if (id === 'howto') { const game = !['home', 'settings'].includes(cur); s = { ...s, html: () => howTo({ game }) }; } cur = id; const el = wrap(phone(s, {})); $('#live').replaceChildren(el); put('#lname', s.name); if (at) openTopic(el, at); };
 mount($('#live'), (id, b) => { if (id === 'tie') { const el = $('#live .ph'), slip = [...$$('#live [data-one] [aria-pressed=true]')].some(b => b.textContent === 'Slip away'); LP = new Player(el, MOMENTS[2], { stay: slip ? 0 : 1 }, (t, p) => { if (t >= p.m.dur && !p.over) { p.over = 1; setTimeout(() => LP === p && show('set'), 900); } }); LP.sound = snd; LP.short = brief; return LP.play(); } show(id, b.dataset.at); $('#live .ph').tabIndex = -1; $('#live .ph').focus({ preventScroll: true }); });
 choice($('#starts'), 'Start from', [['morning', 'An ordinary day'], ['welcome', 'A new player'], ['rolepick', 'A quick game'], ['lastday', 'The last day'], ['home', 'Home']], 'morning', v => show(v)); show('morning');

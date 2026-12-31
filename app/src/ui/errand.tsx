@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import type { Seen } from '@/game/flow';
 import { useLayout } from '@/theme';
-import { errandStatus, errandTask, FINISH_ERRAND, trackerWords } from '@/words/words';
+import { errandStatus, errandTask, trackerWords } from '@/words/words';
 
 import { Body, Heading3 } from './text';
 
@@ -17,29 +17,42 @@ export function useTrackerBeside() {
   return useLayout().body <= BESIDE_UP_TO;
 }
 
-/** `hug` makes it only as wide as its words, for a button with little room. */
-export function TrackerEnd({ line: [title, text], colour, edge, hug }: { line: NonNullable<Line>; colour: string; edge: string; hug?: boolean }) {
+export function TrackerEnd({ line: [title, text], colour, edge }: { line: NonNullable<Line>; colour: string; edge: string }) {
   const { stacked } = useLayout();
   const beside = useTrackerBeside();
   return (
-    <View style={[{ borderColor: edge }, beside ? { minWidth: stacked || hug ? undefined : 86, borderLeftWidth: 2, paddingLeft: 10 } : { alignSelf: 'stretch', borderTopWidth: 2, paddingTop: 5, marginTop: 5 }]}>
+    <View style={[{ borderColor: edge }, beside ? { minWidth: stacked ? undefined : 86, borderLeftWidth: 2, paddingLeft: 10 } : { alignSelf: 'stretch', borderTopWidth: 2, paddingTop: 5, marginTop: 5 }]}>
       <Body size={13} line={1.2} weight={600} colour={colour} center={!beside}>{title}</Body>
       <Body size={14} line={1.2} weight={800} colour={colour} center={!beside}>{text}</Body>
     </View>
   );
 }
 
-/** Your errand and how far along it is. For the inside of a green cover, and nowhere else. `explain` adds what finishing it is for. `handout` is for the page that gives it out. */
-export function ErrandBox({ game: { tracker, view }, explain, handout }: { game: Seen; explain?: boolean; handout?: boolean }) {
+/** Your errand and how far along it is, on the page that gives it out. For the inside of a green cover, and nowhere else. */
+export function ErrandBox({ view }: { view: Seen['view'] }) {
   const { errand } = view.you;
-  // Until that page has been shown, only it and Your role say what it is.
-  if (!errand || !(tracker || explain || handout)) return null;
+  if (!errand) return null;
   const [bold, rest] = errandStatus(errand, view.you, view.players);
   return (
     <View style={{ gap: 3 }}>
       <Heading3>Your errand</Heading3>
-      <Body>{errandTask(errand.errand)}{explain && errand.status === 'open' && ` ${FINISH_ERRAND}`}</Body>
+      <Body>{errandTask(errand.errand)}</Body>
       <Body><Body weight={800}>{bold}</Body>{rest && ` ${rest}`}</Body>
+    </View>
+  );
+}
+
+/** The same in two lines, at the bottom of Your notes. Only once that page has been shown. */
+export function ErrandLines({ view }: { view: Seen['view'] }) {
+  const { stacked } = useLayout();
+  const { errand } = view.you;
+  if (!errand) return null;
+  const [bold, rest] = errandStatus(errand, view.you, view.players);
+  const size = stacked ? 16 : 15;
+  return (
+    <View style={{ gap: 3 }}>
+      <Body size={size} line={1.3}><Body size={size} line={1.3} weight={800}>Your errand:</Body>{` ${errandTask(errand.errand)}`}</Body>
+      <Body size={size} line={1.3}><Body size={size} line={1.3} weight={800}>{bold}</Body>{rest && ` ${rest}`}</Body>
     </View>
   );
 }

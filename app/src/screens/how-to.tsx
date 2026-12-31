@@ -9,9 +9,10 @@ import { tokens, useColours, useLayout } from '@/theme';
 import { Button, Card, Tap, TopBar } from '@/ui/controls';
 import { Content, Page } from '@/ui/page';
 import { Body, Display, Heading3, Small } from '@/ui/text';
+import { Tricks } from '@/ui/tricks';
 import words from '@/words/how-to-play.json';
 
-type Block = { p?: string; h?: string; ul?: string[]; ol?: string[]; kv?: string[][] };
+type Block = { p?: string; h?: string; ul?: string[]; ol?: string[]; kv?: string[][]; tricks?: boolean };
 const WALKERS: ShoeId[] = ['rufus', 'bramble', 'pip', 'otto', 'juno', 'magda'];
 
 /** Text with its **bold** parts. */
@@ -52,6 +53,7 @@ function Rows({ rows }: { rows: string[][] }) {
 const Blocks = ({ blocks }: { blocks: Block[] }) =>
   blocks.map((block, i) => {
     if (block.h) return <Heading3 key={i} style={{ marginTop: 4 }}>{block.h}</Heading3>;
+    if (block.tricks) return <Tricks key={i} uses />;
     if (block.kv) return <Rows key={i} rows={block.kv} />;
     if (block.ul ?? block.ol) return <List key={i} items={(block.ul ?? block.ol)!} numbered={!!block.ol} />;
     return <Rich key={i}>{block.p!}</Rich>;

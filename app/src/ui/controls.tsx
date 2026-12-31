@@ -38,6 +38,7 @@ export function TextButton({ label, onPress }: { label: string; onPress: () => v
 /** What's missing, just above the button. Nothing is ever greyed out, because that could give a secret away. */
 export const Missing = ({ children }: { children: string }) => <Body accessibilityLiveRegion="assertive" accessibilityRole="alert">{children}</Body>;
 
+export const QUESTION_MARK = 'M7.5 8.2a4.5 4.5 0 1 1 6.7 3.9Q12 13.3 12 15.2M12 20v.01';
 /** Opens How to play at a topic, or at the top. */
 export function Question({ topic = '', round }: { topic?: string; round?: boolean }) {
   const c = useColours();
@@ -46,7 +47,7 @@ export function Question({ topic = '', round }: { topic?: string; round?: boolea
       onPress={() => router.push({ pathname: '/howto', params: { topic, from: 'game' } })}
       accessibilityLabel="How to play"
       style={[{ width: tokens.height.tap, height: tokens.height.tap, alignItems: 'center', justifyContent: 'center' }, round && { borderRadius: 22, backgroundColor: c.card }]}>
-      <Svg width={26} height={26} viewBox="0 0 24 24"><Path d="M7.5 8.2a4.5 4.5 0 1 1 6.7 3.9Q12 13.3 12 15.2M12 20v.01" fill="none" stroke={c.t} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+      <Svg width={26} height={26} viewBox="0 0 24 24"><Path d={QUESTION_MARK} fill="none" stroke={c.t} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
     </Tap>
   );
 }
@@ -65,17 +66,6 @@ export function TopBar({ title, back = true, help }: { title: string; back?: boo
       <Display size={tokens.size.bar} line={1.1} center accessibilityRole="header" style={{ flex: 1 }}>{title}</Display>
       {help === undefined ? <View style={{ width: tokens.height.tap }} /> : <Question topic={help} />}
     </View>
-  );
-}
-
-/** The small white button beside Your role, on Choose a pace. */
-export function NotesButton({ short }: { short?: boolean }) {
-  const c = useColours();
-  const height = short ? tokens.height.dock : tokens.height.button;
-  return (
-    <Tap onPress={() => router.push('/notes')} style={{ flexGrow: 1, minWidth: 76, minHeight: height, borderRadius: height / 2, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 4 }}>
-      <Body weight={700} size={tokens.size.small} center>Notes</Body>
-    </Tap>
   );
 }
 

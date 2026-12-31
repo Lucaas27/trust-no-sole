@@ -24,13 +24,12 @@ function useReturnTo(open: boolean) {
   return button;
 }
 
-/** `narrow` is for a button that shares its row. */
-function CoverButton({ label, holding, errand = null, narrow, short, ref }: Omit<Props, 'children'> & { narrow?: boolean; ref: Ref<GreenButton> }) {
+function CoverButton({ label, holding, errand = null, short, ref }: Omit<Props, 'children'> & { ref: Ref<GreenButton> }) {
   const c = useColours();
   const { stacked, small } = useLayout();
   const beside = useTrackerBeside();
-  // On the smallest phones the errand needs the sole's room, and so does a button beside it.
-  const sole = !stacked && !narrow && !(small && errand);
+  // On the smallest phones the errand needs the sole's room.
+  const sole = !stacked && !(small && errand);
   return (
     <View
       ref={ref}
@@ -39,13 +38,13 @@ function CoverButton({ label, holding, errand = null, narrow, short, ref }: Omit
       accessibilityRole="button"
       accessibilityLabel={`${label}. Hold, or tap twice${errand ? `.${trackerSpoken(errand)}` : ''}`}
       accessibilityState={{ expanded: holding.open }}
-      style={{ flexGrow: narrow ? 1 : undefined, minHeight: short ? tokens.height.dock : tokens.height.button, borderRadius: tokens.radius.button, backgroundColor: holding.pressed ? c.mine2 : c.mine, flexDirection: beside || !errand ? 'row' : 'column', alignItems: 'center', justifyContent: 'center', gap: beside ? 8 : 0, paddingVertical: short ? 3 : 6, paddingHorizontal: small ? 12 : narrow ? 14 : 16 }}>
+      style={{ minHeight: short ? tokens.height.dock : tokens.height.button, borderRadius: tokens.radius.button, backgroundColor: holding.pressed ? c.mine2 : c.mine, flexDirection: beside || !errand ? 'row' : 'column', alignItems: 'center', justifyContent: 'center', gap: beside ? 8 : 0, paddingVertical: short ? 3 : 6, paddingHorizontal: small ? 12 : 16 }}>
       {sole && <View style={{ width: 24, alignItems: 'center' }}><CoverSole /></View>}
       <View style={{ flex: beside || !errand ? 1 : undefined }}>
         <Body weight={500} line={1.15} colour={c.white} center style={{ fontFamily: 'Figtree-Bold' }}>{label}</Body>
         <Small line={1.2} colour={c.white} center>Hold, or tap twice</Small>
       </View>
-      {errand ? <TrackerEnd line={errand} colour={c.white} edge="#FFFFFF66" hug={narrow} /> : sole && <View style={{ width: 24 }} />}
+      {errand ? <TrackerEnd line={errand} colour={c.white} edge="#FFFFFF66" /> : sole && <View style={{ width: 24 }} />}
     </View>
   );
 }
@@ -56,11 +55,9 @@ const CLOSED = { room: 0, tall: 0 };
 
 /**
  * Shows its panel above the button while you hold. What's inside doesn't exist until then, not even for a screen reader.
- * A panel that is too tall for the space above scrolls, once a double tap has left it open.
- * `foot` stays in place under a panel that scrolls.
- * `beside` is a small button that shares the row. The panel is as wide as both. At stacked sizes it goes above the green one.
+ * What goes inside is one `Panel`. At stacked sizes it opens under the button.
  */
-export function PeekCover({ label, holding, children, errand, foot, beside, short }: Props & { foot?: ReactNode; beside?: ReactNode }) {
+export function PeekCover({ label, holding, children, errand, short }: Props) {
   const c = useColours();
   const { stacked, insets } = useLayout();
   const button = useReturnTo(holding.open);
@@ -83,29 +80,30 @@ export function PeekCover({ label, holding, children, errand, foot, beside, shor
   const place: ViewStyle = stacked ? { marginTop: 11 } : { position: 'absolute', left: 0, right: 0, bottom: room ? tall + GAP : '100%', maxHeight: room ? room - 2 * GAP : undefined };
   return (
     <View pointerEvents="box-none" style={[{ zIndex: 6 }, room > 0 && { marginTop: -room, paddingTop: room }]}>
-      {beside ? (
-        <View pointerEvents="box-none" style={{ flexDirection: stacked ? 'column' : 'row', gap: stacked ? tokens.space.list : tokens.space.pair }}>
-          <View>{beside}</View>
-          <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: stacked ? 'auto' : 0 }}><CoverButton ref={button} label={label} holding={holding} errand={errand} narrow short={short} /></View>
-        </View>
-      ) : <CoverButton ref={button} label={label} holding={holding} errand={errand} short={short} />}
+      <CoverButton ref={button} label={label} holding={holding} errand={errand} short={short} />
       {open && (
         // White by day and by night.
         <NightContext value={false}>
           <View onTouchStart={holding.touched} style={[{ backgroundColor: c.white, borderRadius: tokens.radius.card + 3, borderWidth: 3, borderColor: c.mine, overflow: 'hidden' }, place]}>
-            {stacked ? <View style={INSIDE}>{children}</View> : <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={INSIDE} alwaysBounceVertical={false} nestedScrollEnabled persistentScrollbar>{children}</ScrollView>}
-            {foot && <Foot>{foot}</Foot>}
+            {children}
           </View>
         </NightContext>
       )}
     </View>
   );
 }
-const INSIDE: ViewStyle = { paddingVertical: 14, paddingHorizontal: 16, gap: 7 };
-/** On its own, so that its line has the white panel's colour at night too. */
-function Foot({ children }: { children: ReactNode }) {
+
+/** The inside of an open `PeekCover`. `atLeast` is how tall the part that scrolls stays. A panel that is too tall for its space scrolls, once a double tap has left it open. `foot` stays in place under it. */
+export function Panel({ children, foot, look, atLeast, onHeight }: { children: ReactNode; foot?: ReactNode; look?: ViewStyle; atLeast?: number; onHeight?: (height: number) => void }) {
   const c = useColours();
-  return <View style={{ borderTopWidth: 2, borderColor: c.soft, paddingTop: 10, paddingBottom: 12, paddingHorizontal: 16 }}>{children}</View>;
+  const { stacked, tight } = useLayout();
+  const inside: ViewStyle = stacked ? { padding: 14, gap: 14, ...look } : { paddingTop: tight ? 8 : 10, paddingHorizontal: tight ? 7 : 10, paddingBottom: 6, ...look };
+  return (
+    <>
+      {stacked ? <View style={inside}>{children}</View> : <ScrollView onLayout={(e) => onHeight?.(e.nativeEvent.layout.height)} style={{ flexGrow: 0, flexShrink: 1, minHeight: atLeast }} contentContainerStyle={inside} alwaysBounceVertical={false} nestedScrollEnabled persistentScrollbar>{children}</ScrollView>}
+      {foot && <View style={{ borderTopWidth: 2, borderColor: c.soft, paddingTop: tight ? 7 : 9, paddingBottom: tight ? 8 : 11, paddingHorizontal: stacked ? 14 : 13 }}>{foot}</View>}
+    </>
+  );
 }
 
 /** Replaces the button with its panel until Hide, 15 seconds without a touch, or leaving. */

@@ -35,9 +35,10 @@ export function Display({ size = tokens.size.h2, line = tokens.lineHeight.title,
   return <Text allowFontScaling={false} {...rest} style={[look, style]} />;
 }
 
-/** Beside something that wasn't true. */
-export function Lie() {
+/** Beside something that wasn't true. `plain` is for a narrow table, as bold text. */
+export function Lie({ plain }: { plain?: boolean }) {
   const c = useColours();
+  if (plain) return <Body size={13} line={1.2} weight={800} style={{ marginTop: 2 }}>Lie</Body>;
   return <View style={{ backgroundColor: c.on, borderRadius: 8, paddingHorizontal: 6 }}><Body size={12} line={1.3} weight={800} colour={c.ont}>Lie</Body></View>;
 }
 

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import { EASY, EXTRA, GOAL, quickGame, type Trip } from '@trust-no-sole/engine';
 
-import { BACK, canResume, choosePace, chooseTurn, isNight, newGame, next, seen, type Game, type Step } from './flow.ts';
+import { back, canResume, choosePace, chooseTurn, isNight, newGame, next, seen, type Game, type Step } from './flow.ts';
 import { couldBeMole } from '../../../packages/engine/src/suspicion.ts';
 import { newDay } from '../words/words.ts';
 import { EMPTY, pack, unpack, type Save } from './save.ts';
@@ -21,7 +21,7 @@ function walk(seed: number, paces: number[]) {
     steps.push(game.at);
     games.push(game);
     if (game.at === 'energy') game = choosePace(game, paces[game.trip.day - 1]!);
-    game = next(game, 0, game.pick === null);
+    game = next(game, 0, { skip: game.pick === null });
   }
   return { steps, games: [...games, game] };
 }
@@ -52,7 +52,7 @@ test('every step of a game survives saving', () => {
   for (let seed = 1; seed <= 20; seed++) {
     for (const game of walk(seed, [GOAL, EXTRA, GOAL, EASY, GOAL]).games) {
       assert.ok(canResume(game), game.at);
-      assert.deepEqual(unpack(pack({ version: 1, player: LENA, game })).game, game);
+      assert.deepEqual(unpack(pack({ version: 1, player: LENA, tricks: false, game })).game, game);
     }
   }
 });
@@ -60,7 +60,7 @@ test('every step of a game survives saving', () => {
 test('a save this version cannot read counts as empty', () => {
   for (const text of [null, '', '{', 'null', '[]', '{"version":2}']) assert.deepEqual(unpack(text), EMPTY);
   const game = start();
-  assert.deepEqual(unpack(JSON.stringify({ version: 1, player: LENA, game: { ...game, at: 'verdict' } })), { version: 1, player: LENA, game: null });
+  assert.deepEqual(unpack(JSON.stringify({ version: 1, player: LENA, game: { ...game, at: 'verdict' } })), { version: 1, player: LENA, tricks: false, game: null });
   assert.deepEqual(unpack(JSON.stringify({ version: 1, player: LENA, game: { at: 'role' } })), EMPTY);
 });
 
@@ -83,7 +83,7 @@ test('a smaller pace drops the second pick, and Easy drops the turn', () => {
 /** Plays to a step of the first evening. */
 function evening(at: Step) {
   let game = start();
-  while (game.at !== at) game = next(game, 0, true);
+  while (game.at !== at) game = next(game, 0, { skip: true });
   return game;
 }
 
@@ -110,7 +110,7 @@ test('games saved with guesses in them open, go on to the end and ignore them', 
     const end = (game: Game) => {
       for (let i = 0; game.at !== 'again'; i++) {
         assert.ok(i < 60, name);
-        game = next(game, 0, game.pick === null);
+        game = next(game, 0, { skip: game.pick === null });
       }
       return seen(game).view;
     };
@@ -119,11 +119,11 @@ test('games saved with guesses in them open, go on to the end and ignore them', 
 });
 
 test('a game saved when the errand came after Sole Suspect goes on, and shows the errand once', () => {
-  const before = ({ told: _, ...game }: Game) => unpack(pack({ version: 1, player: LENA, game: game as Game })).game!;
+  const before = ({ told: _, ...game }: Game) => unpack(pack({ version: 1, player: LENA, tricks: false, game: game as Game })).game!;
   const night = before(evening('suspect'));
   assert.equal(night.at, 'suspect');
   // It hadn't shown the errand yet, so that page still comes.
-  const errand = before(next(night, 0, true));
+  const errand = before(next(night, 0, { skip: true }));
   assert.deepEqual([errand.at, errand.trip.day, errand.trip.phase], ['errand', 2, 'day']);
   assert.equal(next(errand, 0).at, 'morning');
   // One that was still on the Headline gets the new order.
@@ -142,7 +142,7 @@ function* played() {
         const slip = (game.trip.day + seed) % 2 === 0;
         game = chooseTurn(game, { move: slip ? 'slip' : 'stay', follow: slip ? [2] : [], alibi: slip ? 'stay' : 'slip' });
       }
-      game = next(game, 0, game.pick === null);
+      game = next(game, 0, { skip: game.pick === null });
     }
     yield games;
   }
@@ -283,14 +283,14 @@ test('games saved before the map existed open where they were, and go on to the 
     for (const game of walk(seed, [GOAL, GOAL, EXTRA, GOAL, GOAL]).games) {
       // That version had every step but this one.
       if (game.at === 'map') continue;
-      let one = unpack(pack({ version: 1, player: LENA, game })).game!;
+      let one = unpack(pack({ version: 1, player: LENA, tricks: false, game })).game!;
       assert.equal(one.at, game.at);
       const { day } = one.trip;
       const maps: number[] = [];
       for (let i = 0; one.at !== 'again'; i++) {
         assert.ok(i < 60);
         if (one.at === 'map') maps.push(one.trip.day);
-        one = next(one, 0, one.pick === null);
+        one = next(one, 0, { skip: one.pick === null });
       }
       // The morning it was in still gets its map. A day that has begun doesn't.
       const from = game.trip.phase === 'over' || game.trip.phase === 'vote' ? 6 : ['morning', 'finished'].includes(game.at) && game.trip.phase === 'day' ? day : day + 1;
@@ -299,7 +299,40 @@ test('games saved before the map existed open where they were, and go on to the 
 });
 
 test('the arrow only goes back to a screen of the same part of the day', () => {
-  assert.deepEqual(BACK, { turn: 'energy', suspect: 'headline', verdict: 'last' });
+  const from = (at: Step, phase: 'night' | 'vote' = 'night') => back({ at, view: { phase } } as Parameters<typeof back>[0]);
+  assert.deepEqual([from('turn'), from('suspect'), from('verdict'), from('tricks'), from('tricks', 'vote')], ['energy', 'headline', 'last', 'headline', 'last']);
+  for (const at of ['role', 'energy', 'headline', 'last', 'early', 'errand', 'finished', 'morning', 'map', 'unmask', 'replay'] as const) assert.equal(from(at), undefined);
+});
+
+test("the page about the mole's tricks comes after the first Headline with a sabotage, until this phone has shown it, whatever you did", () => {
+  for (let seed = 1; seed <= 300; seed++) {
+    let knows = false;
+    let game = newGame(LENA, seed, 1);
+    let shown = 0;
+    while (game.at !== 'again') {
+      const was = game;
+      const struck = was.trip.history.at(-1)?.strike;
+      game = next(was, 0, { skip: was.pick === null, knows });
+      if (game.at === 'tricks') {
+        shown++;
+        assert.ok(was.at === 'headline' || was.at === 'last');
+        assert.ok(struck, `seed ${seed}`);
+        assert.equal(was.trip.history.filter(({ strike }) => strike).length, 1, 'the first one');
+        // It's saved and opened again like any other page, and goes on as if it hadn't been there.
+        assert.deepEqual(unpack(pack({ version: 1, player: LENA, tricks: false, game })).game, game);
+        assert.equal(back(seen(game)), was.at);
+        assert.deepEqual(next(game, 0), next(was, 0, { skip: was.pick === null }));
+        knows = true;
+      } else if (was.at === 'headline' || was.at === 'last') assert.ok(knows || !struck);
+    }
+    assert.equal(shown, game.trip.history.some(({ strike }) => strike) ? 1 : 0);
+  }
+});
+
+test('having seen that page is remembered apart from the game', () => {
+  assert.equal(unpack(JSON.stringify({ version: 1, player: LENA, game: null })).tricks, false);
+  for (const game of [null, newGame(LENA, 1, 1), { ...newGame(LENA, 1, 1), at: 'verdict' as Step }]) assert.equal(unpack(pack({ version: 1, player: LENA, game, tricks: true })).tricks, true);
+  assert.equal(unpack(JSON.stringify({ version: 1, player: LENA, game: null, tricks: 'yes' })).tricks, false);
 });
 
 test('you always play as an innocent', () => {
@@ -345,7 +378,7 @@ test('a game saved before Table Talk opens where it was and ends the same', () =
     assert.deepEqual(seen(game).view.said, []);
     while (game.at !== 'again') {
       if (game.at === 'energy') game = choosePace(game, PACES[7 % 3]![game.trip.day - 1]!);
-      game = next(game, 0, game.pick === null);
+      game = next(game, 0, { skip: game.pick === null });
     }
     assert.equal(summary(game.trip), BEFORE_TALK.games['7'], at);
   }

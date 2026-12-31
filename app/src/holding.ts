@@ -1,5 +1,5 @@
 // How a green cover and the role shoe open. Hold for 0.3 seconds, or tap twice within 0.6 seconds.
-// `held` shuts when the finger lifts. `kept` stays until it is hidden, tapped, left alone for 15 seconds, or the app is left.
+// `held` shuts when the finger lifts. `kept` stays until it is hidden, tapped, left alone for a while, or the app is left.
 export type Kind = 'peek' | 'stay';
 export type Holding = { open: 'no' | 'held' | 'kept'; pressed: boolean; closing: boolean; tappedAt: number | null };
 export type Move =
@@ -12,6 +12,8 @@ export type Move =
 export const HOLD_MS = 300;
 export const TWO_TAPS_MS = 600;
 export const CLOSE_AFTER_MS = 15_000;
+/** Your notes have more to read. */
+export const NOTES_CLOSE_AFTER_MS = 30_000;
 export const CLOSED: Holding = { open: 'no', pressed: false, closing: false, tappedAt: null };
 
 export function move(kind: Kind, now: Holding, step: Move): Holding {

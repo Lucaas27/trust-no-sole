@@ -1,14 +1,14 @@
 import { useNavigation } from 'expo-router';
 import { useEffect } from 'react';
 
-import { BACK, type Step } from './flow';
+import { back, type Seen, type Step } from './flow';
 import { game } from './store';
 
 type Route = { key?: string; name: string; params?: object };
 
 /** The screens underneath each other: Home, then the one the arrow goes back to, then this one. */
-function stack(routes: readonly Route[], at: Step | null): Route[] {
-  const steps = at ? [BACK[at], at].filter((one) => one !== undefined) : [];
+function stack(routes: readonly Route[], now: Seen | null): Route[] {
+  const steps = now ? [back(now), now.at].filter((one) => one !== undefined) : [];
   // A screen that's already open is kept as it is.
   const step = (one: Step) => routes.find(({ name, params }) => name === 'game/[step]' && (params as { step?: Step }).step === one) ?? { name: 'game/[step]', params: { step: one } };
   return [routes.find(({ name }) => name === 'index') ?? { name: 'index' }, ...steps.map(step)];
@@ -20,7 +20,7 @@ export function useShow() {
   return () => {
     const state = navigation.getState();
     if (!state) return;
-    const routes = stack(state.routes, game.now().game?.at ?? null);
+    const routes = stack(state.routes, game.now().game);
     // Expo Router wants the whole state back. It gives new screens their keys.
     navigation.reset({ ...state, index: routes.length - 1, routes } as never);
   };
@@ -40,8 +40,8 @@ export function useFillIn(step: Step) {
   const navigation = useNavigation();
   const show = useShow();
   useEffect(() => {
-    const under = BACK[step];
-    if (under && game.now().game?.at === step && navigation.getState()?.routes.length === 2) show();
+    const now = game.now().game;
+    if (now?.at === step && back(now) && navigation.getState()?.routes.length === 2) show();
     // Only as it opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

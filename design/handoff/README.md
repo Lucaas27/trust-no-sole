@@ -1,6 +1,6 @@
 # Trust No Sole: build notes
 
-*Stage 5, approved on 29 December 2026. Everything here describes the approved Stage 1 to 4 design, with the Stay and Slip away wording, the goal numbers and the Notes layout approved the same day. Updated on 30 December 2026 with How to play and clearer words, also approved: see "How to play" in section 12. AI readers who knew nothing about the game tested earlier versions, and every guess they had to make is answered here.*
+*Stage 5, approved on 29 December 2026. Everything here describes the approved Stage 1 to 4 design, with the Stay and Slip away wording, the goal numbers and the Notes layout approved the same day. Updated on 30 December 2026 with How to play and clearer words, also approved: see "How to play" in section 12. Updated on 31 December 2026 with *Your notes* and *The mole's tricks*, both approved that day. AI readers who knew nothing about the game tested earlier versions, and every guess they had to make is answered here.*
 
 **You are about to build this app and know nothing about it. Read this page first, then open [../stage-4.html](../stage-4.html) in a browser: it is the approved design, working.**
 
@@ -11,10 +11,10 @@
 | This page | Values, components, movement, sound, privacy, and the gaps filled in Stage 5 |
 | [tokens.json](tokens.json) | Every colour, size and font, read by script from the approved files. The app should read this same file |
 | [clips.json](clips.json) | The four big moments: length, every sound and vibration cue, still pictures for the short version |
-| [screens.json](screens.json) | All 80 screens: id, name, day or night, the milestone that first needs it, and the Stage 1 states it stands for |
+| [screens.json](screens.json) | All 83 screens: id, name, day or night, the milestone that first needs it, and the Stage 1 states it stands for |
 | [ASSETS.md](ASSETS.md) | Every asset for Milestones 1 to 4: size, status, source, licence |
 | [RULES.md](RULES.md) | The design checked against GAMEPLAY.md, with the five conflicts, now settled |
-| `../screens/screens.js`, `screens.css`, `tokens.css` | The 80 screens. `SCREENS` lists them by id. How to play's words are here too, in `howTo()` |
+| `../screens/screens.js`, `screens.css`, `tokens.css` | The 83 screens. `SCREENS` lists them by id. How to play's words are here too, in `howTo()` |
 | `../screens/moments.js`, `moments.css` | The clips. `draw(q, t, …)` gives the exact picture at any time `t` |
 | `../stage-1/screens.js` | The approved flows and their words. Look here for any state without its own Stage 4 picture |
 
@@ -116,8 +116,10 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Second button** | `.b.two` | `soft` with `t` text |
 | **Text button** | `.b.txt` | Underlined, 4 below the letters |
 | **Top bar** | `nav` | Back arrow or cross, 22 in a 44 area. Title in the middle |
-| **Dock** | `dock(n)` | Table Talk, Notes, Your role. A count pill only on Table Talk, never on the others. Only on the main screen of a walking trip. A quick game never shows that screen: it has the *role row* instead |
-| **Role row** | `roleRow(…)` | On *Choose a pace*, above Continue (approved 30 December 2026). *Notes* is a small white button on the left, 76 wide. *Your role* is a green peek cover on the right, without the sole, with the errands at its end. Its panel is as wide as the whole row. Both are 54 high, and 46 on a phone less than 700 high. At stacked sizes they stack, Notes first, and the panel opens under the green button. The same row for every role |
+| **Dock** | `dock(n)` | Table Talk, Notes, Your role. A count pill only on Table Talk, never on the others. Only on the main screen of a walking trip. A quick game never shows that screen: it has *Your notes* and *Your role* instead. The walking-trip screens still say *Notes* and *Only for you*, until they are designed again before Milestone 5 |
+| **Your notes** | `yourNotes(…)` | The green button just above the main one, on nearly every page. See section 12 |
+| **The hint** | `hintBox(…)` | On Sole Suspect and the Verdict, between the text and the faces: a `soft` box, radius 16, the answer in 800 and the reason after it in 600 |
+| **The tricks** | `molesTricks(…)` | One explanation in three places. See section 12 |
 | **Question mark** | `Q(topic)` | Opens How to play. A question mark, 26 in a 44 area, in the empty right corner of the top bar. On the Headline's picture it's a round `card` button, bottom right. On the main screen it's a pill opposite *Map*, with the words "How to play"; only the question mark at stacked sizes. Always read out as "How to play". Never shown during a clip |
 | **Topic list** | `howTo()` | One card of rows at least 50 high, with an arrow that turns when a topic opens. Several can be open at once |
 | **Card** | `card` | Plain, or `row` with a picture on the left |
@@ -133,7 +135,6 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Choice pair, big** | `.seg.big` | Quick games only. Each button has the choice, what it is ("With the group", "Spy on 1 player") and its distance in the display font. At stacked sizes they sit one above the other |
 | **Pace card** | `.pace` | On one line the pace, one distance (if you stay) in the display font, and the cost on the right. The distances line up under each other. Below, "No spying", "Spy on 1 player" or "Spy on up to 2 players". "Errand reward" goes under the cost |
 | **Someone you spied on** | `clue` | Inside *your days*: a face, "Magda slipped away", and what it means |
-| **Your days** | `myday`, `trio` | Inside *Only for you*: what you did, what you said and whether someone spied on you, then everyone you spied on that day |
 | **Tip** | `.tip` | Radius 18, padding 12 by 16. White by day, lilac with ink text by night |
 | **Energy box** | `.warn` | The same box in `soft`, only when a different pace helps. Its space is kept without it, so nothing moves. Read out politely when it appears or changes |
 | **Switch** | `.sw` | 54 by 32 in a 44-high area. Off `mut`, on `on` |
@@ -142,7 +143,6 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Message** | `say(who, text, reactions)` | Plain, yours (right side, lilac), or asking you (3-point outline) |
 | **Reaction bar** | `.rbar` | Six faces of *your* shoe. Selected: 3-point ring |
 | **Suspicion and vote bars** | `votes` | Bar as a share of the biggest number, at least 10 wide. Always with the number. Leaves out anyone with none |
-| **Notes** | `notes` | One table, newest day first, in two labelled parts. *From the Headline*, "Always true.": three rows on one `soft` block, *Slipped away*, *Lied* and *Sabotage*. No orange. *What everyone said*: a `card` row for each player, "Said they stayed" or "**Said they slipped away**" with a dot. You come first, named "You", with your own shoe and no antenna: "Said you stayed" or "**Said you slipped away**". Days are at least 120 wide and scroll sideways after two; names stay put. Stacked sizes list each day under its player |
 | **Alibi groups** | `said` | "All six say they stayed", or two groups. Numbers as words |
 | **Facts** | `facts` | "2 slipped away", "2 lied" |
 | **Sabotage / calm box** | `.boom`, `.calm` | Orange and tilted, or a plain card saying "No sabotage today". The orange box also says how many could be the mole: "One of the 3 who slipped away did it", or "The only player who slipped away did it" |
@@ -292,7 +292,7 @@ Assume a friend is sitting beside you. These rules are absolute.
 4. **These appear only inside a cover:** your role, errand, set turn, what you saw, what you know, that someone spied on you, how your plan went, your reward in a walking trip. A label a screen reader can hear counts too.
 5. **Goal progress and both goal numbers start hidden,** open with Show, and hide again when you leave the app or the screen. Closed, the numbers aren't on the page at all, not even for a screen reader.
 6. **When the app stops being in front, close every cover first,** so the phone's app switcher never shows one (**G14**). Do it before the picture is taken, not after.
-7. **An open "stay" cover closes after 15 seconds without a touch.** With a screen reader, moving between items counts as a touch. On closing, the focus goes back to the green button. So does a "peek" cover opened with two taps.
+7. **An open "stay" cover closes after 15 seconds without a touch, and *Your notes* after 30** (31 December 2026), because there's more to read. With a screen reader, moving between items counts as a touch. On closing, the focus goes back to the green button. So does a "peek" cover opened with two taps.
 8. **Screen readers:** a closed cover says its two lines, such as "Your role. Hold, or tap twice", and that it's collapsed. The shoe says "Your role. Hold to turn your shoe over, or tap twice". What's inside must not exist for the reader until it opens. A double tap opens it, since holding isn't possible.
 9. **Never show or store anywhere another player could see it:** steps, a missed goal, a rest day, opting out of being the mole.
 10. **Solo keeps secrets too.** The bots' real roles and turns never reach a screen, a log or a bot's own thinking before the reveal.
@@ -302,7 +302,7 @@ Assume a friend is sitting beside you. These rules are absolute.
 
 ## 12. How the main controls behave
 
-**Covers.** Hold for 0.3 s to open. *Peek* closes when you let go. *Stay* stays open until Hide, 15 seconds without a touch, or leaving. Two taps within 0.6 s also open either kind. Stop the phone's own long-press menus and text selection. A finger that slides off still counts as holding until it lifts.
+**Covers.** Hold for 0.3 s to open. *Peek* closes when you let go. *Stay* stays open until Hide, 15 seconds without a touch, or leaving. *Your notes* is a peek cover that waits 30 seconds. Two taps within 0.6 s also open either kind. Stop the phone's own long-press menus and text selection. A finger that slides off still counts as holding until it lifts.
 
 **What a choice does.** The approved words, 29 December 2026, for six players, with "spy on" and "move the group" from 30 December. They sit under the Stay and Slip away pair, and swap when you do.
 
@@ -343,26 +343,26 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
   - The invitation, `invite`: "Walk to Rome together over five days."
 - **Stage 1 pages keep their old words** as a record. Where they differ from `screens.js`, `screens.js` wins.
 - **In a walking trip, never change these words because of a rest day, a free extra mile, a missed goal or a role.** Someone beside you can read them.
-- **One word for one action (changed 30 December 2026).** The action is always *spy on*: on screens, in clips, in Table Talk, in what bots say and in the first game. It replaced *follow*. Never follow, tail, watch, check on or investigate. It's only ever something you do. Nobody is "a spy", because that sounds like a role. In the code and in saved games it's still `follow`.
+- **One word for one action (changed 30 December 2026).** The action is always *spy on*: on screens, in clips, in Table Talk, in what bots say and in the first game. It replaced *follow*. Never follow, tail, watch, check on or investigate. It's only ever something you do. Nobody is "a spy", because that sounds like a role. The one exception is the explanation of the mole's tricks, approved on 31 December 2026: "fool spies" and "What a spy sees" mean anyone who spies. In the code and in saved games it's still `follow`.
 - **You *move the group*. You don't *add* distance** (approved 30 December 2026).
 - Where Stage 1 says "full distance", "half distance" or "find out what someone did", use these words. The code is `ways()` in `screens.js`.
 
 **The two targets** (approved 29 December 2026) are in the panel behind *Show*: "Your goal: 4,340 steps" and "Extra mile: 7,130", which is "Optional, counts double". They are 70% and 115% of your usual day, rounded to whole tens, and stop at 10,000 and 15,000 steps. Never add "only 900 to go" or a reminder: the extra mile is a choice. Pushes say "pushes", minutes say "active minutes". **Movement counts only if the phone or a watch measured it** (approved 30 December 2026), so nobody can say for themselves that they moved. Someone whose phone measures none of the three can't join a walking trip yet. What `move` and `nosteps` should tell them needs a design before Milestone 5. On a rest day it still shows the numbers, with "Reached" beside the goal.
 
-**Notes** (approved 29 December 2026) keep facts and claims apart, because claims can be lies. Facts are exactly what the Headline told everyone, in three rows (changed 30 December 2026). *Slipped away*: the number, and after a sabotage "One is the mole", or "That's the mole" if only one did. *Lied*: the number. *Sabotage*: "220 km lost" or "None". Before the reveal the last day says "Loss hidden until the vote". Kilometres never appear for the last day. What *you* did and saw stays behind *Only for you*. **Your own row** (approved 30 December 2026) shows only what you told everyone, the same claim as in the Headline. What you really did never appears outside the cover, or in a screen reader's words.
+**What everyone said and what you know** are apart in *Your notes*. The table has what everyone told everyone. What you did or saw is green, or on the tab *Your days*. All of it is behind the green button. It replaced the *Notes* page on 31 December 2026.
 
 **Your turn** (`turn`)
 - Opens on *Stay* and *I stayed*, or on your saved plan.
 - Tapping *Slip away* shows the player picker. Changing between Stay and Slip away also **sets the alibi back to the truth**, so nobody lies by accident. You can then change it.
 - First pick is 1, second is 2. Removing 1 makes 2 the new 1. Tapping a third replaces the second. One pick is always enough, on an *Extra mile* day too (*Fast* in a quick game).
-- **Choosing a sabotage changes nothing outside the panel,** not *Stay* and not the alibi (approved 29 December 2026). While *Stay* is set and a sabotage is chosen, the line under *Sabotage* says "This only works if you slip away." It replaces "Miss your goal and nothing is used up.", and keeps the same height: on a small phone the longer sentence takes two lines, so reserve two there. The mole's row stays as chosen. A mole who stays anyway makes no sabotage, and neither it nor its trick is used up. *Only for you* tells them that night.
+- **Choosing a sabotage changes nothing outside the panel,** not *Stay* and not the alibi (approved 29 December 2026). While *Stay* is set and a sabotage is chosen, the line under *Sabotage* says "This only works if you slip away." It replaces "Miss your goal and nothing is used up.", and keeps the same height: on a small phone the longer sentence takes two lines, so reserve two there. The mole's row stays as chosen. A mole who stays anyway makes no sabotage, and neither it nor its trick is used up. A private line tells them that night.
 - *Sabotage + False Trail* opens "Who should look guilty?" inside the panel: one pick. With nobody picked it still works, as GAMEPLAY.md says: the sabotage goes ahead and the trail isn't used up. The panel says so: "Pick someone, or the trail isn't used." (**G19**).
 
 **In a quick game** the same screen changes like this:
 - The pace is already known: one pick at *Steady*, two at *Fast*, and no line under the picker. The rule at the top about reaching your goal is left out, and so is "Miss your goal and nothing is used up." in the mole's panel. **"This only works if you slip away." still appears there** while *Stay* is set and a sabotage is chosen. Otherwise that line is empty but keeps its height, one line, so the rows below don't move. Tapping a row with nothing left puts "None left" there, as in a walking trip.
 - The button says **Done**. The title stays *Your turn*.
 - The back arrow returns to the pace, which can change until Done. Dropping to *Steady* removes the second pick (**G20**). Stage 1's pace row isn't used.
-- **From day 2, a second green button, *Only for you*, sits just above *Done*** (approved 30 December 2026). Behind it are *your days* and your errand, exactly as in Notes. The errands' clock is then on that button and not on *Your role*. What *Your role* shows stays the same. Day 1 has nothing to look back on, so there is no button.
+- **A second green button, *Your notes*, sits just above *Done*,** from day 1 (31 December 2026). The errands' clock is on that button and not on *Your role*.
   - Your choices stay as they were after looking. Opening one green view shuts the other, and *Done* shuts both before the laces start.
   - "Pick one player to spy on." goes between the green button and *Done*.
   - Under 700 points high the page is tighter: 9-point gaps, green buttons of 46 points and *Done* of 48. It then fits a 375 by 667 phone without scrolling, except while that line shows.
@@ -371,17 +371,17 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 
 **A free extra mile, in walking trips only,** is a switch *inside* the role panel, as in `panel5`, never outside it as in Stage 1 `a23` (**G21**). Off at first. Nothing outside changes. Turning it off removes the second pick. **A quick game has no switch** (approved 30 December 2026): the next Fast day simply costs 1 energy, once, as below.
 
-**Errands.** GAMEPLAY.md lists them. The panel says the errand in one sentence, then "Finish by day 4 and your next Fast day costs 1 energy instead of 2.", and then how far along it is. The page (`errand`) that introduces it (Stage 1 `e16`, or `a10` in a first game) comes right after day 1's Headline, before the first Sole Suspect, so that errand 4 can always be done (changed on 30 December 2026). Its title is *Your errand*, and its green button is *Only for you*. That opens only the errand and how far along it is, without the reward, which the page already says (approved 30 December 2026). Before that the panel in *Your role* has no "Your errand".
+**Errands.** GAMEPLAY.md lists them. At the bottom of *Your notes*, two lines: "**Your errand:** Slip away and say you stayed." and how far along it is. The page (`errand`) that introduces it (Stage 1 `e16`, or `a10` in a first game) comes right after day 1's Headline, before the first Sole Suspect, so that errand 4 can always be done (changed on 30 December 2026). Its title is *Your errand*, and its green button is *Only for you*. That opens only the errand and how far along it is, without the reward, which the page already says (approved 30 December 2026). *Your errand* is only in *Your notes* since 31 December 2026, and no longer in *Your role*. Before that page has been shown, it isn't there.
 
-**The clock on the buttons** (approved 30 December 2026). These green buttons say at their end how long the errands have left: *Only for you* on Your turn, both Headlines, Sole Suspect, the Verdict, Who the group suspects and Notes. *Your role* on Choose a pace has it too.
+**The clock on the buttons** (approved 30 December 2026). *Your notes* says at its end how long the errands have left, on every page that has it. *Your role* never does.
 - "Errands", "2 days left", for everyone, whatever their errand is. It counts Headlines, so an errand that can only finish in a morning shows the same.
 - "Errand", "Done", only once the page for your finished errand has been shown. Until then nothing outside a cover may differ.
 - "Errand", "Time is up", from the day 4 Headline. For one more page that includes someone who finished it at that Headline.
 - Nothing before the page that gives the errands out.
 - It fits in the button's empty end, so the button never gets taller. At the largest text sizes it goes under the button's words.
-- A screen reader hears it after the button: "Only for you. Hold, or tap twice. Errands, 2 days left."
+- A screen reader hears it after the button: "Your notes. Hold, or tap twice. Errands, 2 days left."
 
-**Inside those covers** (`er()`) is the errand, then how far along it is. In *Only for you* it stays in place at the bottom while the rest scrolls.
+**Inside** (`erLines()`) is the errand, then how far along it is. It stays in place at the bottom while the rest scrolls.
 
 | Errand | Words |
 |---|---|
@@ -427,30 +427,43 @@ The line above says "5 energy for today and 2 more days", "3 energy for today an
 
 **Player picker for a vote or suspicion** starts on your last pick, if there is one. You're never in the list.
 
-**Only for you** (`only()`, approved 30 December 2026) is the same view everywhere: both Headlines, a quick game's Your turn from day 2, Notes, Sole Suspect and the Verdict. It has *your days*, below, and your errand in place under them. Nothing comes before them in a quick game, so on a Headline tonight is simply the first day.
+**Your notes** (`yourNotes()`, screens `notes`, `notes5`, `notesdays` and `notestrick`; approved 31 December 2026). One green button for everything that has happened and your errand. It replaced the *Notes* page and its white buttons, and the green *Only for you*.
 
-- *Your errand* sits at the bottom of the panel, under a line, and stays in place while the days scroll. At stacked sizes the whole page scrolls, so there it comes last. Before the errands are given out there is no line and no empty space for it.
-- The button is there for everyone, every day, and looks the same shut, whatever is inside.
-- An open panel lies over the page, which never moves or changes size. The Headline's picture is measured with the button shut. The last Headline hides every distance until the vote, and your days have none.
-- *Who the group suspects* has the same button with only your errand, and so does the page that gives it out.
+- **Where:** just above the main button on Choose a pace, Your turn, both Headlines, Sole Suspect, the Verdict and Who the group suspects. Not on the first role page, in clips, on the errand's own two pages, on a map, or after the vote. Table Talk gets it with its screens. *Your role* is a separate green button at the top of Choose a pace and Your turn.
+- **It opens over the page,** which never moves: hold, or tap twice. At stacked sizes it opens under the button. Tabs and links work once two taps have left it open. The button is there for everyone, every day, and looks the same shut.
+- **The tabs stay where they are.** The other tab is at least as tall as the one you leave, so the panel doesn't jump under your finger.
+- Before the first Headline it says only "Your days will show here after each Headline." and has no tabs.
+- **Days run from 1, left to right.** "Sabotage", with an orange line under it, marks the days the bridge blew up. No kilometres anywhere, so the last day gives nothing away.
 
-**Your days** (`myDays()`). The newest day comes first.
-- **Three answers for each day:** *You did* ("Stayed" or "Slipped away"), *You said*, with a "Lie" label when they differ, and *Spied on you* ("Someone" or "Nobody"). At stacked sizes they sit one above the other.
-- **Then each player you spied on,** up to two a day: a face, "Magda slipped away", and what it means. With none: "You didn't spy on anyone." On day 1 only, "Slip away one day to spy on someone." follows it.
-- Before the first Headline: "Your days will show here after each Headline."
-- **What you really did never appears outside the cover,** not even as a mark on the *You* row in Notes.
-- **"Someone" and "Nobody" are true even after a trick. Never add that they saw you stay:** a False Trail can make that false, and the player isn't told.
-- A screen reader hears a day as sentences: "Day 2. You slipped away. You said you stayed, which was a lie. Someone spied on you."
+*What everyone said:*
+- **Could be the mole** has a row for each player the hint leaves: "Stayed" quiet, "Slipped away" bold. With fewer than 5 days the name is beside the face, with 5 it's under it.
+- **A sighting that isn't what they said** is in a green box under its day, "You saw: slipped away", with a small arrow. Boxes that would touch go on the next line. Green lines under the table have the sightings that match, and after a sabotage all of them, with "or a trick".
+- **Can't be the mole** has those the hint rules out, small and dimmed, with the reason and "Tricks can't change the Headline." *What they said* opens their rows. When the hint names nobody there are no groups: its two sentences come first and everyone is in the table.
 
-**What a result means** (`means()`, approved 30 December 2026). It uses only what everyone was told about that day.
+*Your days:* what you did, what you said, with "Lie" under a lie, and whether someone spied on you. Then how many slipped away and lied, counting you, and *What you saw*. On day 1 only, "You didn't spy on anyone. Slip away one day to spy on someone."
+- **"Yes" and "No" under *Spied on you* are true even after a trick. Never add that they saw you stay:** a False Trail can make that false, and the player isn't told.
+- *What others say they saw* comes with Table Talk.
 
-| You saw | After a sabotage | With no sabotage |
-|---|---|---|
-| Slipped away | "Could be the mole. The bridge blew up that day." | "Doesn't tell you much. No sabotage that day." |
-| Stayed | "Probably isn't the mole. The bridge blew up that day." | "Could still be the mole. No sabotage that day." |
+*Both:*
+- **"a trick" is always a link,** at least 44 high. It opens the explanation in the same panel, with *Back*.
+- **At stacked sizes the tables become sentences,** a block for each player or day (`.yw`). The app also does this whenever the table's words would have to shrink by more than 15%.
+- On a phone under 700 high the faces are smaller and ruled-out names sit beside their faces. They do with any name over 8 letters too.
+- A screen reader hears each square as a sentence, "Otto, day 2, said they stayed. You saw: slipped away.", and each of your days as one: "Day 2. You slipped away and said you stayed, a lie. Someone spied on you."
+- **The mole gets no "or a trick" and no meanings,** because they know. Their own words aren't written yet.
 
-- If they told everyone the opposite, it starts "Said they stayed, a lie." After a sabotage it says "probably a lie", because a trick can change what you see.
-- **The mole gets no meanings,** because they know who the mole is. Their own words aren't written yet, so for now a mole's open panel is shorter. The closed button is the same.
+**The hint** (approved 31 December 2026) says who can't be the mole, and why. It's in *Your notes*, on Sole Suspect and on the Verdict.
+- **It uses only what everybody was told:** the Headlines' numbers and what everyone said. So no trick can fool it, it's the same for every role, and it can sit outside a cover.
+- The proof: after a sabotage, the two numbers say how many hid that they slipped away. If nobody did, everyone who said they stayed really stayed, while the mole slipped away.
+- **It never names who is left.** With fewer than two others left it says only how many players it could be.
+- The code is `app/src/words/hint.ts`. Its test tries every possible truth behind thousands of games.
+
+**The mole's tricks** (`molesTricks()`, screen `tricks`; approved 31 December 2026). One explanation, with the same words and pictures in three places.
+- **Its own page,** straight after the first Headline with a sabotage, once on each phone, for every role and whatever you did. If the last day has the first one, it comes before the Verdict. The phone remembers it apart from the game. *Continue* is what counts as seen, so closing the app on it is safe, and the arrow goes back to the Headline.
+- **Inside *Your notes*,** from "a trick".
+- **In How to play,** under *Sabotage and tricks*, with "1 use" beside each name.
+- **It explains rules only. Never hint that a trick was used, or which.**
+- The pictures are `trickScene()` in `../scenes/scenes.js`. The green edge marks what a spy sees. They stay side by side at every text size, and a screen reader hears each pair as one sentence.
+- Table Talk's screens will link to it too.
 
 **What else a walking trip or a mole is told,** on a Headline, before the days. None of it is in the app yet, and its place in this view needs a design before Milestone 5:
 
@@ -473,7 +486,7 @@ The line above says "5 energy for today and 2 more days", "3 energy for today an
 
 **After a sabotage the Headline is closer together** (30 December 2026), so the new line fits and every face stays above the buttons at 390 points. The picture didn't get smaller.
 
-**The Last Headline's buttons** (approved 30 December 2026)**:** *Vote now* as the main button, and *Notes* as the second, because the vote comes next (`last`). Notes opens on day 5, and its arrow comes back here. From Milestone 3 *Talk before you vote* returns as the main button, with *Vote now* second, as in `last3`. Where Notes goes then isn't decided: ask before Milestone 3.
+**The Last Headline's buttons:** *Vote now* is the main button (`last`), under *Your notes*. The second *Notes* button is gone since 31 December 2026. From Milestone 3 *Talk before you vote* returns as the main button, with *Vote now* second, as in `last3`.
 
 **How to play** (`howto`, and `howto5` from Milestone 5; approved 30 December 2026)
 
@@ -488,10 +501,10 @@ The line above says "5 energy for today and 2 more days", "3 energy for today an
 | Choose a pace, Your turn | *Quick game: energy and your turn* |
 | The Headline, the Last Headline | *Reading the Headline* |
 | Sole Suspect, The Verdict | *Suspects and the vote* |
-| The main screen, Notes, Your role | The top, with nothing open |
+| The main screen, Your role | The top, with nothing open |
 
 - *Your turn* in a walking trip opens at the top for now, because energy has no part there. Which topic it should open isn't decided: ask before Milestone 5.
-- **The way back:** the arrow, and *Back to the game* during a game, return to the same screen, at the same place, with your choices as you left them. Every cover is closed first. *Notes* returns the same way. *Your role* has no page of its own in a quick game: it opens on *Choose a pace*, and shuts when you leave.
+- **The way back:** the arrow, and *Back to the game* during a game, return to the same screen, at the same place, with your choices as you left them. Every cover is closed first.  *Your role* has no page of its own in a quick game: it opens on *Choose a pace* and *Your turn*, and shuts when you leave.
 - It's never on the role reveal or in a clip.
 - **The app's sample screens don't have any of this yet.** They still show the old words, and no way to How to play. Milestone 2 replaces them.
 
@@ -558,8 +571,8 @@ Screen ids from `screens.json`. Words that differ in a quick game are in Stage 1
 
 1. **First game ever:** until Milestone 4, `welcome` → `shoe` → role reveal → `role` → an ordinary game. **From Milestone 4, the guided first game:** the same start, then the guided five days in Stage 1 `a4` to `a20`. You're innocent. One new idea a day. **The bots follow the script, you don't have to** (**G25**): your choices are real, the distances are worked out, and a sentence about what you did appears only if you did it. If you pick Otto's or Juno's shoe, Stan or Duchess takes that part, name and all.
 2. **After that:** `home2` (`home` later) → `rolepick` → role reveal → `role` → `mybag`, only if you're the mole → day 1.
-3. **Days 1 to 4:** `energy`, with Notes and Your role → `turn` (not after Slow) → lacing clip → Headline clip → `headline` → `errand` on day 1, or `finished` if your errand just finished → `suspect` → `talk` (Milestone 3) → `suspects`, a plain page → `finished` if the morning finished your errand → next day, which opens with `newday`, or `newdaystay` if the group didn't move, or `newdayrome` in Rome.
-4. **Day 5:** `newdayfog`, or `newdayrome` in Rome → `energy` → `turn` → Last Headline clip → `last`, with Notes → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
+3. **Days 1 to 4:** `energy`, with Your notes and Your role → `turn` (not after Slow) → lacing clip → Headline clip → `headline` → `tricks`, once on each phone, after the first sabotage → `errand` on day 1, or `finished` if your errand just finished → `suspect` → `talk` (Milestone 3) → `suspects`, a plain page → `finished` if the morning finished your errand → next day, which opens with `newday`, or `newdaystay` if the group didn't move, or `newdayrome` in Rome.
+4. **Day 5:** `newdayfog`, or `newdayrome` in Rome → `energy` → `turn` → Last Headline clip → `last`, with Your notes → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
    From Milestone 3 it's `last3` → `hour`, without the clock → `verdict`. Until then the Verdict's arrow goes back to `last`.
 5. **How to play:** `howto` opens from Home and from the question mark on any of these screens that has one, and goes back to the same place.
 6. **Reaching Rome early:** `early` comes after that night's Headline.
