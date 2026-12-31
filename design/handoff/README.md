@@ -331,7 +331,7 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 | Active minutes | "Reach your active minutes goal to move it 80 km." |
 | Extra mile, under the picker | "Reach the extra mile to spy on your second pick too, and move the group 80 km." |
 
-**In a quick game** the two choices are big buttons, with the same distances as the pace card and "Spy on 1 player" or "Spy on up to 2 players" (approved 30 December 2026). A screen reader hears each as one sentence: "Slip away. Spy on 1 player, 40 kilometres." So the text under them only says what they can't:
+**In a quick game** the two choices are big buttons, with the same distances as the pace card and "Spy on 1 player" or "Spy on up to 2 players" (approved 30 December 2026). A screen reader hears each as one sentence: "Slip away. Spy on 1 player, adds 40 kilometres." So the text under them only says what they can't:
 
 | Choice | Words |
 |---|---|
@@ -349,7 +349,7 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 - **Stage 1 pages keep their old words** as a record. Where they differ from `screens.js`, `screens.js` wins.
 - **In a walking trip, never change these words because of a rest day, a free extra mile, a missed goal or a role.** Someone beside you can read them.
 - **One word for one action (changed 30 December 2026).** The action is always *spy on*: on screens, in clips, in Table Talk, in what bots say and in the first game. It replaced *follow*. Never follow, tail, watch, check on or investigate. It's only ever something you do. Nobody is "a spy", because that sounds like a role. The one exception is the explanation of the mole's tricks, approved on 31 December 2026: "fool spies" and "What a spy sees" mean anyone who spies. In the code and in saved games it's still `follow`.
-- **You *move the group*. You don't *add* distance** (approved 30 December 2026).
+- **You *move the group*, in How to play and on walking trips** (approved 30 December 2026). In a quick game a choice *adds* to everyone's distance, as "+80 km", and Your notes has "You added" (approved 31 December 2026).
 - Where Stage 1 says "full distance", "half distance" or "find out what someone did", use these words. The code is `ways()` in `screens.js`.
 
 **The two targets** (approved 29 December 2026) are in the panel behind *Show*: "Your goal: 4,340 steps" and "Extra mile: 7,130", which is "Optional, counts double". They are 70% and 115% of your usual day, rounded to whole tens, and stop at 10,000 and 15,000 steps. Never add "only 900 to go" or a reminder: the extra mile is a choice. Pushes say "pushes", minutes say "active minutes". **Movement counts only if the phone or a watch measured it** (approved 30 December 2026), so nobody can say for themselves that they moved. Someone whose phone measures none of the three can't join a walking trip yet. What `move` and `nosteps` should tell them needs a design before Milestone 5. On a rest day it still shows the numbers, with "Reached" beside the goal.
@@ -426,7 +426,7 @@ The line above says "3 energy left" or "No energy left" (31 December 2026, inste
 
 - *Slow* adds "You can't sabotage on a Slow day.", also when there's nothing else to say. Only the mole sees it.
 - A pace you can't afford stays visible and looks the same. Tapping it doesn't select it, and the box says "You have 1 energy left.", or "You have no energy left.", until you choose again. The seven soles are the sneaker's print for everybody.
-- **The cards say what the pace is worth** (approved 30 December 2026). Above them: "How far you'll move the group today. **Spying on the next page halves it.**" Each has one distance, for staying. It comes from the rules, never typed in. A screen reader hears a card as one sentence: "Steady, 80 kilometres, 1 energy. Spy on 1 player.", or "Fast, 160 kilometres, 1 energy, errand reward. Spy on up to 2 players." Both distances are on Your turn.
+- **The cards say what the pace is worth** (approved 30 December 2026). Above them, since 31 December: "Everyone's km are added together. **Spying on the next page halves yours.**" Each has one distance, for staying, with a plus: "+80 km". It comes from the rules, never typed in. A screen reader hears a card as one sentence: "Steady, adds 80 kilometres, 1 energy. Spy on 1 player.", or "Fast, adds 160 kilometres, 1 energy, errand reward. Spy on up to 2 players." Both distances are on Your turn.
 - **The page fits a 375 by 667 phone without scrolling.** Under 700 points high, the soles, gaps and cards are tighter.
 - The title is "Day 3 of 5", or "Last day". The back arrow goes Home. **A quick game is saved after every tap,** and Home then says Continue (**G22**).
 
@@ -438,22 +438,24 @@ The line above says "3 energy left" or "No energy left" (31 December 2026, inste
 - **It opens over the page,** which never moves: hold, or tap twice. At stacked sizes it opens under the button. Tabs and links work once two taps have left it open. The button is there for everyone, every day, and looks the same shut.
 - **The tabs stay where they are.** The other tab is at least as tall as the one you leave, so the panel doesn't jump under your finger.
 - Before the first Headline it says only "Your days will show here after each Headline." and has no tabs.
-- **Days run from 1, left to right.** "Sabotage", with an orange line under it, marks the days the bridge blew up. No kilometres anywhere, so the last day gives nothing away.
+- **Days run from 1, left to right.** "Sabotage", with an orange line under it, marks the days the bridge blew up. The only kilometres are in *You added*, and the last day's give nothing away.
 
 *What everyone said:*
 - **Could be the mole** has a row for each player the hint leaves: "Stayed" quiet, "Slipped away" bold. With fewer than 5 days the name is beside the face, with 5 it's under it.
 - **A sighting that isn't what they said** is in a green box under its day, "You saw: slipped away", with a small arrow. Boxes that would touch go on the next line. Green lines under the table have the sightings that match, and after a sabotage all of them, with "or a trick".
+- **Everything you saw has a mark** (`sawMark()`, approved 31 December 2026): a white tick on green when it's what they said, "≠" in a green ring when it isn't, and none if you didn't spy on them that day. It's beside the word for up to 3 days and under "Stayed" from day 4, and before each green line. The rows don't get taller. After a sabotage, sightings that match and ones that don't have a line each. **A mark never says that someone lied:** the mole can fake what you see.
 - **Can't be the mole** has those the hint rules out, small and dimmed, with the reason and "Tricks can't change the Headline." *What they said* opens their rows. When the hint names nobody there are no groups: its two sentences come first and everyone is in the table.
 
 *Your days:* what you did, what you said, with "Lie" under a lie, and whether someone spied on you. Then how many slipped away and lied, counting you, and *What you saw*. On day 1 only, "You didn't spy on anyone. Slip away one day to spy on someone."
 - **"Yes" and "No" under *Spied on you* are true even after a trick. Never add that they saw you stay:** a False Trail can make that false, and the player isn't told.
+- **You added** (approved 31 December 2026) is under *Spied on you*: "80 km" and "of 480", your part of what everyone covered before any loss. Before the vote the last day says "80 km" and "of ?", and under the table "The group's km for day 5 come after the vote.", with the last day's own number. In words: "You added: 80 of 480 km". A screen reader hears "You added 80 of the group's 480 kilometres." With 5 or 7 players the shares can miss the total by a few kilometres, because each is rounded.
 - *What others say they saw* comes with Table Talk.
 
 *Both:*
 - **"a trick" is always a link,** at least 44 high. It opens the explanation in the same panel, with *Back*.
 - **At stacked sizes the tables become sentences,** a block for each player or day (`.yw`). The app also does this whenever the table's words would have to shrink by more than 15%.
 - On a phone under 700 high the faces are smaller and ruled-out names sit beside their faces. They do with any name over 8 letters too.
-- A screen reader hears each square as a sentence, "Otto, day 2, said they stayed. You saw: slipped away.", and each of your days as one: "Day 2. You slipped away and said you stayed, a lie. Someone spied on you."
+- A screen reader hears each square as a sentence, "Otto, day 2, said they stayed. You saw something else: slipped away." or "Magda, day 4, said they stayed. You saw the same.", with ", or a trick" after a sabotage. It hears each of your days as one: "Day 2. You slipped away and said you stayed, a lie. Someone spied on you."
 - **The mole gets no "or a trick" and no meanings,** because they know. Their own words aren't written yet.
 
 **The hint** (approved 31 December 2026) says who can't be the mole, and why. It's in *Your notes*, on Sole Suspect and on the Verdict.

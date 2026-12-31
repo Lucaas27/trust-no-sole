@@ -23,12 +23,17 @@ const list = (names: readonly string[]) => (names.length < 2 ? (names[0] ?? '') 
 const MOVES = ['stay', 'slip'] as const;
 
 /** A line of what you saw. With `trick`, "a trick" comes after `text`, and then `end`. */
-export type Line = { day: number; text: string; trick: boolean; end: string };
+export type Line = { day: number; text: string; trick: boolean; end: string; mark?: Mark };
+/** Beside what you saw: the same as they said, or not. 'other' never means a lie, because the mole can fake what you see. */
+export type Mark = 'same' | 'other';
 /** What you saw that day: the players and what they seemed to do. */
 type Sight = { who: Seat; saw: Move };
 /** `clash` is a sighting that isn't what they told everyone. */
-export type Square = { day: number; said: Move; clash: Move | null; spoken: string };
+export type Square = { day: number; said: Move; clash: Move | null; mark: Mark | null; spoken: string };
 export type Row = { seat: Seat; name: string; squares: Square[]; /** The same as words, for large text. */ said: string[]; saw: Line[] };
+
+/** Under Your days, before the vote. The group's distance is still a secret then, and yours isn't. */
+const afterTheVote = (day: number, km = 'km') => `The group's ${km} for day ${day} come after the vote.`;
 
 /** After a sabotage, what you saw could be a trick. The mole knows what they did, so they are never told it could be. */
 const days = ({ days: all, you }: View) =>
@@ -36,6 +41,8 @@ const days = ({ days: all, you }: View) =>
     const struck = one.sabotage !== 'none';
     return { ...one, struck, trick: struck && !you.mole, saw: (you.days.find(({ day }) => day === one.day)?.saw ?? []) as Sight[] };
   });
+
+const markOf = (saw: Move, said: Move): Mark => (saw === said ? 'same' : 'other');
 
 /** The first tab: who could be the mole, who can't, and what everyone said, from day 1. */
 export function whatEveryoneSaid(view: View) {
@@ -52,13 +59,14 @@ export function whatEveryoneSaid(view: View) {
       squares: all.map(({ day, alibis }) => {
         const said = alibis[seat]!;
         const mine = seen.find((one) => one.day === day);
-        return { day, said, clash: mine && mine.saw !== said ? mine.saw : null, spoken: `${name}, day ${day}, said they ${low(said)}.${mine ? ` You saw: ${low(mine.saw)}${mine.trick ? `, or ${A_TRICK}` : ''}.` : ''}` };
+        const mark = mine ? markOf(mine.saw, said) : null;
+        return { day, said, clash: mark === 'other' ? mine!.saw : null, mark, spoken: `${name}, day ${day}, said they ${low(said)}.${mine ? ` You saw ${mark === 'same' ? 'the same' : `something else: ${low(mine.saw)}`}${mine.trick ? `, or ${A_TRICK}` : ''}.` : ''}` };
       }),
       said: (['slip', 'stay'] as const).flatMap((move) => {
         const on = all.filter(({ alibis }) => alibis[seat] === move).map(({ day }) => day);
         return on.length ? [`Said they ${low(move)}: ${daysOf(on)}`] : [];
       }),
-      saw: seen.map(({ day, trick, saw }) => ({ day, text: `You saw: ${low(saw)}, day ${day}${trick ? ', or ' : ''}`, trick, end: '' })),
+      saw: seen.map(({ day, trick, saw }) => ({ day, text: `You saw: ${low(saw)}, day ${day}${trick ? ', or ' : ''}`, trick, end: '', mark: markOf(saw, all.find((one) => one.day === day)!.alibis[seat]!) })),
     };
   };
   const others = players.map((_, seat) => seat).filter((seat) => seat !== you);
@@ -71,10 +79,13 @@ export function whatEveryoneSaid(view: View) {
     rows: others.filter((seat) => !out.includes(seat)).map(row),
     /** Under the table. A clash has its own box, and a line too when a trick could explain it. */
     saw: all.flatMap(({ day, trick, saw, alibis }) =>
-      MOVES.flatMap((move): Line[] => {
-        const names = saw.filter((one) => one.saw === move && (trick || alibis[one.who] === move)).map(({ who }) => players[who]!.name);
-        return names.length ? [{ day, text: `Day ${day}: you saw ${list(names)} ${move === 'slip' ? 'slip away' : 'stay'}${trick ? ', or ' : ''}`, trick, end: '.' }] : [];
-      }),
+      MOVES.flatMap((move) =>
+        (['same', 'other'] as const).flatMap((mark): Line[] => {
+          if (mark === 'other' && !trick) return [];
+          const names = saw.filter((one) => one.saw === move && markOf(move, alibis[one.who]!) === mark).map(({ who }) => players[who]!.name);
+          return names.length ? [{ day, text: `Day ${day}: you saw ${list(names)} ${move === 'slip' ? 'slip away' : 'stay'}${trick ? ', or ' : ''}`, trick, end: '.', mark }] : [];
+        }),
+      ),
     ),
     ruledOut: named ? { title: CANT_BE, text: `${text.replace(/, while the mole slipped away\.$/, '.')} ${TRICKS_CANT}`, rows: out.map(row) } : null,
   };
@@ -84,9 +95,10 @@ export function whatEveryoneSaid(view: View) {
 export function yourDays(view: View) {
   const all = days(view);
   const { players, seat, you } = view;
+  const hidden = all.find(({ covered }) => covered === null);
   return {
-    days: all.map(({ day, struck: sabotage, alibis, slippedAway, lied }) => {
-      const { move: did, followed: spied } = you.days.find((one) => one.day === day)!;
+    days: all.map(({ day, struck: sabotage, alibis, slippedAway, lied, covered: of }) => {
+      const { move: did, followed: spied, km } = you.days.find((one) => one.day === day)!;
       const said = alibis[seat]!;
       const lie = did !== said;
       return {
@@ -96,6 +108,10 @@ export function yourDays(view: View) {
         said,
         lie,
         spied,
+        /** What you added, of what the whole group did before any loss. Null until the vote is over. */
+        km,
+        of,
+        added: of === null ? `You added ${km} kilometres. ${afterTheVote(day, 'kilometres')}` : `You added ${km} of the group's ${of} kilometres.`,
         slippedAway,
         lied,
         spoken: `Day ${day}. You ${low(did)} and said you ${low(said)}${lie ? ', a lie' : ''}. ${spied ? 'Someone' : 'Nobody'} spied on you.`,
@@ -112,6 +128,7 @@ export function yourDays(view: View) {
         return [{ day, text: `${list(those.map(({ who }) => players[who]!.name))} ${low(move)}${but}${means}`, trick, end: '' }];
       }),
     ),
+    waits: hidden ? afterTheVote(hidden.day) : null,
     tip: all.length === 1 && !all[0]!.saw.length ? SPY_ONE_DAY : null,
   };
 }

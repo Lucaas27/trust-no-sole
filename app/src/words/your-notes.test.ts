@@ -8,10 +8,13 @@ import { A_TRICK, placeBoxes, whatEveryoneSaid, yourDays, type Line } from './yo
 
 const NAMES = ['Lena', 'Otto', 'Duchess', 'Magda', 'Juno', 'Bramble'];
 type Mine = { did?: Move; by?: boolean; saw?: [number, Move][] };
+/** What the group and you added on each day in the approved pictures. */
+const GROUP = [480, 440, 480, 320, 480];
+const YOU = [80, 40, 160, 80, 80];
 /** One day: how many slipped away and lied, who said they slipped away, and what you did. */
 const day = (n: number, slippedAway: number, lied: number, slips: number[], struck = false, { did = 'stay', by = false, saw = [] }: Mine = {}) => ({
-  open: { day: n, slippedAway, lied, sabotage: struck ? (n === 5 ? 'hidden' : 'half') : 'none', alibis: NAMES.map((_, seat) => (slips.includes(seat) ? 'slip' : 'stay')) },
-  mine: { day: n, move: did, followed: by, saw: saw.map(([who, one]) => ({ who, saw: one })) },
+  open: { day: n, covered: n === 5 ? null : GROUP[n - 1], slippedAway, lied, sabotage: struck ? (n === 5 ? 'hidden' : 'half') : 'none', alibis: NAMES.map((_, seat) => (slips.includes(seat) ? 'slip' : 'stay')) },
+  mine: { day: n, km: YOU[n - 1], move: did, followed: by, saw: saw.map(([who, one]) => ({ who, saw: one })) },
 });
 /** The game in the approved pictures. */
 const GAME = [
@@ -42,10 +45,10 @@ test('the first tab on day 3 and on the last day, as approved', () => {
 
 test('every square is a whole sentence for a screen reader', () => {
   const [otto, magda] = whatEveryoneSaid(view(GAME)).rows;
-  assert.equal(otto!.squares[1]!.spoken, 'Otto, day 2, said they stayed. You saw: slipped away.');
+  assert.equal(otto!.squares[1]!.spoken, 'Otto, day 2, said they stayed. You saw something else: slipped away.');
   assert.equal(otto!.squares[2]!.spoken, 'Otto, day 3, said they slipped away.');
-  assert.equal(otto!.squares[4]!.spoken, 'Otto, day 5, said they stayed. You saw: stayed, or a trick.');
-  assert.equal(magda!.squares[3]!.spoken, 'Magda, day 4, said they stayed. You saw: stayed.');
+  assert.equal(otto!.squares[4]!.spoken, 'Otto, day 5, said they stayed. You saw the same, or a trick.');
+  assert.equal(magda!.squares[3]!.spoken, 'Magda, day 4, said they stayed. You saw the same.');
   assert.equal(yourDays(view(GAME)).days[4]!.spoken, 'Day 5. You slipped away and said you stayed, a lie. Someone spied on you.');
   assert.equal(yourDays(view(GAME)).days[0]!.spoken, 'Day 1. You stayed and said you stayed. Nobody spied on you.');
 });
@@ -74,6 +77,34 @@ test('the second tab, as approved', () => {
   assert.deepEqual(saw.map((line) => [line.day, flat(line)]), [[2, 'Otto slipped away, but said stayed'], [4, 'Magda and Bramble stayed'], [5, 'Juno and Otto stayed. Probably not the mole, unless it was a trick']]);
   assert.equal(tip, null);
   assert.deepEqual(yourDays(view([day(1, 2, 0, [0, 1], true, { did: 'slip', saw: [[1, 'slip']] })])).saw.map(flat), ['Otto slipped away. Could be the mole, unless it was a trick']);
+});
+
+test('what you added, of what everyone added, and never the last day before the vote', () => {
+  const { days, waits } = yourDays(view(GAME));
+  assert.deepEqual(days.map(({ km, of }) => [km, of]), [[80, 480], [40, 440], [160, 480], [80, 320], [80, null]]);
+  assert.equal(days[3]!.added, "You added 80 of the group's 320 kilometres.");
+  assert.equal(days[4]!.added, "You added 80 kilometres. The group's kilometres for day 5 come after the vote.");
+  assert.equal(waits, "The group's km for day 5 come after the vote.");
+  assert.equal(yourDays(view(GAME.slice(0, 4))).waits, null);
+});
+
+test('a mark on everything you saw: the same as they said, or not', () => {
+  const marks = (days: typeof GAME) => whatEveryoneSaid(view(days)).rows.map(({ name, squares }) => [name, squares.map(({ mark }) => mark)]);
+  assert.deepEqual(marks(GAME), [['Otto', [null, 'other', null, null, 'same']], ['Magda', [null, null, null, 'same', null]], ['Juno', [null, null, null, null, 'same']]]);
+  assert.deepEqual(whatEveryoneSaid(view(GAME)).saw.map(({ mark }) => mark), ['same', 'same']);
+  // Players who can't be the mole have them too, and so do the lines in large text.
+  assert.deepEqual(whatEveryoneSaid(view(GAME)).ruledOut!.rows.map(({ squares, saw }) => [squares[3]!.mark, saw[0]?.mark]), [[null, undefined], ['same', 'same']]);
+  assert.deepEqual(whatEveryoneSaid(view(GAME)).rows[0]!.saw.map(({ mark }) => mark), ['other', 'same']);
+});
+
+test('after a sabotage, a sighting that matches and one that does not get a line each', () => {
+  const { saw } = whatEveryoneSaid(view([day(1, 2, 1, [0, 2], true, { did: 'slip', saw: [[1, 'slip'], [2, 'slip']] })]));
+  assert.deepEqual(saw.map((line) => [line.mark, flat(line)]), [['same', 'Day 1: you saw Duchess slip away, or a trick.'], ['other', 'Day 1: you saw Otto slip away, or a trick.']]);
+});
+
+test('a mark never says that someone lied', () => {
+  const said = JSON.stringify([whatEveryoneSaid(view(GAME)).rows, whatEveryoneSaid(view(GAME)).saw]);
+  assert.doesNotMatch(said, /\b(lie|lied|liar|untrue)\b/i);
 });
 
 test('on day 1 only, someone who stayed is told what slipping away is for', () => {

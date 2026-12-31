@@ -17,7 +17,7 @@ import { alibiGroups, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandR
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 /** A made-up game in the design: what the Headlines said, and what only you know. */
-type Sample = { names: string[]; hint: Record<number, [string, string, number[]?]>; days: { day: number; sabotage: number; slippedAway: number; lied: number; away: number[]; did: Move; spied: number; saw: [number, Move][] }[] };
+type Sample = { names: string[]; hint: Record<number, [string, string, number[]?]>; days: { day: number; sabotage: number; slippedAway: number; lied: number; away: number[]; did: Move; me: number; all: number | null; spied: number; saw: [number, Move][] }[] };
 const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, PACE, CARDS, LEAD, HALVES, MOLE_MUST, whoDid, yourNotes, erLines, molesTricks, GAME1, GAME2, NO_DAYS, SPY_FINDS, SPY_ONE_DAY, SCREENS })`, {}) as {
   paceNote: (left: number, days: number, pace: number, mole?: boolean, reward?: boolean) => string;
   er: (what: string, bold: string, rest: string) => string;
@@ -42,12 +42,12 @@ const plain = (html: string) => html.replace(/<[^>]+>/g, ' ').replaceAll('&nbsp;
 const { quick } = balances;
 
 test('the paces: their cards, their one distance, and what a screen reader says', () => {
-  assert.deepEqual(PACES.map(({ pace, name }) => [name, `${kmAdded(quick, 6, pace, 'stay')} km`, spying(pace)]), Array.from(D.CARDS, (card) => Array.from(card)));
+  assert.deepEqual(PACES.map(({ pace, name }) => [name, `+${kmAdded(quick, 6, pace, 'stay')} km`, spying(pace)]), Array.from(D.CARDS, (card) => Array.from(card)));
   assert.deepEqual([PACE_LEAD, PACE_HALVES], [D.LEAD, D.HALVES]);
-  assert.equal(paceSpoken(EASY, quick, 6), 'Slow, 40 kilometres, 0 energy. No spying.');
-  assert.equal(paceSpoken(GOAL, quick, 6), 'Steady, 80 kilometres, 1 energy. Spy on 1 player.');
-  assert.equal(paceSpoken(EXTRA, quick, 6), 'Fast, 160 kilometres, 2 energy. Spy on up to 2 players.');
-  assert.equal(paceSpoken(EXTRA, quick, 6, true), 'Fast, 160 kilometres, 1 energy, errand reward. Spy on up to 2 players.');
+  assert.equal(paceSpoken(EASY, quick, 6), 'Slow, adds 40 kilometres, 0 energy. No spying.');
+  assert.equal(paceSpoken(GOAL, quick, 6), 'Steady, adds 80 kilometres, 1 energy. Spy on 1 player.');
+  assert.equal(paceSpoken(EXTRA, quick, 6), 'Fast, adds 160 kilometres, 2 energy. Spy on up to 2 players.');
+  assert.equal(paceSpoken(EXTRA, quick, 6, true), 'Fast, adds 160 kilometres, 1 energy, errand reward. Spy on up to 2 players.');
   assert.equal(paceSpoken(GOAL, quick, 6, true), paceSpoken(GOAL, quick, 6));
   // Spying does halve what the card shows, as the line above the cards says.
   for (const pace of [GOAL, EXTRA]) assert.equal(kmAdded(quick, 6, pace, 'slip') * 2, kmAdded(quick, 6, pace, 'stay'));
@@ -120,9 +120,9 @@ test('the line above the paces', () => {
 });
 
 test('Your turn: the buttons have the distances, and the text under Slip away only says what they can\'t', () => {
-  assert.equal(moveSpoken('stay', GOAL, quick, 6), 'Stay with the group, 80 kilometres.');
-  assert.equal(moveSpoken('slip', GOAL, quick, 6), 'Slip away. Spy on 1 player, 40 kilometres.');
-  assert.equal(moveSpoken('slip', EXTRA, quick, 6), 'Slip away. Spy on up to 2 players, 80 kilometres.');
+  assert.equal(moveSpoken('stay', GOAL, quick, 6), 'Stay with the group, adds 80 kilometres.');
+  assert.equal(moveSpoken('slip', GOAL, quick, 6), 'Slip away. Spy on 1 player, adds 40 kilometres.');
+  assert.equal(moveSpoken('slip', EXTRA, quick, 6), 'Slip away. Spy on up to 2 players, adds 80 kilometres.');
   assert.equal(SPY_FINDS, "You'll find out if they slipped away too.");
   assert.deepEqual([SPY_FINDS, MOLE_MUST], [D.SPY_FINDS, D.MOLE_MUST]);
 });
@@ -189,8 +189,8 @@ const sample = ({ names, days }: Sample, n: number, mole = false) => ({
   seat: 0,
   balance: quick,
   players: Array.from(names, (name) => ({ name })),
-  days: Array.from(days.slice(0, n), ({ day, sabotage, slippedAway, lied, away }) => ({ day, sabotage: sabotage ? 'half' : 'none', slippedAway, lied, alibis: Array.from(names, (_, i) => (away.includes(i) ? 'slip' : 'stay')) })),
-  you: { mole, days: Array.from(days.slice(0, n), ({ day, did, spied, saw }) => ({ day, move: did, followed: !!spied, saw: Array.from(saw, ([who, what]) => ({ who, saw: what })) })) },
+  days: Array.from(days.slice(0, n), ({ day, all, sabotage, slippedAway, lied, away }) => ({ day, covered: all, sabotage: sabotage ? 'half' : 'none', slippedAway, lied, alibis: Array.from(names, (_, i) => (away.includes(i) ? 'slip' : 'stay')) })),
+  you: { mole, days: Array.from(days.slice(0, n), ({ day, me, did, spied, saw }) => ({ day, km: me, move: did, followed: !!spied, saw: Array.from(saw, ([who, what]) => ({ who, saw: what })) })) },
 }) as unknown as View;
 const inFull = ({ text, trick, end }: Line) => text + (trick ? A_TRICK : '') + end;
 
@@ -210,10 +210,13 @@ test('Your notes says exactly the approved words, in both tabs', () => {
     const first = [...TABS, said.title, said.text, heads, rows(said.rows), ...said.saw.map(inFull), ...(said.ruledOut ? [said.ruledOut.title, said.ruledOut.text, ...said.ruledOut.rows.map(({ name }) => name), WHAT_THEY_SAID, rows(said.ruledOut.rows)] : [])].join(' ');
     assert.ok(design.replaceAll(' .', '.').includes(first), `${first}\n${design}`);
 
-    const { days, saw } = yourDays(view);
+    const { days, saw, waits } = yourDays(view);
     const row = (name: string, square: (day: (typeof days)[number]) => string | number) => `${name} ${days.map(square).join(' ')}`;
     const did = (move: Move) => (move === 'slip' ? 'Slipped away' : 'Stayed');
-    const second = [heads, row('You did', (day) => did(day.did)), row('You said', (day) => did(day.said) + (day.lie ? ' Lie' : '')), row('Spied on you', ({ spied }) => (spied ? 'Yes' : 'No')), EVERYONE, row('Slipped away', ({ slippedAway }) => slippedAway), row('Lied', ({ lied }) => lied)].join(' ');
+    const second = [heads, row('You did', (day) => did(day.did)), row('You said', (day) => did(day.said) + (day.lie ? ' Lie' : '')), row('Spied on you', ({ spied }) => (spied ? 'Yes' : 'No')), row('You added', ({ km, of }) => `${km} km of ${of ?? '?'}`), EVERYONE, row('Slipped away', ({ slippedAway }) => slippedAway), row('Lied', ({ lied }) => lied), ...(waits ? [waits] : [])].join(' ');
+    // The same marks as in the design, in the same places: on the rows, then before the lines.
+    const marks = [...said.rows.flatMap(({ squares }) => squares), ...said.saw, ...(said.ruledOut?.rows.flatMap(({ squares }) => squares) ?? [])].flatMap(({ mark }) => (mark ? [mark] : []));
+    assert.deepEqual(Array.from(html.matchAll(/class="mk( ne)?"/g), ([, not]) => (not ? 'other' : 'same')), marks);
     assert.ok(design.includes(second), `${second}\n${design}`);
     assert.ok(design.endsWith([YOU_SAW, ...saw.map((line) => `Day ${line.day} ${inFull(line)}`)].join(' ')), design);
   }
@@ -307,7 +310,7 @@ test('the errand is in the approved words on every screen that shows it', () => 
   // Your role no longer has it.
   assert.doesNotMatch(screen('panel').split('What the mole can do')[0]!, /errand/i);
   assert.ok(screen('errand').includes('Finish yours by day 4 and your next Fast day costs 1 energy instead of 2. Nobody else sees it.'));
-  assert.ok(screen('energyr').includes('Fast 160 km 1 energy Spy on up to 2 players Errand reward'));
+  assert.ok(screen('energyr').includes('Fast +160 km 1 energy Spy on up to 2 players Errand reward'));
   // The task itself says "spy on".
   assert.equal(errandTask(5), 'Spy on the same person twice.');
   assert.equal(errandTask(7), 'Have someone spy on you on a day you stayed.');

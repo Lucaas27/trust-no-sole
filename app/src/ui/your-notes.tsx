@@ -1,7 +1,7 @@
 import type { Move, View as Seen } from '@trust-no-sole/engine';
 import { useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import type { Seen as Game } from '@/game/flow';
 import { NOTES_CLOSE_AFTER_MS } from '@/holding';
@@ -9,7 +9,7 @@ import { tokens, useColours, useLayout } from '@/theme';
 import { useHolding } from '@/use-holding';
 import { daysOf, hintFor } from '@/words/hint';
 import { TRICKS } from '@/words/tricks';
-import { A_TRICK, DID, EVERYONE, NO_DAYS, placeBoxes, SABOTAGE, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line, type Row, type Square } from '@/words/your-notes';
+import { A_TRICK, DID, EVERYONE, NO_DAYS, placeBoxes, SABOTAGE, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line, type Mark, type Row, type Square } from '@/words/your-notes';
 
 import { Tap } from './controls';
 import { Panel, PeekCover } from './cover';
@@ -149,21 +149,52 @@ function Heads({ days, names, fit, size }: { days: readonly { day: number; sabot
   );
 }
 
+/** What you saw beside what they said: a tick for the same, or "not equal". They differ in shape, and neither says that someone lied. */
+function SawMark({ mark, size }: { mark: Mark; size: number }) {
+  const c = useColours();
+  const same = mark === 'same';
+  return (
+    <Svg width={size} height={size} viewBox="0 0 16 16">
+      <Circle cx={8} cy={8} r={same ? 8 : 7.15} fill={same ? c.mine : c.white} stroke={same ? 'none' : c.mine} strokeWidth={1.7} />
+      <Path d={same ? 'M4 8.4L7 11.3L12 5.2' : 'M4.2 6.2H11.8M4.2 9.8H11.8M10 3.6L6 12.4'} fill="none" stroke={same ? c.white : c.mine} strokeWidth={same ? 2.2 : 1.7} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+/** Beside a word, or under it. */
+const MARK = 1.08;
+
 /** A line of what you saw. The whole line opens what "a trick" means. */
-function SawLine({ line: { text, trick, end }, why, size, weight, colour }: { line: Line; why: () => void; size: number; weight?: 500 | 600 | 700; colour?: string }) {
+function SawLine({ line: { text, trick, end, mark }, why, size, weight, colour }: { line: Line; why: () => void; size: number; weight?: 500 | 600 | 700; colour?: string }) {
   const { body, tight } = useLayout();
   const look = { size, line: tight ? 1.2 : 1.3, weight, colour };
-  if (!trick) return <Body {...look}>{text}{end}</Body>;
+  const marked = (words: React.ReactElement) => {
+    if (!mark) return words;
+    const wide = (tight ? 0.86 : MARK) * size * body;
+    return <View style={{ flexDirection: 'row', gap: tight ? 3 : 5 }}><View style={{ paddingTop: (size * body * look.line - wide) / 2 }}><SawMark mark={mark} size={wide} /></View><View style={{ flex: 1 }}>{words}</View></View>;
+  };
+  if (!trick) return marked(<Body {...look}>{text}{end}</Body>);
   // At least 44 high for a finger, without moving the lines apart.
   const slop = Math.max(0, (44 - size * body * 1.3) / 2);
-  return <Tap onPress={why} hitSlop={{ top: slop, bottom: slop }} accessibilityRole="link" accessibilityHint={TRICKS.title}><Body {...look}>{text}<Body {...look} style={{ textDecorationLine: 'underline' }}>{A_TRICK}</Body>{end}</Body></Tap>;
+  return <Tap onPress={why} hitSlop={{ top: slop, bottom: slop }} accessibilityRole="link" accessibilityHint={TRICKS.title}>{marked(<Body {...look}>{text}<Body {...look} style={{ textDecorationLine: 'underline' }}>{A_TRICK}</Body>{end}</Body>)}</Tap>;
 }
 
 const QUIET = '#6F5E84';
 /** Staying is the usual thing, so it's quiet. */
-const What = ({ move, size, dim }: { move: Move; size: number; dim?: boolean }) => {
+const What = ({ move, size, dim, mark, under }: { move: Move; size: number; dim?: boolean; mark?: Mark | null; /** The mark goes under "Stayed", where days are too narrow for it beside. */ under?: boolean }) => {
   const c = useColours();
-  return <Body size={size} line={1.15} weight={move === 'slip' && !dim ? 700 : 500} colour={move === 'stay' ? QUIET : dim ? c.mut : c.t} center>{DID[move]}</Body>;
+  const { body, tight } = useLayout();
+  const look = { size, line: 1.15, weight: move === 'slip' && !dim ? 700 : 500, colour: move === 'stay' ? QUIET : dim ? c.mut : c.t, center: true } as const;
+  if (!mark) return <Body {...look}>{DID[move]}</Body>;
+  const wide = MARK * size * body;
+  const sign = <SawMark mark={mark} size={wide} />;
+  if (move === 'stay' && under) return <><Body {...look}>{DID.stay}</Body><View style={{ marginTop: tight ? 0 : 1 }}>{sign}</View></>;
+  // It hangs off the last word, so the words stay where they'd be without it.
+  const words = DID[move].split(' ');
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: size * body * 0.25 }}>
+      {words.map((word, i) => <View key={word}><Body {...look}>{word}</Body>{i === words.length - 1 && <View style={{ position: 'absolute', left: '100%', marginLeft: 3, top: size * body * 0.04 }}>{sign}</View>}</View>)}
+    </View>
+  );
 };
 
 /* ---------- what everyone said ---------- */
@@ -253,8 +284,8 @@ function TableRow({ row: { seat, name, squares }, view, names, beside, fit, dim 
       </View>
       <View style={{ flex: 1, paddingTop: tight ? 5 : dim ? 7 : 11 }}>
         <View style={{ flexDirection: 'row' }}>
-          {squares.map(({ day, said, spoken: aloud }) => (
-            <View key={day} accessible accessibilityLabel={aloud} style={{ flex: 1, minHeight: tight ? 29 : 35, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 1 }}><What move={said} size={(beside ? 14 : 13) * fit} dim={dim} /></View>
+          {squares.map(({ day, said, mark, spoken: aloud }) => (
+            <View key={day} accessible accessibilityLabel={aloud} style={{ flex: 1, minHeight: tight ? 29 : 35, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 1 }}><What move={said} size={(beside ? 14 : 13) * fit} dim={dim} mark={mark} under={squares.length > 3} /></View>
           ))}
         </View>
         <Clashes squares={squares} lower={long} />
@@ -316,11 +347,11 @@ function InWords({ row: { seat, name, said, saw }, view, why }: { row: Row; view
 /* ---------- your days ---------- */
 
 function Days({ view, why }: { view: Seen; why: () => void }) {
-  const { days, saw, tip } = yourDays(view);
+  const { days, saw, waits, tip } = yourDays(view);
   const { words } = useTable(days.length);
   return (
     <>
-      {words ? <DaysInWords days={days} /> : <DaysTable days={days} />}
+      {words ? <DaysInWords days={days} waits={waits} /> : <DaysTable days={days} waits={waits} />}
       {saw.length > 0 && <WhatYouSaw saw={saw} why={why} words={words} />}
       {tip && <Tip>{tip}</Tip>}
     </>
@@ -334,12 +365,12 @@ function Tip({ children }: { children: string }) {
   return <Body size={15} line={1.3} colour={c.mut} style={{ paddingHorizontal: stacked ? 0 : 5 }}>{children}</Body>;
 }
 
-function DaysTable({ days }: { days: readonly Day[] }) {
+function DaysTable({ days, waits }: { days: readonly Day[]; waits: string | null }) {
   const c = useColours();
   const { beside, fit } = useTable(days.length);
   const names = beside ? 112 : 62;
   const size = (beside ? 14 : 13) * fit;
-  /** A screen reader hears a whole day at its first square, so the other two rows stay silent. */
+  /** A screen reader hears a whole day at its first square, so the next two rows stay silent. */
   const row = (label: string, square: (day: Day) => React.ReactNode, { height = 40, aloud }: { height?: number; aloud?: (day: Day) => string } = {}) => (
     <View style={{ flexDirection: 'row', minHeight: height }} accessibilityElementsHidden={!aloud} importantForAccessibility={aloud ? 'auto' : 'no-hide-descendants'}>
       <View style={{ width: names, justifyContent: 'center', paddingLeft: 5 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Body size={size} line={1.15} colour={c.mut}>{label}</Body></View>
@@ -353,27 +384,32 @@ function DaysTable({ days }: { days: readonly Day[] }) {
       {row('You did', ({ did }) => <What move={did} size={size} />, { aloud: ({ spoken: all }) => all })}
       {row('You said', ({ said, lie }) => <><What move={said} size={size} />{lie && <Lie plain />}</>)}
       {row('Spied on you', ({ spied }) => <Body size={size} line={1.15} weight={spied ? 700 : 500} colour={spied ? c.t : QUIET}>{spied ? 'Yes' : 'No'}</Body>)}
+      {row('You added', ({ km, of }) => <><Body size={size} line={1.15} weight={700}>{`${km} km`}</Body><Body size={size} line={1.15} colour={c.mut}>{`of ${of ?? '?'}`}</Body></>, { height: 34, aloud: ({ added }) => added })}
       <Body size={16} line={1.3} weight={800} accessibilityRole="header" style={{ paddingTop: 8, paddingHorizontal: 5, paddingBottom: 1 }}>{EVERYONE}</Body>
       {row('Slipped away', ({ slippedAway }) => number(slippedAway), { height: beside ? 24 : 40, aloud: ({ counted }) => counted.slippedAway })}
       {row('Lied', ({ lied }) => number(lied), { height: 24, aloud: ({ counted }) => counted.lied })}
+      {/* A screen reader has just heard it, with what you added. */}
+      {waits && <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ paddingTop: 5, paddingHorizontal: 5 }}><Body size={14} line={1.3} colour={c.mut}>{waits}</Body></View>}
     </View>
   );
 }
 
-function DaysInWords({ days }: { days: readonly Day[] }) {
+function DaysInWords({ days, waits }: { days: readonly Day[]; waits: string | null }) {
   const c = useColours();
-  const fact = (what: string, answer: string | number) => (
-    <View key={what} accessible style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
+  const fact = (what: string, answer: string | number, aloud?: string) => (
+    <View key={what} accessible accessibilityLabel={aloud} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
       <Body line={1.3} colour={c.mut} style={{ flexShrink: 1 }}>{what}</Body>
       <Body line={1.3} weight={800} style={{ flexShrink: 1, textAlign: 'right' }}>{answer}</Body>
     </View>
   );
-  return days.map(({ day, sabotage, did, said, lie, spied, slippedAway, lied }) => (
+  return days.map(({ day, sabotage, did, said, lie, spied, km, of, added, slippedAway, lied }) => (
     <View key={day} style={{ gap: 4, borderTopWidth: 2, borderColor: c.soft, paddingTop: 9 }}>
       <View accessible accessibilityRole="header" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10 }}><Body line={1.3} weight={800}>{`Day ${day}`}</Body>{sabotage && <Sabotage size={14} />}</View>
       {fact('You did', DID[did])}
       {fact('You said', `${DID[said]}${lie ? ', a lie' : ''}`)}
       {fact('Spied on you', spied ? 'Yes' : 'No')}
+      {fact('You added', of === null ? `${km} km` : `${km} of ${of} km`, added)}
+      {of === null && <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Body line={1.3} colour={c.mut}>{waits}</Body></View>}
       {fact('Slipped away, counting you', slippedAway)}
       {fact('Lied, counting you', lied)}
     </View>
