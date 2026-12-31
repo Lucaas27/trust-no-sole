@@ -17,7 +17,7 @@ import { Body, Km, Small } from '@/ui/text';
 import { useNotes, YourNotes } from '@/ui/your-notes';
 import { useHolding, useOneOpen } from '@/use-holding';
 import { roadNow } from '@/words/road';
-import { dayTitle, energyBox, energyLine, ERRAND_REWARD, LONGEST_BOX, notEnough, PACE_HALVES, PACE_LEAD, PACES, paceSpoken, spying } from '@/words/words';
+import { dayTitle, energyBox, energyLine, ERRAND_REWARD, LONGEST_BOX, notEnough, PACE_LESS, PACE_LEAD, PACES, paceSpoken, spying } from '@/words/words';
 
 const { box, plate, inside, treads } = prints.rufus;
 
@@ -78,7 +78,7 @@ export function Energy({ game }: { game: Seen }) {
               {Array.from({ length: all }, (_, i) => <Sole key={i} height={tight ? 40 : 58} colour={i < left ? c.t : i < energy ? c.line : c.soft} />)}
             </View>
             <Body weight={800} size={17}>{energyLine(energy)}</Body>
-            <Small>{PACE_LEAD} <Body size={tokens.size.small} weight={800}>{PACE_HALVES}</Body></Small>
+            <Small>{PACE_LEAD} <Body size={tokens.size.small} weight={800}>{PACE_LESS}</Body></Small>
             <View accessibilityRole="radiogroup" style={{ gap: tight ? 6 : tokens.space.list }}>
               {PACES.map((one) => {
                 const on = one.pace === pace;

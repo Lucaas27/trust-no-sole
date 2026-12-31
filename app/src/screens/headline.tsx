@@ -92,7 +92,7 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
   const still = useMemo(() => bridgeWhole(bridge, width, tall - top), [bridge, width, tall, top]);
   const frame = useDerivedValue(() => headlineFrame(t.get(), { w: width, h: height, struck, bridge: move, rise }));
   const before = view.days.at(-2)?.left ?? view.balance.rome;
-  const cover = useMemo(() => headlineLayers(width, height, players.map(({ shoe }) => shoe), before, last), [width, height, players, before, last]);
+  const cover = useMemo(() => headlineLayers(width, height, players.map(({ shoe }) => shoe), before, view.balance.rome, last), [width, height, players, before, view.balance.rome, last]);
   const parts = useMemo(() => bridgeLayers(width, tall - top, large - top, small, struck), [width, tall, top, large, small, struck]);
   const day = useMemo(() => ({ from: before, covered: today.covered, lost: today.lost ?? 0 }), [before, today]);
   const news = useMemo(() => ({ clip, day }), [clip, day]);

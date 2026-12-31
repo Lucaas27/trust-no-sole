@@ -9,23 +9,24 @@ import { examples } from '@trust-no-sole/engine/examples';
 
 import { newGame, next } from '../game/flow.ts';
 import { mixedGame, playThrough } from '../../../packages/engine/src/random-games.ts';
-import { hintFor } from './hint.ts';
+import { hintFor, NOTES_ADD } from './hint.ts';
+import { OTHERS_MAY_NOT } from './what-you-know.ts';
 import { TRICKS } from './tricks.ts';
 import { AFTER_THE_VOTE, closerToday, lostWords, mapNow, roadNow, type Road } from './road.ts';
 import { A_TRICK, CANT_BE, EVERYONE, NO_DAYS, SPY_ONE_DAY, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
-import { alibiGroups, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, NEXT_MILE, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, PACE_HALVES, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, thousands, type Said } from './words.ts';
+import { alibiGroups, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, NEXT_MILE, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, PACE_LESS, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, thousands, type Said } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 /** A made-up game in the design: what the Headlines said, and what only you know. */
 type Sample = { names: string[]; hint: Record<number, [string, string, number[]?]>; days: { day: number; sabotage: number; slippedAway: number; lied: number; away: number[]; did: Move; me: number; all: number | null; spied: number; saw: [number, Move][] }[] };
-const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, PACE, CARDS, LEAD, HALVES, MOLE_MUST, whoDid, yourNotes, erLines, molesTricks, GAME1, GAME2, NO_DAYS, SPY_FINDS, SPY_ONE_DAY, SCREENS })`, {}) as {
+const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, PACE, CARDS, LEAD, LESS, MOLE_MUST, whoDid, yourNotes, erLines, molesTricks, GAME1, GAME2, NO_DAYS, SPY_FINDS, SPY_ONE_DAY, SCREENS })`, {}) as {
   paceNote: (left: number, days: number, pace: number, mole?: boolean, reward?: boolean) => string;
   er: (what: string, bold: string, rest: string) => string;
   howTo: (o: { rules: number; open: 'all' }) => string;
   PACE: [string, string][];
   CARDS: [string, string, string][];
   LEAD: string;
-  HALVES: string;
+  LESS: string;
   MOLE_MUST: string;
   whoDid: (slippedAway: number) => string;
   yourNotes: (game: Sample, days: number, errands: string, o?: { more?: boolean }) => string;
@@ -43,14 +44,14 @@ const { quick } = balances;
 
 test('the paces: their cards, their one distance, and what a screen reader says', () => {
   assert.deepEqual(PACES.map(({ pace, name }) => [name, `+${kmAdded(quick, 6, pace, 'stay')} km`, spying(pace)]), Array.from(D.CARDS, (card) => Array.from(card)));
-  assert.deepEqual([PACE_LEAD, PACE_HALVES], [D.LEAD, D.HALVES]);
+  assert.deepEqual([PACE_LEAD, PACE_LESS], [D.LEAD, D.LESS]);
   assert.equal(paceSpoken(EASY, quick, 6), 'Slow, adds 40 kilometres, 0 energy. No spying.');
   assert.equal(paceSpoken(GOAL, quick, 6), 'Steady, adds 80 kilometres, 1 energy. Spy on 1 player.');
   assert.equal(paceSpoken(EXTRA, quick, 6), 'Fast, adds 160 kilometres, 2 energy. Spy on up to 2 players.');
   assert.equal(paceSpoken(EXTRA, quick, 6, true), 'Fast, adds 160 kilometres, 1 energy, errand reward. Spy on up to 2 players.');
   assert.equal(paceSpoken(GOAL, quick, 6, true), paceSpoken(GOAL, quick, 6));
-  // Spying does halve what the card shows, as the line above the cards says.
-  for (const pace of [GOAL, EXTRA]) assert.equal(kmAdded(quick, 6, pace, 'slip') * 2, kmAdded(quick, 6, pace, 'stay'));
+  // Spying does move the group less than the card shows, as the line above the cards says.
+  for (const pace of [GOAL, EXTRA]) assert.equal(kmAdded(quick, 6, pace, 'slip') * 4, kmAdded(quick, 6, pace, 'stay') * 3);
   assert.deepEqual(PACES.map(({ pace, name }) => [name, paceWorth(pace, quick, 6)]), Array.from(D.PACE, ([name, worth]) => [name, worth]));
 });
 
@@ -121,8 +122,8 @@ test('the line above the paces', () => {
 
 test('Your turn: the buttons have the distances, and the text under Slip away only says what they can\'t', () => {
   assert.equal(moveSpoken('stay', GOAL, quick, 6), 'Stay with the group, adds 80 kilometres.');
-  assert.equal(moveSpoken('slip', GOAL, quick, 6), 'Slip away. Spy on 1 player, adds 40 kilometres.');
-  assert.equal(moveSpoken('slip', EXTRA, quick, 6), 'Slip away. Spy on up to 2 players, adds 80 kilometres.');
+  assert.equal(moveSpoken('slip', GOAL, quick, 6), 'Slip away. Spy on 1 player, adds 60 kilometres.');
+  assert.equal(moveSpoken('slip', EXTRA, quick, 6), 'Slip away. Spy on up to 2 players, adds 120 kilometres.');
   assert.equal(SPY_FINDS, "You'll find out if they slipped away too.");
   assert.deepEqual([SPY_FINDS, MOLE_MUST], [D.SPY_FINDS, D.MOLE_MUST]);
 });
@@ -149,7 +150,7 @@ test('How to play says exactly the approved words', () => {
   assert.equal(card.at(-1)!.p, "The steps your phone counts don't matter in a quick game. Energy decides how far you travel.");
   // The two pages keep their names.
   assert.match(screen('suspect'), /^Sole Suspect /);
-  assert.match(screen('verdict'), /^The Verdict 290 km left this morning Today: after the vote Who is the mole\? Whoever gets the most votes is named\. A tie names nobody\. It could still be anyone\./);
+  assert.match(screen('verdict'), /^The Verdict 150 km left this morning Today: after the vote Who is the mole\? Whoever gets the most votes is named\. A tie names nobody\. It could still be anyone\./);
   // A quick game always asks for a vote.
   assert.doesNotMatch(app + screen('verdict'), /don't vote/);
 });
@@ -165,21 +166,21 @@ const screen = (id: string) => plain(html(id));
 test('the distances on the Headline', () => {
   assert.equal(toRome(1080), '1,080 km left to Rome');
   assert.equal(toRome(0), "You're in Rome");
-  assert.ok(screen('headline').includes(`${closerToday(220)} ${toRome(940)} ${lostWords(220, 440)} 2 slipped away`));
-  assert.ok(screen('missed').includes(`${closerToday(410)} ${toRome(530)} 1 slipped away 0 lied No sabotage today`));
+  assert.ok(screen('headline').includes(`${closerToday(150)} ${toRome(870)} ${lostWords(430, 580)} 2 slipped away`));
+  assert.ok(screen('missed').includes(`${closerToday(590)} ${toRome(280)} 1 slipped away 0 lied No sabotage today`));
   // Each distance is there once.
   for (const id of ['headline', 'missed']) assert.doesNotMatch(screen(id), /travelled|moved|to go/, id);
-  assert.ok(screen('last').includes(`Did you make it? 290 km left this morning ${AFTER_THE_VOTE} 1 slipped away`));
+  assert.ok(screen('last').includes(`Did you make it? 150 km left this morning ${AFTER_THE_VOTE} 1 slipped away`));
   assert.doesNotMatch(screen('last'), /closer|km lost|left to Rome|hidden/);
 });
 test('the bar has the approved words on every page', () => {
   const told = { balance: quick, ending: null };
   const day = (covered: number | null, lost: number | null, left: number | null) => ({ day: 1, covered, lost, left, sabotage: 'none' as const, slippedAway: 0, lied: 0, alibis: [], suspected: null });
   const has = (id: string, { words, right }: Road) => assert.ok(screen(id).includes(`${words} ${right}`), `${id}: ${words} ${right}`);
-  has('energy', roadNow({ ...told, day: 3, phase: 'day', left: 940, days: [day(440, 220, 940)] }));
-  has('suspect', roadNow({ ...told, day: 2, phase: 'night', left: 940, days: [day(440, 220, 940)] }));
-  for (const id of ['last', 'verdict']) has(id, roadNow({ ...told, day: 5, phase: 'vote', left: 290, days: [day(480, 240, 290), day(null, null, null)] }));
-  has('replay', roadNow({ ...told, day: 5, phase: 'over', left: 0, days: [day(440, 220, 940), day(480, 240, 290), day(600, 300, 0)], ending: { spare: 10 } }));
+  has('energy', roadNow({ ...told, day: 3, phase: 'day', left: 870, days: [day(580, 430, 870)] }));
+  has('suspect', roadNow({ ...told, day: 2, phase: 'night', left: 870, days: [day(580, 430, 870)] }));
+  for (const id of ['last', 'verdict']) has(id, roadNow({ ...told, day: 5, phase: 'vote', left: 150, days: [day(520, 390, 150), day(null, null, null)] }));
+  has('replay', roadNow({ ...told, day: 5, phase: 'over', left: 0, days: [day(580, 430, 870), day(520, 390, 150), day(620, 460, 0)], ending: { spare: 10 } }));
   // It stays off the private pages, the map and the ending, which say it themselves or shouldn't.
   for (const id of ['role', 'errand', 'finished', 'suspects', 'newday', 'barmap', 'unmask', 'howto']) assert.ok(!html(id).includes('class="road"'), id);
 });
@@ -195,11 +196,13 @@ const sample = ({ names, days }: Sample, n: number, mole = false) => ({
 const inFull = ({ text, trick, end }: Line) => text + (trick ? A_TRICK : '') + end;
 
 test('Your notes says exactly the approved words, in both tabs', () => {
-  for (const [game, n] of [[D.GAME1, 2], [D.GAME1, 5], [D.GAME2, 3], [D.GAME2, 5]] as const) {
+  for (const [game, n] of [[D.GAME1, 2], [D.GAME1, 3], [D.GAME1, 5], [D.GAME2, 3], [D.GAME2, 5]] as const) {
     const view = sample(game, n);
-    const { bold, text, out } = hintFor(view);
-    const [approved, why, who = []] = game.hint[n]!;
-    assert.deepEqual([bold, text, out], [approved, why, Array.from(who)]);
+    if (game.hint[n]) {
+      const { bold, text, out } = hintFor(view);
+      const [approved, why, who = []] = game.hint[n]!;
+      assert.deepEqual([bold, text, out], [approved, why, Array.from(who)]);
+    }
 
     const html = D.yourNotes(game, n, '').replace(/<div class="yw">.*?(?=<\/div><div class="tp|<div class="ys")/g, '').split('<div class="yk"')[0]!;
     const design = plain(html.replaceAll(' .', '.'));
@@ -207,7 +210,8 @@ test('Your notes says exactly the approved words, in both tabs', () => {
     const low = (move: Move) => (move === 'slip' ? 'slipped away' : 'stayed');
     const heads = said.days.map(({ day, sabotage }) => `Day ${day}${sabotage ? ' Sabotage' : ''}`).join(' ');
     const rows = (all: typeof said.rows) => all.map(({ name, squares }) => [name, ...squares.map((one) => (one.said === 'slip' ? 'Slipped away' : 'Stayed')), ...squares.flatMap(({ clash }) => (clash ? [`You saw: ${low(clash)}`] : []))].join(' ')).join(' ');
-    const first = [...TABS, said.title, said.text, heads, rows(said.rows), ...said.saw.map(inFull), ...(said.ruledOut ? [said.ruledOut.title, said.ruledOut.text, ...said.ruledOut.rows.map(({ name }) => name), WHAT_THEY_SAID, rows(said.ruledOut.rows)] : [])].join(' ');
+    const { box } = said;
+    const first = [...TABS, box.bold, box.text + (box.trick ? A_TRICK : '') + box.end, ...(box.yours ? [OTHERS_MAY_NOT] : []), heads, rows(said.rows), ...said.saw.map(inFull), ...(said.ruledOut ? [said.ruledOut.title, ...(said.ruledOut.text ? [said.ruledOut.text] : []), ...said.ruledOut.rows.map(({ name }) => name), WHAT_THEY_SAID, rows(said.ruledOut.rows)] : [])].join(' ');
     assert.ok(design.replaceAll(' .', '.').includes(first), `${first}\n${design}`);
 
     const { days, saw, waits } = yourDays(view);
@@ -227,7 +231,7 @@ test('Your notes says exactly the approved words, in both tabs', () => {
 test('the hint is on both pages where you pick someone', () => {
   for (const [id, n] of [['suspect', 2], ['verdict', 5]] as const) {
     const { bold, text } = hintFor(sample(D.GAME1, n));
-    assert.ok(screen(id).includes(`${bold} ${text}`), id);
+    assert.ok(screen(id).includes(`${bold} ${text} ${NOTES_ADD}`), id);
   }
 });
 
@@ -246,11 +250,11 @@ test('the map that opens from the bar has the approved words', () => {
     return [title, distance, under, line].filter(Boolean).join(' ');
   };
   const approved = (id: string) => screen(id).replace(/^ ?Calais Paris Lyon Milan Pisa Rome /, '');
-  assert.equal(said({ ...told, day: 3, phase: 'day', left: 940, days: [day(440, 220, 940)] }), approved('barmap'));
-  assert.equal(said({ ...told, day: 2, phase: 'night', left: 940, days: [day(440, 220, 940)] }), approved('barmapnight'));
-  assert.equal(said({ ...told, day: 5, phase: 'vote', left: 290, days: [day(480, 240, 290), day(null, null, null)] }), approved('barmapfog'));
+  assert.equal(said({ ...told, day: 3, phase: 'day', left: 870, days: [day(580, 430, 870)] }), approved('barmap'));
+  assert.equal(said({ ...told, day: 2, phase: 'night', left: 870, days: [day(580, 430, 870)] }), approved('barmapnight'));
+  assert.equal(said({ ...told, day: 5, phase: 'vote', left: 150, days: [day(520, 390, 150), day(null, null, null)] }), approved('barmapfog'));
   assert.equal(said({ ...told, day: 4, phase: 'night', left: 0, days: [day(480, 0, 0)] }), approved('barmaprome'));
-  assert.equal(said({ ...told, day: 5, phase: 'over', left: 20, days: [day(480, 240, 290), day(540, 180, 20)], ending: { spare: -20 } }), approved('barmapend'));
+  assert.equal(said({ ...told, day: 5, phase: 'over', left: 10, days: [day(540, 400, 880), day(580, 580, 200), day(740, 550, 10)], ending: { spare: -10 } }), approved('barmapend'));
 });
 
 test('the map that opens a new day', () => {
@@ -265,13 +269,13 @@ test('the map that opens a new day', () => {
   assert.equal(said(5, 1120, 840, 280, 280), approved('newdayfog'));
   assert.equal(said(4, 400, 60, 0), approved('newdayrome'));
   // Day 1, before anyone has moved, in its own words. It says the days as well.
-  const first = newDay({ day: 1, balance: quick, days: [], left: 1680 });
+  const first = newDay({ day: 1, balance: quick, days: [], left: 1800 });
   assert.equal(`${first.title} ${thousands(first.to)} km ${first.under} ${first.line} Continue`, approved('newday1'));
-  assert.deepEqual([first.from, first.first, first.fog], [1680, true, false]);
-  assert.equal(newDay({ day: 1, balance: { ...quick, days: 1 }, days: [], left: 1680 }).under, 'in 1 day');
+  assert.deepEqual([first.from, first.first, first.fog], [1800, true, false]);
+  assert.equal(newDay({ day: 1, balance: { ...quick, days: 1 }, days: [], left: 1800 }).under, 'in 1 day');
   // In the very town, the next one is ahead.
-  assert.match(said(2, 1400), /Next town: Lyon/);
-  assert.match(said(2, 1410), /Next town: Paris/);
+  assert.match(said(2, 1500), /Next town: Lyon/);
+  assert.match(said(2, 1510), /Next town: Paris/);
   assert.match(said(3, 1000, 10), /Next town: Rome/);
 });
 
@@ -392,7 +396,7 @@ test('the ending says so when the group named you', () => {
 
 test('what the mole can do, in an innocent\'s role panel: a list, with nothing to tap', () => {
   const list = ROWS.map(({ name, what, left }) => `${name} ${left} ${what}`.replace('  ', ' ')).join(' ');
-  assert.equal(list, 'No sabotage The mole does nothing today Sabotage 3 uses Blows up the bridge. The group loses half the day\'s distance, or all of it if the mole went Fast Sabotage + False Trail 1 use Someone else looks as if they slipped away Sabotage + Cover Story 1 use The mole looks as if they stayed');
+  assert.equal(list, 'No sabotage The mole does nothing today Sabotage 3 uses Blows up the bridge. The group loses most of the day\'s distance, or all of it if the mole went Fast Sabotage + False Trail 1 use Someone else looks as if they slipped away Sabotage + Cover Story 1 use The mole looks as if they stayed');
   // Walking trips keep the old names until their screens are designed again, for Milestone 5.
   for (const [id, rows] of [['panel', list], ['panel5', list.replace('if the mole went Fast', 'with an extra mile')]] as const) {
     assert.ok(screen(id).includes(`${ROLE.moleCan} ${rows}`), id);
@@ -442,7 +446,7 @@ test('What really happened is true: every sentence of thousands of simulated gam
       } else {
         const km = (n: number) => n.toLocaleString('en-GB');
         assert.equal(loss, lost === covered ? `All ${km(covered)} km lost` : `${km(lost)} of ${km(covered)} km lost`);
-        assert.ok(lost > 0 && (strike.strength === 'all' ? lost === covered : lost * 2 === covered || lost * 2 === covered - 10));
+        assert.ok(lost > 0 && (strike.strength === 'all' ? lost === covered : lost === Math.floor((covered * 3) / 40) * 10));
         assert.equal(blew, `${Who(mole)} blew up the bridge`);
         saw(strike.strength);
         // Fooled: told something that wasn't so. The mole always gets the truth.
@@ -505,5 +509,5 @@ test('What really happened in the approved words, for the example game in the de
   });
   const named = replayVotes({ votes, counts: expected.votes, mole }, players, 0).map(({ said }) => flat(said));
   const letters = (text: string) => text.replace(/\s+/g, '');
-  assert.equal(letters(['What really happened', "You're in Rome", '760 km lost to the mole', ...cards, 'Who voted for whom', ...named, 'Continue'].join('')), letters(screen('replay')));
+  assert.equal(letters(['What really happened', "You're in Rome", '1,280 km lost to the mole', ...cards, 'Who voted for whom', ...named, 'Continue'].join('')), letters(screen('replay')));
 });

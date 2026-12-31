@@ -3,6 +3,7 @@
 import { back, mix, out, part, smooth } from './curves.ts';
 import { bridge, towns, type ShoeId } from './data.ts';
 import { DARK, landscape, roadRow, SEATS, type Frame, type Layer, type Place } from './layers.ts';
+import { roadFor } from './road.ts';
 import { place, type Box, type Drawing } from './shapes.ts';
 
 export type HeadlineOptions = {
@@ -99,17 +100,17 @@ export function headlineFrame(t: number, { w, h, struck, bridge, rise }: Headlin
   return f;
 }
 
-/** The town the group had reached with this many kilometres left. */
-export const townAt = (left: number) => towns.filter(({ km }) => km >= left).at(-1) ?? towns[0]!;
+/** The town the group had reached with this many kilometres left, of all the way to Rome. */
+export const townAt = (left: number, rome: number) => towns[Math.max(0, roadFor(rome).filter(({ km }) => km >= left).length - 1)]!;
 
 /** The space around the sun. It's in the same place over every town. */
 const SUN = [140, 174, 64, 64] as const;
 
 /** The road by day and by night, in front of the page. `foggy` is the last day, when nobody knows how far they are. */
-export function headlineLayers(w: number, h: number, seats: readonly ShoeId[], left: number, foggy: boolean): Layer[] {
+export function headlineLayers(w: number, h: number, seats: readonly ShoeId[], left: number, rome: number, foggy: boolean): Layer[] {
   const { at, seen } = landscape(w, h);
   const full = { x: 0, y: 0, w, h };
-  const { day, night } = townAt(left);
+  const { day, night } = townAt(left, rome);
   // By day the sun moves, between the sky and the land. By night nothing does, so that is one picture.
   const sun = { box: SUN, shapes: day.sun.shapes };
   const byDay = [at('sky', seen(day.sky)), ...(foggy ? [] : [{ ...at('sun', sun), key: 'sun' }]), at('land', seen(foggy ? day.foggy : day.land))];

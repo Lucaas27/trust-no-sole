@@ -76,7 +76,7 @@ export function mapNow(view: Told): MapWords {
   const { day, phase, balance, ending } = view;
   const { left, fog: hidden, words, right } = roadNow(view);
   const morning = phase === 'day' && day === balance.days;
-  const line = ending || hidden ? right : !left ? PERFECT_NEXT : morning ? FOG_AHEAD : nextTown(left);
+  const line = ending || hidden ? right : !left ? PERFECT_NEXT : morning ? FOG_AHEAD : nextTown(left, balance.rome);
   return {
     left,
     fog: left > 0 && !ending && (hidden || morning),

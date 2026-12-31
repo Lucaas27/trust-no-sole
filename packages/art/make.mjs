@@ -146,9 +146,9 @@ function map(km, o) {
 const mapParts = (km, o) => D.romeMap(km, { ...o, layers: true });
 const onMap = (svg) => drawing(svg.replace(/<text[^>]*>[^<]*<\/text>/g, ''), viewBox(D.romeMap(0)));
 const inParts = (night) => {
-  const [ahead, reached] = [mapParts(1680, { night }), mapParts(0, { night })];
+  const [ahead, reached] = [mapParts(D.TOWNS.calais.km, { night }), mapParts(0, { night })];
   const ground = onMap(ahead.ground);
-  const bare = onMap(mapParts(1680, { night, coast: false }).ground);
+  const bare = onMap(mapParts(D.TOWNS.calais.km, { night, coast: false }).ground);
   return {
     ground,
     // Which shape of the ground is the white coast at the top left. The map that opens from the bar leaves it out, beside its cross.

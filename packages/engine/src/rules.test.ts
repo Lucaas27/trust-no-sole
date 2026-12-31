@@ -9,11 +9,11 @@ const slip = (follow: Seat[], more: Partial<Turn> = {}): Turn => ({ ...STAY, mov
 
 const SHOES = ['bramble', 'pip', 'otto', 'magda', 'rufus', 'juno', 'stan', 'duchess'] as const;
 /** Seat 0 is the mole unless told otherwise. Errands go by seat: 1, 2, 3 and so on. */
-const start = ({ mole = 0, errands = [1, 2, 3, 4, 5, 6] as ErrandId[], players = 6, walking = false } = {}) =>
+const start = ({ mole = 0, errands = [1, 2, 3, 4, 5, 6] as ErrandId[], players = 6, walking = false, balance = walking ? balances.walking : balances.quick } = {}) =>
   newTrip({
     seed: 7,
     light: 1,
-    balance: walking ? balances.walking : balances.quick,
+    balance,
     schedule: walking ? Array.from({ length: 10 }, (_, i) => (i + 1) * 10) : null,
     players: SHOES.slice(0, players).map((shoe) => ({ name: shoe, shoe, bot: false })),
     mole,
@@ -37,14 +37,14 @@ const playVote = (trip: Trip, votes: Record<Seat, Seat> = {}) =>
 const dayAndNight = (trip: Trip, choices: Record<Seat, Choice> = {}, picks: Record<Seat, Seat> = {}) => playNight(playDay(trip, choices), picks);
 const refuses = (code: string, run: () => unknown) => assert.throws(run, (error) => error instanceof RuleError && error.code === code);
 
-test('the worked day in GAMEPLAY.md: 480 km covered, half destroyed', () => {
+test('the worked day in GAMEPLAY.md: 500 km covered, three quarters destroyed', () => {
   const trip = playDay(start(), {
     0: { turn: slip([1], { row: 'sabotage' }) },
     1: { tenths: 20 },
     5: { tenths: 5 },
   });
   const [day] = viewFor(trip, 3).days;
-  assert.deepEqual([day!.covered, day!.lost, day!.left, day!.sabotage], [480, 240, 1440, 'half']);
+  assert.deepEqual([day!.covered, day!.lost, day!.left, day!.sabotage], [500, 370, 1670, 'half']);
 });
 
 test('a goal is worth less in a bigger group, and distances round to tens', () => {
@@ -56,10 +56,24 @@ test('a goal is worth less in a bigger group, and distances round to tens', () =
   assert.equal(viewFor(playDay(start({ players: 5 }), { 1: { tenths: 5 } }), 0).days[0]!.covered, 430);
 });
 
-test('half a loss rounds down to tens', () => {
-  // 6.5 goals of 60 km is 390 covered. Half is 195, so 190 is lost.
-  const trip = playDay(start({ players: 8 }), { 0: { turn: slip([1], { row: 'sabotage' }) }, 1: { tenths: 5 }, 2: { tenths: 5 } });
-  assert.deepEqual([viewFor(trip, 1).days[0]!.covered, viewFor(trip, 1).days[0]!.lost], [390, 190]);
+test('a loss rounds down to tens', () => {
+  const struck = (players: number, slow: Seat[]) => {
+    const [day] = viewFor(playDay(start({ players }), { 0: { turn: slip([1], { row: 'sabotage' }) }, ...Object.fromEntries(slow.map((seat) => [seat, { tenths: 5 }])) }), 1).days;
+    return [day!.covered, day!.lost];
+  };
+  // 6.75 goals of 60 km is 405, so 410 covered. Three quarters is 307.5, so 300 is lost.
+  assert.deepEqual(struck(8, [1, 2]), [410, 300]);
+  // 5.75 goals of 80 km is 460. Three quarters is 345, so 340 is lost.
+  assert.deepEqual(struck(6, []), [460, 340]);
+});
+
+test('a game from before the rules changed keeps half and half, and its Rome', () => {
+  const { slipKeeps, strikeTakes, ...rest } = balances.quick;
+  assert.deepEqual([slipKeeps, strikeTakes, rest.rome], [75, 75, 1800]);
+  const old = { ...rest, rome: 1680 };
+  assert.deepEqual([[10, 'slip'], [20, 'slip'], [20, 'stay']].map(([tenths, move]) => kmAdded(old, 6, tenths as number, move as 'stay' | 'slip')), [40, 80, 160]);
+  const [day] = viewFor(playDay(start({ balance: old }), { 0: { turn: slip([1], { row: 'sabotage' }) }, 1: { tenths: 20 }, 5: { tenths: 5 } }), 3).days;
+  assert.deepEqual([day!.covered, day!.lost, day!.left], [480, 240, 1440]);
 });
 
 test('an extra-mile sabotage destroys the whole day, and earlier days are safe', () => {
@@ -67,7 +81,7 @@ test('an extra-mile sabotage destroys the whole day, and earlier days are safe',
   const view = viewFor(trip, 1);
   assert.equal(view.days[1]!.sabotage, 'all');
   assert.equal(view.days[1]!.lost, view.days[1]!.covered);
-  assert.equal(view.left, 1680 - 480);
+  assert.equal(view.left, 1800 - 480);
 });
 
 test('a False Trail fools everyone but the mole', () => {
@@ -101,7 +115,7 @@ test('a mole who stays makes no sabotage, uses nothing up and is told so private
 
 test('you are told what you added each day, and nobody else is', () => {
   const trip = playDay(start(), { 1: { tenths: 20, turn: slip([2, 3]) }, 2: { tenths: 20 }, 3: { tenths: 5 } });
-  assert.deepEqual([0, 1, 2, 3].map((seat) => viewFor(trip, seat).you.days[0]!.km), [80, 80, 160, 40]);
+  assert.deepEqual([0, 1, 2, 3].map((seat) => viewFor(trip, seat).you.days[0]!.km), [80, 120, 160, 40]);
 });
 
 test("an innocent's row does nothing: older saves hold guesses", () => {
@@ -148,9 +162,9 @@ test('what a pace leaves, as in the table in GAMEPLAY.md', () => {
 
 test('what a choice adds, in whole kilometres', () => {
   const added = (players: number) => ([[10, 'stay'], [10, 'slip'], [20, 'stay'], [20, 'slip'], [5, 'stay']] as const).map(([tenths, move]) => kmAdded(balances.quick, players, tenths, move));
-  assert.deepEqual(added(6), [80, 40, 160, 80, 40]);
-  assert.deepEqual(added(7), [69, 34, 137, 69, 34]);
-  assert.deepEqual(added(5), [96, 48, 192, 96, 48]);
+  assert.deepEqual(added(6), [80, 60, 160, 120, 40]);
+  assert.deepEqual(added(7), [69, 51, 137, 103, 34]);
+  assert.deepEqual(added(5), [96, 72, 192, 144, 48]);
 });
 
 test('a slower pace takes away the second pick, and an easy one the whole turn', () => {
@@ -288,7 +302,7 @@ test('quick games: a rewarded Extra mile is worth as much as a full one', () => 
   const day = (now: Trip) => viewFor(now, 1).days[2]!;
   assert.equal(day(playDay(trip, { 1: { tenths: 20 } })).covered, 560);
   const away = playDay(trip, { 1: { tenths: 20, turn: slip([2, 3]) } });
-  assert.deepEqual([day(away).covered, you(away).days[2]!.saw.length], [480, 2]);
+  assert.deepEqual([day(away).covered, you(away).days[2]!.saw.length], [520, 2]);
   const mole = start({ mole: 1, errands: [2, 1, 3, 4, 5, 6] });
   const ready = dayAndNight(dayAndNight(mole), LIE.choices);
   assert.equal(day(playDay(ready, { 1: { tenths: 20, turn: slip([2, 3], { row: 'sabotage' }) } })).sabotage, 'all');
@@ -354,11 +368,11 @@ test('the four endings', () => {
     const { result: how, named, spare } = viewFor(playVote(trip, votes), 1).ending!;
     return [how, named, spare];
   };
-  assert.deepEqual(result(near, { 1: 0, 2: 0, 0: 3 }), ['perfect', 0, 720]);
-  assert.deepEqual(result(near, { 1: 0, 0: 3 }), ['rome', null, 720]);
-  assert.deepEqual(result(far, { 1: 0 }), ['named', 0, -240]);
-  assert.deepEqual(result(far, { 1: 3 }), ['mole', 3, -240]);
-  assert.deepEqual(result(far, {}), ['mole', null, -240]);
+  assert.deepEqual(result(near, { 1: 0, 2: 0, 0: 3 }), ['perfect', 0, 600]);
+  assert.deepEqual(result(near, { 1: 0, 0: 3 }), ['rome', null, 600]);
+  assert.deepEqual(result(far, { 1: 0 }), ['named', 0, -360]);
+  assert.deepEqual(result(far, { 1: 3 }), ['mole', 3, -360]);
+  assert.deepEqual(result(far, {}), ['mole', null, -360]);
 });
 
 test('a missed vote falls back on the last suspect', () => {
@@ -373,7 +387,7 @@ test('reaching Rome is permanent', () => {
   for (let day = 1; day <= 4; day++) trip = dayAndNight(trip);
   assert.equal(viewFor(trip, 1).left, 0);
   trip = playVote(playDay(trip, { 0: { tenths: 20, turn: slip([1], { row: 'sabotage' }) } }), { 1: 3 });
-  assert.deepEqual([viewFor(trip, 1).ending!.result, viewFor(trip, 1).ending!.spare], ['rome', 240]);
+  assert.deepEqual([viewFor(trip, 1).ending!.result, viewFor(trip, 1).ending!.spare], ['rome', 120]);
 });
 
 test('the replay shows lies, tricks and errands', () => {

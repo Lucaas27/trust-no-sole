@@ -1,4 +1,4 @@
-import { maps, place, roadAt, type Box } from '@trust-no-sole/art';
+import { maps, place, type Box } from '@trust-no-sole/art';
 
 import { TIP } from './marker.ts';
 
@@ -20,7 +20,7 @@ const LARGER = 1.05;
 export const WORDS = 152;
 
 /** Large text puts the map under the words. It never gets shorter than this, so all six towns fit. The page scrolls instead. */
-export const shortest = (width: number) => width * 1.1;
+export const shortest = (width: number) => width * 1.16;
 
 /** Where the map lies in its space, and the part of the drawing that shows there. */
 export function placeMap(w: number, h: number, stacked: boolean, first = false): { scale: number; x: number; y: number; box: Box } {
@@ -36,6 +36,6 @@ export function placeMap(w: number, h: number, stacked: boolean, first = false):
 /** On day 1, would the words on the map touch the marker with everyone's shoes? Then they go above it, as with large text. `body` is how much the text grows. */
 export function touchesShoes(w: number, h: number, body: number) {
   const { scale, x } = placeMap(w, h, false, true);
-  const shoes = x + (roadAt(maps.road[0]!.km)[0] + TIP[0]) * scale;
+  const shoes = x + (maps.road[0]!.at[0] + TIP[0]) * scale;
   return w - 16 - (WORDS * body + 32) < shoes + 4;
 }

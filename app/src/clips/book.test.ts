@@ -63,7 +63,7 @@ test('whoever holds the phone, mole or not, a clip has the same length, vibratio
           else quiet++;
           return {
             clip: headlineClip(today),
-            layers: headlineLayers(390, 844, shoes, view.days.at(-2)?.left ?? view.balance.rome, view.phase === 'vote'),
+            layers: headlineLayers(390, 844, shoes, view.days.at(-2)?.left ?? view.balance.rome, view.balance.rome, view.phase === 'vote'),
             frames: [1, 3, 5.9, 7].map((t) => headlineFrame(t, { w: 390, h: 844, struck: blown, bridge: bridgeMove(390, 169, false), rise: [420, 370, 300] })),
             road: roadToday(view),
             bar: [1, 3, 5.9, 7].map((t) => barFrame(t, { w: 350, high: 16, rome: view.balance.rome, ...roadToday(view) }, { from: view.days.at(-2)?.left ?? view.balance.rome, covered: today.covered, lost: today.lost ?? 0 })),

@@ -21,7 +21,7 @@ export const pictures = picturesData as unknown as Record<PictureId, Drawing>;
 export type MapPicture = { drawing: Drawing; here: readonly [number, number]; towns: { name: string; x: number; y: number; anchor: 'start' | 'middle' | 'end'; fill: string }[] };
 /** The map by day or by night, in parts, back to front. `coast` is which shape of the ground is the white coast at the top left. `asleep` and `awake` are the boot's eyes. `ahead` and `reached` have two shapes for each town. */
 export type DayMap = Record<'ground' | 'asleep' | 'awake' | 'road' | 'ahead' | 'reached' | 'fog', Drawing> & { coast: number; lace: Shape; towns: MapPicture['towns'] };
-type Stop = { km: number; at: readonly [number, number]; bend: readonly [number, number] };
+export type Stop = { km: number; at: readonly [number, number]; bend: readonly [number, number] };
 export const maps = mapsData as unknown as { romeNight: MapPicture; day: DayMap; night: DayMap; road: readonly Stop[] };
 /** The underside. `inside` places the edge that cuts off the treads, which are drawn in the tread's colour when `on`. */
 export const prints = printsData as unknown as { rufus: { box: Box; plate: string; inside: Matrix; treads: { d: string; on: boolean }[] } };
