@@ -3,6 +3,8 @@ import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { tokens, useColours, useLayout } from '@/theme';
 
+import { useMap } from './map-open';
+
 /** An open green panel tells the page how far it goes up over it, so that its touches land inside the buttons' space. */
 export const FootReach = createContext<(up: number) => void>(() => {});
 
@@ -11,6 +13,8 @@ export function Page({ bar, children, buttons, foot: under, scrollButtons, scrol
   const c = useColours();
   const { insets, side, small, stacked } = useLayout();
   const [up, setUp] = useState(0);
+  // An iPhone counts a tap near the top as "scroll up", also on what lies over the page, such as the map's cross.
+  const map = useMap();
   const loose = stacked || scrollButtons || buttons === undefined;
   const foot = buttons === undefined ? <View style={{ height: Math.max(insets.bottom, 28) }} /> : (
     <View ref={under} style={{ paddingHorizontal: side, paddingTop: loose ? 22 : 14, paddingBottom: Math.max(insets.bottom, 12), gap: small ? 7 : tokens.space.list, marginTop: loose ? 'auto' : undefined, backgroundImage: loose ? undefined : `linear-gradient(to bottom, ${c.bg}00, ${c.bg} 14px)` }}>
@@ -20,7 +24,7 @@ export function Page({ bar, children, buttons, foot: under, scrollButtons, scrol
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       {bar}
-      <ScrollView ref={scroller} onLayout={onRoom} onContentSizeChange={onRoom} style={[{ flex: 1 }, spills && { overflow: 'visible', zIndex: 1 }]} contentContainerStyle={{ flexGrow: 1, paddingBottom: loose ? 0 : 14 }} contentInsetAdjustmentBehavior="never" automaticallyAdjustKeyboardInsets={!shrinks} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
+      <ScrollView ref={scroller} scrollsToTop={!map.open} onLayout={onRoom} onContentSizeChange={onRoom} style={[{ flex: 1 }, spills && { overflow: 'visible', zIndex: 1 }]} contentContainerStyle={{ flexGrow: 1, paddingBottom: loose ? 0 : 14 }} contentInsetAdjustmentBehavior="never" automaticallyAdjustKeyboardInsets={!shrinks} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
         {children}
         {loose && foot}
       </ScrollView>

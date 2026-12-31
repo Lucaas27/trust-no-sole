@@ -1,6 +1,6 @@
 # Trust No Sole: build notes
 
-*Stage 5, approved on 29 December 2026. Everything here describes the approved Stage 1 to 4 design, with the Stay and Slip away wording, the goal numbers and the Notes layout approved the same day. Updated on 30 December 2026 with How to play and clearer words, also approved: see "How to play" in section 12. Updated on 31 December 2026 with *Your notes*, *The mole's tricks* and *the road to Rome bar*, all approved that day. AI readers who knew nothing about the game tested earlier versions, and every guess they had to make is answered here.*
+*Stage 5, approved on 29 December 2026. Everything here describes the approved Stage 1 to 4 design, with the Stay and Slip away wording, the goal numbers and the Notes layout approved the same day. Updated on 30 December 2026 with How to play and clearer words, also approved: see "How to play" in section 12. Updated on 31 December 2026 with *Your notes*, *The mole's tricks*, *the road to Rome bar*, day 1's map, the map that opens from the bar, and your km in the group's, all approved that day. AI readers who knew nothing about the game tested earlier versions, and every guess they had to make is answered here.*
 
 **You are about to build this app and know nothing about it. Read this page first, then open [../stage-4.html](../stage-4.html) in a browser: it is the approved design, working.**
 
@@ -119,7 +119,7 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Top bar** | `nav` | Back arrow or cross, 22 in a 44 area. Title in the middle |
 | **Dock** | `dock(n)` | Table Talk, Notes, Your role. A count pill only on Table Talk, never on the others. Only on the main screen of a walking trip. A quick game never shows that screen: it has *Your notes* and *Your role* instead. The walking-trip screens still say *Notes* and *Only for you*, until they are designed again before Milestone 5 |
 | **Your notes** | `yourNotes(…)` | The green button just above the main one, on nearly every page. See section 12 |
-| **The road to Rome bar** | `roadBar(…)` | How far is left, on every page of a quick game where it helps. See *The road to Rome bar* in section 12 |
+| **The road to Rome bar** | `roadBar(…)` | How far is left, on every page of a quick game where it helps. A tap opens the map. See *The road to Rome bar* in section 12 |
 | **The hint** | `hintBox(…)` | On Sole Suspect and the Verdict, between the text and the faces: a `soft` box, radius 16, the answer in 800 and the reason after it in 600 |
 | **The tricks** | `molesTricks(…)` | One explanation in three places. See section 12 |
 | **Question mark** | `Q(topic)` | Opens How to play. A question mark, 26 in a 44 area, in the empty right corner of the top bar. On the Headline's picture it's a round `card` button, bottom right. On the main screen it's a pill opposite *Map*, with the words "How to play"; only the question mark at stacked sizes. Always read out as "How to play". Never shown during a clip |
@@ -171,7 +171,7 @@ The phone's own text size sets how the layout behaves. I measured the 66 screens
 ## 7. Day and night
 
 - **Night starts at the Headline and ends at 8:00 the next morning,** when the morning message arrives, in the trip's time zone (**G5**). The last day's Headline comes an hour early, so its night does too.
-- **In a quick game,** day covers the map that opens a new day, choosing a pace and a turn. Night runs from the Headline until that map. After the last Headline it stays night up to and including Play again.
+- **In a quick game,** day covers the map that opens a new day, choosing a pace and a turn. Night runs from the Headline until that map. The map that opens from the bar follows the page it opens from. After the last Headline it stays night up to and including Play again.
 - **Outside a trip** it is day. Home, Settings and Postcards follow a walking trip if you're on one.
 - `screens.json` gives each screen's usual time. Two are drawn at the wrong one: see RULES.md.
 - The change itself only happens on screen inside the Headline clip. Otherwise the next screen simply opens in the other set.
@@ -187,11 +187,12 @@ Movement explains what changed. Only the four big moments are theatrical.
 | A shoe walks | A loop of its own for each shoe, 0.4 to 1.5 s, in `motion.css`. Only on the main screen's road, the opening screen and in clips |
 | Turning the shoe over | 0.5 s, curve (.4, 1.4, .5, 1) |
 | Role sole trembles while held | 1.5 degrees each way, 0.1 s |
-| The group moves on the map that opens a new day (approved 30 December 2026) | 0.4 s still while the page arrives, then 2 s along the road, slow at both ends, with the kilometres counting down in tens. Then still. No sound and no vibration |
+| The group moves on the map that opens a new day (approved 30 December 2026) | 0.4 s still while the page arrives, then 2 s along the road, slow at both ends, with the kilometres counting down in tens. Then still. No sound and no vibration. On day 1 nothing moves |
+| The map opens from the bar (approved 31 December 2026) | Fades in over the page, 0.25 s. Closes: fades out, 0.2 s, and the page takes no taps until it's gone. Nothing on it moves. No sound and no vibration |
 | Everything else | The phone's own screen changes. Nothing bounces, slides in or pulses |
 
 - **Shoes stand still at night, and when a trip is paused** (**G6**), because the words say they're resting.
-- **Reduced motion** (the phone's setting, or *Big moments: short*): no walking, no trembling, no pops. The shoe turns over at once. The map that opens a new day shows the final place at once, with a screen reader too. Clips use their short version.
+- **Reduced motion** (the phone's setting, or *Big moments: short*): no walking, no trembling, no pops. The shoe turns over at once. The map that opens a new day shows the final place at once, with a screen reader too. The map from the bar comes and goes at once, and the bar doesn't shrink under a finger. Clips use their short version.
 - Clip curves: `io(x) = x²(3-2x)`, `out(x) = 1-(1-x)³`, `back(x) = 1+2.4(x-1)³+1.4(x-1)²`, each on 0 to 1.
 
 ## 9. The four big moments
@@ -331,7 +332,7 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 | Active minutes | "Reach your active minutes goal to move it 80 km." |
 | Extra mile, under the picker | "Reach the extra mile to spy on your second pick too, and move the group 80 km." |
 
-**In a quick game** the two choices are big buttons, with the same distances as the pace card and "Spy on 1 player" or "Spy on up to 2 players" (approved 30 December 2026). A screen reader hears each as one sentence: "Slip away. Spy on 1 player, 40 kilometres." So the text under them only says what they can't:
+**In a quick game** the two choices are big buttons, with the same distances as the pace card and "Spy on 1 player" or "Spy on up to 2 players" (approved 30 December 2026). A screen reader hears each as one sentence: "Slip away. Spy on 1 player, adds 40 kilometres." So the text under them only says what they can't:
 
 | Choice | Words |
 |---|---|
@@ -349,7 +350,7 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 - **Stage 1 pages keep their old words** as a record. Where they differ from `screens.js`, `screens.js` wins.
 - **In a walking trip, never change these words because of a rest day, a free extra mile, a missed goal or a role.** Someone beside you can read them.
 - **One word for one action (changed 30 December 2026).** The action is always *spy on*: on screens, in clips, in Table Talk, in what bots say and in the first game. It replaced *follow*. Never follow, tail, watch, check on or investigate. It's only ever something you do. Nobody is "a spy", because that sounds like a role. The one exception is the explanation of the mole's tricks, approved on 31 December 2026: "fool spies" and "What a spy sees" mean anyone who spies. In the code and in saved games it's still `follow`.
-- **You *move the group*. You don't *add* distance** (approved 30 December 2026).
+- **You *move the group*, in How to play and on walking trips** (approved 30 December 2026). In a quick game a choice *adds* to everyone's distance, as "+80 km", and Your notes has "You added" (approved 31 December 2026).
 - Where Stage 1 says "full distance", "half distance" or "find out what someone did", use these words. The code is `ways()` in `screens.js`.
 
 **The two targets** (approved 29 December 2026) are in the panel behind *Show*: "Your goal: 4,340 steps" and "Extra mile: 7,130", which is "Optional, counts double". They are 70% and 115% of your usual day, rounded to whole tens, and stop at 10,000 and 15,000 steps. Never add "only 900 to go" or a reminder: the extra mile is a choice. Pushes say "pushes", minutes say "active minutes". **Movement counts only if the phone or a watch measured it** (approved 30 December 2026), so nobody can say for themselves that they moved. Someone whose phone measures none of the three can't join a walking trip yet. What `move` and `nosteps` should tell them needs a design before Milestone 5. On a rest day it still shows the numbers, with "Reached" beside the goal.
@@ -426,7 +427,7 @@ The line above says "3 energy left" or "No energy left" (31 December 2026, inste
 
 - *Slow* adds "You can't sabotage on a Slow day.", also when there's nothing else to say. Only the mole sees it.
 - A pace you can't afford stays visible and looks the same. Tapping it doesn't select it, and the box says "You have 1 energy left.", or "You have no energy left.", until you choose again. The seven soles are the sneaker's print for everybody.
-- **The cards say what the pace is worth** (approved 30 December 2026). Above them: "How far you'll move the group today. **Spying on the next page halves it.**" Each has one distance, for staying. It comes from the rules, never typed in. A screen reader hears a card as one sentence: "Steady, 80 kilometres, 1 energy. Spy on 1 player.", or "Fast, 160 kilometres, 1 energy, errand reward. Spy on up to 2 players." Both distances are on Your turn.
+- **The cards say what the pace is worth** (approved 30 December 2026). Above them, since 31 December: "Everyone's km are added together. **Spying on the next page halves yours.**" Each has one distance, for staying, with a plus: "+80 km". It comes from the rules, never typed in. A screen reader hears a card as one sentence: "Steady, adds 80 kilometres, 1 energy. Spy on 1 player.", or "Fast, adds 160 kilometres, 1 energy, errand reward. Spy on up to 2 players." Both distances are on Your turn.
 - **The page fits a 375 by 667 phone without scrolling.** Under 700 points high, the soles, gaps and cards are tighter.
 - The title is "Day 3 of 5", or "Last day". The back arrow goes Home. **A quick game is saved after every tap,** and Home then says Continue (**G22**).
 
@@ -438,22 +439,24 @@ The line above says "3 energy left" or "No energy left" (31 December 2026, inste
 - **It opens over the page,** which never moves: hold, or tap twice. At stacked sizes it opens under the button. Tabs and links work once two taps have left it open. The button is there for everyone, every day, and looks the same shut.
 - **The tabs stay where they are.** The other tab is at least as tall as the one you leave, so the panel doesn't jump under your finger.
 - Before the first Headline it says only "Your days will show here after each Headline." and has no tabs.
-- **Days run from 1, left to right.** "Sabotage", with an orange line under it, marks the days the bridge blew up. No kilometres anywhere, so the last day gives nothing away.
+- **Days run from 1, left to right.** "Sabotage", with an orange line under it, marks the days the bridge blew up. The only kilometres are in *You added*, and the last day's give nothing away.
 
 *What everyone said:*
 - **Could be the mole** has a row for each player the hint leaves: "Stayed" quiet, "Slipped away" bold. With fewer than 5 days the name is beside the face, with 5 it's under it.
 - **A sighting that isn't what they said** is in a green box under its day, "You saw: slipped away", with a small arrow. Boxes that would touch go on the next line. Green lines under the table have the sightings that match, and after a sabotage all of them, with "or a trick".
+- **Everything you saw has a mark** (`sawMark()`, approved 31 December 2026): a white tick on green when it's what they said, "≠" in a green ring when it isn't, and none if you didn't spy on them that day. It's beside the word for up to 3 days and under "Stayed" from day 4, and before each green line. The rows don't get taller. After a sabotage, sightings that match and ones that don't have a line each. **A mark never says that someone lied:** the mole can fake what you see.
 - **Can't be the mole** has those the hint rules out, small and dimmed, with the reason and "Tricks can't change the Headline." *What they said* opens their rows. When the hint names nobody there are no groups: its two sentences come first and everyone is in the table.
 
 *Your days:* what you did, what you said, with "Lie" under a lie, and whether someone spied on you. Then how many slipped away and lied, counting you, and *What you saw*. On day 1 only, "You didn't spy on anyone. Slip away one day to spy on someone."
 - **"Yes" and "No" under *Spied on you* are true even after a trick. Never add that they saw you stay:** a False Trail can make that false, and the player isn't told.
+- **You added** (approved 31 December 2026) is under *Spied on you*: "80 km" and "of 480", your part of what everyone covered before any loss. Before the vote the last day says "80 km" and "of ?", and under the table "The group's km for day 5 come after the vote.", with the last day's own number. In words: "You added: 80 of 480 km". A screen reader hears "You added 80 of the group's 480 kilometres." With 5 or 7 players the shares can miss the total by a few kilometres, because each is rounded.
 - *What others say they saw* comes with Table Talk.
 
 *Both:*
 - **"a trick" is always a link,** at least 44 high. It opens the explanation in the same panel, with *Back*.
 - **At stacked sizes the tables become sentences,** a block for each player or day (`.yw`). The app also does this whenever the table's words would have to shrink by more than 15%.
 - On a phone under 700 high the faces are smaller and ruled-out names sit beside their faces. They do with any name over 8 letters too.
-- A screen reader hears each square as a sentence, "Otto, day 2, said they stayed. You saw: slipped away.", and each of your days as one: "Day 2. You slipped away and said you stayed, a lie. Someone spied on you."
+- A screen reader hears each square as a sentence, "Otto, day 2, said they stayed. You saw something else: slipped away." or "Magda, day 4, said they stayed. You saw the same.", with ", or a trick" after a sabotage. It hears each of your days as one: "Day 2. You slipped away and said you stayed, a lie. Someone spied on you."
 - **The mole gets no "or a trick" and no meanings,** because they know. Their own words aren't written yet.
 
 **The hint** (approved 31 December 2026) says who can't be the mole, and why. It's in *Your notes*, on Sole Suspect and on the Verdict.
@@ -495,10 +498,11 @@ The line above says "3 energy left" or "No energy left" (31 December 2026, inste
 **The road to Rome bar** (`roadBar`; approved 31 December 2026)
 
 - **Where:** under the title on Choose a pace, Your turn, both Headlines, Sole Suspect, the Verdict and What really happened, in a quick game. Table Talk gets it with its screens. Not on private pages, in full-screen clips, on the map, on the Rome page, on the unmasking, on Who the group suspects, on Home or in How to play.
-- **Looks:** 16 high, rounded, `on` on `soft`, with Rome's small Colosseum at the right end. The full part is the way travelled. It's at least a dot, and never looks full before Rome.
+- **Looks:** 16 high, rounded, `on` on `soft`, with a folded map at the right end, in the text's colour: 24 points, or 32 at stacked sizes. The bar ends 8 before it. The full part is the way travelled. It's at least a dot, and never looks full before Rome. The fog and the broken piece stop before the map, so right in front of Rome the break is drawn a little early and the fog lies over the end of the full part. The number above it is right.
+- **All of it is one button,** words and bar, 53 high. A tap opens the map: see *The map that opens from the bar* below. While the Headline's clip plays a tap skips, as anywhere. A screen reader hears one button, "520 kilometres left to Rome. 2 days to go", with the hint "Opens the map". On the Headline the lost kilometres are in its label, after "240 kilometres closer today" as an item of its own.
 - **Left:** "520 km left to Rome", or "You're in Rome".
 - **Right:** "3 days to go". By day today counts too. At night only the days to come do. Nothing on day 5, whose title says it's the last day.
-- **From the Last Headline until the vote is over:** "220 km left this morning" and "Today: after the vote". Soft fog covers the rest of the road.
+- **From the Last Headline until the vote is over:** "220 km left this morning" and "Today: after the vote". Fog covers the rest of the road. It's one cloud with a flat base and uneven bumps (`barCloud()`, approved 31 December 2026), in one flat colour. It starts 3 after the full part and ends 2 past the bar, and is never narrower than 48: with less room it lies over the end of the full part. That makes 10, 60 and 200 km look the same, and only the number tells them apart. The bar's full and empty parts end 12 inside the cloud, so nothing shows between the bumps. With large text it grows with the bar, 1.35 times. It depends on this morning's distance only, never on the day or a sabotage.
 - **On What really happened:** "20 km short of Rome" or "You're in Rome", and "440 km lost to the mole" when anything was.
 - **Everyone sees the same bar.** It's drawn only from what a Headline told the whole group. Trying a pace never moves it: that would show a guess as a fact.
 - **The broken piece** shows only on that day's own Headline. It's at least 26 wide. If the group reached Rome in spite of the loss, the bar is full and nothing breaks off, because nothing undoes Rome.
@@ -557,17 +561,19 @@ The line above says "3 energy left" or "No energy left" (31 December 2026, inste
 
 **After reaching Rome early,** later Headlines say "You're in Rome" where the kilometres to Rome, or "Did you make it?", would be (**G23**). In the last clip it fades in at the same moment. On the bar the same words come with no fog and no days to go, because nothing undoes reaching Rome. On the Last Headline the question's place says them, so the bar there has no words.
 
-**The distance left always says "left to Rome"** (30 December 2026): on the main screen, the map, the last clip and a postcard, as in the Headline.
+**The distance left always says "left to Rome"** (30 December 2026), except on the bar and the map it opens, which also say "left this morning" and "short of Rome": on the main screen, the map, the last clip and a postcard, as in the Headline.
 
 **The number on the main screen and map is last Headline's.** The picture and the marker may move on during the day. The number doesn't.
 
-**The map that opens a new day** (`newday`, `newdaystay`, `newdayfog`, `newdayrome`; approved 30 December 2026) is a page of its own, in quick games on days 2 to 5, just before Choose a pace. Day 1 has none. Its only button is *Continue*, which works during the movement too.
-- **The marker holds your own shoe.** It moves from where the group was yesterday to where it is now. The road behind it turns white, each town it reaches does too, and Rome wakes up when it gets there.
+**The map that opens a new day** (`newday1`, `newday`, `newdaystay`, `newdayfog`, `newdayrome`; approved 30 December 2026, and `newday1` on 31 December) is a page of its own, every day of a quick game, just before Choose a pace. Its only button is *Continue*, which works during the movement too.
+- **Day 1** (`newday1`) says where the trip is going, before anyone has moved. Its marker holds everyone's shoe, 4 to 8 of them in two rows, you first (`crewMarker()`). The point and the right edge stay where one shoe has them. The title is 21 and the distance 27, the other way round from later days. Nothing moves, with or without reduced motion. No bot has its antenna here. The words also go above the map when they would touch the shoes, which only a 360-wide phone with text 1.2 times larger needed. A screen reader hears "Reach Rome together", "1,680 km in 5 days" and the line.
+- **From day 2 the marker holds your own shoe.** It moves from where the group was yesterday to where it is now. The road behind it turns white, each town it reaches does too, and Rome wakes up when it gets there.
 - **It shows only what everyone knows,** so it's the same for every role.
 - **The movement plays once,** when the page first opens. Coming back to the app shows the final place.
 
 | Part | Words |
 |---|---|
+| Day 1 | "Reach Rome together", "1,680 km", "in 5 days", then "The mole wants the trip to fail". True for the mole too, because it never says "you" |
 | Title | "Day 2 of 5", or "Last day" |
 | Distance | "1,120 km", then "left to Rome". In Rome: "You're in Rome" |
 | Line, on most days | "Next town: Lyon" |
@@ -577,6 +583,25 @@ The line above says "3 energy left" or "No energy left" (31 December 2026, inste
 
 - A screen reader hears the final distance and the line under it, never the numbers on the way.
 - **At stacked sizes, and on a phone under 350 wide,** the words are a full-width card above the map. On the map they would cover the marker. The page scrolls if it doesn't fit.
+
+**The map that opens from the bar** (`barMap()`, screens `barmap`, `barmapnight`, `barmapfog`, `barmaprome` and `barmapend`; approved 31 December 2026) opens on every page that has the bar, over the page. The page stays as it was: choices, typed words and how far it was scrolled.
+
+- **It says no more than the bar,** because it's made from the bar. It's the same for every role, and shows no distance that a Headline hasn't told yet. From the Last Headline until the vote is over it stays at that morning's place, in fog, whether or not the mole struck.
+- **Close:** a round cross, 44, at the top left, in the main button's colours. There's no *Continue*. Android's own back closes only the map. On an iPhone the swipe from the edge waits until it's closed. Leaving the app keeps it open. The page comes back scrolled where it was: an iPhone counts a tap near the top as "scroll up", so the page doesn't listen for that while the map is open.
+- **The marker holds your own shoe** and stands still. No kilometres lost are drawn, so there's no orange.
+- **The card** at the top right is `bg` at night, because `card` is almost the colour of the land behind it. By day, and at stacked sizes, it's `card`.
+- **At stacked sizes, and on a phone under 350 wide,** the cross and the card share a row above the map.
+- **No white coast** at the top left, beside the cross. The maps that open a day keep it.
+- **An open green panel** shuts first, on the same tap, and is still shut afterwards. Where a panel lies over the bar, the tap is the panel's. While a finger holds a panel open, the bar does nothing.
+- **A screen reader** starts at the title, then hears "520 kilometres left to Rome" and the line. *Close* is one step before the title, because phones read from the top left. The drawing is skipped and the page can't be reached. The two-finger gesture closes it too. Then it goes back to the bar.
+
+| When | Title | Distance | Line |
+|---|---|---|---|
+| Days 1 to 4, by day and at night | "Day 4 of 5" | "520 km", "left to Rome" | "Next town: Pisa", also after a day without progress |
+| The last morning | "Last day" | "200 km", "left to Rome" | "Fog hides the road ahead", with fog |
+| From the Last Headline until the vote is over | "Last day" | "200 km", "left this morning" | "Today: after the vote", with fog |
+| In Rome early | "Day 4 of 5" or "Last day" | "You're in Rome" | "Name the mole too, and it's a perfect win" |
+| What really happened | "Last day" | "20 km", "short of Rome", or "You're in Rome" | "420 km lost to the mole". Nothing if nothing was lost |
 
 **Shoes.** No two travellers in a trip share one. Bots are picked at random from what is left, and the order of travellers is you, then the bots at random, fixed for the whole game (**G24**). A bot with the player's own name is left out, whatever the capitals and the spaces around it. Names are 10 characters at most. What a person sees when another *person* took their shoe needs a design before Milestone 6.
 
@@ -588,7 +613,7 @@ Screen ids from `screens.json`. Words that differ in a quick game are in Stage 1
 
 1. **First game ever:** until Milestone 4, `welcome` → `shoe` → role reveal → `role` → an ordinary game. **From Milestone 4, the guided first game:** the same start, then the guided five days in Stage 1 `a4` to `a20`. You're innocent. One new idea a day. **The bots follow the script, you don't have to** (**G25**): your choices are real, the distances are worked out, and a sentence about what you did appears only if you did it. If you pick Otto's or Juno's shoe, Stan or Duchess takes that part, name and all.
 2. **After that:** `home2` (`home` later) → `rolepick` → role reveal → `role` → `mybag`, only if you're the mole → day 1.
-3. **Days 1 to 4:** `energy`, with Your notes and Your role → `turn` (not after Slow) → lacing clip → Headline clip → `headline` → `tricks`, once on each phone, after the first sabotage → `errand` on day 1, or `finished` if your errand just finished → `suspect` → `talk` (Milestone 3) → `suspects`, a plain page → `finished` if the morning finished your errand → next day, which opens with `newday`, or `newdaystay` if the group didn't move, or `newdayrome` in Rome.
+3. **Days 1 to 4:** `newday1` on day 1, after `role` or `mybag` → `energy`, with Your notes and Your role → `turn` (not after Slow) → lacing clip → Headline clip → `headline` → `tricks`, once on each phone, after the first sabotage → `errand` on day 1, or `finished` if your errand just finished → `suspect` → `talk` (Milestone 3) → `suspects`, a plain page → `finished` if the morning finished your errand → next day, which opens with `newday`, or `newdaystay` if the group didn't move, or `newdayrome` in Rome.
 4. **Day 5:** `newdayfog`, or `newdayrome` in Rome → `energy` → `turn` → Last Headline clip → `last`, with Your notes → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
    From Milestone 3 it's `last3` → `hour`, without the clock → `verdict`. Until then the Verdict's arrow goes back to `last`.
 5. **How to play:** `howto` opens from Home and from the question mark on any of these screens that has one, and goes back to the same place.

@@ -39,7 +39,7 @@ const PHASE: Record<Step, View['phase']> = {
   unmask: 'over', replay: 'over', again: 'over',
 };
 
-/** It's day from the map, or day 1's pace, until your turn is done. Night runs from the Headline until the next map. */
+/** It's day from the map until your turn is done. Night runs from the Headline until the next map. */
 export const isNight = (at: Step) => at !== 'map' && at !== 'energy' && at !== 'turn';
 
 export function seen({ trip, ...rest }: Game): Seen {
@@ -118,8 +118,9 @@ export function next(game: Game, now: number, { skip = false, knows = true } = {
   };
 
   switch (at) {
+    // Every day opens with where the group is: day 1 at the start.
     case 'role':
-      return go('energy');
+      return go('map');
     case 'energy': {
       const trip = act(game.trip, { type: 'pace', seat: YOU, tenths: game.pace });
       return game.pace === EASY ? endDay(trip) : { ...go('turn'), trip };
@@ -144,7 +145,6 @@ export function next(game: Game, now: number, { skip = false, knows = true } = {
       return go(finished ? 'finished' : 'map');
     case 'finished':
       return { ...go(game.trip.phase === 'night' ? 'suspect' : 'map'), cheered: true };
-    // Each day but the first opens with where the group is now.
     case 'map':
       return go('energy');
     case 'verdict': {

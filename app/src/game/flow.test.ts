@@ -29,7 +29,7 @@ function walk(seed: number, paces: number[]) {
 test('five days, in the approved order', () => {
   const { steps } = walk(1, [GOAL, EASY, GOAL, GOAL, GOAL]);
   const early = steps.includes('early') ? ['early'] : [];
-  assert.deepEqual(steps.slice(0, 7 + (steps[4] === 'early' ? 1 : 0)), ['role', 'energy', 'turn', 'headline', ...(steps[4] === 'early' ? early : []), 'errand', 'suspect', 'morning']);
+  assert.deepEqual(steps.slice(0, 8 + (steps[5] === 'early' ? 1 : 0)), ['role', 'map', 'energy', 'turn', 'headline', ...(steps[5] === 'early' ? early : []), 'errand', 'suspect', 'morning']);
   // An Easy day has no turn.
   const second = steps.indexOf('morning') + 1;
   assert.deepEqual(steps.slice(second, second + 3), ['map', 'energy', 'headline']);
@@ -232,15 +232,15 @@ test('an errand finished before the update counts as shown, except on the page i
   assert.equal(next(reopened('used', { at: 'morning', pace: GOAL }), 0).at, 'map');
 });
 
-test('the map opens days 2 to 5, once each, right before Choose a pace and never on day 1', () => {
+test('the map opens every day, once each, right before Choose a pace', () => {
   for (const games of played()) {
     const maps = games.flatMap((game, i) => (game.at === 'map' ? [i] : []));
-    assert.deepEqual(maps.map((i) => games[i]!.trip.day), [2, 3, 4, 5]);
+    assert.deepEqual(maps.map((i) => games[i]!.trip.day), [1, 2, 3, 4, 5]);
     for (const i of maps) {
       assert.equal(games[i + 1]!.at, 'energy');
       assert.equal(games[i]!.trip.phase, 'day');
       // Night ends before day begins: whatever comes in the morning comes first.
-      assert.ok(['morning', 'finished'].includes(games[i - 1]!.at));
+      assert.ok((games[i]!.trip.day === 1 ? ['role'] : ['morning', 'finished']).includes(games[i - 1]!.at));
       assert.ok(isNight(games[i - 1]!.at) && !isNight('map'));
       // It only looks: the game itself stays as it was.
       assert.deepEqual({ ...games[i + 1]!, at: 'map' }, games[i]);
@@ -256,14 +256,15 @@ test('the map goes from one Headline to the next, with only what everyone was to
     for (const game of games.filter(({ at }) => at === 'map')) {
       const { view } = seen(game);
       const { title, from, to, line, fog } = newDay(view);
-      assert.deepEqual([from, to], [before, view.days.at(-1)!.left]);
-      assert.equal(title, view.day === 5 ? 'Last day' : `Day ${view.day} of 5`);
+      assert.deepEqual([from, to], [before, view.days.at(-1)?.left ?? 1680]);
+      if (view.day > 1) assert.equal(title, view.day === 5 ? 'Last day' : `Day ${view.day} of 5`);
       assert.equal(fog, view.day === 5 && to > 0);
-      if (!to) assert.equal(line, "Name the mole too, and it's a perfect win");
+      if (view.day === 1) assert.deepEqual([title, line], ['Reach Rome together', 'The mole wants the trip to fail']);
+      else if (!to) assert.equal(line, "Name the mole too, and it's a perfect win");
       else if (fog) assert.equal(line, 'Fog hides the road ahead');
       else if (from === to) assert.equal(line, 'No closer than yesterday');
       else assert.match(line, /^Next town: (Paris|Lyon|Milan|Pisa|Rome)$/);
-      if (from === to && to && !fog) found.still++;
+      if (view.day > 1 && from === to && to && !fog) found.still++;
       if (fog) found.fog++;
       if (!to) found[view.day === 5 ? 'romeLast' : 'rome']++;
       before = to;
@@ -292,9 +293,9 @@ test('games saved before the map existed open where they were, and go on to the 
         if (one.at === 'map') maps.push(one.trip.day);
         one = next(one, 0, { skip: one.pick === null });
       }
-      // The morning it was in still gets its map. A day that has begun doesn't.
-      const from = game.trip.phase === 'over' || game.trip.phase === 'vote' ? 6 : ['morning', 'finished'].includes(game.at) && game.trip.phase === 'day' ? day : day + 1;
-      assert.deepEqual(maps, [2, 3, 4, 5].filter((n) => n >= from), `${game.at}, day ${day}`);
+      // The morning it was in still gets its map, and so does your role on day 1. A day that has begun doesn't.
+      const from = game.at === 'role' ? 1 : game.trip.phase === 'over' || game.trip.phase === 'vote' ? 6 : ['morning', 'finished'].includes(game.at) && game.trip.phase === 'day' ? day : day + 1;
+      assert.deepEqual(maps, [1, 2, 3, 4, 5].filter((n) => n >= from), `${game.at}, day ${day}`);
     }
 });
 

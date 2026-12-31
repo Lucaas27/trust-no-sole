@@ -6,6 +6,7 @@ import { useFillIn } from '@/game/show';
 import { game as store, useSaved } from '@/game/store';
 import { GameScreen } from '@/screens/game';
 import { NightContext } from '@/theme';
+import { WithMap } from '@/ui/any-map';
 import { StatusBar } from '@/ui/status-bar';
 
 export default function StepRoute() {
@@ -27,7 +28,7 @@ export default function StepRoute() {
     <NightContext value={isNight(step)}>
       {/* A clip goes from day to night, so these three set the clock's colour themselves. */}
       {step !== 'headline' && step !== 'last' && step !== 'unmask' && <StatusBar night={isNight(step)} />}
-      <GameScreen step={step} game={shown} clip={clip} />
+      <WithMap view={shown.view}><GameScreen step={step} game={shown} clip={clip} /></WithMap>
     </NightContext>
   );
 }

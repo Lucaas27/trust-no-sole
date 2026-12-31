@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { EASY, EXTRA, GOAL, quickGame, viewFor, type Trip, type View } from '@trust-no-sole/engine';
 
 import { choosePace, chooseTurn, newGame, next, seen, type Game } from '../game/flow.ts';
-import { roadNow, roadToday } from './road.ts';
+import { mapNow, roadNow, roadToday } from './road.ts';
 
 const LENA = { name: 'Lena', shoe: 'rufus' } as const;
 const SEATS = [0, 1, 2, 3, 4, 5];
@@ -36,9 +36,9 @@ test('by day today still counts, and at night only the days to come', () => {
 test("a day's own Headline has what the mole took, of how much, and no days to go", () => {
   const { spoken, ...road } = roadToday(at(3, 'night', 520, day(480, 240, 520)));
   assert.deepEqual(road, { left: 520, lost: 240, of: 480, fog: false, words: '520 km left to Rome', right: '' });
-  assert.equal(spoken, '240 kilometres closer today. 520 kilometres left to Rome. 240 of 480 kilometres lost.');
-  assert.equal(roadToday(at(2, 'night', 760, day(440, 0, 760))).spoken, '440 kilometres closer today. 760 kilometres left to Rome.');
-  assert.equal(roadToday(at(2, 'night', 760, day(520, 520, 760, 'all'))).spoken, '0 kilometres closer today. 760 kilometres left to Rome. 520 of 520 kilometres lost.');
+  assert.equal(spoken, '520 kilometres left to Rome. 240 of 480 kilometres lost.');
+  assert.equal(roadToday(at(2, 'night', 760, day(440, 0, 760))).spoken, '760 kilometres left to Rome.');
+  assert.equal(roadToday(at(2, 'night', 760, day(520, 520, 760, 'all'))).spoken, '760 kilometres left to Rome. 520 of 520 kilometres lost.');
   assert.equal(roadToday(at(4, 'night', 0, day(480, 240, 0))).words, "You're in Rome");
 });
 
@@ -63,6 +63,29 @@ test('at the end it says the real place, and all that the mole took', () => {
   assert.equal(over(0, day(480, 0, 0)).right, '');
 });
 
+test('the map says what the bar says, with the day and what comes next', () => {
+  const words = (view: Parameters<typeof mapNow>[0]) => {
+    const { title, distance, under, line, fog } = mapNow(view);
+    return [title, distance, under, line, fog];
+  };
+  assert.deepEqual(words(at(1, 'day', 1680)), ['Day 1 of 5', '1,680 km', 'left to Rome', 'Next town: Paris', false]);
+  assert.deepEqual(words(at(4, 'day', 520, day(480, 240, 520))), ['Day 4 of 5', '520 km', 'left to Rome', 'Next town: Pisa', false]);
+  // Also after a day that nobody got any closer: which day would that be, at night?
+  assert.deepEqual(words(at(3, 'night', 520, day(480, 240, 520), day(480, 480, 520))), ['Day 3 of 5', '520 km', 'left to Rome', 'Next town: Pisa', false]);
+  // The last morning has the fog of that morning's map, which the bar doesn't need.
+  assert.deepEqual(words(at(5, 'day', 200, day(480, 0, 200))), ['Last day', '200 km', 'left to Rome', 'Fog hides the road ahead', true]);
+  const hidden = at(5, 'vote', 200, day(480, 0, 200), day(null, null, null, 'hidden'));
+  assert.deepEqual(words(hidden), ['Last day', '200 km', 'left this morning', 'Today: after the vote', true]);
+  for (const [now, phase] of [[4, 'night'], [5, 'day'], [5, 'vote']] as const) assert.deepEqual(words(at(now, phase, 0, day(480, 0, 0))), [now === 5 ? 'Last day' : 'Day 4 of 5', "You're in Rome", '', "Name the mole too, and it's a perfect win", false]);
+  const over = (spare: number, ...days: View['days']) => words({ ...at(5, 'over', Math.max(0, -spare), ...days), ending: { spare } });
+  assert.deepEqual(over(-20, day(480, 240, 520), day(400, 200, 20)), ['Last day', '20 km', 'short of Rome', '440 km lost to the mole', false]);
+  assert.deepEqual(over(40, day(480, 240, 0)), ['Last day', "You're in Rome", '', '240 km lost to the mole', false]);
+  assert.deepEqual(over(-20, day(480, 0, 20)), ['Last day', '20 km', 'short of Rome', '', false]);
+  assert.equal(mapNow(at(4, 'day', 520, day(480, 240, 520))).spoken, '520 kilometres left to Rome');
+  assert.equal(mapNow(hidden).spoken, '200 kilometres left this morning');
+  assert.equal(mapNow(at(4, 'night', 0, day(480, 0, 0))).spoken, "You're in Rome");
+});
+
 test('it is the same for every player, mole or not, on every page of whole games, and says nothing before the Headline does', () => {
   let foggy = 0;
   for (let seed = 1; seed <= 40; seed++) {
@@ -70,14 +93,20 @@ test('it is the same for every player, mole or not, on every page of whole games
       for (const { at: step, trip } of steps(seed, role)) {
         const bars = SEATS.map((seat) => {
           const view = viewFor(trip, seat);
-          return [roadNow(view), view.days.length ? roadToday(view) : null];
+          return [roadNow(view), view.days.length ? roadToday(view) : null, mapNow(view)] as const;
         });
         for (const one of bars) assert.deepEqual(one, bars[0]);
+        // The map is where the bar is, and says no other distance.
+        assert.equal(bars[0]![2].left, bars[0]![0].left);
+        if (bars[0]![0].left) assert.equal(bars[0]![0].words, `${bars[0]![2].distance} ${bars[0]![2].under}`);
         if (trip.phase !== 'vote') continue;
         foggy++;
         // Whatever really happened on the last day, the bar can't tell.
         const other = (covered: number, lost: number): Trip => ({ ...trip, history: trip.history.map((one, i) => (i === trip.history.length - 1 ? { ...one, covered, lost, strike: lost ? { strength: 'half', row: 'sabotage', trail: null } : null } : one)) });
-        for (const changed of [other(960, 0), other(240, 120), other(480, 480)]) assert.deepEqual(roadNow(viewFor(changed, 0)), bars[0]![0], step);
+        for (const changed of [other(960, 0), other(240, 120), other(480, 480)]) {
+          assert.deepEqual(roadNow(viewFor(changed, 0)), bars[0]![0], step);
+          assert.deepEqual(mapNow(viewFor(changed, 0)), bars[0]![2], step);
+        }
       }
     }
   }

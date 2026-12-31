@@ -31,7 +31,7 @@ const KEY = 'trust-no-sole';
 const PLAYER = { name: 'Lena', shoe: 'rufus' } as const;
 
 /** What only you may see, and only inside an open cover. */
-const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /before you got this errand/, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|cheaper Fast day/, /next Fast day costs 1 energy instead of 2\.$/m];
+const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /You added|group's/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /before you got this errand/, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|cheaper Fast day/, /next Fast day costs 1 energy instead of 2\.$/m];
 
 /** What the paces were called before they became Slow, Steady and Fast. */
 const OLD_NAMES = /extra mile|\b(Goal|Easy)\b/i;
@@ -510,7 +510,7 @@ test('a finished errand: its page, then Done on the buttons, and the reward on C
   noSecrets();
   await press('Continue');
   expect(path()).toBe('/game/energy');
-  const reward = 'Fast, 160 kilometres, 1 energy, errand reward. Spy on up to 2 players.';
+  const reward = 'Fast, adds 160 kilometres, 1 energy, errand reward. Spy on up to 2 players.';
   expect(button(reward, 'radio').props.accessibilityState).toEqual({ checked: true });
   lib.screen.getByText('Errand reward');
   const { energy } = saved()!.trip.seats[0]!;
@@ -525,14 +525,14 @@ test('a finished errand: its page, then Done on the buttons, and the reward on C
   expect(saved()!.trip.seats[0]).toMatchObject({ energy: energy! - 1, freeUsed: true });
   while (saved()!.at !== 'energy') await playScreen();
   expect(lib.screen.queryByText('Errand reward')).toBeNull();
-  button(/^Fast, 160 kilometres, 2 energy/, 'radio');
+  button(/^Fast, adds 160 kilometres, 2 energy/, 'radio');
 });
 
 test('with 1 energy left, the reward still buys a Fast day', async () => {
   put(withErrand(gameAt('energy', 5), 1, { errandDone: 4, energy: 1 }, { cheered: true, pace: 20 }));
   await launch();
   await press(/^Steady/, 'radio');
-  await press(/^Fast, 160 kilometres, 1 energy, errand reward/, 'radio');
+  await press(/^Fast, adds 160 kilometres, 1 energy, errand reward/, 'radio');
   expect(saved()!.pace).toBe(20);
   expect(words().join(' ')).not.toMatch(/You have 1 energy left/);
 });
@@ -585,9 +585,9 @@ function headline({ covered = 480, lost = 0, first = 400, at = 'headline' as Ste
 
 test('the Headline says how far you moved, and never on the last day', async () => {
   for (const [options, said] of [
-    [{ lost: 240 }, ['240 kilometres closer today. 1,040 kilometres left to Rome. 240 of 480 kilometres lost.', '240 km', '1,040 km left to Rome', '240 of 480 km lost']],
+    [{ lost: 240 }, ['240 kilometres closer today.', '1,040 kilometres left to Rome. 240 of 480 kilometres lost.', '240 km', '1,040 km left to Rome', '240 of 480 km lost']],
     [{ lost: 480 }, ['0 km', '1,280 km left to Rome', '480 of 480 km lost']],
-    [{}, ['480 kilometres closer today. 800 kilometres left to Rome.', '480 km', '800 km left to Rome', 'No sabotage today']],
+    [{}, ['480 kilometres closer today.', '800 kilometres left to Rome.', '480 km', '800 km left to Rome', 'No sabotage today']],
     [{ lost: 240, first: 1680 }, ['240 km', "You're in Rome", '240 of 480 km lost']],
     [{ first: 1680 }, ["You're in Rome"]],
   ] as const) {
@@ -989,16 +989,26 @@ test('the last Headline keeps every distance hidden, also inside its cover', asy
   const game = headline({ lost: 240, at: 'last' });
   // A bridge blown up on an earlier day, which everyone was told about.
   Object.assign(game.trip.history[1]!, { covered: 480, lost: 480, strike: { strength: 'all', row: 'sabotage', trail: null } });
-  put(withErrand(spied(game), 7));
-  await launch();
-  await doubleTap(/^Your notes/);
-  for (const one of [0, 1] as const) {
-    await lib.fireEvent.press(tab(one));
-    expect(words().join('\n')).toMatch(/Sabotage/);
-    // This morning's place is the only one.
-    const distances = words().filter((one) => /\d (km|kilometres)|closer|\blost\b/.test(one));
-    expect(distances).toHaveLength(2);
-    for (const one of distances) expect(one).toMatch(/left this morning/);
+  for (const fontScale of [1, 1.6]) {
+    put(withErrand(spied(game), 7));
+    await launch('/', undefined, fontScale);
+    await doubleTap(/^Your notes/);
+    for (const one of [0, 1] as const) {
+      await lib.fireEvent.press(tab(one));
+      expect(words().join('\n')).toMatch(/Sabotage/);
+      // This morning's place is the only one. What you added is only yours, and the last day's stands alone.
+      const mine = (line: string) => /^(\d+|\d+ of \d+) km$|^You added /.test(line);
+      const distances = words().filter((line) => /\d (km|kilometres)|closer|\blost\b/.test(line) && !mine(line));
+      expect(distances).toHaveLength(2);
+      for (const line of distances) expect(line).toMatch(/left this morning/);
+    }
+    // A shared number for four days, and none for the fifth.
+    const said = words().filter((line) => /^You added \d/.test(line));
+    expect(said).toHaveLength(5);
+    for (const line of said.slice(0, 4)) expect(line).toMatch(/^You added \d+ of the group's \d+ kilometres\.$/);
+    expect(said[4]).toMatch(/^You added \d+ kilometres\. The group's kilometres for day 5 come after the vote\.$/);
+    expect(words().filter((line) => (fontScale === 1 ? /^of (\d+|\?)$/ : /^\d+ of \d+ km$/).test(line))).toHaveLength(fontScale === 1 ? 5 : 4);
+    lib.screen.getByText("The group's km for day 5 come after the vote.", { includeHiddenElements: true });
   }
 });
 
@@ -1013,6 +1023,8 @@ test('a game saved by an earlier version opens Your notes on Your turn and on th
   await doubleTap(/^Your notes/);
   await lib.fireEvent.press(tab(1));
   expect(dayHeads()).toHaveLength(day - 1);
+  // What you added comes from what was saved.
+  expect(words().filter((one) => /^You added \d+ of the group's \d+ kilometres\.$/.test(one))).toHaveLength(day - 1);
   await doubleTap(/^Your notes/);
   // It was saved with its choices made.
   await press('Done');
@@ -1072,15 +1084,15 @@ test('the energy box comes and goes with the pace, is read out, and never moves 
 test('a pace card has one distance, the one for staying on Your turn', async () => {
   put(gameAt('energy', 2));
   await launch();
-  button('Steady, 80 kilometres, 1 energy. Spy on 1 player.', 'radio');
-  expect(words().filter((text) => /^\d+ km$/.test(text))).toEqual(['40 km', '80 km', '160 km']);
-  await press('Fast, 160 kilometres, 2 energy. Spy on up to 2 players.', 'radio');
+  button('Steady, adds 80 kilometres, 1 energy. Spy on 1 player.', 'radio');
+  expect(words().filter((text) => /^\+?\d+ km$/.test(text))).toEqual(['+40 km', '+80 km', '+160 km']);
+  await press('Fast, adds 160 kilometres, 2 energy. Spy on up to 2 players.', 'radio');
   await press('Continue');
-  button('Stay with the group, 160 kilometres.', 'radio');
+  button('Stay with the group, adds 160 kilometres.', 'radio');
   // The buttons say the distances and how many you can spy on, so the text doesn't.
   lib.screen.getByText('Spy on up to 2 players');
   expect(words().join('\n')).not.toMatch(/Travel with the group|You move|must slip away|find out/);
-  await press('Slip away. Spy on up to 2 players, 80 kilometres.', 'radio');
+  await press('Slip away. Spy on up to 2 players, adds 80 kilometres.', 'radio');
   lib.screen.getByText("You'll find out if they slipped away too. The mole must slip away to blow up the bridge.");
   expect(words().join('\n')).not.toMatch(/Pick 1|You move/);
 });
@@ -1272,7 +1284,48 @@ function morningAfter(...moved: number[]): Game {
   moved.forEach((covered, i) => Object.assign(game.trip.history[i]!, { covered, lost: 0, strike: null }));
   return { ...game, cheered: true };
 }
-const onPage = (line: string) => lib.screen.queryAllByText(line).length > 0;
+const onPage = (line: string | RegExp) => lib.screen.queryAllByText(line).length > 0;
+
+test('day 1 opens at the start, with everyone, the same for the mole, and nothing moves', async () => {
+  const pages: string[] = [];
+  for (const role of ['innocent', 'mole'] as const)
+    for (const fontScale of [1, 1.6]) {
+      put({ ...newGame(PLAYER, 11, 5), trip: quickGame({ seed: 11, light: 5, ...PLAYER, role }), turned: true });
+      await launch('/', undefined, fontScale);
+      await skipClip();
+      expect(path()).toBe('/game/role');
+      await press('Continue');
+      expect(path()).toBe('/game/map');
+      expect(playing()).toBeUndefined();
+      expect([onPage('1,680 km'), onPage('in 5 days'), onPage('The mole wants the trip to fail')]).toEqual([true, true, true]);
+      lib.screen.getByRole('header', { name: 'Reach Rome together' });
+      lib.screen.getByLabelText('1,680 km in 5 days');
+      expect(onPage('left to Rome')).toBe(false);
+      noSecrets();
+      pages.push(JSON.stringify(lib.screen.toJSON()));
+      await press('Continue');
+      expect(path()).toBe('/game/energy');
+    }
+  expect(pages.slice(2)).toEqual(pages.slice(0, 2));
+});
+
+test('a game saved on day 1 before that page existed opens where it was, and goes on', async () => {
+  for (const [step, then] of [['role', 'map'], ['energy', 'turn']] as const) {
+    put(gameAt(step));
+    await launch();
+    await skipClip();
+    expect(path()).toBe(`/game/${step}`);
+    await press('Continue');
+    expect(path()).toBe(`/game/${then}`);
+  }
+  put(gameAt('turn'));
+  await launch();
+  expect(path()).toBe('/game/turn');
+  await press('Done');
+  await skipClip();
+  await skipClip();
+  expect(path()).toBe('/game/headline');
+});
 
 test('the map starts where the group was, and Continue works while it moves', async () => {
   put(morningAfter(560));
@@ -1318,5 +1371,144 @@ test('the map on a day nothing moved, on the last day, and in Rome', async () =>
     expect(path()).toBe('/game/map');
     for (const line of said) lib.screen.getByText(line);
     expect(words().join('\n')).not.toMatch(not);
+  }
+});
+
+/** The road to Rome bar, which opens the map. */
+const bar = () => lib.screen.getByRole('button', { name: /left to Rome|left this morning|You're in Rome|short of Rome/ });
+const mapOpen = () => lib.screen.queryAllByRole('button', { name: 'Close' }).length > 0;
+const wait = (ms: number) => lib.act(async () => jest.advanceTimersByTime(ms));
+/** Shuts the map, and waits until it has faded away. */
+const shutMap = async () => {
+  await press('Close');
+  await wait(400);
+  expect(mapOpen()).toBe(false);
+};
+/** What a screen reader finds on the open map. */
+const mapSays = () => ['Close'].concat(lib.screen.getAllByRole('header').map((one) => one.props.accessibilityLabel as string));
+
+test('a tap on the bar opens the map over the page, and the cross brings the same page back, with its choices', async () => {
+  for (const fontScale of [1, 1.6]) {
+    put(gameAt('turn', 3));
+    await launch('/', undefined, fontScale);
+    await press(/^Slip away/, 'radio');
+    await press('I slipped away', 'radio');
+    const before = JSON.stringify(lib.screen.toJSON());
+    expect(bar().props.accessibilityHint).toBe('Opens the map');
+    await lib.fireEvent.press(bar());
+    expect(path()).toBe('/game/turn');
+    expect(mapSays()).toEqual(['Close', 'Day 3 of 5']);
+    lib.screen.getByLabelText(/^[\d,]+ kilometres left to Rome$/);
+    expect(onPage(/^Next town: /)).toBe(true);
+    expect(onPage('Continue')).toBe(false);
+    // Nothing under it can be reached.
+    expect(lib.screen.queryByRole('button', { name: 'Done' })).toBeNull();
+    noSecrets();
+    // The page takes no taps until the map has gone.
+    await press('Close');
+    expect(lib.screen.queryByRole('button', { name: 'Done' })).toBeNull();
+    await wait(400);
+    expect(JSON.stringify(lib.screen.toJSON())).toBe(before);
+    expect(saved()!.turn).toMatchObject({ move: 'slip', alibi: 'slip' });
+  }
+});
+
+test("with an open green panel, one tap on the bar shuts it and opens the map, and it's still shut afterwards", async () => {
+  for (const [step, name, inside] of [['energy', /^Your notes/, TABS[0]], ['energy', /^Your role/, 'You are innocent'], ['suspect', /^Your notes/, TABS[0]]] as const) {
+    put(gameAt(step, 3));
+    await launch('/', undefined, 1);
+    await doubleTap(name);
+    lib.screen.getByText(inside);
+    await lib.fireEvent.press(bar());
+    expect(mapOpen()).toBe(true);
+    noSecrets();
+    await shutMap();
+    noSecrets();
+    expect(button(name).props.accessibilityState).toEqual({ expanded: false });
+  }
+});
+
+test('the page stays scrolled while the map is over it: an iPhone counts a tap near the top as "scroll up"', async () => {
+  put(gameAt('energy', 2));
+  await launch();
+  const scrollsUp = () => JSON.stringify(lib.screen.toJSON()).match(/"scrollsToTop":(true|false)/g);
+  expect(scrollsUp()).toEqual(['"scrollsToTop":true']);
+  await lib.fireEvent.press(bar());
+  expect(scrollsUp()).toEqual(['"scrollsToTop":false']);
+  await shutMap();
+  expect(scrollsUp()).toEqual(['"scrollsToTop":true']);
+});
+
+test("Android's back closes only the map, the swipe back waits, and leaving the app keeps it open", async () => {
+  put(gameAt('energy', 2));
+  await launch();
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { BackHandler } = require('react-native') as typeof import('react-native');
+  const listening = jest.spyOn(BackHandler, 'addEventListener');
+  const noSwipe = () => JSON.stringify(lib.screen.toJSON()).includes('"gestureEnabled":false');
+  expect(noSwipe()).toBe(false);
+  await lib.fireEvent.press(bar());
+  expect(noSwipe()).toBe(true);
+  await phone('inactive');
+  await phone('active');
+  expect(mapOpen()).toBe(true);
+  // True keeps it from going on to Home.
+  await lib.act(async () => expect(listening.mock.calls.at(-1)![1]({} as never)).toBe(true));
+  await wait(400);
+  expect(mapOpen()).toBe(false);
+  expect(noSwipe()).toBe(false);
+  expect(path()).toBe('/game/energy');
+});
+
+test('with Reduce Motion or a screen reader on, the map comes and goes at once', async () => {
+  for (const calm of ['isReduceMotionEnabled', 'isScreenReaderEnabled'] as const) {
+    put(gameAt('energy', 2));
+    await launch('/', calm);
+    await lib.fireEvent.press(bar());
+    expect(mapOpen()).toBe(true);
+    await press('Close');
+    expect(mapOpen()).toBe(false);
+  }
+});
+
+test("the Headline's map waits for its clip, and then shows where the group is tonight, without what was lost", async () => {
+  put(headline({ lost: 240 }));
+  await launch();
+  await lib.fireEvent.press(bar());
+  expect([onPage('Day 2 of 5'), onPage('1,040 km'), onPage('Next town: Lyon')]).toEqual([true, true, true]);
+  await shutMap();
+  // While the clip plays there's only its Skip.
+  put(gameAt('turn', 2));
+  await launch();
+  await press('Done');
+  await skipClip();
+  expect(path()).toBe('/game/headline');
+  expect(playing()).toBeDefined();
+  expect(lib.screen.queryByRole('button', { name: /left to Rome/ })).toBeNull();
+  await skipClip();
+  await lib.fireEvent.press(bar());
+  expect(mapOpen()).toBe(true);
+});
+
+test("until the vote is over the map stays at this morning's place in fog, whether or not the mole struck, and for the mole too", async () => {
+  for (const at of ['last', 'verdict'] as const) {
+    const seen: string[] = [];
+    for (const lost of [240, 480, 0])
+      for (const role of ['innocent', 'mole'] as const) {
+        const game = { ...headline({ lost, at: 'last' }), at };
+        if (role === 'mole') game.trip.mole = 0;
+        put(game);
+        await launch('/', undefined, 1);
+        await lib.fireEvent.press(bar());
+        expect([onPage('Last day'), onPage('left this morning'), onPage('Today: after the vote')]).toEqual([true, true, true]);
+        noSecrets();
+        await shutMap();
+        await lib.fireEvent.press(bar());
+        const cross = lib.screen.getByRole('button', { name: 'Close' });
+        let map = cross.parent!;
+        while (!map.props.accessibilityViewIsModal) map = map.parent!;
+        seen.push(JSON.stringify(map.toJSON()));
+      }
+    expect(new Set(seen).size).toBe(1);
   }
 });

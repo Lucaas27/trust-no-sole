@@ -1,16 +1,19 @@
-import { arrivedAt, barFrame, barLayers, barTall, leftCounted, type DayMoved } from '@trust-no-sole/art';
+import { arrivedAt, barFrame, barLayers, barLong, barTall, leftCounted, type DayMoved } from '@trust-no-sole/art';
 import { SvgScene } from '@trust-no-sole/art/svg';
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useAnimatedReaction, useDerivedValue, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { isCalm } from '@/clips/calm';
 import { Timed } from '@/clips/stage';
 import type { Playing } from '@/clips/use-clip';
-import { useColours, useLayout, useNight } from '@/theme';
+import { useColours, useLayout } from '@/theme';
 import { inRome, LEFT_TO_ROME, thousands } from '@/words/words';
 import { lostWords, type Road } from '@/words/road';
 
+import { useReturnTo } from './cover';
+import { useMap } from './map-open';
 import { Body } from './text';
 
 const THICK = 16;
@@ -18,19 +21,20 @@ const THICK = 16;
 const LOST_WIDE = 150;
 
 /**
- * The road to Rome, under a page's title. `road` holds public facts only: see words/road.ts.
- * On a day's own Headline `news` makes it grow, and break, in that page's clip. A screen reader hears it there with the big number.
+ * The road to Rome, under a page's title. All of it is a button that opens the map. `road` holds public facts only: see words/road.ts.
+ * On a day's own Headline `news` makes it grow, and break, in that page's clip. A tap skips the clip then, and opens the map after it.
  * `bare` leaves the words out, where the page's title says them already.
  */
 export function RoadBar({ road, rome, news, bare }: { road: Road; rome: number; bare?: boolean; news?: { clip: Playing; day: DayMoved } }) {
   const { left, lost, of, fog, words, right, spoken } = road;
   const c = useColours();
-  const night = useNight();
+  const { open, show } = useMap();
+  const button = useReturnTo(open);
   const { width, side, small, stacked } = useLayout();
   const w = width - 2 * side;
   const high = stacked ? THICK * 1.35 : THICK;
   const options = useMemo(() => ({ w, high, rome, left, lost, fog }), [w, high, rome, left, lost, fog]);
-  const layers = useMemo(() => barLayers(options, night, { on: c.on, soft: c.soft, fog: c.fog, orange: c.orange }), [options, night, c.on, c.soft, c.fog, c.orange]);
+  const layers = useMemo(() => barLayers(options, { on: c.on, soft: c.soft, fog: c.fog, orange: c.orange, sign: c.t }), [options, c.on, c.soft, c.fog, c.orange, c.t]);
   // Without a clip it stands where a clip would end.
   const ended = useSharedValue(Infinity);
   const t = news?.clip.t ?? ended;
@@ -45,10 +49,10 @@ export function RoadBar({ road, rome, news, bare }: { road: Road; rome: number; 
   const said = !playing ? words : now.there ? inRome : `${thousands(now.km)} km ${LEFT_TO_ROME}`;
 
   // The lost distance stands over the broken piece, as far as the words beside it leave room.
-  const over = w - ((rome - left + lost / 2) / rome) * (w - 40) - LOST_WIDE / 2;
+  const over = w - ((rome - left + lost / 2) / rome) * barLong(w, high) - LOST_WIDE / 2;
   const free = w - (thousands(left).length * 9 + 118) - 14 - LOST_WIDE;
   return (
-    <View accessible={!news} accessibilityLabel={news ? undefined : spoken} style={{ gap: 5, marginBottom: small || news ? 0 : 4 }}>
+    <Pressable ref={button} onPress={show} accessibilityRole="button" accessibilityLabel={spoken} accessibilityHint="Opens the map" style={({ pressed }) => [{ gap: 5, marginBottom: small || news ? 0 : 4 }, pressed && !isCalm() && { transform: [{ scale: 0.96 }] }]}>
       {!bare && <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 12 }}>
         <Body weight={800} line={1.25}>{said}</Body>
         {of > 0 ? (
@@ -58,6 +62,6 @@ export function RoadBar({ road, rome, news, bare }: { road: Road; rome: number; 
         )}
       </View>}
       <SvgScene layers={layers} frame={frame} width={w} height={barTall(high)} spills />
-    </View>
+    </Pressable>
   );
 }

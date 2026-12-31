@@ -1,4 +1,4 @@
-import { GOAL } from './balance.ts';
+import { GOAL, kmAdded } from './balance.ts';
 import { trackErrand } from './errand.ts';
 import { byNight, countPicks, hasFree, wasFollowed } from './headline.ts';
 import { openLine, statementsLeft, type Table } from './talk.ts';
@@ -65,13 +65,14 @@ function publicDays({ history, balance, phase }: Trip): PublicDay[] {
   });
 }
 
-function privateDay({ history, mole, seats, errands }: Trip, seat: Seat, i: number): PrivateDay {
+function privateDay({ history, mole, seats, errands, balance, players }: Trip, seat: Seat, i: number): PrivateDay {
   const record = history[i]!;
   const { move, follows, row, tenths } = record.deeds[seat]!;
   const followed = wasFollowed(record, seat);
   return {
     day: i + 1,
     move,
+    km: kmAdded(balance, players.length, tenths, move),
     saw: follows,
     followed,
     covered: seat === mole && followed && record.strike?.row === 'coverStory',

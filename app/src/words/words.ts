@@ -102,16 +102,17 @@ export const PACES = [
   { pace: EXTRA, name: 'Fast' },
 ] as const;
 const paceName = (pace: number) => PACES.find((one) => one.pace === pace)!.name;
-export const PACE_LEAD = "How far you'll move the group today.";
+export const PACE_LEAD = "Everyone's km are added together.";
 /** After it, in bold. */
-export const PACE_HALVES = 'Spying on the next page halves it.';
+export const PACE_HALVES = 'Spying on the next page halves yours.';
 /** What slipping away gives you at this pace, on its card and on Your turn. */
 export const spying = (pace: number) => (pace === EASY ? 'No spying' : `Spy on ${pace === EXTRA ? 'up to 2 players' : '1 player'}`);
 export const ERRAND_REWARD = 'Errand reward';
-const kilometres = (balance: Balance, players: number, pace: number, move: Move) => `${kmAdded(balance, players, pace, move)} kilometres`;
+/** What a choice gives the group, for a screen reader. On the screen it's "+80 km". */
+const adds = (balance: Balance, players: number, pace: number, move: Move) => `adds ${kmAdded(balance, players, pace, move)} kilometres`;
 /** A card on Choose a pace, for a screen reader. `reward` is an errand's, ready to use. */
 export const paceSpoken = (pace: number, balance: Balance, players: number, reward = false) =>
-  `${paceName(pace)}, ${kilometres(balance, players, pace, 'stay')}, ${costOf(pace, reward)} energy${reward && pace === EXTRA ? `, ${ERRAND_REWARD.toLowerCase()}` : ''}. ${spying(pace)}.`;
+  `${paceName(pace)}, ${adds(balance, players, pace, 'stay')}, ${costOf(pace, reward)} energy${reward && pace === EXTRA ? `, ${ERRAND_REWARD.toLowerCase()}` : ''}. ${spying(pace)}.`;
 /** In How to play. */
 export function paceWorth(pace: number, balance: Balance, players: number) {
   const [stay, slip] = [kmAdded(balance, players, pace, 'stay'), kmAdded(balance, players, pace, 'slip')];
@@ -141,7 +142,7 @@ export const notEnough = (energy: number) => (energy ? `You have ${energy} energ
 export const SPY_FINDS = "You'll find out if they slipped away too.";
 export const MOLE_MUST = 'The mole must slip away to blow up the bridge.';
 /** The two big buttons on Your turn, for a screen reader. */
-export const moveSpoken = (move: Move, pace: number, balance: Balance, players: number) => `${move === 'stay' ? 'Stay with the group' : `Slip away. ${spying(pace)}`}, ${kilometres(balance, players, pace, move)}.`;
+export const moveSpoken = (move: Move, pace: number, balance: Balance, players: number) => `${move === 'stay' ? 'Stay with the group' : `Slip away. ${spying(pace)}`}, ${adds(balance, players, pace, move)}.`;
 
 /* ---------- the Headline ---------- */
 
@@ -171,14 +172,23 @@ export const saidLine = (alibi: Move, you = false) => `Said ${you ? 'you' : 'the
 
 export const suspectYou = (n: number) => (n ? `${NUMBERS[n]} player${n === 1 ? ' suspects' : 's suspect'} you.` : 'Nobody suspects you. Yet.');
 
-/** The map that opens a new day: where the group was, where it is now, and the line under the distance. It takes only what everyone was told. */
+/** Day 1 opens at the start, with where the trip is going. The same words for every role: it's "the mole", never "you". */
+const GOAL_OF_TRIP = 'Reach Rome together';
+const MOLE_WANTS = 'The mole wants the trip to fail';
+
+/** What any map says about the road ahead. */
+export const PERFECT_NEXT = "Name the mole too, and it's a perfect win";
+export const FOG_AHEAD = 'Fog hides the road ahead';
+export const nextTown = (left: number) => `Next town: ${maps.day.towns[maps.road.findIndex(({ km }) => km < left)]!.name}`;
+
+/** The map that opens a new day: where the group was, where it is now, and the words around the distance. `first` is day 1, before anyone has moved. It takes only what everyone was told. */
 export function newDay({ day, balance, days, left: to }: Pick<View, 'day' | 'balance' | 'left'> & { days: readonly Pick<PublicDay, 'left'>[] }) {
+  if (day === 1) return { title: GOAL_OF_TRIP, from: to, to, under: `in ${plural(balance.days, 'day')}`, line: MOLE_WANTS, fog: false, first: true };
   const from = days.at(-2)?.left ?? balance.rome;
   // Nothing is hidden any more once they're in Rome.
   const fog = day === balance.days && to > 0;
-  const town = maps.road.findIndex(({ km }) => km < to);
-  const line = !to ? "Name the mole too, and it's a perfect win" : fog ? 'Fog hides the road ahead' : from === to ? 'No closer than yesterday' : `Next town: ${maps.day.towns[town]!.name}`;
-  return { title: dayTitle(day, balance), from, to, line, fog };
+  const line = !to ? PERFECT_NEXT : fog ? FOG_AHEAD : from === to ? 'No closer than yesterday' : nextTown(to);
+  return { title: dayTitle(day, balance), from, to, under: LEFT_TO_ROME, line, fog, first: false };
 }
 
 /* ---------- the end ---------- */

@@ -6,7 +6,8 @@ import type { Seen } from '@/game/flow';
 import { useNext } from '@/game/show';
 import { tokens, useColours, useLayout } from '@/theme';
 import { Button } from '@/ui/controls';
-import { Marker, TIP, TownNames } from '@/ui/map';
+import { Marker, TownNames } from '@/ui/map';
+import { TIP } from '@/ui/marker';
 import { Body, Display } from '@/ui/text';
 
 const { drawing, here, towns } = maps.romeNight;

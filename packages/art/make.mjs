@@ -9,7 +9,7 @@ const source = ['characters/cast.js', 'characters/mole.js', 'characters/soles.js
   .map((file) => readFileSync(new URL(file, design), 'utf8'))
   .join('\n');
 const D = vm.runInNewContext(
-  `${source}\n;({ CAST, CAUGHT, PLATE, DAY, NIGHT, P, shoe, face, parts, paw, moleTop, roleSole, PRINT, romeMap, ROAD, logo, iconMole, place, bridge, bridgeScene, bridgeDeep, smallRome, fogBank, trickScene, INK, TOWNS })`,
+  `${source}\n;({ CAST, CAUGHT, PLATE, DAY, NIGHT, P, shoe, face, parts, paw, moleTop, roleSole, PRINT, romeMap, ROAD, logo, iconMole, place, bridge, bridgeScene, bridgeDeep, fogBank, trickScene, INK, TOWNS })`,
   {},
 );
 
@@ -118,9 +118,6 @@ const pictures = {
   coverSole: drawing(readFileSync(new URL('screens/screens.js', design), 'utf8').match(/const miniSole = `([^`]*)`/)[1].replace('${PLATE}', D.PLATE)),
   parisDay: drawing(D.place('paris')),
   parisNight: drawing(D.place('paris', { night: true })),
-  // Rome at the end of the bar.
-  smallRomeDay: drawing(D.smallRome(false), [0, -24, 34, 24]),
-  smallRomeNight: drawing(D.smallRome(true), [0, -24, 34, 24]),
   bridgeDay: drawing(D.bridgeScene({ night: false })),
   bridgeNight: drawing(D.bridgeScene({ night: true })),
   bridgeBlownDay: drawing(D.bridgeScene({ night: false, blown: true })),
@@ -145,25 +142,31 @@ function map(km, o) {
     towns: words.map(([, x, y, anchor, fill, name]) => ({ name, x: Number(x), y: Number(y), anchor, fill })),
   };
 }
-// The same map by day, in the parts that change while the group moves. The app draws the white lace itself, as far as they've come: see src/road.ts.
+// The same map by day and by night, in the parts that change while the group moves. The app draws the white lace itself, as far as they've come: see src/road.ts.
 const mapParts = (km, o) => D.romeMap(km, { ...o, layers: true });
 const onMap = (svg) => drawing(svg.replace(/<text[^>]*>[^<]*<\/text>/g, ''), viewBox(D.romeMap(0)));
-const [ahead, reached] = [mapParts(1680), mapParts(0)];
-const day = {
-  ground: onMap(ahead.ground),
-  asleep: onMap(ahead.eyes),
-  awake: onMap(reached.eyes),
-  road: onMap(ahead.near + ahead.road),
-  lace: onMap(reached.lace).shapes[0],
-  // Two shapes for each town, in the order of the road.
-  ahead: onMap(ahead.eyelets),
-  reached: onMap(reached.eyelets),
-  fog: onMap(mapParts(1, { fog: true }).mist),
-  towns: map(1).towns,
+const inParts = (night) => {
+  const [ahead, reached] = [mapParts(1680, { night }), mapParts(0, { night })];
+  const ground = onMap(ahead.ground);
+  const bare = onMap(mapParts(1680, { night, coast: false }).ground);
+  return {
+    ground,
+    // Which shape of the ground is the white coast at the top left. The map that opens from the bar leaves it out, beside its cross.
+    coast: ground.shapes.findIndex(({ d }, i) => d !== bare.shapes[i]?.d),
+    asleep: onMap(ahead.eyes),
+    awake: onMap(reached.eyes),
+    road: onMap(ahead.near + ahead.road),
+    lace: onMap(reached.lace).shapes[0],
+    // Two shapes for each town, in the order of the road.
+    ahead: onMap(ahead.eyelets),
+    reached: onMap(reached.eyelets),
+    fog: onMap(mapParts(1, { night, fog: true }).mist),
+    towns: map(1, { night }).towns,
+  };
 };
 // Each town's place on the road, what's left there, and the bend on the way to the next one.
 const road = Object.entries(D.TOWNS).map(([id, { km, m }], i) => ({ km, at: [...m], bend: [...(D.ROAD[i][1] ?? m)] }));
-const maps = { romeNight: map(0, { night: true, awake: true }), day, road };
+const maps = { romeNight: map(0, { night: true, awake: true }), day: inParts(false), night: inParts(true), road };
 
 // The sneaker's print, for the energy left. The treads are cut off at the edge of a smaller sole, and both colours change.
 const prints = {

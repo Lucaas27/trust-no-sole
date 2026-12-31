@@ -6,6 +6,7 @@ import type { useHolding } from '@/use-holding';
 
 import { Button, CoverSole } from './controls';
 import { TrackerEnd, trackerSpoken, useTrackerBeside, type Line } from './errand';
+import { useMap } from './map-open';
 import { FootReach } from './page';
 import { Body, Small } from './text';
 
@@ -16,14 +17,15 @@ export const COVER_LAYER = 6;
 type Props = { label: string; holding: ReturnType<typeof useHolding>; children: ReactNode; errand?: Line; short?: boolean };
 
 type GreenButton = ComponentRef<typeof View>;
-/** When a cover shuts, a screen reader goes back to its green button. */
-function useReturnTo(open: boolean) {
+/** When what a button opened has shut, a screen reader goes back to the button. If the map shut it, the map has the focus now. */
+export function useReturnTo(open: boolean) {
+  const map = useMap();
   const button = useRef<GreenButton>(null);
   const was = useRef(false);
   useEffect(() => {
-    if (was.current && !open && button.current) AccessibilityInfo.sendAccessibilityEvent(button.current, 'focus');
+    if (was.current && !open && !map.open && button.current) AccessibilityInfo.sendAccessibilityEvent(button.current, 'focus');
     was.current = open;
-  }, [open]);
+  }, [open, map.open]);
   return button;
 }
 
