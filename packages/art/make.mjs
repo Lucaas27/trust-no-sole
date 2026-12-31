@@ -9,7 +9,7 @@ const source = ['characters/cast.js', 'characters/mole.js', 'characters/soles.js
   .map((file) => readFileSync(new URL(file, design), 'utf8'))
   .join('\n');
 const D = vm.runInNewContext(
-  `${source}\n;({ CAST, CAUGHT, PLATE, DAY, NIGHT, P, shoe, face, parts, paw, moleTop, roleSole, PRINT, romeMap, ROAD, logo, iconMole, place, bridge, bridgeScene, fogBank, trickScene, INK, TOWNS })`,
+  `${source}\n;({ CAST, CAUGHT, PLATE, DAY, NIGHT, P, shoe, face, parts, paw, moleTop, roleSole, PRINT, romeMap, ROAD, logo, iconMole, place, bridge, bridgeScene, bridgeDeep, smallRome, fogBank, trickScene, INK, TOWNS })`,
   {},
 );
 
@@ -118,6 +118,9 @@ const pictures = {
   coverSole: drawing(readFileSync(new URL('screens/screens.js', design), 'utf8').match(/const miniSole = `([^`]*)`/)[1].replace('${PLATE}', D.PLATE)),
   parisDay: drawing(D.place('paris')),
   parisNight: drawing(D.place('paris', { night: true })),
+  // Rome at the end of the bar.
+  smallRomeDay: drawing(D.smallRome(false), [0, -24, 34, 24]),
+  smallRomeNight: drawing(D.smallRome(true), [0, -24, 34, 24]),
   bridgeDay: drawing(D.bridgeScene({ night: false })),
   bridgeNight: drawing(D.bridgeScene({ night: true })),
   bridgeBlownDay: drawing(D.bridgeScene({ night: false, blown: true })),
@@ -225,9 +228,9 @@ const inView = (svg) => drawing(svg, view);
 const tagged = (svg, tag, name) => svg.match(new RegExp(`<${tag} class="${name}"[^>]*/>`, 'g'));
 const bridge = {
   // Everything behind the bridge: the whole scene without the bridge itself.
-  behind: inView(scene.replace(parts.now, parts.cliff)),
-  burst: inView(parts.boom.slice(0, parts.boom.indexOf('<g class="bits">'))),
-  bits: inView(parts.boom.slice(parts.boom.indexOf('<g class="bits">'))),
+  behind: inView(scene.replace(parts.now, parts.cliff + D.bridgeDeep(D.NIGHT))),
+  burst: inView(parts.boom),
+  bits: inView(parts.bits),
   laces: inView(parts.deck.replace(/<rect class="plank"[^>]*\/>/g, '')),
   planks: tagged(parts.deck, 'rect', 'plank').map((svg) => ({ drawing: inView(svg), x: Number(svg.match(/ x="([^"]+)"/)[1]) + 16.5, y: 151.5 })),
   posts: inView(parts.posts),

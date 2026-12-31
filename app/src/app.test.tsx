@@ -31,7 +31,7 @@ const KEY = 'trust-no-sole';
 const PLAYER = { name: 'Lena', shoe: 'rufus' } as const;
 
 /** What only you may see, and only inside an open cover. */
-const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|cheaper Fast day/, /next Fast day costs 1 energy instead of 2\.$/m];
+const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /before you got this errand/, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|cheaper Fast day/, /next Fast day costs 1 energy instead of 2\.$/m];
 
 /** What the paces were called before they became Slow, Steady and Fast. */
 const OLD_NAMES = /extra mile|\b(Goal|Easy)\b/i;
@@ -468,6 +468,26 @@ test('your errand and how far along it is are inside Your notes, on every page t
   expect(words().join(' ')).toMatch(/This can't be finished now\./);
 });
 
+test('spying on the same person twice: day 1 was before the errand, and Your notes says so to whoever spied then', async () => {
+  const line = /Day 1 was before you got this errand\./;
+  const pages = new Set<string>();
+  for (const days of [[1, 2], [2]]) {
+    const game = withErrand(gameAt('energy', 3), 5, { energy: 3 });
+    game.trip.history.forEach(({ deeds }, i) => Object.assign(deeds[0]!, days.includes(i + 1) ? { move: 'slip', alibi: 'slip', follows: [1, 2].map((who) => ({ who, saw: deeds[who]!.move })) } : { move: 'stay', alibi: 'stay', follows: [] }));
+    put(game);
+    await launch();
+    noSecrets();
+    pages.add(JSON.stringify(lib.screen.toJSON()));
+    await doubleTap(/^Your notes/);
+    const page = words().join(' ').replace(/ +/g, ' ');
+    expect(page).toMatch(/1 of 2\. You spied on \w+ and \w+ on day 2\./);
+    if (days.length === 2) expect(page).toMatch(line);
+    else expect(page).not.toMatch(line);
+  }
+  // Shut, nothing tells them apart.
+  expect(pages.size).toBe(1);
+});
+
 test('a finished errand: its page, then Done on the buttons, and the reward on Choose a pace until it is used', async () => {
   put(withErrand(gameAt('headline', 2), 1, { errandDone: 2 }));
   await launch();
@@ -565,20 +585,34 @@ function headline({ covered = 480, lost = 0, first = 400, at = 'headline' as Ste
 
 test('the Headline says how far you moved, and never on the last day', async () => {
   for (const [options, said] of [
-    [{ lost: 240 }, ['480 km travelled today', '240 km lost', 'So you moved 240 km. 1,040 km left to Rome.']],
-    [{ lost: 480 }, ['480 km lost', 'So you moved 0 km. 1,280 km left to Rome.']],
-    [{}, ['480 km travelled today', 'No sabotage today', '800 km left to Rome']],
-    [{ lost: 240, first: 1680 }, ['So you moved 240 km. You\'re in Rome.']],
+    [{ lost: 240 }, ['240 kilometres closer today. 1,040 kilometres left to Rome. 240 of 480 kilometres lost.', '240 km', '1,040 km left to Rome', '240 of 480 km lost']],
+    [{ lost: 480 }, ['0 km', '1,280 km left to Rome', '480 of 480 km lost']],
+    [{}, ['480 kilometres closer today. 800 kilometres left to Rome.', '480 km', '800 km left to Rome', 'No sabotage today']],
+    [{ lost: 240, first: 1680 }, ['240 km', "You're in Rome", '240 of 480 km lost']],
     [{ first: 1680 }, ["You're in Rome"]],
   ] as const) {
     put(headline(options));
     await launch();
     const page = words();
     for (const line of said) expect(page).toContain(line);
+    // Each distance once, and the days wait for the next page.
+    expect(page.join('\n')).not.toMatch(/travelled|moved|to go/);
   }
-  put(headline({ lost: 240, at: 'last' }));
+  // The last day says where everyone knows they were, whether or not the mole struck.
+  const bars: string[] = [];
+  for (const lost of [240, 480, 0]) {
+    put(headline({ lost, at: 'last' }));
+    await launch();
+    const page = words().join('\n');
+    expect(page).toMatch(/km left this morning\nToday: after the vote/);
+    expect(page).not.toMatch(/closer|left to Rome|\bkm lost|kilometres lost|hidden/);
+    bars.push(words().filter((one) => /km|kilometres/.test(one)).join('\n'));
+  }
+  expect(new Set(bars).size).toBe(1);
+  // In Rome already: the title says so, and the bar doesn't repeat it.
+  put(headline({ first: 1680, at: 'last' }));
   await launch();
-  expect(words().join('\n')).not.toMatch(/\d km|moved|left to Rome|travelled/);
+  expect(lib.screen.getAllByText("You're in Rome")).toHaveLength(1);
 });
 
 test('after a sabotage the Headline says how many it could be, with the true number', async () => {
@@ -961,7 +995,10 @@ test('the last Headline keeps every distance hidden, also inside its cover', asy
   for (const one of [0, 1] as const) {
     await lib.fireEvent.press(tab(one));
     expect(words().join('\n')).toMatch(/Sabotage/);
-    expect(words().join('\n')).not.toMatch(/\d km|moved|left to Rome|travelled|\blost\b(?! stays hidden)/);
+    // This morning's place is the only one.
+    const distances = words().filter((one) => /\d (km|kilometres)|closer|\blost\b/.test(one));
+    expect(distances).toHaveLength(2);
+    for (const one of distances) expect(one).toMatch(/left this morning/);
   }
 });
 

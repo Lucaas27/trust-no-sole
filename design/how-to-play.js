@@ -15,7 +15,7 @@ const G = {
   headline: ['The Headline', 'night', n => headline(n, { day: 2, cov: 440, s: 2, l: 2, lost: 220, left: 940, said: all(TEAM), foot: [yourNotes(GAME1, 2, ''), B('Continue', 'suspect')] }), '6:43'],
   suspect: ['Sole Suspect', 'night', () => swap(real('suspect').html(), pick(LENA, ['Magda'], { c: 3 }), pick(BOTS5, ['Magda'], { c: 3 })).replaceAll('data-to="evening"', 'data-to="pace"'), '6:44'],
   day: ['The main screen', 'day', n => main(n, { ...D2, body: goal(.45), foot: [dock2(), B('Choose your turn', 'turn')] }), '1:20'],
-  last: ['The Last Headline', 'night', n => `<div class="tight" style="display:contents">${headline(n, { last: 1, s: 1, l: 1, lost: 1, said: all(TEAM), foot: [yourNotes(GAME1, 5, ''), B('Vote now', 'verdict')] })}</div>`, '6:50'],
+  last: ['The Last Headline', 'night', n => `<div class="tight" style="display:contents">${headline(n, { last: 1, s: 1, l: 1, lost: 1, left: 290, said: all(TEAM), foot: [yourNotes(GAME1, 5, ''), B('Vote now', 'verdict')] })}</div>`, '6:50'],
   verdict: ['The Verdict', 'night', () => swap(swap(real('verdict').html(), 'data-to="hour"', 'data-to="last"'), pick(LENA, ['Magda'], { c: 3 }), pick(BOTS5, ['Magda'], { c: 3 })), '6:51'],
   notes: ['Your notes', 'night', () => real('notes').html(), '9:15'],
   panel: ['Your role', 'day', () => `${nav('Your role', 'prev', '', '')}<div class="in">${hold('Your role', 'Hold, or tap twice', roleSec(0), { stay: 1 })}</div>${ft(B('Done', 'prev'))}`, '6:41'],

@@ -1,6 +1,6 @@
 # Trust No Sole: build notes
 
-*Stage 5, approved on 29 December 2026. Everything here describes the approved Stage 1 to 4 design, with the Stay and Slip away wording, the goal numbers and the Notes layout approved the same day. Updated on 30 December 2026 with How to play and clearer words, also approved: see "How to play" in section 12. Updated on 31 December 2026 with *Your notes* and *The mole's tricks*, both approved that day. AI readers who knew nothing about the game tested earlier versions, and every guess they had to make is answered here.*
+*Stage 5, approved on 29 December 2026. Everything here describes the approved Stage 1 to 4 design, with the Stay and Slip away wording, the goal numbers and the Notes layout approved the same day. Updated on 30 December 2026 with How to play and clearer words, also approved: see "How to play" in section 12. Updated on 31 December 2026 with *Your notes*, *The mole's tricks* and *the road to Rome bar*, all approved that day. AI readers who knew nothing about the game tested earlier versions, and every guess they had to make is answered here.*
 
 **You are about to build this app and know nothing about it. Read this page first, then open [../stage-4.html](../stage-4.html) in a browser: it is the approved design, working.**
 
@@ -47,6 +47,7 @@ Two sets, day and night. Night is part of the game, **not** the phone's dark mod
 | `line` | #B99CEC | #7E5CA0 | Decoration only: dashed empty places |
 | `main` / `maint` | #2A1238 / #FFFFFF | #CDB6F5 / #2A1238 | Main button / its label |
 | `on` / `ont` | #2A1238 / #FFFFFF | #CDB6F5 / #2A1238 | Anything selected or counted / its label |
+| `fog` | #FFFFFF | #8468AE | The fog on the road to Rome bar while the last day is hidden. Nothing else |
 | `mine` / `mine2` | #0F6B4F / #0A5039 | #14735A / #0F5C47 | Covers / while pressed. Label always white |
 
 The same by day and night: `ink` #2A1238, `lilac` #CDB6F5, `tile` #AE92E6 (behind every portrait), `sole` #E3A867, `orange` #FF7A1A.
@@ -62,9 +63,9 @@ The same by day and night: `ink` #2A1238, `lilac` #CDB6F5, `tile` #AE92E6 (behin
 | Role | Font | Size / line height | Grows with the phone's text size |
 |---|---|---|---|
 | Big distance, main screen | Dela Gothic One 400 | 55 / 1.0, never wider than 16% of the screen. 44 on a small phone. Letter spacing -0.03em | Up to 1.12 times |
-| Big distance, Headline | Dela Gothic One 400 | 48 / 1.0, never wider than 13.5%. "travelled today" goes under it, at 42% of that | Up to 1.12 |
+| Big distance, Headline | Dela Gothic One 400 | 48 / 1.0, never wider than 13.5%. "closer today" stands beside it on two lines, at 42% of that. The number keeps room for three digits, so the words don't jump while it counts | Up to 1.12 |
 | Last Headline question, "Did you make it?" | Dela Gothic One 400 | 31 / 1.0 | Up to 1.12 |
-| Distance lost, in the sabotage box | Dela Gothic One 400 | 27 / 1.05 | Up to 1.12 |
+| The road to Rome bar | Figtree 800 on the left and for the distance lost, 600 on the right | 16 / 1.25 | Fully |
 | Headline counts | Dela Gothic One 400 | 40 / 1.0 | Up to 1.12 |
 | Title (h1) | Dela Gothic One 400 | 33 / 1.08, letter spacing -0.01em | Up to 1.12 |
 | Heading (h2) | Dela Gothic One 400 | 25 / 1.08. 22 inside a cover | Up to 1.12 |
@@ -102,7 +103,7 @@ The same by day and night: `ink` #2A1238, `lilac` #CDB6F5, `tile` #AE92E6 (behin
 | Picture | Height, normal | Small |
 |---|---|---|
 | Main screen | 55% (44% when it says `short`) | 49% |
-| Headline | 39.5%. 31% on the Last Headline and on the first Headline of a first game. 26% with seven or eight travellers. **Shorter when needed** (approved 30 December 2026), so that nobody's face ends up behind the buttons: it gives up what the page under it lacks, down to the bridge showing for 32% of the screen's width. If that isn't enough, the page scrolls. **The whole bridge always shows** (approved 31 December 2026): where it would be cut off at full width it gets smaller instead, and the hills and the ground go on to both edges. It has its height from the start of the clip. **Never by what the private panel holds:** a long panel simply covers part of the picture. (`missed` is drawn at 31% only to show its panel open.) | 31%. 27% on those two |
+| Headline and Last Headline | The top bar, and under it 63% of the screen's width: the whole bridge with no empty sky. **Shorter when needed** (approved 30 December 2026), so that nobody's face ends up behind the buttons: it gives up what the page under it lacks, down to the bridge showing for 32% of the screen's width. If that isn't enough, the page scrolls. **The whole bridge always shows** (approved 31 December 2026): where it would be cut off at full width it gets smaller instead, and the hills and the ground go on to both edges. It has its height from the start of the clip. **Never by what the private panel holds:** a long panel simply covers part of the picture. | The top bar and 44.8% of the width, never less. The page scrolls |
 
 Everything between the picture and the buttons scrolls. The buttons stay at the bottom with a 14-point fade above them. On a small phone the Headline's buttons scroll with the page instead.
 
@@ -118,6 +119,7 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Top bar** | `nav` | Back arrow or cross, 22 in a 44 area. Title in the middle |
 | **Dock** | `dock(n)` | Table Talk, Notes, Your role. A count pill only on Table Talk, never on the others. Only on the main screen of a walking trip. A quick game never shows that screen: it has *Your notes* and *Your role* instead. The walking-trip screens still say *Notes* and *Only for you*, until they are designed again before Milestone 5 |
 | **Your notes** | `yourNotes(…)` | The green button just above the main one, on nearly every page. See section 12 |
+| **The road to Rome bar** | `roadBar(…)` | How far is left, on every page of a quick game where it helps. See *The road to Rome bar* in section 12 |
 | **The hint** | `hintBox(…)` | On Sole Suspect and the Verdict, between the text and the faces: a `soft` box, radius 16, the answer in 800 and the reason after it in 600 |
 | **The tricks** | `molesTricks(…)` | One explanation in three places. See section 12 |
 | **Question mark** | `Q(topic)` | Opens How to play. A question mark, 26 in a 44 area, in the empty right corner of the top bar. On the Headline's picture it's a round `card` button, bottom right. On the main screen it's a pill opposite *Map*, with the words "How to play"; only the question mark at stacked sizes. Always read out as "How to play". Never shown during a clip |
@@ -160,7 +162,7 @@ The phone's own text size sets how the layout behaves. I measured the 66 screens
 |---|---|
 | Up to 1.0 | As drawn |
 | Above 1.0, up to 1.2 | As drawn, but the reaction bar goes to two columns. "Suspicious" is hidden behind the next face otherwise |
-| Above 1.2, up to 3.1 (**G4**) | **Stacked:** the design's `huge` rules. Single column, side margin 14, buttons scroll with the page. *Main screen:* the distance sits above the picture, which is 300 high. *Headline:* the picture is 270 high, with the distance below it as usual |
+| Above 1.2, up to 3.1 (**G4**) | **Stacked:** the design's `huge` rules. Single column, side margin 14, buttons scroll with the page. *Main screen:* the distance sits above the picture, which is 300 high. *Headline:* the picture is 290 high, with the distance below it as usual. The bar's words wrap, and the distance lost goes on its own line |
 
 - Body text grows fully, up to 3.1 times (2.8 on a small phone). Dela Gothic One grows by `1 + 0.12 × (size - 1) ÷ 2.1`, so at most 1.12 times.
 - In stacked layouts, in the role reveal too, the role sole shows only its picture, and the words appear in large text underneath, only while it's open.
@@ -222,22 +224,25 @@ Each clip is a drawing of time: `draw(q, t, options, width, height)` in `moments
 - **Short version:** the pictures at 1.2 and 3.2, then the same wait. The picture at 5.6 is step 4: **never show it by itself.** It has no hold ticks, and step 4 lasts as long as you like. *Off* starts at step 2.
 - **Sound** stays off unless the player turns on "Sound when you see your role", a switch in *Settings, Sound and vibration*, off at first (**G18**). It needs the general sound switch too. That Settings page isn't drawn: it's a list of switches, *Sound*, *Vibration* and this one. Vibration follows the ordinary vibration switch, sound or no sound.
 
-**Headline, in order.** 0 clock at 8:59 · 1.55 night wipes down, bell · 2.15 slides to the page · 2.5 to 3.4 distance counts up in tens · 3.7 slipped away · 4.3 lied · 5.0 bridge creaks · 5.8 it blows up, or holds · 6.9 faces pop in, 0.13 s apart · 8.1 buttons rise. It ends as the ordinary Headline screen, ready to use. In a quick game leave out the clock's digits, not the wipe (**G8**). The landscape is the town for last night's distance, with fog on the last day; the drawing always shows Paris.
+**Headline, in order.** 0 clock at 8:59 · 1.55 night wipes down, bell · 2.15 slides to the page · 2.5 to 3.4 distance counts up in tens · 3.7 slipped away · 4.3 lied · 5.0 bridge creaks · 5.8 it blows up, or holds · 5.8 to 6.5 what was lost comes off again · 6.6 to 7.0 everything takes its place · 7.0 faces pop in, 0.13 s apart · 8.1 buttons rise. It ends as the ordinary Headline screen, ready to use. In a quick game leave out the clock's digits, not the wipe (**G8**). The landscape is the town for last night's distance, with fog on the last day; the drawing always shows Paris.
 
-**The distances** (approved 30 December 2026) say what each number is. A screen reader says the same words.
+**The bridge fills the screen while the news comes in** (approved 31 December 2026). Only the words stand on the page's colour, at the bottom. They rise at 3.45 for the counts, and at 5.85 for the sabotage box (5.55 on a quiet day). From 6.6 to 7.0 the bridge shrinks to its place at the top and the words move up under it.
+
+**The number and the bar always agree.** Both grow with the whole day's distance, 2.5 to 3.4. When the bridge blows up, the lost part of the bar cracks, turns orange, drops and tilts, while the number and the distance left count back, all in tens. On a day that would have reached Rome the bar fills and says "0 km left to Rome". "You're in Rome" waits for 5.8, when the bridge has held or gone.
+
+**The distances** (approved 31 December 2026). Each is said once.
 
 | Day | Words |
 |---|---|
-| Every day but the last | "480 km travelled today" |
-| Sabotage | "240 km lost", then "So you moved 240 km. 800 km left to Rome." The first number is the day's distance minus the loss, so losing the whole day says "So you moved 0 km." |
-| No sabotage | "800 km left to Rome" |
-| In Rome | "You're in Rome" in place of the kilometres left. After a sabotage: "So you moved 240 km. You're in Rome." |
-| The last day | None of these |
+| Every day but the last | "240 km closer today": what's left of the day after the loss, so losing it all says "0 km closer today" |
+| On the bar | "520 km left to Rome", or "You're in Rome" |
+| Sabotage | Also "240 of 480 km lost", in orange over the broken piece. The box says who could have done it, without kilometres |
+| The last day | None of these. "Did you make it?", and on the bar "220 km left this morning" and "Today: after the vote" |
 
-"travelled today" is under the number from the first frame, so nothing moves while it counts.
+A screen reader hears them in one go: "240 kilometres closer today. 520 kilometres left to Rome. 240 of 480 kilometres lost."
 
 Two Headlines have no clip of their own in Stage 4 (**G9**):
-- **The Last Headline.** Same clip, same length, same cues. At 2.5 "Did you make it?" fades in over 0.2 s where the distance would be. **No distance may appear or be read out.** The counts still do. The sabotage box says "How much was lost stays hidden for now". On a quiet day the plain card says only "No sabotage today", with the quiet sound.
+- **The Last Headline.** Same clip, same length, same cues. At 2.5 "Did you make it?" fades in over 0.2 s where the distance would be. **Today's distance may not appear or be read out,** and nothing on the bar moves: it stays at this morning's place, in fog, the same whether or not the mole struck. The counts still appear. The sabotage box doesn't mention the loss, because the bar already says "Today: after the vote". On a quiet day the plain card says only "No sabotage today", with the quiet sound.
 - **The first Headline of a first game.** The quiet version without "lied" and its thud at 4.3. At 5.8 "1,080 km left to Rome" fades in. The guided game is set up so that nobody lies and nothing is sabotaged on day 1.
 
 **Slipping away, in order.** Your choices vanish at the first frame · 0.36 two green halves close · 0.75 laces cross · 0.95 your shoe looks left, right, and ducks · 2.5 the eyelet shuts · 2.7 a bow · 2.85 "Your plan is tied up. Nobody can see it. You can still change it." In a quick game leave out the last sentence, because saving ends the day (**G10**).
@@ -388,7 +393,7 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 | 1, 2, 7, 8 | "**Not done yet.** 2 days left." |
 | 3 | "**Not done yet.** 2 mornings left." |
 | 4 | "**0 of 3 nights done.** 3 nights left.", "**1 of 3 nights done.** Tonight, don't pick Otto again.", "**2 of 3 nights done.** Tonight is the last. Don't pick Otto or Magda again." |
-| 5 | "**0 of 2.** 3 days left.", "**1 of 2.** You spied on Magda and Pip on day 2. 2 days left." |
+| 5 | "**0 of 2.** 3 days left.", "**1 of 2.** You spied on Magda and Pip on day 2. 2 days left." Whoever spied on someone on day 1 also reads, before the days left: "Day 1 was before you got this errand." (approved 31 December 2026) |
 | 6 | "**Not done yet.** 2 nights left." |
 | Certain to fail, with days left | "**This can't be finished now.**" The button outside still counts the days |
 | Time is up | "**Not finished.** Time is up. It costs you nothing." |
@@ -406,7 +411,7 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 
 **Energy** (`energy`, sums in `paint()`). `r` is what's left after this choice, `d` the days after today. Opens on *Steady*, on *Fast* while an errand's reward is ready, on *Slow* with no energy, and on *Fast* on the first day of a first game.
 
-The line above says "5 energy for today and 2 more days", "3 energy for today and 1 more day", "1 energy for today, the last day" (**G16**) or "No energy left".
+The line above says "3 energy left" or "No energy left" (31 December 2026, instead of **G16**). The bar at the top says how many days are still to come.
 
 **The box below only appears when the player can do something about it** (approved 30 December 2026):
 
@@ -487,6 +492,17 @@ The line above says "5 energy for today and 2 more days", "3 energy for today an
 
 **After a sabotage the Headline is closer together** (30 December 2026), so the new line fits and every face stays above the buttons at 390 points. The picture didn't get smaller.
 
+**The road to Rome bar** (`roadBar`; approved 31 December 2026)
+
+- **Where:** under the title on Choose a pace, Your turn, both Headlines, Sole Suspect, the Verdict and What really happened, in a quick game. Table Talk gets it with its screens. Not on private pages, in full-screen clips, on the map, on the Rome page, on the unmasking, on Who the group suspects, on Home or in How to play.
+- **Looks:** 16 high, rounded, `on` on `soft`, with Rome's small Colosseum at the right end. The full part is the way travelled. It's at least a dot, and never looks full before Rome.
+- **Left:** "520 km left to Rome", or "You're in Rome".
+- **Right:** "3 days to go". By day today counts too. At night only the days to come do. Nothing on day 5, whose title says it's the last day.
+- **From the Last Headline until the vote is over:** "220 km left this morning" and "Today: after the vote". Soft fog covers the rest of the road.
+- **On What really happened:** "20 km short of Rome" or "You're in Rome", and "440 km lost to the mole" when anything was.
+- **Everyone sees the same bar.** It's drawn only from what a Headline told the whole group. Trying a pace never moves it: that would show a guess as a fact.
+- **The broken piece** shows only on that day's own Headline. It's at least 26 wide. If the group reached Rome in spite of the loss, the bar is full and nothing breaks off, because nothing undoes Rome.
+
 **The Last Headline's buttons:** *Vote now* is the main button (`last`), under *Your notes*. The second *Notes* button is gone since 31 December 2026. From Milestone 3 *Talk before you vote* returns as the main button, with *Vote now* second, as in `last3`.
 
 **How to play** (`howto`, and `howto5` from Milestone 5; approved 30 December 2026)
@@ -539,7 +555,7 @@ The line above says "5 energy for today and 2 more days", "3 energy for today an
 
 **The bot's message on Home** (`home`) is left off until Milestone 3, when bots remember the last game. Nothing takes its place: the games move up. From then it shows only when there is a last game to refer to, with clearer words, such as "You framed me last time. I'm not sitting next to you." The final words get approved in Milestone 3. Decided on 30 December 2026.
 
-**After reaching Rome early,** later Headlines say "You're in Rome" where the kilometres to Rome, or "Did you make it?", would be (**G23**). In the last clip it fades in at the same moment. After a sabotage on days 2 to 4 the box says "So you moved 240 km. You're in Rome." On the last day it doesn't change.
+**After reaching Rome early,** later Headlines say "You're in Rome" where the kilometres to Rome, or "Did you make it?", would be (**G23**). In the last clip it fades in at the same moment. On the bar the same words come with no fog and no days to go, because nothing undoes reaching Rome. On the Last Headline the question's place says them, so the bar there has no words.
 
 **The distance left always says "left to Rome"** (30 December 2026): on the main screen, the map, the last clip and a postcard, as in the Headline.
 
