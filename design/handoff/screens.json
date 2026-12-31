@@ -569,6 +569,13 @@
    "stage1": []
   },
   {
+   "id": "newday1",
+   "name": "Day 1 opens",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
    "id": "newday",
    "name": "A new day opens",
    "usual": "day",

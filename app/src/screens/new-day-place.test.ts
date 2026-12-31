@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import vm from 'node:vm';
 
 import { maps, roadAt } from '@trust-no-sole/art';
 
-import { placeMap, shortest } from './new-day-place.ts';
+import { crewMarker } from '../ui/marker.ts';
+import { placeMap, shortest, touchesShoes, WORDS } from './new-day-place.ts';
+
+const SHOES = ['rufus', 'otto', 'duchess', 'magda', 'juno', 'bramble', 'pip', 'stan'] as const;
 
 const PHONES = [[320, 568], [375, 667], [375, 812], [390, 844], [402, 874], [440, 956], [360, 640], [412, 915]] as const;
 const [calais, rome] = [roadAt(1680), roadAt(0)];
@@ -31,4 +36,36 @@ test('in large text all six towns and the marker fit in the space under the word
       assert.ok(y + romeName.y * scale <= h, `${name}: Rome's name`);
       assert.ok(x + 10 * scale >= 0 && x + 362 * scale <= w, `${name}: the sides`);
     }
+});
+
+test("day 1's marker is the approved one, for 4 to 8 players, with everyone in it", () => {
+  const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
+  const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js'].map(file).join('\n')};({ crewMarker })`, {}) as { crewMarker: (ids: string[], at: number[]) => string };
+  for (let players = 4; players <= 8; players++) {
+    const shoes = SHOES.slice(0, players);
+    const svg = D.crewMarker([...shoes], [...calais]);
+    const rect = (found: RegExpMatchArray) => found.slice(1, 5).map(Number);
+    const { w, h, up, tip, tiles } = crewMarker(shoes);
+    const [left, top] = [calais[0] - tip, calais[1] - up];
+    assert.deepEqual([left, top, w, h], rect(svg.match(/<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)" rx="12"/)!));
+    assert.deepEqual(tiles.map(({ x, y, size }) => [x + left, y + top, size, size]), [...svg.matchAll(/<rect class="tl" x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/g)].map(rect));
+    assert.deepEqual(tiles.map(({ shoe }) => shoe), shoes);
+  }
+});
+
+test("day 1's marker is never cut off, and its words never lie over it", () => {
+  const { w, up } = crewMarker(SHOES);
+  for (const [width, height] of PHONES) {
+    const name = `${width} by ${height}`;
+    for (const stacked of [false, true])
+      for (const h of stacked ? [shortest(width), 560, 700] : [height]) {
+        const { scale, x, y } = placeMap(width, h, stacked, true);
+        assert.ok(y + (calais[1] - up) * scale >= 0, `${name}: its top`);
+        assert.ok(x + (calais[0] + 24 - w) * scale >= 0, `${name}: its left`);
+      }
+  }
+  assert.deepEqual(PHONES.map(([width, height]) => touchesShoes(width, height, 1)), PHONES.map(([width]) => width < 350));
+  assert.equal(touchesShoes(360, 640, 1.2), true);
+  assert.equal(touchesShoes(390, 844, 1.2), false);
+  assert.equal(WORDS, 152);
 });

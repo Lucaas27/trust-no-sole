@@ -1286,6 +1286,47 @@ function morningAfter(...moved: number[]): Game {
 }
 const onPage = (line: string) => lib.screen.queryAllByText(line).length > 0;
 
+test('day 1 opens at the start, with everyone, the same for the mole, and nothing moves', async () => {
+  const pages: string[] = [];
+  for (const role of ['innocent', 'mole'] as const)
+    for (const fontScale of [1, 1.6]) {
+      put({ ...newGame(PLAYER, 11, 5), trip: quickGame({ seed: 11, light: 5, ...PLAYER, role }), turned: true });
+      await launch('/', undefined, fontScale);
+      await skipClip();
+      expect(path()).toBe('/game/role');
+      await press('Continue');
+      expect(path()).toBe('/game/map');
+      expect(playing()).toBeUndefined();
+      expect([onPage('1,680 km'), onPage('in 5 days'), onPage('The mole wants the trip to fail')]).toEqual([true, true, true]);
+      lib.screen.getByRole('header', { name: 'Reach Rome together' });
+      lib.screen.getByLabelText('1,680 km in 5 days');
+      expect(onPage('left to Rome')).toBe(false);
+      noSecrets();
+      pages.push(JSON.stringify(lib.screen.toJSON()));
+      await press('Continue');
+      expect(path()).toBe('/game/energy');
+    }
+  expect(pages.slice(2)).toEqual(pages.slice(0, 2));
+});
+
+test('a game saved on day 1 before that page existed opens where it was, and goes on', async () => {
+  for (const [step, then] of [['role', 'map'], ['energy', 'turn']] as const) {
+    put(gameAt(step));
+    await launch();
+    await skipClip();
+    expect(path()).toBe(`/game/${step}`);
+    await press('Continue');
+    expect(path()).toBe(`/game/${then}`);
+  }
+  put(gameAt('turn'));
+  await launch();
+  expect(path()).toBe('/game/turn');
+  await press('Done');
+  await skipClip();
+  await skipClip();
+  expect(path()).toBe('/game/headline');
+});
+
 test('the map starts where the group was, and Continue works while it moves', async () => {
   put(morningAfter(560));
   await launch();

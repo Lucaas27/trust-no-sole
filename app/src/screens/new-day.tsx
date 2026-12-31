@@ -1,5 +1,6 @@
-// The map that opens each new day but the first. The group moves from where it was yesterday to where it is now, and then nothing moves any more.
-import { kmOnMap, MAP_SECONDS, maps, roadAt, roadTo, type Box, type Drawing } from '@trust-no-sole/art';
+// The map that opens each day. The group moves from where it was yesterday to where it is now, and then nothing moves any more.
+// On day 1 everyone stands at the start, and nothing moves at all.
+import { kmOnMap, MAP_SECONDS, maps, roadAt, roadTo, type Box, type Drawing, type ShoeId } from '@trust-no-sole/art';
 import { Picture } from '@trust-no-sole/art/svg';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -14,11 +15,13 @@ import type { Seen } from '@/game/flow';
 import { useNext } from '@/game/show';
 import { tokens, useColours, useLayout } from '@/theme';
 import { Button } from '@/ui/controls';
-import { Marker, TIP, TownNames } from '@/ui/map';
+import { CrewMarker, Marker, TownNames } from '@/ui/map';
+import { crewMarker, TIP } from '@/ui/marker';
+import { others } from '@/ui/players';
 import { Body, Display } from '@/ui/text';
-import { LEFT_TO_ROME, newDay, thousands, toRome } from '@/words/words';
+import { newDay, thousands, toRome } from '@/words/words';
 
-import { placeMap, shortest } from './new-day-place';
+import { placeMap, shortest, touchesShoes, WORDS } from './new-day-place';
 
 const { day, road } = maps;
 /** No sound, no vibration and no short version. With Reduce Motion or a screen reader on, it doesn't play. */
@@ -37,17 +40,22 @@ function Lace({ t, from, to, box, width, height }: { t: SharedValue<number>; fro
 }
 
 /** `km` is what's left at this moment, in tens. A town turns white and Rome wakes up as they get there. */
-function Map({ t, km, from, to, fog, shoe, width, height, stacked }: { t: SharedValue<number>; km: number; from: number; to: number; fog: boolean; shoe: Seen['view']['players'][0]['shoe']; width: number; height: number; stacked: boolean }) {
-  const { scale, x, y, box } = useMemo(() => placeMap(width, height, stacked), [width, height, stacked]);
+function Map({ t, km, from, to, fog, shoes, first, width, height, stacked }: { t: SharedValue<number>; km: number; from: number; to: number; fog: boolean; /** Everyone's, yours first. Only day 1 shows more than yours. */ shoes: readonly ShoeId[]; first: boolean; width: number; height: number; stacked: boolean }) {
+  const { scale, x, y, box } = useMemo(() => placeMap(width, height, stacked, first), [width, height, stacked, first]);
   const reached = road.filter((town) => town.km >= km).length;
   const awake = km === 0;
   const seen = useMemo(() => (...parts: Drawing[]): Drawing => ({ box, shapes: parts.flatMap(({ shapes }) => shapes) }), [box]);
   const ground = useMemo(() => seen(day.ground, awake ? day.awake : day.asleep, day.road), [seen, awake]);
   const eyelets = useMemo(() => seen({ box, shapes: [...day.reached.shapes.slice(0, reached * 2), ...day.ahead.shapes.slice(reached * 2)] }), [seen, box, reached]);
   const mist = useMemo(() => seen(day.fog), [seen]);
+  const tip = useMemo(() => {
+    if (!first) return TIP;
+    const { tip: across, up } = crewMarker(shoes);
+    return [across, up] as const;
+  }, [first, shoes]);
   const here = useAnimatedStyle(() => {
     const [a, b] = roadAt(kmOnMap(t.get(), from, to));
-    return { transform: [{ translateX: x + (a - TIP[0]) * scale }, { translateY: y + (b - TIP[1]) * scale }] };
+    return { transform: [{ translateX: x + (a - tip[0]) * scale }, { translateY: y + (b - tip[1]) * scale }] };
   });
   return (
     <View style={{ width, height, overflow: 'hidden' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none">
@@ -56,7 +64,7 @@ function Map({ t, km, from, to, fog, shoe, width, height, stacked }: { t: Shared
       <View style={StyleSheet.absoluteFill}><Picture drawing={eyelets} width={width} height={height} /></View>
       <TownNames towns={day.towns} scale={scale} x={x} y={y} />
       {fog && <View style={StyleSheet.absoluteFill}><Picture drawing={mist} width={width} height={height} /></View>}
-      <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: 48 * scale, height: 66 * scale }, here]}><Marker shoe={shoe} scale={scale} /></Animated.View>
+      <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: 48 * scale, height: 66 * scale }, here]}>{first ? <CrewMarker shoes={shoes} scale={scale} /> : <Marker shoe={shoes[0]!} scale={scale} />}</Animated.View>
     </View>
   );
 }
@@ -65,9 +73,10 @@ export function NewDay({ game: { view }, clip: plays }: { game: Seen; clip: bool
   const c = useColours();
   const { width, height, insets, side, stacked, small, body, display } = useLayout();
   /** Large text and the narrowest phones put the words above the map. On the map they would cover the marker. */
-  const above = stacked || width < tokens.smallPhone.widthUnder;
+  const { title, from, to, under, line, fog, first } = newDay(view);
+  const above = stacked || width < tokens.smallPhone.widthUnder || (first && touchesShoes(width, height, body));
   const next = useNext('map');
-  const { title, from, to, line, fog } = newDay(view);
+  const shoes = useMemo(() => [view.players[view.seat]!, ...others(view.players, view.seat)].map(({ shoe }) => shoe), [view.players, view.seat]);
   const [moves] = useState(() => plays && from !== to && !isCalm());
   const { t } = useClip(MOVE, moves);
   const [km, setKm] = useState(moves ? from : to);
@@ -75,18 +84,18 @@ export function NewDay({ game: { view }, clip: plays }: { game: Seen; clip: bool
     if (now !== before) scheduleOnRN(setKm, now);
   });
   const [room, setRoom] = useState(0);
-  const map = { t, km, from, to, fog, shoe: view.players[view.seat]!.shoe, width, stacked: above };
+  const map = { t, km, from, to, fog, shoes, first, width, stacked: above };
   const align = above ? 'left' : 'right';
   const words = (
     <View style={[{ borderRadius: 20, backgroundColor: c.card, paddingVertical: 10, paddingHorizontal: 16 }, above ? { marginHorizontal: tokens.space.sideStacked } : { alignSelf: 'flex-end', marginRight: 16 }]}>
-      <Display size={27} accessibilityRole="header" style={{ textAlign: align }}>{title}</Display>
+      <Display size={first ? 21 : 27} line={first ? 1.12 : undefined} accessibilityRole="header" style={{ textAlign: align, ...(first && !above && { alignSelf: 'flex-end', maxWidth: WORDS * body }) }}>{title}</Display>
       {/* A screen reader hears where the group ends up, not the numbers on the way. Above the map the second line keeps its room when they arrive, so the map under it doesn't jump. */}
-      <View accessible accessibilityLabel={toRome(to)} style={{ marginTop: 7, minHeight: above && moves && !to ? 21 * display * 1.15 + tokens.size.body * body * tokens.lineHeight.body : undefined }}>
-        <Display size={21} line={1.15} spacing={0} style={{ textAlign: align }}>{km ? `${thousands(km)} km` : toRome(0)}</Display>
-        {km > 0 && <Body style={{ textAlign: align }}>{LEFT_TO_ROME}</Body>}
+      <View accessible accessibilityLabel={first ? `${thousands(to)} km ${under}` : toRome(to)} style={{ marginTop: 7, minHeight: above && moves && !to ? 21 * display * 1.15 + tokens.size.body * body * tokens.lineHeight.body : undefined }}>
+        <Display size={first ? 27 : 21} line={first ? 1.1 : 1.15} spacing={0} style={{ textAlign: align }}>{km ? `${thousands(km)} km` : toRome(0)}</Display>
+        {km > 0 && <Body style={{ textAlign: align }}>{under}</Body>}
       </View>
       <View style={{ marginTop: 8, marginBottom: 2, paddingTop: 8, borderTopWidth: 2, borderColor: c.soft, alignItems: above ? 'flex-start' : 'flex-end' }}>
-        <Body weight={700} line={1.2} style={{ textAlign: align, maxWidth: above ? undefined : 11 * tokens.size.body * body }}>{line}</Body>
+        <Body weight={700} line={1.2} style={{ textAlign: align, maxWidth: above ? undefined : (first ? 9.5 : 11) * tokens.size.body * body }}>{line}</Body>
       </View>
     </View>
   );

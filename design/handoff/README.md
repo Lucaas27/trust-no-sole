@@ -187,7 +187,7 @@ Movement explains what changed. Only the four big moments are theatrical.
 | A shoe walks | A loop of its own for each shoe, 0.4 to 1.5 s, in `motion.css`. Only on the main screen's road, the opening screen and in clips |
 | Turning the shoe over | 0.5 s, curve (.4, 1.4, .5, 1) |
 | Role sole trembles while held | 1.5 degrees each way, 0.1 s |
-| The group moves on the map that opens a new day (approved 30 December 2026) | 0.4 s still while the page arrives, then 2 s along the road, slow at both ends, with the kilometres counting down in tens. Then still. No sound and no vibration |
+| The group moves on the map that opens a new day (approved 30 December 2026) | 0.4 s still while the page arrives, then 2 s along the road, slow at both ends, with the kilometres counting down in tens. Then still. No sound and no vibration. On day 1 nothing moves |
 | Everything else | The phone's own screen changes. Nothing bounces, slides in or pulses |
 
 - **Shoes stand still at night, and when a trip is paused** (**G6**), because the words say they're resting.
@@ -563,13 +563,15 @@ The line above says "3 energy left" or "No energy left" (31 December 2026, inste
 
 **The number on the main screen and map is last Headline's.** The picture and the marker may move on during the day. The number doesn't.
 
-**The map that opens a new day** (`newday`, `newdaystay`, `newdayfog`, `newdayrome`; approved 30 December 2026) is a page of its own, in quick games on days 2 to 5, just before Choose a pace. Day 1 has none. Its only button is *Continue*, which works during the movement too.
-- **The marker holds your own shoe.** It moves from where the group was yesterday to where it is now. The road behind it turns white, each town it reaches does too, and Rome wakes up when it gets there.
+**The map that opens a new day** (`newday1`, `newday`, `newdaystay`, `newdayfog`, `newdayrome`; approved 30 December 2026, and `newday1` on 31 December) is a page of its own, every day of a quick game, just before Choose a pace. Its only button is *Continue*, which works during the movement too.
+- **Day 1** (`newday1`) says where the trip is going, before anyone has moved. Its marker holds everyone's shoe, 4 to 8 of them in two rows, you first (`crewMarker()`). The point and the right edge stay where one shoe has them. The title is 21 and the distance 27, the other way round from later days. Nothing moves, with or without reduced motion. No bot has its antenna here. The words also go above the map when they would touch the shoes, which only a 360-wide phone with text 1.2 times larger needed. A screen reader hears "Reach Rome together", "1,680 km in 5 days" and the line.
+- **From day 2 the marker holds your own shoe.** It moves from where the group was yesterday to where it is now. The road behind it turns white, each town it reaches does too, and Rome wakes up when it gets there.
 - **It shows only what everyone knows,** so it's the same for every role.
 - **The movement plays once,** when the page first opens. Coming back to the app shows the final place.
 
 | Part | Words |
 |---|---|
+| Day 1 | "Reach Rome together", "1,680 km", "in 5 days", then "The mole wants the trip to fail". True for the mole too, because it never says "you" |
 | Title | "Day 2 of 5", or "Last day" |
 | Distance | "1,120 km", then "left to Rome". In Rome: "You're in Rome" |
 | Line, on most days | "Next town: Lyon" |
@@ -590,7 +592,7 @@ Screen ids from `screens.json`. Words that differ in a quick game are in Stage 1
 
 1. **First game ever:** until Milestone 4, `welcome` → `shoe` → role reveal → `role` → an ordinary game. **From Milestone 4, the guided first game:** the same start, then the guided five days in Stage 1 `a4` to `a20`. You're innocent. One new idea a day. **The bots follow the script, you don't have to** (**G25**): your choices are real, the distances are worked out, and a sentence about what you did appears only if you did it. If you pick Otto's or Juno's shoe, Stan or Duchess takes that part, name and all.
 2. **After that:** `home2` (`home` later) → `rolepick` → role reveal → `role` → `mybag`, only if you're the mole → day 1.
-3. **Days 1 to 4:** `energy`, with Your notes and Your role → `turn` (not after Slow) → lacing clip → Headline clip → `headline` → `tricks`, once on each phone, after the first sabotage → `errand` on day 1, or `finished` if your errand just finished → `suspect` → `talk` (Milestone 3) → `suspects`, a plain page → `finished` if the morning finished your errand → next day, which opens with `newday`, or `newdaystay` if the group didn't move, or `newdayrome` in Rome.
+3. **Days 1 to 4:** `newday1` on day 1, after `role` or `mybag` → `energy`, with Your notes and Your role → `turn` (not after Slow) → lacing clip → Headline clip → `headline` → `tricks`, once on each phone, after the first sabotage → `errand` on day 1, or `finished` if your errand just finished → `suspect` → `talk` (Milestone 3) → `suspects`, a plain page → `finished` if the morning finished your errand → next day, which opens with `newday`, or `newdaystay` if the group didn't move, or `newdayrome` in Rome.
 4. **Day 5:** `newdayfog`, or `newdayrome` in Rome → `energy` → `turn` → Last Headline clip → `last`, with Your notes → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
    From Milestone 3 it's `last3` → `hour`, without the clock → `verdict`. Until then the Verdict's arrow goes back to `last`.
 5. **How to play:** `howto` opens from Home and from the question mark on any of these screens that has one, and goes back to the same place.

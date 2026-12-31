@@ -13,7 +13,7 @@ import { hintFor } from './hint.ts';
 import { TRICKS } from './tricks.ts';
 import { AFTER_THE_VOTE, closerToday, lostWords, roadNow, type Road } from './road.ts';
 import { A_TRICK, CANT_BE, EVERYONE, NO_DAYS, SPY_ONE_DAY, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
-import { alibiGroups, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, NEXT_MILE, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, PACE_HALVES, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, type Said } from './words.ts';
+import { alibiGroups, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, NEXT_MILE, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, PACE_HALVES, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, thousands, type Said } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 /** A made-up game in the design: what the Headlines said, and what only you know. */
@@ -249,6 +249,11 @@ test('the map that opens a new day', () => {
   assert.equal(said(3, 1120, 1120), approved('newdaystay'));
   assert.equal(said(5, 1120, 840, 280, 280), approved('newdayfog'));
   assert.equal(said(4, 400, 60, 0), approved('newdayrome'));
+  // Day 1, before anyone has moved, in its own words. It says the days as well.
+  const first = newDay({ day: 1, balance: quick, days: [], left: 1680 });
+  assert.equal(`${first.title} ${thousands(first.to)} km ${first.under} ${first.line} Continue`, approved('newday1'));
+  assert.deepEqual([first.from, first.first, first.fog], [1680, true, false]);
+  assert.equal(newDay({ day: 1, balance: { ...quick, days: 1 }, days: [], left: 1680 }).under, 'in 1 day');
   // In the very town, the next one is ahead.
   assert.match(said(2, 1400), /Next town: Lyon/);
   assert.match(said(2, 1410), /Next town: Paris/);
