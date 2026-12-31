@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 // Plays the real app through its screens: the real rules, saves and navigation, with a pretend phone underneath.
-// The app's tests share this, and are in several files: each restart of the app keeps the last one in memory, and only a new file lets go of it.
+// The app's tests share this, and are in several files: each restart loads React Native again and the last copy stays in memory, until the file ends.
 // Import it first: it puts the pretend phone in place.
 import type * as Library from 'expo-router/testing-library';
 import { chooseTurn, newGame, next, type Game, type Step } from './game/flow';
@@ -41,6 +41,9 @@ export let lib: typeof Library;
 /** Starts the app with nothing but what is saved, as after closing it. */
 export async function launch(url = '/', calm?: 'isReduceMotionEnabled' | 'isScreenReaderEnabled', fontScale?: number, [width, height] = [390, 844]) {
   await lib?.cleanup();
+  // Jest's clock and its records of calls would keep every page of the last run in memory. A phone has neither.
+  if (lib) jest.clearAllTimers();
+  jest.clearAllMocks();
   jest.resetModules();
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   if (calm) jest.spyOn((require('react-native') as typeof import('react-native')).AccessibilityInfo, calm).mockResolvedValue(true);
