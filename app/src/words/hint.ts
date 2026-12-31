@@ -1,4 +1,4 @@
-// The line at the top of Your notes, on Sole Suspect and on the Verdict: who can't be the mole, and why.
+// The line on Sole Suspect and on the Verdict: who can't be the mole, and why. Your notes starts from it, and adds what only you know in what-you-know.ts.
 // It uses only the Headline's numbers and what everyone said. A trick changes only what a spy is told, so no trick can fool it.
 import type { PublicDay, Seat, View } from '@trust-no-sole/engine';
 
@@ -11,7 +11,7 @@ export type HintDay = Pick<PublicDay, 'day' | 'sabotage' | 'slippedAway' | 'lied
 export type Hint = { kind: 'none' | 'open' | 'out' | 'two' | 'one'; out: Seat[]; use: number[]; bold: string; text: string };
 
 const NUMBERS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
-const list = (all: readonly (string | number)[], word = 'and') => (all.length < 2 ? `${all[0] ?? ''}` : `${all.slice(0, -1).join(', ')} ${word} ${all.at(-1)}`);
+export const list = (all: readonly (string | number)[], word = 'and') => (all.length < 2 ? `${all[0] ?? ''}` : `${all.slice(0, -1).join(', ')} ${word} ${all.at(-1)}`);
 /** "day 3", "days 3 and 5" */
 export const daysOf = (days: readonly number[]) => `day${days.length > 1 ? 's' : ''} ${list(days)}`;
 
@@ -28,6 +28,14 @@ function prove({ day, alibis, slippedAway, lied }: HintDay): Proof {
   const counts = { day, said: said.length, slipped: slippedAway };
   if (!hid) return { ...counts, out: who('stay'), why: lied ? 'count' : 'none' };
   return { ...counts, out: madeUp && madeUp === said.length ? said : [], why: 'all' };
+}
+
+/** The sentence for one day. `who` is what it calls those who really stayed. */
+export function provenBy({ day, why, said, slipped }: Pick<Proof, 'day' | 'why' | 'said' | 'slipped'>, who: string) {
+  const so = `${who} really stayed, while the mole slipped away.`;
+  if (why === 'none') return `Nobody lied on day ${day}, so ${so}`;
+  if (why === 'count') return `On day ${day}, ${NUMBERS[said]} said they slipped away but only ${NUMBERS[slipped]} did. Nobody else lied, so ${so}`;
+  return `The numbers for day ${day} only fit if everyone who said they slipped away lied. So ${so}`;
 }
 
 /** The fewest days that rule all of them out, the latest ones if there's a choice. */
@@ -56,16 +64,10 @@ export function hint(days: readonly HintDay[], names: readonly string[], you: Se
   if (out.length) {
     const proofs = fewest(struck, out);
     const use = proofs.map(({ day }) => day);
-    const [{ day, why, said, slipped }] = proofs as [Proof];
-    const so = `${out.length > 1 ? 'they' : names[out[0]!]} really stayed, while the mole slipped away.`;
     const text =
       proofs.length > 1
         ? `${proofs.every((one) => one.why === 'none') ? `Nobody lied on ${daysOf(use)}, so` : `The numbers for ${daysOf(use)} show that`} each of them really stayed on a day the mole slipped away.`
-        : why === 'none'
-          ? `Nobody lied on day ${day}, so ${so}`
-          : why === 'count'
-            ? `On day ${day}, ${NUMBERS[said]} said they slipped away but only ${NUMBERS[slipped]} did. Nobody else lied, so ${so}`
-            : `The numbers for day ${day} only fit if everyone who said they slipped away lied. So ${so}`;
+        : provenBy(proofs[0]!, out.length > 1 ? 'they' : names[out[0]!]!);
     return { kind: 'out', out, use, bold: `It isn't ${list(out.map((seat) => names[seat]!), 'or')}.`, text };
   }
   const { day } = struck.at(-1)!;
@@ -73,6 +75,9 @@ export function hint(days: readonly HintDay[], names: readonly string[], you: Se
   const others = ruledOut.length > 0;
   return { kind: 'open', out: [], use: [day], bold: `It could still be ${others ? 'any of the others' : 'anyone'}.`, text: `The mole slipped away on day ${day}, but the numbers don't rule out anyone${others ? ' else' : ''}.` };
 }
+
+/** After it, once there's been a sabotage. The same for every role, whatever they saw. */
+export const NOTES_ADD = 'Your notes add what only you know.';
 
 /** The hint after the days so far. It's the same for every role. */
 export const hintFor = ({ days, players, seat, balance }: Pick<View, 'days' | 'players' | 'seat' | 'balance'>): Hint =>

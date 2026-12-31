@@ -7,6 +7,7 @@ import { EASY, EXTRA, GOAL, quickGame, type Trip } from '@trust-no-sole/engine';
 import { back, canResume, choosePace, chooseTurn, isNight, missing, newGame, next as nextStep, seen, type Game, type Step } from './flow.ts';
 import { couldBeMole } from '../../../packages/engine/src/suspicion.ts';
 import { newDay } from '../words/words.ts';
+import { mapNow, roadNow } from '../words/road.ts';
 import { EMPTY, pack, unpack, type Save } from './save.ts';
 
 const LENA = { name: 'Lena', shoe: 'rufus' } as const;
@@ -20,8 +21,9 @@ const answered = (game: Game) => {
 const next: typeof nextStep = (game, ...rest) => nextStep(answered(game), ...rest);
 
 /** A whole game, with the pace for each day. */
-function walk(seed: number, paces: number[]) {
+function walk(seed: number, paces: number[], { balance }: Pick<Trip, 'balance'> = start(seed).trip) {
   let game = start(seed);
+  game = { ...game, trip: { ...game.trip, balance } };
   const steps: Step[] = [];
   const games: Game[] = [];
   while (game.at !== 'again') {
@@ -213,6 +215,27 @@ test('games saved with guesses in them open, go on to the end and ignore them', 
   }
 });
 
+test('a game saved when Rome was 1,680 km away keeps the rules it started with', () => {
+  // Real saves, made by the version from before Rome moved. `end` is how that version finished the same game.
+  const { paces, spies, end, saves } = JSON.parse(readFileSync(new URL('before-1800.json', import.meta.url), 'utf8')) as { paces: number[]; spies: number[][]; end: { days: number[][]; mine: number[]; spare: number; result: string }; saves: Record<string, Save> };
+  for (const [name, save] of Object.entries(saves)) {
+    let game = unpack(JSON.stringify(save)).game!;
+    assert.deepEqual([game.trip.balance.rome, 'slipKeeps' in game.trip.balance, 'strikeTakes' in game.trip.balance], [1680, false, false], name);
+    const maps: string[][] = [];
+    while (game.at !== 'again') {
+      const { day } = game.trip;
+      if (game.at === 'map') maps.push([newDay(seen(game).view).line, mapNow(seen(game).view).line, roadNow(seen(game).view).words]);
+      if (game.at === 'energy') game = choosePace(game, paces[day - 1]!);
+      if (game.at === 'turn' && spies[day - 1]!.length) game = chooseTurn(game, { move: 'slip', alibi: 'slip', follow: spies[day - 1]! });
+      game = next(game, 0, { skip: game.pick === null });
+    }
+    const { days, you, ending } = seen(game).view;
+    assert.deepEqual({ days: days.map(({ covered, lost, left }) => [covered, lost, left]), mine: you.days.map(({ km }) => km), spare: ending!.spare, result: ending!.result }, end, name);
+    // 940 km left is past Lyon, 380 isn't yet Pisa, which was at 350.
+    assert.deepEqual(maps, [['Next town: Milan', 'Next town: Milan', '940 km left to Rome'], ['Next town: Pisa', 'Next town: Pisa', '380 km left to Rome'], ['Fog hides the road ahead', 'Fog hides the road ahead', '40 km left to Rome']], name);
+  }
+});
+
 test('a game saved when the errand came after Sole Suspect goes on, and shows the errand once', () => {
   const before = ({ told: _, ...game }: Game) => unpack(pack({ version: 1, player: LENA, tricks: false, game: game as Game })).game!;
   const night = before(evening('suspect'));
@@ -348,11 +371,11 @@ test('the map goes from one Headline to the next, with only what everyone was to
   const found = { still: 0, fog: 0, rome: 0, romeLast: 0 };
   for (let seed = 1; seed <= 150; seed++) {
     const { games } = walk(seed, [EXTRA, EXTRA, GOAL, GOAL, EASY]);
-    let before = 1680;
+    let before = 1800;
     for (const game of games.filter(({ at }) => at === 'map')) {
       const { view } = seen(game);
       const { title, from, to, line, fog } = newDay(view);
-      assert.deepEqual([from, to], [before, view.days.at(-1)?.left ?? 1680]);
+      assert.deepEqual([from, to], [before, view.days.at(-1)?.left ?? 1800]);
       if (view.day > 1) assert.equal(title, view.day === 5 ? 'Last day' : `Day ${view.day} of 5`);
       assert.equal(fog, view.day === 5 && to > 0);
       if (view.day === 1) assert.deepEqual([title, line], ['Reach Rome together', 'The mole wants the trip to fail']);
@@ -448,7 +471,8 @@ test('until Table Talk has a screen it is skipped, and games go as before until 
   let same = 0;
   assert.equal(Object.keys(BEFORE_TALK.games).length, 60);
   for (const [seed, before] of Object.entries(BEFORE_TALK.games)) {
-    const { games } = walk(Number(seed), PACES[Number(seed) % 3]!);
+    // By the rules of those games, which every saved game carries with it.
+    const { games } = walk(Number(seed), PACES[Number(seed) % 3]!, BEFORE_TALK.saves.headline!.game!.trip);
     const [was, is] = [before.split(', '), summary(games.at(-1)!.trip).split(', ')];
     const at = is.findIndex((part, i) => part !== was[i]);
     if (at < 0) same++;

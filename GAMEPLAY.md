@@ -59,24 +59,26 @@ Nothing above the extra mile counts, so nobody is pushed to overdo it.
 
 ### Distance
 
-Rome is always **1,680 km** away. One player reaching their goal and staying is worth **480 km divided by the number of players**.
+Rome is always **1,800 km** away. *(It was 1,680 km until 31 December 2026.)* One player reaching their goal and staying is worth **480 km divided by the number of players**.
 
 | Players | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|
 | One goal is worth | 120 km | 96 km | 80 km | about 69 km | 60 km |
 
-If everyone just reached their goal every day, with no spying and no sabotage, they'd pass Rome with room to spare: Rome is 70% of that distance. **This 70% is the main balance dial.** *(Provisional)*
+If everyone just reached their goal every day, with no spying and no sabotage, they'd pass Rome with room to spare: Rome is 75% of that distance. **This 75% is the main balance dial.** *(Provisional. It was 70% until 31 December 2026.)*
 
 ### Working out a day
 
 1. Take each player's level: 0 to 1 below goal (rounded down to the nearest tenth), 1 at goal, 2 for the extra mile.
-2. Halve it for anyone who slipped away.
+2. Keep three quarters of it for anyone who slipped away.
 3. Add everyone up and multiply by the value of one goal.
 4. Round to the nearest 10 km, with fives going up. This is the distance "covered" in the Headline.
 5. Take off sabotage, rounding the loss down to the nearest 10 km. Add the rest to the journey.
 
-**Example, six players.** Ana goes the extra mile and stays (2). Ben, Cat and Dev reach their goals and stay (3). Eve gets halfway (0.5). Finn is the mole, reaches his goal and slips away (0.5).
-Total 6 × 80 = **480 km covered**. Finn's sabotage destroys half. **The group moves 240 km.**
+**Example, six players.** Ana goes the extra mile and stays (2). Ben, Cat and Dev reach their goals and stay (3). Eve gets halfway (0.5). Finn is the mole, reaches his goal and slips away (0.75).
+Total 6.25 × 80 = **500 km covered**. Finn's sabotage destroys three quarters, which is 375 km, rounded down to 370. **The group moves 130 km.**
+
+**Changed on 31 December 2026:** slipping away used to keep half of your distance, and a sabotage used to destroy half of the day. A game keeps the rules it started with, so one that was already going then still has half and half, and its Rome is 1,680 km away.
 
 ### Bots and movement
 
@@ -84,7 +86,7 @@ Total 6 × 80 = **480 km covered**. Finn's sabotage destroys half. **The group m
 
 **In mixed games, bots vary from day to day like people do.** If they were steady, any shortfall would point straight at a human who had moved less. Two people still make a big difference this way: moving 30% more instead of 30% less changes their chances by about 19 points.
 
-I compared five ways to make one person matter next to five bots in solo. The table shows how much the human's chance of winning changes between moving 30% less and 30% more.
+*These figures are from before 31 December 2026, with Rome at 70% and half and half.* I compared five ways to make one person matter next to five bots in solo. The table shows how much the human's chance of winning changes between moving 30% less and 30% more.
 
 | Model | You're innocent | You're the mole | Verdict |
 |---|---|---|---|
@@ -103,8 +105,8 @@ Choose one, at any time of day. It counts if you reach your goal by the Headline
 | | Goal | Extra mile |
 |---|---|---|
 | **Stay** | Your full distance counts | Double distance |
-| **Slip away** | Half distance. Spy on one player | Spy on two different players |
-| **Slip away and sabotage** (mole only) | Destroy half the day | Destroy the whole day |
+| **Slip away** | Three quarters of your distance. Spy on one player | Three quarters of double distance. Spy on two different players |
+| **Slip away and sabotage** (mole only) | Destroy three quarters of the day | Destroy the whole day |
 
 - **Spying on someone** is pretend. It tells you, and only you, whether that player slipped away. You learn at the Headline.
 - **Anyone spied on** is told "Someone spied on you today", with no name and no number.
@@ -120,7 +122,7 @@ You can choose before reaching your goal. *(Approved in Stage 1.)*
 | By the Headline you reached | What happens to the plan |
 |---|---|
 | The extra mile | You spy on everyone you picked. A sabotage destroys the whole day |
-| Your goal only | You spy on the first person you picked. A mole's sabotage goes ahead at half strength and uses one up, and a trick chosen with it works |
+| Your goal only | You spy on the first person you picked. A mole's sabotage goes ahead and destroys three quarters of the day, and uses one up, and a trick chosen with it works |
 | Neither | **The whole plan is cancelled.** You stayed, and everyone is told "I stayed", whatever you had planned to say. So it's never a lie |
 
 - **A cancelled plan uses nothing up:** no sabotage, no trick and no free extra mile. It doesn't count towards an errand either.
@@ -138,7 +140,7 @@ With your turn you tell the group "I stayed" or "I slipped away". If you change 
 
 | Item | Uses | Effect |
 |---|---|---|
-| **Sabotage** | 3 | Destroys half the day's distance, or all of it with the extra mile. Earlier days are safe |
+| **Sabotage** | 3 | Destroys three quarters of the day's distance, rounded down to the nearest 10 km, or all of it with the extra mile. Earlier days are safe |
 | **False Trail** | 1 | Anyone spying on a chosen player today sees them slip away |
 | **Cover Story** | 1 | Anyone spying on the mole today sees them stay |
 
@@ -149,7 +151,7 @@ With your turn you tell the group "I stayed" or "I slipped away". If you change 
 
 ## 6. The Headline
 
-> *240 km closer today. 840 km left to Rome. 240 of 480 km lost. Two of you slipped away. One of you is lying. The mole blew up the bridge.*
+> *140 km closer today. 880 km left to Rome. 400 of 540 km lost. Two of you slipped away. One of you is lying. The mole blew up the bridge.*
 
 Order: distance, how many slipped away, how many lied, sabotage, then the alibis. Then, privately, what you saw if you spied on someone, and what it means.
 
@@ -303,7 +305,9 @@ During the day the map moves forward without showing numbers, and updates only a
 
 **Anything that gives away your turn is covered,** on every screen: your set turn, what you saw (in Your notes, on every page that has it), your errand, and in a walking trip your free extra mile. In a quick game nobody else is playing, so Choose a pace shows the errand's reward openly.
 
-**Your notes also holds public facts:** what everyone said, and a hint about who can't be the mole. The hint uses only the Headlines' numbers and what everyone said, so it's the same for every role and no trick can change it. It never names the last player left. *(Decided on 31 December 2026.)*
+**A hint says who can't be the mole,** on Sole Suspect and the Verdict. It uses only the Headlines' numbers and what everyone said, so it's the same for every role and no trick can change it. It never names the last player left. *(Decided on 31 December 2026.)*
+
+**Your notes adds what only you know:** your own days and what you saw. It works out what is certain even if a trick was used, says why, and never names the last player left. It's behind the green cover. The mole's own notes have only what everybody can work out. *(Decided on 31 December 2026.)*
 
 **An innocent has nothing to choose there.** *(Decided on 30 December 2026.)* Their four rows are a plain explanation, under "What the mole can do". An earlier version let them guess the mole's move, but the guess had no effect and nobody else saw it.
 
@@ -397,7 +401,7 @@ The choice needs a cost, or everyone would go Fast every day. There is no rest d
 **The cost is always visible before you commit.**
 
 - **An energy bar** shows what's left, with the days still to come beside it.
-- **Each pace shows its cost, how far it moves the group if you stay, and whether you can spy.** Spying halves the distance. The energy bar shows what the pace leaves.
+- **Each pace shows its cost, how far it moves the group if you stay, and whether you can spy.** You add less if you spy. The energy bar shows what the pace leaves.
 - **A plain warning** appears if a slower pace would leave more turns later: *"You'll only have energy to spy on 1 of the next 2 days."*
 - **If you're the mole,** it adds: *"You can't sabotage on a Slow day."*
 - **It never blocks you.** Spending everything early is a real strategy.
@@ -454,7 +458,7 @@ Movement counts for a trip only while you're in it. On the day you switch, only 
 | Autopilot will | Autopilot won't |
 |---|---|
 | Stay with the group, if innocent | Walk any distance |
-| Use one remaining sabotage each day, if the mole. Always half strength, with no goal needed | Use tricks, talk, react, accuse or vote, even by an earlier Sole Suspect |
+| Use one remaining sabotage each day, if the mole. Always three quarters of the day, never all of it, with no goal needed | Use tricks, talk, react, accuse or vote, even by an earlier Sole Suspect |
 | Always say "I stayed", which counts as a lie if it isn't true | Give itself away: anyone spying on it learns only "on autopilot" |
 
 ### Making up the distance
@@ -477,9 +481,9 @@ So a returning player can't undo an arrival, and nobody needs to recalculate the
 
 | Day | Tom | Walked | Adjustment | Left to Rome |
 |---|---|---|---|---|
-| 1 | Plays | 480 | 0 | 1,200 |
-| 2 | Missing | 400 | 0 | 800 |
-| 3 | Missing. Autopilot begins at the Headline | 400 | 120, for days 2 and 3 | 280 |
+| 1 | Plays | 480 | 0 | 1,320 |
+| 2 | Missing | 400 | 0 | 920 |
+| 3 | Missing. Autopilot begins at the Headline | 400 | 120, for days 2 and 3 | 400 |
 | 4 | On autopilot | 400 | 60 | **0. Rome reached** |
 | 5 | Back | 480 | 0 | **Still reached** |
 
@@ -491,7 +495,7 @@ So a returning player can't undo an arrival, and nobody needs to recalculate the
 - **Leaving on purpose or deleting an account** starts autopilot at once, and adjustments begin with that day.
 - **Nearly empty:** if every person has gone, the game ends quietly.
 
-**What the tests say.** Losing an innocent player lowers the group's chances by about 6 to 10 points. Losing the mole raises them by about 12 to 17, because the mole misses two days before autopilot steps in. That is still too kind to the group. If it happens often in real games, start autopilot after one missed day instead, which roughly halves the effect when the mole leaves late, but barely helps when they leave early.
+**What the tests say.** *(Measured before 31 December 2026, with Rome at 70% and half and half.)* Losing an innocent player lowers the group's chances by about 6 to 10 points. Losing the mole raises them by about 12 to 17, because the mole misses two days before autopilot steps in. That is still too kind to the group. If it happens often in real games, start autopilot after one missed day instead, which roughly halves the effect when the mole leaves late, but barely helps when they leave early.
 
 **A clue to watch for in playtesting.** An autopilot mole sabotages every day until the uses run out. So if a player is on autopilot, sabotages remain and a day passes without one, that player can't be the mole. Simply being absent clears them. Things to try if players notice and it spoils games:
 
@@ -502,7 +506,7 @@ This doesn't hold anything up.
 
 ## 14. Complete example games
 
-I checked the arithmetic in all three against the rules above. All have six players, so one goal is worth 80 km. Every action, alibi, target, trick, reward and vote is listed in [the test data](#16-test-data) at the end, so each game can be replayed exactly.
+I checked the arithmetic in all three against the rules above. *(Worked out again on 31 December 2026, for the rules changed that day. In Games 2 and 3 a few more people go the extra mile, so that both still end within 10 km of Rome.)* All have six players, so one goal is worth 80 km. Every action, alibi, target, trick, reward and vote is listed in [the test data](#16-test-data) at the end, so each game can be replayed exactly.
 
 ### Game 1: accelerated solo. You are the mole
 
@@ -510,15 +514,15 @@ I checked the arithmetic in all three against the rules above. All have six play
 
 | Day | Your move | Headline | To Rome |
 |---|---|---|---|
-| 1 | Steady. Stay and look innocent | 560 km. One slipped away. Nobody lied | 1,120 |
-| 2 | **Fast. Sabotage.** Say you stayed | 520 km. Two slipped away. One lied. **All 520 lost** | 1,120 |
-| 3 | Steady. Stay | 600 km. One slipped away. One lied. No sabotage | 520 |
-| 4 | **Fast. Sabotage, with a False Trail on Pip** | 600 km. Two slipped away. One lied. **All 600 lost** | 520 |
+| 1 | Steady. Stay and look innocent | 600 km. One slipped away. Nobody lied | 1,200 |
+| 2 | **Fast. Sabotage.** Say you stayed | 580 km. Two slipped away. One lied. **All 580 lost** | 1,200 |
+| 3 | Steady. Stay | 640 km. One slipped away. One lied. No sabotage | 560 |
+| 4 | **Fast. Sabotage, with a False Trail on Pip** | 660 km. Two slipped away. One lied. **All 660 lost** | 560 |
 | 5 | Steady. Last sabotage, behind your Cover Story | Two slipped away. One lied. Sabotage | hidden |
 
 On day 3 the liar was Pip, doing an errand and sweating about it. On day 4 Bramble spied on Pip, "saw" Pip slip away, and never let it go. On day 5 Otto spied on both you and Pip. Both seemed to stay, and Otto said so. Bramble ignored it, because Bramble always does.
 
-**Verdict:** Pip gets four votes. **Last stretch:** 220 km short. **You win.**
+**Verdict:** Pip gets four votes. **Last stretch:** 390 km short. **You win.**
 
 Pip, next game: "I'm not sitting next to you."
 
@@ -526,35 +530,55 @@ Pip, next game: "I'm not sitting next to you."
 
 | Day | What really happened | Headline | To Rome |
 |---|---|---|---|
-| 1 | Sam goes the extra mile. Otto spies on Lena | 520 km. One slipped away. Nobody lied | 1,160 |
-| 2 | Lena's errand: slip away and lie. She goes the extra mile and spies on Magda and Pip. **Magda slipped away.** Magda sabotages | 440 km. Two slipped away. **Two lied.** 220 lost | 940 |
-| 3 | Busy day: Lena gets 60% of the way. Sam spies on Lena and says so | 410 km. One slipped away. Nobody lied | 530 |
-| 4 | Sam goes the extra mile. Magda sabotages with a False Trail on Pip. Bramble falls for it | 480 km. Two slipped away. One lied. 240 lost | 290 |
+| 1 | Sam, Bramble, Pip and Magda go the extra mile. Otto spies on Lena | 780 km. One slipped away. Nobody lied | 1,020 |
+| 2 | Lena's errand: slip away and lie. She goes the extra mile and spies on Magda and Pip. **Magda slipped away.** Magda sabotages | 580 km. Two slipped away. **Two lied.** 430 lost | 870 |
+| 3 | Busy day: Lena gets 60% of the way. Sam spies on Lena and says so | 590 km. One slipped away. Nobody lied | 280 |
+| 4 | Sam goes the extra mile. Magda sabotages with a False Trail on Pip. Bramble falls for it | 520 km. Two slipped away. One lied. 390 lost | 150 |
 | 5 | Lena spends her errand reward. Magda sabotages behind her Cover Story | One slipped away. One lied. Sabotage | hidden |
 
 Lena has a problem. She knows about Magda but lied to Sam about where she was. At 7pm on day 5, an hour before turns lock, Sam is short of the extra mile and goes round the block twice. When he comes back, she confesses.
 
 **Verdict:** Lena, Sam and Otto vote for Magda. Pip gets two votes and Bramble one. **Magda is named.**
-**Last stretch:** they needed 290 km and made 300. **A perfect win, by 10 km.** Without Sam's walk they would have been 30 km short.
+**Last stretch:** they needed 150 km and made 160. **A perfect win, by 10 km.** Without Sam's walk they would have been 10 km short.
 
 ### Game 3: six friends, five days. Tom is the mole
 
 | Day | What really happened | Headline | To Rome |
 |---|---|---|---|
-| 1 | Jonah spies on Gus and says so | 600 km. One slipped away. Nobody lied | 1,080 |
-| 2 | Priya goes the extra mile and spies on Gus and Maya. Tom sabotages | 480 km. Two slipped away. One lied. 240 lost | 840 |
-| 3 | Gus's errand is to lie. Maya spies on Tom, who stayed | 480 km. Two slipped away. One lied. No sabotage | 360 |
-| 4 | Tom goes the extra mile, wipes out the day and lays a False Trail on Elif. Jonah falls for it | 520 km. Two slipped away. One lied. **All 520 lost** | 360 |
+| 1 | Maya, Priya, Gus and Elif go the extra mile. Jonah spies on Gus and says so | 780 km. One slipped away. Nobody lied | 1,020 |
+| 2 | Priya goes the extra mile and spies on Gus and Maya. Tom sabotages | 540 km. Two slipped away. One lied. 400 lost | 880 |
+| 3 | Gus's errand is to lie. Maya spies on Tom, who stayed | 680 km. Two slipped away. One lied. No sabotage | 200 |
+| 4 | Tom goes the extra mile, wipes out the day and lays a False Trail on Elif. Jonah falls for it | 580 km. Two slipped away. One lied. **All 580 lost** | 200 |
 | 5 | Gus uses his reward to spy on Elif and Tom. Tom sabotages behind his Cover Story | Two slipped away. One lied. Sabotage | hidden |
 
 **Verdict:** three votes for Elif, three for Tom. **A tie names nobody.**
-**Last stretch:** they needed 360 km and made 340. **20 km short. Tom wins.**
+**Last stretch:** they needed 200 km and made 190. **10 km short. Tom wins.**
 
-The replay ends: "One more extra mile on day 1, from any of you, would have reached Rome."
+The replay ends: "One more extra mile on day 1 would have reached Rome."
 
 ## 15. Balance: what we think and what we must test
 
 **Everything in this section is provisional.** These figures come from a throwaway calculator, not real players. Use them to compare rules. Gaps of 3 or 4 points are noise.
+
+### With today's rules
+
+*Decided on 31 December 2026, for quick games: slipping away keeps three quarters of your distance, a sabotage destroys three quarters of the day, and Rome is 1,800 km away.* The aim is that a careful innocent player's group wins about half of its games, whether or not they spy. Before, that group won 57 to 68% of the time, and spying made it worse.
+
+Measured on the finished rules, not the calculator: 1,500 quick games for each row, six players, you're innocent. You never go Slow, always tell the truth about slipping away, weigh up everything you know, and vote for whoever is most likely to be the mole. Nobody uses Table Talk. Give or take about 3 points.
+
+| You | Group wins | Rome reached | Mole named |
+|---|---|---|---|
+| Never spy | 54% | 21% | 39% |
+| Spy on about half the days | 50% | 19% | 37% |
+| Spy every day | 50% | 17% | 40% |
+
+**With Table Talk,** where you say what you saw on sabotage days, the group wins 59%, 57% and 51%. Its screens aren't built yet, so look at this again then.
+
+**Walking trips have the same three rules, but weren't measured.** Do that before Milestone 5.
+
+### With the rules until 31 December 2026
+
+Everything from here to "Things to watch" was measured with the old rules: slipping away kept half, a sabotage destroyed half, and Rome was 1,680 km away, which is 70%. "Approved" means approved then.
 
 | Six friends, at the approved starting settings | Result |
 |---|---|
@@ -588,9 +612,9 @@ There is a real trade-off: **a stronger mole means a Rome that's harder to reach
 
 | Concern | What would worry us | First thing to try |
 |---|---|---|
-| Mole wins too rarely | People groan when they get the role | Rome at 75% |
+| Mole wins too rarely | People groan when they get the role | Rome further away than today's 75% |
 | Never spying on anyone works | Groups stop spying on anyone | More errands that involve spying on someone, then a Rome further away |
-| Losing a whole day feels cruel | People stop walking after it happens | Three quarters instead of all, **together with** a Rome further away |
+| Losing a whole day feels cruel | People stop walking after it happens | Three quarters after an extra mile too, instead of all, **together with** a Rome further away |
 | Autopilot feels unfair | Complaints after a dropout | Start it after one missed day |
 | Autopilot clears someone | Players rule out an absent player because no sabotage happened | Let an autopilot mole skip some days at random |
 | Energy runs out unnoticed | People surprised to lose a turn | A clearer warning before more energy |
@@ -664,13 +688,13 @@ For automatic checks later. Each game lists everything that was chosen, then wha
 
 | Day | Covered | Slipped away | Lied | Lost | Left to Rome | Told "Someone spied on you" |
 |---|---|---|---|---|---|---|
-| 1 | 560 | 1 | 0 | 0 | 1120 | You, Otto |
-| 2 | 520 | 2 | 1 | 520 | 1120 | Otto, Juno |
-| 3 | 600 | 1 | 1 | 0 | 520 | Bramble, Juno |
-| 4 | 600 | 2 | 1 | 600 | 520 | Pip, Otto, Magda |
-| 5 | 600 | 2 | 1 | 300 | 220 | You, Bramble, Pip |
+| 1 | 600 | 1 | 0 | 0 | 1200 | You, Otto |
+| 2 | 580 | 2 | 1 | 580 | 1200 | Otto, Juno |
+| 3 | 640 | 1 | 1 | 0 | 560 | Bramble, Juno |
+| 4 | 660 | 2 | 1 | 660 | 560 | Pip, Otto, Magda |
+| 5 | 660 | 2 | 1 | 490 | 390 | You, Bramble, Pip |
 
-Votes: Pip 4, You 1, Juno 1. Named: **Pip**. Journey: **220 km short**. Result: **the mole wins**.
+Votes: Pip 4, You 1, Juno 1. Named: **Pip**. Journey: **390 km short**. Result: **the mole wins**.
 
 #### Game 2 test data
 
@@ -680,10 +704,10 @@ Votes: Pip 4, You 1, Juno 1. Named: **Pip**. Journey: **220 km short**. Result: 
 |---|---|---|---|
 | Lena | 1, 2, 0.6, 1, 2* | 1 | Day 2 |
 | Sam | 2, 1, 1, 2, 2 | 8 | No |
-| Bramble | 1, 1, 1, 1, 1 | 4 | No |
-| Pip | 1, 1, 1, 1, 1 | 2 | No |
-| Otto | 1, 1, 1, 1, 1 | 5 | No |
-| Magda (mole) | 1, 1, 1, 1, 1 | 7 | No |
+| Bramble | 2, 1, 2, 1, 1 | 4 | No |
+| Pip | 2, 1, 1, 1, 1 | 2 | No |
+| Otto | 1, 2, 2, 1, 1 | 5 | No |
+| Magda (mole) | 2, 1, 1, 1, 1 | 7 | No |
 
 \* Reached goal, then used the errand reward for the extra mile.
 
@@ -722,11 +746,11 @@ Votes: Pip 4, You 1, Juno 1. Named: **Pip**. Journey: **220 km short**. Result: 
 
 | Day | Covered | Slipped away | Lied | Lost | Left to Rome | Told "Someone spied on you" |
 |---|---|---|---|---|---|---|
-| 1 | 520 | 1 | 0 | 0 | 1160 | Lena |
-| 2 | 440 | 2 | 2 | 220 | 940 | Sam, Pip, Magda |
-| 3 | 410 | 1 | 0 | 0 | 530 | Lena |
-| 4 | 480 | 2 | 1 | 240 | 290 | Pip, Otto |
-| 5 | 600 | 1 | 1 | 300 | 0 | Lena |
+| 1 | 780 | 1 | 0 | 0 | 1020 | Lena |
+| 2 | 580 | 2 | 2 | 430 | 870 | Sam, Pip, Magda |
+| 3 | 590 | 1 | 0 | 0 | 280 | Lena |
+| 4 | 520 | 2 | 1 | 390 | 150 | Pip, Otto |
+| 5 | 620 | 1 | 1 | 460 | 0 | Lena |
 
 Votes: Magda 3, Pip 2, Bramble 1. Named: **Magda**. Journey: **Rome reached with 10 km to spare**. Result: **perfect win for the group**.
 
@@ -736,12 +760,12 @@ Votes: Magda 3, Pip 2, Bramble 1. Named: **Magda**. Journey: **Rome reached with
 
 | Player | Levels, days 1 to 5 | Errand | Finished |
 |---|---|---|---|
-| Maya | 1, 1, 1, 1, 2 | 5 | No |
+| Maya | 2, 1, 1, 1, 2 | 5 | No |
 | Tom (mole) | 1, 1, 2, 2, 1 | 2 | No |
 | Priya | 2, 2, 1, 2, 2 | 4 | No |
-| Gus | 1, 0.5, 1, 1, 2* | 1 | Day 3 |
-| Elif | 2, 1, 1, 1, 2 | 3 | No |
-| Jonah | 1, 2, 1, 1, 1 | 7 | No |
+| Gus | 2, 0.5, 1, 1, 2* | 1 | Day 3 |
+| Elif | 2, 1, 2, 1, 2 | 3 | No |
+| Jonah | 1, 2, 2, 1, 1 | 7 | No |
 
 \* Reached goal, then used the errand reward for the extra mile.
 
@@ -783,10 +807,10 @@ Votes: Magda 3, Pip 2, Bramble 1. Named: **Magda**. Journey: **Rome reached with
 
 | Day | Covered | Slipped away | Lied | Lost | Left to Rome | Told "Someone spied on you" |
 |---|---|---|---|---|---|---|
-| 1 | 600 | 1 | 0 | 0 | 1080 | Gus |
-| 2 | 480 | 2 | 1 | 240 | 840 | Maya, Gus |
-| 3 | 480 | 2 | 1 | 0 | 360 | Tom, Elif |
-| 4 | 520 | 2 | 1 | 520 | 360 | Priya, Elif, Jonah |
-| 5 | 680 | 2 | 1 | 340 | 20 | Maya, Tom, Elif |
+| 1 | 780 | 1 | 0 | 0 | 1020 | Gus |
+| 2 | 540 | 2 | 1 | 400 | 880 | Maya, Gus |
+| 3 | 680 | 2 | 1 | 0 | 200 | Tom, Elif |
+| 4 | 580 | 2 | 1 | 580 | 200 | Priya, Elif, Jonah |
+| 5 | 740 | 2 | 1 | 550 | 10 | Maya, Tom, Elif |
 
-Votes: Tom 3, Elif 3. Named: **nobody (tie)**. Journey: **20 km short**. Result: **the mole wins**.
+Votes: Tom 3, Elif 3. Named: **nobody (tie)**. Journey: **10 km short**. Result: **the mole wins**.

@@ -7,8 +7,9 @@ import type { Seen as Game } from '@/game/flow';
 import { NOTES_CLOSE_AFTER_MS } from '@/holding';
 import { tokens, useColours, useLayout } from '@/theme';
 import { useHolding } from '@/use-holding';
-import { daysOf, hintFor } from '@/words/hint';
+import { daysOf, hintFor, NOTES_ADD } from '@/words/hint';
 import { TRICKS } from '@/words/tricks';
+import { OTHERS_MAY_NOT, type Box } from '@/words/what-you-know';
 import { A_TRICK, DID, EVERYONE, NO_DAYS, placeBoxes, SABOTAGE, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line, type Mark, type Row, type Square } from '@/words/your-notes';
 
 import { Tap } from './controls';
@@ -33,10 +34,10 @@ export function YourNotes({ game, holding, short }: { game: Game; holding: Retur
 /** Who can't be the mole, and why, on a page where you pick someone. Everybody was told all it goes by. */
 export function HintBox({ view }: { view: Seen }) {
   const c = useColours();
-  const { bold, text } = hintFor(view);
+  const { kind, bold, text } = hintFor(view);
   return (
     <View accessible style={{ backgroundColor: c.soft, borderRadius: tokens.radius.box, paddingVertical: 10, paddingHorizontal: 15 }}>
-      <Body weight={600} line={1.3}><Body weight={800} line={1.3}>{bold}</Body>{` ${text}`}</Body>
+      <Body weight={600} line={1.3}><Body weight={800} line={1.3}>{bold}</Body>{` ${text}${kind === 'none' ? '' : ` ${NOTES_ADD}`}`}</Body>
     </View>
   );
 }
@@ -199,49 +200,73 @@ const What = ({ move, size, dim, mark, under }: { move: Move; size: number; dim?
 
 /* ---------- what everyone said ---------- */
 
-function Text({ title, text }: { title: string; text: string }) {
+const useText = () => {
   const { stacked, tight } = useLayout();
-  const { size, line } = stacked ? { size: 16, line: 1.3 } : tight ? { size: 14, line: 1.2 } : { size: 15, line: 1.3 };
-  return (
-    <View style={{ paddingHorizontal: stacked ? 0 : 5 }}>
-      <Body size={tight ? 16 : 17} line={1.2} weight={800} accessibilityRole="header">{title}</Body>
-      <Body size={size} line={line}>{text}</Body>
-    </View>
+  return stacked ? { size: 16, line: 1.3 } : tight ? { size: 14, line: 1.2 } : { size: 15, line: 1.3 };
+};
+
+function Title({ children, header }: { children: string; header?: boolean }) {
+  const { tight } = useLayout();
+  return <Body size={tight ? 16 : 17} line={1.2} weight={800} accessibilityRole={header ? 'header' : undefined}>{children}</Body>;
+}
+
+/** What's certain, first of all. A screen reader hears it in one go, and all of it opens what "a trick" means. */
+function Top({ box: { bold, text, trick, end, yours }, why }: { box: Box; why: () => void }) {
+  const c = useColours();
+  const { stacked } = useLayout();
+  const look = useText();
+  const style = { paddingHorizontal: stacked ? 0 : 5 };
+  const words = (
+    <>
+      <Title>{bold}</Title>
+      <Body {...look}>{text}{trick && <Body {...look} style={{ textDecorationLine: 'underline' }}>{A_TRICK}</Body>}{end}{yours && <Body {...look} weight={700} colour={c.mine}>{` ${OTHERS_MAY_NOT}`}</Body>}</Body>
+    </>
   );
+  const spokenAs = `${bold} ${text}${trick ? A_TRICK : ''}${end}${yours ? ` ${OTHERS_MAY_NOT}` : ''}`;
+  if (!trick) return <View accessible accessibilityLabel={spokenAs} style={style}>{words}</View>;
+  return <Tap onPress={why} accessibilityRole="link" accessibilityLabel={spokenAs} accessibilityHint={TRICKS.title} style={style}>{words}</Tap>;
+}
+
+function CantBe({ title, text }: { title: string; text: string }) {
+  const { stacked } = useLayout();
+  const look = useText();
+  return <View style={{ paddingHorizontal: stacked ? 0 : 5 }}><Title header>{title}</Title>{text !== '' && <Body {...look}>{text}</Body>}</View>;
 }
 
 function Everyone({ view, why, touched }: { view: Seen; why: () => void; touched: () => void }) {
   const c = useColours();
   const { tight, stacked } = useLayout();
   const [open, setOpen] = useState(false);
-  const { title, text, struck, days, rows, saw, ruledOut } = whatEveryoneSaid(view);
+  const { box, struck, days, rows, saw, ruledOut } = whatEveryoneSaid(view);
   const { beside, fit, words } = useTable(days.length);
   const names = beside ? 108 : 50;
   const players = (all: Row[]) => all.map((row) => <InWords key={row.seat} row={row} view={view} why={why} />);
   if (words)
     return (
       <>
-        <Text title={title} text={text} />
+        <Top box={box} why={why} />
         {struck.length > 0 && <View accessible style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6, paddingHorizontal: stacked ? 0 : 5 }}><Sabotage size={14} /><Body line={1.3}>{`on ${daysOf(struck)}`}</Body></View>}
         {players(rows)}
-        {ruledOut && <Text title={ruledOut.title} text={ruledOut.text} />}
+        {ruledOut && <CantBe title={ruledOut.title} text={ruledOut.text} />}
         {ruledOut && players(ruledOut.rows)}
       </>
     );
   const table = (all: Row[], dim?: boolean) => all.map((row) => <TableRow key={row.seat} row={row} view={view} names={names} beside={beside} fit={fit} dim={dim} />);
+  /** The last day's mark hangs beside its word until day 4, and needs this on a small phone. */
+  const room = { paddingRight: tight && days.length < 4 ? 8 : 0 };
   /** On a small phone, or with a long name, the name goes beside its face. */
   const low = tight || ruledOut?.rows.some(({ name }) => name.length > 8);
   return (
     <>
-      <Text title={title} text={text} />
-      <View>
+      <Top box={box} why={why} />
+      <View style={room}>
         <Heads days={days} names={names} fit={fit} size={beside ? 'wide' : 'snug'} />
         <View style={{ gap: tight ? 0 : 9, marginTop: tight ? 0 : 3 }}>{table(rows)}</View>
       </View>
       {saw.length > 0 && <View style={{ paddingHorizontal: 5 }}>{saw.map((line) => <SawLine key={line.text} line={line} why={why} size={14} weight={600} colour={c.mine} />)}</View>}
       {ruledOut && (
         <>
-          <View style={{ borderTopWidth: 2, borderColor: c.soft, paddingTop: tight ? 3 : 6 }}><Text title={ruledOut.title} text={ruledOut.text} /></View>
+          <View style={{ borderTopWidth: 2, borderColor: c.soft, paddingTop: tight ? 3 : 6 }}><CantBe title={ruledOut.title} text={ruledOut.text} /></View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: tight ? 6 : 14, rowGap: tight ? 2 : 6, paddingHorizontal: 5, paddingTop: tight ? 1 : 9 }}>
             {!open && ruledOut.rows.map(({ seat, name }) => (
               <View key={seat} accessible accessibilityLabel={spoken(view.players[seat]!)} style={{ flexDirection: low ? 'row' : 'column', alignItems: 'center', gap: low ? 5 : 3, paddingTop: low ? 6 : 0 }}>
@@ -261,7 +286,7 @@ function Everyone({ view, why, touched }: { view: Seen; why: () => void; touched
               <Arrow turn={open ? -90 : 90} />
             </Tap>
           </View>
-          {open && <View style={{ gap: tight ? 0 : 4 }}>{table(ruledOut.rows, true)}</View>}
+          {open && <View style={[{ gap: tight ? 0 : 4 }, room]}>{table(ruledOut.rows, true)}</View>}
         </>
       )}
     </>

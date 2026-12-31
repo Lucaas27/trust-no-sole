@@ -69,6 +69,10 @@ export type Balance = {
   rome: number;
   /** One goal is worth this many kilometres, divided by the number of players. */
   groupKm: number;
+  /** How much of your distance still counts when you slip away, in hundredths. Missing in games saved before 31 December 2026: half. */
+  slipKeeps?: number;
+  /** How much of a day a sabotage destroys, in hundredths, unless it takes all of it. Missing in the same games: half. */
+  strikeTakes?: number;
   days: number;
   /** For the whole game. Null when real movement is used instead. */
   energy: number | null;
@@ -79,7 +83,7 @@ export type Balance = {
 
 /** What one seat really did on a finished day. */
 export type Deed = {
-  /** In tenths, with a walking trip's free extra mile counted and before halving. */
+  /** In tenths, with a walking trip's free extra mile counted and before slipping away takes its part. */
   tenths: number;
   move: Move;
   alibi: Move;
@@ -89,6 +93,7 @@ export type Deed = {
   /** The errand's reward was used. */
   free: boolean;
 };
+/** 'half' is only a name: it's `Balance.strikeTakes`. Saved games hold it. */
 export type Strike = { strength: 'half' | 'all'; row: Exclude<Row, 'nothing'>; trail: Seat | null };
 export type DayRecord = {
   deeds: Deed[];

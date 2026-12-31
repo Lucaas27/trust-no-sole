@@ -72,12 +72,12 @@ const bridgeScene = ({ night = true, blown = false, cls = '' } = {}) => { const 
 /* ---------- Rome's map ---------- */
 // km = distance left when you arrive. Near the real road distances, rounded. With these, all three example games in GAMEPLAY.md reach towns on different days.
 const TOWNS = {
-  calais: { name: 'Calais', km: 1680, back: 'sea', x: 290, y: 296, s: 1.35, trees: 'cypress', m: [118, 62], lm: [160, 66, .42], tx: [104, 58, 'end'] },
-  paris: { name: 'Paris', km: 1400, back: 'hills', x: 334, y: 314, s: 1.12, trees: 'cypress', m: [112, 144], lm: [66, 158, .46], tx: [66, 178, 'middle'] },
-  lyon: { name: 'Lyon', km: 1010, back: 'hills', x: 304, y: 310, s: 1.3, trees: 'cypress', m: [138, 236], lm: [86, 250, .46], tx: [122, 268, 'end'] },
-  milan: { name: 'Milan', km: 580, back: 'peaks', x: 306, y: 312, s: 1.3, trees: 'cypress', m: [232, 306], lm: [300, 296, .48], tx: [252, 326, 'start'] },
-  pisa: { name: 'Pisa', km: 350, back: 'hills', x: 322, y: 314, s: 1.12, trees: 'cypress', m: [214, 392], lm: [160, 404, .46], tx: [158, 424, 'middle'] },
-  rome: { name: 'Rome', km: 0, back: 'hills', x: 296, y: 312, s: 1.3, trees: 'pine', m: [262, 486], lm: [192, 502, .56], tx: [194, 526, 'middle'] },
+  calais: { name: 'Calais', km: 1800, back: 'sea', x: 290, y: 296, s: 1.35, trees: 'cypress', m: [118, 62], lm: [160, 66, .42], tx: [104, 58, 'end'] },
+  paris: { name: 'Paris', km: 1500, back: 'hills', x: 334, y: 314, s: 1.12, trees: 'cypress', m: [112, 144], lm: [66, 158, .46], tx: [66, 178, 'middle'] },
+  lyon: { name: 'Lyon', km: 1080, back: 'hills', x: 304, y: 310, s: 1.3, trees: 'cypress', m: [138, 236], lm: [86, 250, .46], tx: [122, 268, 'end'] },
+  milan: { name: 'Milan', km: 620, back: 'peaks', x: 306, y: 312, s: 1.3, trees: 'cypress', m: [232, 306], lm: [300, 296, .48], tx: [252, 326, 'start'] },
+  pisa: { name: 'Pisa', km: 380, back: 'hills', x: 322, y: 314, s: 1.12, trees: 'cypress', m: [214, 392], lm: [278, 390, .4], tx: [291, 408, 'middle'] },
+  rome: { name: 'Rome', km: 0, back: 'hills', x: 296, y: 312, s: 1.3, trees: 'pine', m: [262, 486], lm: [230, 540, .38], tx: [199, 528, 'end'] },
 };
 const ORDER = Object.keys(TOWNS);
 const near = km => ORDER.filter(t => TOWNS[t].km >= km).pop() || 'calais';
@@ -93,7 +93,7 @@ const crewMarker = (ids, [x, y]) => { const T = 28, G = 3, cols = Math.ceil(ids.
 function romeMap(km = 1160, { night = false, fog = false, me = 'rufus', crew, cls = '', awake = km <= 0, coast = true, layers = false } = {}) {
   const c = night ? NIGHT : DAY, sea = night ? '#2A0B35' : '#CDB6F5', land = night ? '#4B2560' : '#F1EAFE', landS = night ? '#5A3170' : '#E0D3F7', boot = night ? '#14564A' : '#0F6B4F', bootS = night ? '#0D3F36' : '#0A5039', ink = night ? '#fff' : INK, [x, y] = at(km), gone = t => TOWNS[t].km >= km;
   const wave = (a, b) => L(`M${a} ${b}q8 -7 16 0t16 0`, night ? '#4B2560' : '#B99CEC', 3.500);
-  const italy = 'M170 322C166 298 178 276 206 270C240 262 286 262 312 276C326 284 322 300 308 308C296 316 292 336 300 364C311 402 326 430 334 462C348 464 358 476 354 490C352 498 346 502 344 508C356 530 366 552 362 588H190C182 560 196 540 224 534C250 528 262 516 256 496C250 478 232 470 216 438C202 410 198 380 192 352C188 338 174 340 170 322Z';
+  const italy = 'M170 322C166 298 178 276 206 270C240 262 286 262 312 276C326 284 322 300 308 308C296 315 293 330 297 350C301 376 312 394 313 418C314 436 313 446 320 458C336 460 346 472 343 486C341 495 336 499 334 505C350 530 364 556 362 588H190C181 560 190 540 220 534C248 529 262 516 256 496C250 478 232 470 217 438C206 412 202 384 198 356C195 338 174 340 170 322Z';
   // All of Spain and Portugal, smaller than life so that they fit. Joined to France along the Pyrenees.
   const spain = 'M60 268C58 284 54 290 44 291C34 293 28 289 18 292Q8 295 10 306C13 318 9 330 7 342C5 352 11 362 11 374Q11 385 18 385Q27 383 33 385C39 389 42 401 50 402C58 402 62 397 74 397Q82 396 85 384C87 376 98 374 98 366C97 356 88 352 92 343C97 333 112 332 119 324L110 304Z';
   const portugal = 'M11.500 312Q20 309 29 312Q25 324 28 336Q23 346 27 356Q24 370 27 384.200Q22 385 18 385Q11 385 11 374C11 362 5 352 7 342C9 330 13 322 11.500 312Z';
@@ -108,13 +108,13 @@ ${P(spain, land)}${P(portugal, landS)}
 ${P('M206 60Q250 40 300 70T440 80V160Q380 190 320 160T210 140Q180 100 206 60ZM60 190Q80 176 100 196T112 226Q84 236 66 222Z', landS)}
 <g>${[[158, 296, 1], [178, 268, 1.25], [204, 250, 1.35], [234, 240, 1.2], [262, 238, 1.35], [292, 244, 1.1], [320, 252, .95]].map(peak).join('')}</g>
 ${P(italy, boot)}${P(soleP, '#E3A867')}${P('M187 584H369V592H185Q184 584 187 584Z', '#F2C48D')}
-${P('M308 308C296 316 292 336 300 364C311 402 326 430 334 462C348 464 358 476 354 490C352 498 346 502 344 508C356 530 364 554 362 584H338Q344 540 318 492Q290 440 282 372Q276 326 308 308Z', bootS)}${L('M268 548L300 536M262 566L296 556', '#fff', 6)}
+${P('M308 308C296 315 293 330 297 350C301 376 312 394 313 418C314 436 313 446 320 458C336 460 346 472 343 486C341 495 336 499 334 505C350 530 364 556 362 584H342Q344 540 326 500Q304 450 300 404Q296 384 289 356Q286 322 308 308Z', bootS)}${L('M268 548L300 536M262 566L296 556', '#fff', 6)}
 `, eyes = `${eye(282, 512)}${eye(309, 506)}`, near = `${L('M200 566Q212 576 228 566', '#fff', 4)}
 ${P('M112 596Q136 584 164 590Q166 602 150 616Q140 628 128 616Q112 610 112 596Z', boot)}${P('M110 380Q122 372 124 388T116 412Q106 402 110 380ZM104 424Q124 416 126 438T118 474Q102 472 100 448Z', night ? '#4B2560' : '#F1EAFE')}
-${ORDER.map(t => { const [a, b, s] = TOWNS[t].lm; return `<g transform="translate(${a} ${b}) scale(${s})">${LANDMARK[t]({ ...c, ...(night ? {} : { s: '#C9B3F1' }) })}</g>`; }).join('')}
-`, road = `${L(roadD, INK, 10)}${L(roadD, night ? '#8A66BC' : '#AE92E6', 4, ' stroke-dasharray="1 8"')}`, lace = `${fog ? L(cut(km), '#fff', 5.500) : km < 1680 ? L(cut(km), '#fff', 5.500) : ''}
-`, eyelets = `${ORDER.map(t => { const { m: [a, b], name, tx } = TOWNS[t]; return `<circle cx="${a}" cy="${b}" r="9.500" fill="${INK}"/><circle cx="${a}" cy="${b}" r="5" fill="${gone(t) ? '#fff' : '#7E5CC0'}"/><text x="${tx[0]}" y="${tx[1]}" text-anchor="${tx[2]}" class="tn" fill="${t === 'milan' ? '#fff' : ink}">${name}</text>`; }).join('')}
-`, mist = `${fog ? `<g class="fog">${[[180, 420, 1.500], [270, 392, 1.7], [330, 450, 1.6], [170, 480, 1.8], [270, 470, 2], [340, 520, 1.6], [200, 540, 1.9], [290, 560, 1.9], [230, 620, 1.7], [340, 600, 1.500]].map((q, i) => cloud(...q, i % 3 ? (night ? '#5A3870' : '#fff') : (night ? '#6B467F' : '#E9DFFC'))).join('')}</g>` : ''}
+${ORDER.map(t => { const [a, b, s] = TOWNS[t].lm; return `<g transform="translate(${a} ${b}) scale(${s})">${(t === 'pisa' ? (k) => `<g transform="rotate(8)">${pisaTower(k)}</g>` : LANDMARK[t])({ ...c, ...(night ? {} : { s: '#C9B3F1' }) })}</g>`; }).join('')}
+`, road = `${L(roadD, INK, 10)}${L(roadD, night ? '#8A66BC' : '#AE92E6', 4, ' stroke-dasharray="1 8"')}`, lace = `${fog ? L(cut(km), '#fff', 5.500) : km < TOWNS.calais.km ? L(cut(km), '#fff', 5.500) : ''}
+`, eyelets = `${ORDER.map(t => { const { m: [a, b], name, tx } = TOWNS[t]; return `<circle cx="${a}" cy="${b}" r="9.500" fill="${INK}"/><circle cx="${a}" cy="${b}" r="5" fill="${gone(t) ? '#fff' : '#7E5CC0'}"/><text x="${tx[0]}" y="${tx[1]}" text-anchor="${tx[2]}" class="tn" fill="${t === 'milan' || t === 'pisa' ? '#fff' : ink}">${name}</text>`; }).join('')}
+`, mist = `${fog ? `<g class="fog">${[[180, 420, 1.500], [278, 390, 1.9], [330, 450, 1.6], [170, 480, 1.8], [270, 470, 2], [340, 520, 1.6], [200, 540, 1.9], [290, 560, 1.9], [230, 620, 1.7], [340, 600, 1.500]].map((q, i) => cloud(...q, i % 3 ? (night ? '#5A3870' : '#fff') : (night ? '#6B467F' : '#E9DFFC'))).join('')}</g>` : ''}
 `, here = crew ? crewMarker(crew, [x, y]) : `<g transform="translate(${f1(x)} ${f1(y)})" class="here">${P('M0 -3L-11 -20H11Z', INK)}<rect x="-24" y="-66" width="48" height="48" rx="13" fill="${INK}"/><svg x="-21" y="-63" width="42" height="42" viewBox="${CAST[me].crop[0]} ${CAST[me].crop[1]} ${CAST[me].crop[2]} ${CAST[me].crop[2]}"><rect x="-60" y="-60" width="400" height="400" fill="#AE92E6"/>${shoe(me, 'neutral', { inner: true, still: true })}</svg></g>`;
   if (layers) return { ground, eyes, near, road, lace, eyelets, mist, here };
   return `<svg viewBox="0 -76 372 792" preserveAspectRatio="xMidYMid slice" class="${cls}" role="img" aria-label="Map of the road to Rome. Towns: ${ORDER.map(t => TOWNS[t].name + (fog ? '' : gone(t) ? ', reached' : ', ahead')).join('; ')}">

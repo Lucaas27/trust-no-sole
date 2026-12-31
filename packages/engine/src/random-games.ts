@@ -16,10 +16,10 @@ export type Player = 'bot' | 'chance';
 export type Talker = (view: View, random: Random) => { line: Line; to: number | null } | null;
 export type Game = { trip: Trip; moments: Trip[] };
 
-/** One quick game from start to finish. `keep` lists the trip after every single action. `reopen` saves it and opens it again each time. Without `talk` nobody speaks. `picks` replaces seat 0's suspects and votes, and `days` its days. */
-export function playThrough(seed: number, you: Player, { role = ROLES[seed % 3]!, others = 'bot' as Player, keep = false, reopen = false, talk = true, says = (() => null) as Talker, picks = (() => null) as (view: View) => Seat | null, days = null as ((view: View) => Action[]) | null } = {}): Game {
+/** One quick game from start to finish. `keep` lists the trip after every single action. `reopen` saves it and opens it again each time. Without `talk` nobody speaks. `picks` replaces seat 0's suspects and votes, and `days` its days. `cast` is how many play. */
+export function playThrough(seed: number, you: Player, { role = ROLES[seed % 3]!, others = 'bot' as Player, keep = false, reopen = false, talk = true, says = (() => null) as Talker, picks = (() => null) as (view: View) => Seat | null, days = null as ((view: View) => Action[]) | null, cast = 6 } = {}): Game {
   const random = randomFrom(mix(seed, 99));
-  let trip = quickGame({ seed, light: mix(seed, 98), name: 'Alex', shoe: random.pick(['otto', 'rufus', 'duchess'] as const), role });
+  let trip = quickGame({ seed, light: mix(seed, 98), name: 'Alex', shoe: random.pick(['otto', 'rufus', 'duchess'] as const), role }, cast);
   const moments = [trip];
   const move = (next: Trip) => {
     trip = reopen ? (JSON.parse(JSON.stringify(next)) as Trip) : next;

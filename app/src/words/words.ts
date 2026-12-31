@@ -1,5 +1,5 @@
 // The approved words that depend on the game. Most come from design/screens/screens.js, and words.test.ts compares them.
-import { maps } from '@trust-no-sole/art';
+import { maps, roadFor } from '@trust-no-sole/art';
 import { costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, type Balance, type Ending, type ErrandId, type ErrandView, type Move, type Player, type PrivateDay, type PublicDay, type ReplayDay, type Seat, type ShoeId, type View } from '@trust-no-sole/engine';
 
 export const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
@@ -94,7 +94,7 @@ export const NO_SABOTAGE = 'No sabotage';
 /** An innocent only reads these, the same on every day. */
 export const ROWS: readonly { name: string; what: string; left: string }[] = [
   { name: NO_SABOTAGE, what: 'The mole does nothing today', left: '' },
-  { name: 'Sabotage', what: "Blows up the bridge. The group loses half the day's distance, or all of it if the mole went Fast", left: '3 uses' },
+  { name: 'Sabotage', what: "Blows up the bridge. The group loses most of the day's distance, or all of it if the mole went Fast", left: '3 uses' },
   { name: 'Sabotage + False Trail', what: 'Someone else looks as if they slipped away', left: '1 use' },
   { name: 'Sabotage + Cover Story', what: 'The mole looks as if they stayed', left: '1 use' },
 ];
@@ -110,7 +110,7 @@ export const PACES = [
 const paceName = (pace: number) => PACES.find((one) => one.pace === pace)!.name;
 export const PACE_LEAD = "Everyone's km are added together.";
 /** After it, in bold. */
-export const PACE_HALVES = 'Spying on the next page halves yours.';
+export const PACE_LESS = 'You add less if you spy on the next page.';
 /** What slipping away gives you at this pace, on its card and on Your turn. */
 export const spying = (pace: number) => (pace === EASY ? 'No spying' : `Spy on ${pace === EXTRA ? 'up to 2 players' : '1 player'}`);
 export const ERRAND_REWARD = 'Errand reward';
@@ -188,7 +188,7 @@ const MOLE_WANTS = 'The mole wants the trip to fail';
 /** What any map says about the road ahead. */
 export const PERFECT_NEXT = "Name the mole too, and it's a perfect win";
 export const FOG_AHEAD = 'Fog hides the road ahead';
-export const nextTown = (left: number) => `Next town: ${maps.day.towns[maps.road.findIndex(({ km }) => km < left)]!.name}`;
+export const nextTown = (left: number, rome: number) => `Next town: ${maps.day.towns[roadFor(rome).findIndex(({ km }) => km < left)]!.name}`;
 
 /** The map that opens a new day: where the group was, where it is now, and the words around the distance. `first` is day 1, before anyone has moved. It takes only what everyone was told. */
 export function newDay({ day, balance, days, left: to }: Pick<View, 'day' | 'balance' | 'left'> & { days: readonly Pick<PublicDay, 'left'>[] }) {
@@ -196,7 +196,7 @@ export function newDay({ day, balance, days, left: to }: Pick<View, 'day' | 'bal
   const from = days.at(-2)?.left ?? balance.rome;
   // Nothing is hidden any more once they're in Rome.
   const fog = day === balance.days && to > 0;
-  const line = !to ? PERFECT_NEXT : fog ? FOG_AHEAD : from === to ? 'No closer than yesterday' : nextTown(to);
+  const line = !to ? PERFECT_NEXT : fog ? FOG_AHEAD : from === to ? 'No closer than yesterday' : nextTown(to, balance.rome);
   return { title: dayTitle(day, balance), from, to, under: LEFT_TO_ROME, line, fog, first: false };
 }
 

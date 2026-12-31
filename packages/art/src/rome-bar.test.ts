@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 import { arrivedAt, barEnd, barFrame, barLayers, barTall, kmCounted, leftCounted, type DayMoved } from './rome-bar.ts';
 
-const size = { w: 350, high: 16, rome: 1680 };
+const size = { w: 350, high: 16, rome: 1800 };
 const COLOURS = { on: 'on', soft: 'soft', fog: 'fog', orange: 'orange', sign: 'sign' };
 const seconds = Array.from({ length: 901 }, (_, i) => i / 100);
 /** A bump's circle, from its path: whole, or cut off at the base. */
@@ -17,8 +17,8 @@ const bump = (d: string) => {
 const ids = (left: number, more = {}) => barLayers({ ...size, left, ...more }, COLOURS).map(({ id }) => id);
 
 test('it grows towards Rome, always shows, and is only ever full in Rome', () => {
-  assert.equal(barEnd(1680, size), 16);
-  assert.equal(barEnd(840, size), 159);
+  assert.equal(barEnd(1800, size), 16);
+  assert.equal(barEnd(840, size), 169.6);
   assert.equal(barEnd(10, size), 315);
   assert.equal(barEnd(0, size), 318);
   // Large text has a larger sign.
@@ -35,7 +35,7 @@ test('only a sabotage leaves a piece, and only the hidden day has fog', () => {
 
 test('the fog and the broken piece stop before the sign, also right in front of Rome', () => {
   for (const high of [16, 21.6]) {
-    for (let left = 10; left <= 1680; left += 10) {
+    for (let left = 10; left <= 1800; left += 10) {
       const layers = barLayers({ ...size, high, left, lost: 230 }, COLOURS);
       const sign = layers.find(({ id }) => id === 'sign')!;
       const piece = layers.find(({ id }) => id === 'piece')!;
@@ -50,14 +50,14 @@ test('the fog and the broken piece stop before the sign, also right in front of 
 test('the fog is one whole cloud, never narrower than the small one, and the bar ends under its first bump', () => {
   for (const [w, high] of [[350, 16], [335, 16], [288, 16], [362, 21.6]] as const) {
     const k = high / 16;
-    for (let left = 10; left <= 1680; left += 10) {
+    for (let left = 10; left <= 1800; left += 10) {
       const options = { ...size, w, high, left, fog: true };
       const what = `${left} left, ${w} wide`;
       const layers = barLayers(options, COLOURS);
       const [track, window, fog] = ['track', 'window', 'fog'].map((id) => layers.find((one) => one.id === id)!);
       assert.ok(fog!.w >= 48 * k - 0.01, what);
       // It ends 2 past the bar, wherever it starts.
-      assert.ok(Math.abs(fog!.x + fog!.w - (barEnd(0, { w, high, rome: 1680 }) + 2)) < 0.01, what);
+      assert.ok(Math.abs(fog!.x + fog!.w - (barEnd(0, { w, high, rome: 1800 }) + 2)) < 0.01, what);
       for (const { x, w: long } of [track!, window!]) assert.ok(Math.abs(x + long - (fog!.x + 12 * k)) < 0.01, what);
       assert.ok(barEnd(left, options) <= fog!.x + 12 * k + 0.01, what);
       // The box and every bump stay inside its picture. The base is flat.
@@ -86,7 +86,7 @@ test("the fog follows this morning's distance only, so a sabotage doesn't show",
 });
 
 test('the broken piece can always be seen, also right in front of Rome', () => {
-  for (const [left, lost] of [[60, 230], [10, 10], [1680, 480], [1420, 260]] as const) {
+  for (const [left, lost] of [[60, 230], [10, 10], [1800, 480], [1420, 260]] as const) {
     const piece = barLayers({ ...size, left, lost }, COLOURS).find(({ id }) => id === 'piece')!;
     assert.ok(piece.w >= 26 + 12, `${left} left`);
   }
