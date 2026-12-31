@@ -3,7 +3,7 @@
 import { KEY, PLAYER, type Tree, button, checked, daysShown, doubleTap, gameAt, headline, launch, lib, mockDisk, noSecrets, path, phone, playing, press, put, saved, skipClip, stayed, style, tab, withErrand, words } from './app-for-tests';
 
 import { quickGame } from '@trust-no-sole/engine';
-import { chooseTurn, newGame, type Game, type Step } from './game/flow';
+import { newGame, type Game, type Step } from './game/flow';
 import { TRICKS } from './words/tricks';
 import { SPY_ONE_DAY } from './words/your-notes';
 
@@ -148,17 +148,6 @@ test('Done shuts both green views before the laces start', async () => {
   }
 });
 
-test('what is missing on Your turn is said between the green button and Done', async () => {
-  put(gameAt('turn', 2));
-  await launch('/', undefined, 1);
-  await press(/^Slip away\. /, 'radio');
-  await press('Done');
-  const page = words();
-  const at = (line: RegExp) => page.findLastIndex((one) => line.test(one));
-  expect(at(/^Your notes/)).toBeGreaterThan(-1);
-  expect(at(/^Your notes/)).toBeLessThan(at(/^Pick one player to spy on\.$/));
-  expect(at(/^Pick one player to spy on\.$/)).toBeLessThan(at(/^Done$/));
-});
 const MISSING = /^(Choose what you'll (do|tell everyone)\.|Pick one player to spy on\.)$/;
 const asked = () => words().filter((one) => MISSING.test(one));
 /** What the app tells an iPhone's screen reader, from here on. */
@@ -206,23 +195,6 @@ test('Your turn opens with nothing chosen, the same for the mole, and Done says 
     }
     expect(pages[1]).toEqual(pages[0]);
   }
-});
-
-test('what is missing is said above Done, and in large text inside its own group', async () => {
-  for (const fontScale of [1, 1.6])
-    for (const [game, message, before] of [
-      [gameAt('turn', 2), "Choose what you'll do.", "What you'll do"],
-      [chooseTurn(gameAt('turn', 2), { move: 'stay' }), "Choose what you'll tell everyone.", "What you'll tell everyone"],
-      [chooseTurn(gameAt('turn', 2), { move: 'slip' }), 'Pick one player to spy on.', "You'll find out if they slipped away too. The mole must slip away to blow up the bridge."],
-    ] as const) {
-      put(game);
-      await launch('/', undefined, fontScale);
-      await press('Done');
-      const page = words().filter((one) => one !== 'Alert');
-      const at = page.indexOf(message);
-      if (fontScale === 1) expect(page.slice(at + 1)).toEqual(['Done']);
-      else expect(page[at - 1]).toBe(before);
-    }
 });
 
 test('Done with something missing shuts Your role and Your notes first', async () => {

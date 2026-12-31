@@ -1,11 +1,11 @@
-import { useState } from 'react';
 import { View } from 'react-native';
 
 import type { Seen } from '@/game/flow';
 import { useNext } from '@/game/show';
 import { game as store } from '@/game/store';
 import { tokens } from '@/theme';
-import { Button, Missing, TextButton, TopBar } from '@/ui/controls';
+import { Group, useAsking } from '@/ui/asking';
+import { Button, TextButton, TopBar } from '@/ui/controls';
 import { Content, Page } from '@/ui/page';
 import { others, Picker } from '@/ui/players';
 import { RoadBar } from '@/ui/road';
@@ -22,15 +22,22 @@ export function Vote({ step, game }: { step: 'suspect' | 'verdict'; game: Seen }
   const { view, pick } = game;
   const next = useNext(step);
   const notes = useNotes();
-  const [missing, setMissing] = useState(false);
+  const { page, ask, answered, group } = useAsking();
+  const faces = group('pick');
   const { bar, title, about, button } = step === 'suspect' ? SUSPECT : VERDICT;
+  const done = () => {
+    if (pick !== null) return next();
+    // An open panel would cover the message.
+    notes.close();
+    ask('pick');
+  };
   return (
     <Page
+      scroller={page}
       buttons={
         <>
           <YourNotes game={game} holding={notes} />
-          {missing && <Missing>Pick one player.</Missing>}
-          <Button label={button} onPress={() => (pick === null ? setMissing(true) : next())} />
+          <Button label={button} onPress={done} />
           {step === 'suspect' && <TextButton label="Skip" onPress={() => next(true)} />}
         </>
       }>
@@ -40,16 +47,18 @@ export function Vote({ step, game }: { step: 'suspect' | 'verdict'; game: Seen }
         <Display size={tokens.size.h1}>{title}</Display>
         <Body>{about}</Body>
         <HintBox view={view} />
-        <View style={{ paddingTop: 10 }}>
-          <Picker
-            choices={others(view.players, view.seat)}
-            chosen={pick === null ? [] : [pick]}
-            columns={3}
-            onChoose={([who]) => {
-              setMissing(false);
-              store.pick(who ?? null);
-            }}
-          />
+        <View style={{ paddingTop: faces.message === null ? 10 : 0 }}>
+          <Group {...faces} gap={tokens.space.block}>
+            <Picker
+              choices={others(view.players, view.seat)}
+              chosen={pick === null ? [] : [pick]}
+              columns={3}
+              onChoose={([who]) => {
+                answered();
+                store.pick(who ?? null);
+              }}
+            />
+          </Group>
         </View>
       </Content>
     </Page>

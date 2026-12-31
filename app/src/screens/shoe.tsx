@@ -1,13 +1,14 @@
 import { travellers, type ShoeId } from '@trust-no-sole/art';
 import { Picture } from '@trust-no-sole/art/svg';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Keyboard, KeyboardAvoidingView, Platform, TextInput, View, type ScrollView } from 'react-native';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Keyboard, KeyboardAvoidingView, Platform, TextInput, View } from 'react-native';
 
 import { useShow } from '@/game/show';
 import { game } from '@/game/store';
 import { tokens, useColours, useLayout } from '@/theme';
-import { Button, Card, Missing, TopBar } from '@/ui/controls';
+import { Group, useAsking } from '@/ui/asking';
+import { Button, Card, TopBar } from '@/ui/controls';
 import { Content, Page } from '@/ui/page';
 import { Picker } from '@/ui/players';
 import { Body, Small } from '@/ui/text';
@@ -25,13 +26,12 @@ export function Shoe() {
   const [{ player: before, game: playing }] = useState(game.now);
   const [shoe, setShoe] = useState<ShoeId>(before?.shoe ?? 'rufus');
   const [name, setName] = useState(before?.name ?? '');
-  const [missing, setMissing] = useState(false);
   // The page ends where the keyboard begins. A tall phone still shows the shoes, and a short one moves to the name and the button.
-  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const field = useRef<ComponentRef<typeof TextInput>>(null);
-  const keepInSight = () => {
-    if (field.current?.isFocused()) scroller.current?.scrollToEnd();
-  };
+  const { page, ask, answered, group } = useAsking(field);
+  const keepInSight = useCallback(() => {
+    if (field.current?.isFocused()) page.current?.scrollToEnd();
+  }, [page]);
   useEffect(() => {
     let late: ReturnType<typeof setTimeout>;
     // An iPhone scrolls to the field by itself as well, and stops a little short of the end.
@@ -43,11 +43,11 @@ export function Shoe() {
       clearTimeout(late);
       shown.remove();
     };
-  }, []);
+  }, [keepInSight]);
   const at = SHOES.findIndex((one) => one.shoe === shoe);
   const { name: title, about } = SHOES[at]!;
   const go = () => {
-    if (!name.trim()) return setMissing(true);
+    if (!name.trim()) return ask('name');
     game.setPlayer({ name: name.trim(), shoe });
     if (before) return router.dismissTo('/');
     game.start();
@@ -57,16 +57,11 @@ export function Shoe() {
     // The keyboard covers the home bar, so an iPhone doesn't need the space kept for that below the button.
     <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={Platform.OS === 'ios' ? Math.min(0, 12 - insets.bottom) : 0} style={{ flex: 1, backgroundColor: c.bg }}>
       <Page
-        scroller={scroller}
+        scroller={page}
         onRoom={keepInSight}
         scrollButtons
         shrinks
-        buttons={
-          <>
-            {missing && <Missing>Enter your name.</Missing>}
-            <Button label={before ? 'Save' : 'Continue'} onPress={go} />
-          </>
-        }>
+        buttons={<Button label={before ? 'Save' : 'Continue'} onPress={go} />}>
         <TopBar title="Your shoe" />
         <Content>
           {/* You always have one shoe, so a second tap on it changes nothing. */}
@@ -79,24 +74,25 @@ export function Shoe() {
             </View>
           </Card>
           <View style={{ gap: 6 }}>
-            <Body weight={700} accessible={false} importantForAccessibility="no">Your name</Body>
-            <TextInput
-              ref={field}
-              value={name}
-              onChangeText={(text) => {
-                setMissing(false);
-                setName(text);
-              }}
-              accessibilityLabel="Your name"
-              maxLength={LONGEST_NAME}
-              autoCorrect={false}
-              autoComplete="off"
-              autoCapitalize="words"
-              returnKeyType="done"
-              allowFontScaling={false}
-              selectionColor={c.t}
-              style={{ minHeight: tokens.height.button, borderRadius: tokens.radius.box, backgroundColor: c.card, color: c.t, paddingHorizontal: 16, paddingVertical: 8, fontFamily: 'Figtree-SemiBold', fontSize: 17 * body }}
-            />
+            <Group {...group('name')} gap={6} title={<Body weight={700} accessible={false} importantForAccessibility="no">Your name</Body>}>
+              <TextInput
+                ref={field}
+                value={name}
+                onChangeText={(text) => {
+                  answered();
+                  setName(text);
+                }}
+                accessibilityLabel="Your name"
+                maxLength={LONGEST_NAME}
+                autoCorrect={false}
+                autoComplete="off"
+                autoCapitalize="words"
+                returnKeyType="done"
+                allowFontScaling={false}
+                selectionColor={c.t}
+                style={{ minHeight: tokens.height.button, borderRadius: tokens.radius.box, backgroundColor: c.card, color: c.t, paddingHorizontal: 16, paddingVertical: 8, fontFamily: 'Figtree-SemiBold', fontSize: 17 * body }}
+              />
+            </Group>
             {before && playing && <Small>{KEEPS_OLD}</Small>}
           </View>
         </Content>
