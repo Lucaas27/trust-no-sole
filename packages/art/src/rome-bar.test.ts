@@ -8,6 +8,12 @@ import { arrivedAt, barEnd, barFrame, barLayers, barTall, kmCounted, leftCounted
 const size = { w: 350, high: 16, rome: 1680 };
 const COLOURS = { on: 'on', soft: 'soft', fog: 'fog', orange: 'orange', sign: 'sign' };
 const seconds = Array.from({ length: 901 }, (_, i) => i / 100);
+/** A bump's circle, from its path: whole, or cut off at the base. */
+const bump = (d: string) => {
+  const [x, y, r, , , , , to] = (d.match(/-?[\d.]+/g) ?? []).map(Number);
+  const cx = (x! + to!) / 2;
+  return { cx, cy: y! - Math.sqrt(Math.max(0, r! ** 2 - (cx - x!) ** 2)), r: r! };
+};
 const ids = (left: number, more = {}) => barLayers({ ...size, left, ...more }, COLOURS).map(({ id }) => id);
 
 test('it grows towards Rome, always shows, and is only ever full in Rome', () => {
@@ -36,9 +42,46 @@ test('the fog and the broken piece stop before the sign, also right in front of 
       // Its picture has 6 to spare on both sides, and it lands 3 further on.
       assert.ok(piece.x + piece.w - 6 + 3 <= sign.x, `${left} left, ${high} high: piece`);
       const fog = barLayers({ ...size, high, left, fog: true }, COLOURS).find(({ id }) => id === 'fog')!;
-      const ends = fog.drawing!.shapes.map(({ d }) => (d.match(/-?[\d.]+/g) ?? []).map(Number)).map(([x, , r]) => x! + 2 * r!);
-      assert.ok(Math.max(...ends) <= sign.x, `${left} left, ${high} high: fog`);
+      assert.ok(fog.x + fog.w <= sign.x, `${left} left, ${high} high: fog`);
     }
+  }
+});
+
+test('the fog is one whole cloud, never narrower than the small one, and the bar ends under its first bump', () => {
+  for (const [w, high] of [[350, 16], [335, 16], [288, 16], [362, 21.6]] as const) {
+    const k = high / 16;
+    for (let left = 10; left <= 1680; left += 10) {
+      const options = { ...size, w, high, left, fog: true };
+      const what = `${left} left, ${w} wide`;
+      const layers = barLayers(options, COLOURS);
+      const [track, window, fog] = ['track', 'window', 'fog'].map((id) => layers.find((one) => one.id === id)!);
+      assert.ok(fog!.w >= 48 * k - 0.01, what);
+      // It ends 2 past the bar, wherever it starts.
+      assert.ok(Math.abs(fog!.x + fog!.w - (barEnd(0, { w, high, rome: 1680 }) + 2)) < 0.01, what);
+      for (const { x, w: long } of [track!, window!]) assert.ok(Math.abs(x + long - (fog!.x + 12 * k)) < 0.01, what);
+      assert.ok(barEnd(left, options) <= fog!.x + 12 * k + 0.01, what);
+      // The box and every bump stay inside its picture. The base is flat.
+      const [, top, wide, tall] = fog!.drawing!.box;
+      const [box, ...bumps] = fog!.drawing!.shapes;
+      assert.ok(bumps.length >= 3, what);
+      assert.ok(box!.d.endsWith('Z'), what);
+      let reach = 0;
+      for (const { cx, cy, r } of bumps.map(({ d }) => bump(d))) {
+        assert.ok(cx - r >= -0.01 && cx + r <= wide + 0.01 && cy - r >= top, what);
+        // No hole between a bump and the one before it.
+        assert.ok(cx - r <= reach + 0.01, what);
+        reach = cx + r;
+      }
+      assert.equal(top + tall, 19);
+    }
+  }
+});
+
+test("the fog follows this morning's distance only, so a sabotage doesn't show", () => {
+  for (const left of [10, 60, 200, 620, 1200]) {
+    const seen = (more = {}) => JSON.stringify(barLayers({ ...size, left, fog: true, ...more }, COLOURS).find(({ id }) => id === 'fog'));
+    assert.equal(seen({ lost: 240 }), seen());
+    assert.equal(seen({ lost: 480 }), seen());
   }
 });
 
@@ -112,10 +155,15 @@ test('it is the bar of the approved design', () => {
     const [corners, theirs] = [numbers(drawing!.shapes[0]!.d), piece!];
     for (let i = 0; i < 12; i += 2) same([corners[i]! + x, corners[i + 1]! + y], theirs.slice(i, i + 2), 'piece');
   }
-  for (const left of [220, 10]) {
-    const fog = [...D.roadBar({ ...size, left, fog: 1 }).matchAll(/<circle cx="([^"]+)" cy="([^"]+)" r="([^"]+)"/g)].map((one) => one.slice(1).map(Number));
-    const mine = barLayers({ ...size, left, fog: true }, COLOURS).find(({ id }) => id === 'fog')!.drawing!.shapes.map(({ d }) => numbers(d));
-    same(mine.flatMap(([x, y, r]) => [x! + r!, y!, r!]), fog.flat(), 'fog');
+  for (const left of [1200, 620, 220, 10]) {
+    const svg = D.roadBar({ ...size, left, fog: 1 });
+    const [, from, paths] = svg.match(/<g class="fog" transform="translate\(([\d.]+) 7\)"[^>]*>(.*?)<\/g>/)!;
+    const mine = barLayers({ ...size, left, fog: true }, COLOURS);
+    const fog = mine.find(({ id }) => id === 'fog')!;
+    same([fog.x], [Number(from)], 'fog');
+    same(fog.drawing!.shapes.flatMap(({ d }) => numbers(d)), [...paths!.matchAll(/ d="([^"]+)"/g)].flatMap(([, d]) => numbers(d!)), 'fog');
+    const [track, fill] = [...svg.matchAll(/<rect y="7" width="([^"]+)"/g)].map(([, one]) => Number(one));
+    same([mine[0]!.w, barFrame(0, { ...size, left, fog: true }, { from: left, covered: null, lost: 0 }).fill![0]!], [track!, fill!], 'bar in fog');
   }
   const [, x, y, scale, d] = D.roadBar({ ...size, left: 520 }).match(/class="sign" transform="translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)"><path d="([^"]+)"/)!;
   const sign = barLayers({ ...size, left: 520 }, COLOURS).find(({ id }) => id === 'sign')!;

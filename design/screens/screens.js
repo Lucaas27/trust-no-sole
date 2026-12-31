@@ -60,17 +60,32 @@ const facts = (s, l) => `<div class="facts"><div><b>${s}</b>slipped away</div>${
 // How many could be the mole after a sabotage. The number is the true one, for everyone.
 const whoDid = s => s > 1 ? `One of the ${s} who slipped away did it` : 'The only player who slipped away did it';
 /* ---------- the road to Rome, approved on 31 December 2026 ---------- */
+// The fog on the bar: one cloud with a flat base at 19, on a bar from 0 to 16. Its bumps are circles: how large, and how high their top is. It has as many as fill the width with the least stretching between them.
+const barCloud = wide => {
+  const bumps = [[12.5, -8], [14, -3.5], [17, -6.5], [12, -2.5], [16, -8.5], [13, -4], [18, -7], [12, -2]];
+  let best;
+  for (let many = 1; many < 40; many++) {
+    const c = [[10, -1], ...Array.from({ length: many }, (_, i) => bumps[i % 8]), [10, -1.5]], at = [0];
+    for (let i = 1; i < c.length; i++) at.push(at[i - 1] + .72 * (c[i - 1][0] + c[i][0]));
+    const k = (wide - 20) / at.at(-1);
+    if (!best || Math.abs(Math.log(k)) < Math.abs(Math.log(best.k))) best = { c, at, k };
+  }
+  const box = `M7 2H${f1(wide - 7)}A7 7 0 0 1 ${f1(wide)} 9V12A7 7 0 0 1 ${f1(wide - 7)} 19H7A7 7 0 0 1 0 12V9A7 7 0 0 1 7 2Z`;
+  return [box, ...best.c.map(([r, top], i) => { const x = 10 + best.at[i] * best.k, cy = top + r, cut = cy + r > 19 ? 19 : cy, half = Math.sqrt(r * r - (cut - cy) ** 2); return `M${f1(x - half)} ${cut}A${r} ${r} 0 1 1 ${f1(x + half)} ${cut}Z`; })].map(d => `<path d="${d}"/>`).join('');
+};
 // How far is left, on most pages of a game. It shows only what a Headline told everyone, so it's the same for every role, and it never moves while someone tries a pace.
 // All of it is a button that opens the map. The folded map at its end says so, in the text's colour, and everything else stops before it.
 // lost and of: what the mole took today, only on that day's Headline. fog: the last day, from its Headline until the vote is over, with this morning's place.
 const ROME = 1680, th = n => String(n).replace(/\B(?=(\d{3})+$)/g, ','), toRome = left => left ? `${th(left)} km left to Rome` : 'You\'re in Rome', toGo = n => `${n} day${n > 1 ? 's' : ''} to go`;
 const roadBar = ({ left, lost = 0, of, off = 1, fog, words = toRome(left), right = '', w = 332 }) => {
   const H = 16, L = w - 32, y = 7, mid = y + H / 2, at = km => Math.max(H, (ROME - km) / ROME * L), x = lost && left ? Math.min(at(left), L - 26) : at(left), pill = (b, f) => `<rect y="${y}" width="${f1(b)}" height="${H}" rx="${H / 2}" fill="${f}"/>`;
-  let o = pill(L, 'var(--soft)');
+  // In fog the bar ends under the cloud's first bump, so that nothing shows between the bumps.
+  const cloud = fog && left ? Math.min(x + 3, L - 46) : 0, end = cloud ? cloud + 12 : L;
+  let o = pill(end, 'var(--soft)');
   if (lost && left) { const e = Math.max(Math.min(L, at(left - lost)), x + 26), z = [[0, 0], [-3.5, .28], [2.5, .52], [-3, .78], [0, 1]], edge = (X, r) => (r ? [...z].reverse() : z).map(([a, b]) => `${f1(X + a)} ${f1(y + b * H)}`).join('L');
     o += P(`M${H / 2} ${y}L${edge(x)}L${H / 2} ${y + H}A${H / 2} ${H / 2} 0 0 1 ${H / 2} ${y}Z`, 'var(--on)') + `<g class="off"${off ? ` transform="translate(3 7) rotate(5 ${f1((x + e) / 2)} ${mid})"` : ''}>${P(`M${edge(x + (off ? 4 : 1.5), 1)}L${f1(e - H / 2)} ${y}A${H / 2} ${H / 2} 0 0 1 ${f1(e - H / 2)} ${y + H}Z`, 'var(--orange)')}</g>`;
-  } else o += pill(left ? Math.min(x, L - 3) : L, 'var(--on)');
-  if (fog && left) { const a = Math.min(x + 13, L - 4), b = Math.max(a, L - 9), n = Math.max(1, Math.round((b - a) / 11)); o += `<g fill="var(--fog)">${Array.from({ length: n + 1 }, (_, i) => `<circle cx="${f1(a + (b - a) * i / n)}" cy="${mid + (i % 2 ? -3 : 2)}" r="${i === 0 || i === n ? 10 : 12}"/>`).join('')}</g>`; }
+  } else o += pill(left ? Math.min(x, L - 3, end) : L, 'var(--on)');
+  if (cloud) o += `<g class="fog" transform="translate(${f1(cloud)} ${y})" fill="var(--fog)">${barCloud(L + 2 - cloud)}</g>`;
   // The lost distance stands over the broken piece, as far as the words on the left leave room.
   const mr = lost ? Math.max(0, Math.min(w - (th(left).length * 9 + 118) - 164, w - (ROME - left + lost / 2) / ROME * L - 75)) : 0;
   return `<button class="road" data-to="${left ? fog ? 'barmapfog' : 'barmap' : 'barmaprome'}"><div class="rw1"><b>${words}</b>${lost ? `<span class="lost" style="margin-right:${f1(mr)}px">${th(lost)} of ${th(of)} km lost</span>` : `<span>${right}</span>`}</div><svg viewBox="0 0 ${w} 28" aria-hidden="true">${o}<g class="sign" transform="translate(${f1(w - 22.8)} ${mid - 12}) scale(1)"><path d="M2.500 5.500L9 2.500L15 5.500L21.500 2.500V18.500L15 21.500L9 18.500L2.500 21.500ZM9 2.500V18.500M15 5.500V21.500" fill="none" stroke="var(--t)" stroke-width="2.700" stroke-linejoin="round" stroke-linecap="round"/></g></svg></button>`;

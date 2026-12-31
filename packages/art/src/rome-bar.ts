@@ -35,13 +35,39 @@ export const barLong = (w: number, high: number) => {
   'worklet';
   return w - signSize(high) - 8;
 };
+/** The narrowest cloud, at the bar's normal thickness. All of the cloud grows with the bar. */
+const CLOUD = 48;
+/** The flat base, counted from the top of the bar. */
+const BASE = 19;
+/** The cloud's bumps are circles: how large, and how high their top is. The first and the last touch its ends. */
+const [FIRST, LAST] = [[10, -1], [10, -1.5]] as const;
+const BUMPS = [[12.5, -8], [14, -3.5], [17, -6.5], [12, -2.5], [16, -8.5], [13, -4], [18, -7], [12, -2]] as const;
 const SIGN = 'M2.500 5.500L9 2.500L15 5.500L21.500 2.500V18.500L15 21.500L9 18.500L2.500 21.500ZM9 2.500V18.500M15 5.500V21.500';
 
-/** Where the bar's full part ends. It never looks finished before Rome. */
-export function barEnd(left: number, { w, high, rome }: Pick<BarOptions, 'w' | 'high' | 'rome'>) {
+type Sizes = Pick<BarOptions, 'w' | 'high' | 'rome' | 'fog'>;
+/**
+ * The fog: from where to where, in the bar's points. It starts 3 after the full part. Without room for the small cloud, it lies over the end of that part.
+ * It's given only this morning's distance, so it can't tell anything about today.
+ */
+function cloudSpan(left: number, { w, high, rome }: Sizes) {
   'worklet';
   const long = barLong(w, high);
-  return left > 0 ? Math.min(Math.max(high, ((rome - left) / rome) * long), long - 3) : long;
+  const from = Math.max(high, ((rome - left) / rome) * long) + 3;
+  return { from: Math.min(from, long + 2 - (CLOUD * high) / 16), to: long + 2 };
+}
+/** In fog the bar ends under the first bump, so that nothing shows between the bumps. */
+const underCloud = (left: number, sizes: Sizes) => {
+  'worklet';
+  return cloudSpan(left, sizes).from + 0.75 * sizes.high;
+};
+
+/** Where the bar's full part ends. It never looks finished before Rome. */
+export function barEnd(left: number, sizes: Sizes) {
+  'worklet';
+  const long = barLong(sizes.w, sizes.high);
+  if (left <= 0) return long;
+  const end = Math.min(Math.max(sizes.high, ((sizes.rome - left) / sizes.rome) * long), long - 3);
+  return sizes.fog ? Math.min(end, underCloud(left, sizes)) : end;
 }
 
 /** When the mole strikes, and when the lost distance has gone. */
@@ -87,6 +113,28 @@ export function barFrame(t: number, options: BarOptions, { from, covered, lost }
 const TORN = [[0, 0], [-3.5, 0.28], [2.5, 0.52], [-3, 0.78], [0, 1]] as const;
 const n = (x: number) => Math.round(x * 100) / 100;
 
+/** One cloud with a flat base: a box with uneven bumps on it. It has as many as fill the width with the least stretching between them. */
+function cloudShapes(wide: number): string[] {
+  let best = { bumps: [] as (readonly [number, number])[], at: [0], stretch: Infinity };
+  for (let many = 1; many < 40; many++) {
+    const bumps = [FIRST, ...Array.from({ length: many }, (_, i) => BUMPS[i % BUMPS.length]!), LAST];
+    const at = [0];
+    for (let i = 1; i < bumps.length; i++) at.push(at[i - 1]! + 0.72 * (bumps[i - 1]![0] + bumps[i]![0]));
+    const stretch = (wide - 20) / at.at(-1)!;
+    if (Math.abs(Math.log(stretch)) < Math.abs(Math.log(best.stretch))) best = { bumps, at, stretch };
+  }
+  return [
+    `M7 2H${n(wide - 7)}A7 7 0 0 1 ${n(wide)} 9V${BASE - 7}A7 7 0 0 1 ${n(wide - 7)} ${BASE}H7A7 7 0 0 1 0 ${BASE - 7}V9A7 7 0 0 1 7 2Z`,
+    ...best.bumps.map(([r, top], i) => {
+      const [x, y] = [10 + best.at[i]! * best.stretch, top + r];
+      // Cut off at the base. A small one only needs its upper half: the box has the rest.
+      const cut = y + r > BASE ? BASE : y;
+      const half = Math.sqrt(r * r - (cut - y) ** 2);
+      return `M${n(x - half)} ${cut}A${r} ${r} 0 1 1 ${n(x + half)} ${cut}Z`;
+    }),
+  ];
+}
+
 export function barLayers(options: BarOptions, { on, soft, fog: cloud, orange, sign }: BarColours): Layer[] {
   const { w, high, rome, left, lost = 0, fog } = options;
   const long = barLong(w, high);
@@ -94,9 +142,11 @@ export function barLayers(options: BarOptions, { on, soft, fog: cloud, orange, s
   const tall = barTall(high);
   const whole = { x: 0, y: 0, w, h: tall };
   const drawn = (shapes: Drawing['shapes']) => ({ ...whole, drawing: { box: [0, 0, w, tall] as const, shapes } });
+  const foggy = fog === true && left > 0;
+  const shown = foggy ? underCloud(left, options) : long;
   const layers: Layer[] = [
-    { id: 'track', x: 0, y: TOP, w: long, h: high, colour: soft, round: true },
-    { id: 'window', x: 0, y: TOP, w: long, h: high, round: true, clip: true, children: [{ id: 'fill', key: 'fill', x: -long, y: 0, w: long, h: high, colour: on, round: true }] },
+    { id: 'track', x: 0, y: TOP, w: shown, h: high, colour: soft, round: true },
+    { id: 'window', x: 0, y: TOP, w: shown, h: high, round: true, clip: true, children: [{ id: 'fill', key: 'fill', x: -long, y: 0, w: long, h: high, colour: on, round: true }] },
   ];
   if (lost > 0 && left > 0) {
     // Not barEnd: this is where the design tears it. Right in front of Rome there's still room for the piece before the sign.
@@ -112,17 +162,12 @@ export function barLayers(options: BarOptions, { on, soft, fog: cloud, orange, s
       drawing: { box: [0, 0, wide, high + 12], shapes: [{ d: `M${edge(10, TORN.toReversed(), 6)}L${n(end - from - round)} 6A${round} ${round} 0 0 1 ${n(end - from - round)} ${6 + high}Z`, fill: orange }] },
     });
   }
-  if (fog && left > 0) {
-    const from = Math.min(barEnd(left, options) + 13, long - 4);
-    const to = Math.max(from, long - 9);
-    const last = Math.max(1, Math.round((to - from) / 11));
-    layers.push({
-      id: 'fog', ...drawn(Array.from({ length: last + 1 }, (_, i) => {
-        const r = i === 0 || i === last ? 10 : 12;
-        const [cx, cy] = [n(from + ((to - from) * i) / last), TOP + round + (i % 2 ? -3 : 2)];
-        return { d: `M${n(cx - r)} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`, fill: cloud };
-      })),
-    });
+  if (foggy) {
+    const { from, to } = cloudSpan(left, options);
+    const k = high / 16;
+    const wide = (to - from) / k;
+    // The highest bump goes 8.5 above the bar.
+    layers.push({ id: 'fog', x: from, y: TOP - 9 * k, w: to - from, h: (9 + BASE) * k, drawing: { box: [0, -9, wide, 9 + BASE], shapes: cloudShapes(wide).map((d) => ({ d, fill: cloud })) } });
   }
   const size = signSize(high);
   layers.push({ id: 'sign', x: w - size * 0.95, y: TOP + round - size / 2, w: size, h: size, drawing: { box: [0, 0, 24, 24], shapes: [{ d: SIGN, stroke: sign, width: 2.7, cap: 'round', join: 'round' }] } });
