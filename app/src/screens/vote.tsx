@@ -8,8 +8,10 @@ import { tokens } from '@/theme';
 import { Button, Missing, TextButton, TopBar } from '@/ui/controls';
 import { Content, Page } from '@/ui/page';
 import { others, Picker } from '@/ui/players';
+import { RoadBar } from '@/ui/road';
 import { Body, Display } from '@/ui/text';
 import { HintBox, useNotes, YourNotes } from '@/ui/your-notes';
+import { roadNow } from '@/words/road';
 
 type Words = { bar: string; title: string; about: string; button: string };
 const SUSPECT: Words = { bar: 'Sole Suspect', title: 'Who do you suspect?', about: 'Optional. Tomorrow everyone sees the totals, never who picked whom.', button: 'Save' };
@@ -33,6 +35,7 @@ export function Vote({ step, game }: { step: 'suspect' | 'verdict'; game: Seen }
         </>
       }>
       <TopBar title={bar} help="vote" />
+      <Content><RoadBar road={roadNow(view)} rome={view.balance.rome} /></Content>
       <Content middle>
         <Display size={tokens.size.h1}>{title}</Display>
         <Body>{about}</Body>

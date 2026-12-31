@@ -3,7 +3,7 @@ import { maps } from '@trust-no-sole/art';
 import { costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, type Balance, type Ending, type ErrandId, type ErrandView, type Move, type Player, type PublicDay, type ReplayDay, type Seat, type ShoeId, type View } from '@trust-no-sole/engine';
 
 export const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
-const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
+export const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 const NUMBERS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 /** "Otto, Pip and Magda" */
 const list = (names: readonly string[]) => (names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
@@ -117,10 +117,8 @@ export function paceWorth(pace: number, balance: Balance, players: number) {
   return `You move the group ${stay} km, or ${slip} if you spy on ${pace === EXTRA ? 'two players' : 'someone'}`;
 }
 
-export function energyLine(energy: number, day: number, { days }: Balance) {
-  if (!energy) return 'No energy left';
-  return `${energy} energy for today${day < days ? ` and ${plural(days - day, 'more day')}` : ', the last day'}`;
-}
+/** Above the paces. The bar at the top says how many days it has to last. */
+export const energyLine = (energy: number) => (energy ? `${energy} energy left` : 'No energy left');
 /** The box under the paces, or null. It only says what a different pace can change. */
 export function energyBox(energy: number, day: number, pace: number, balance: Balance, reward = false): string | null {
   const { left, daysAfter, easyDays, wasted } = energyAfter(balance, energy, day, pace, reward)!;
@@ -145,13 +143,12 @@ export const moveSpoken = (move: Move, pace: number, balance: Balance, players: 
 
 /* ---------- the Headline ---------- */
 
-export const TRAVELLED = 'travelled today';
+/** Beside what the day came to. */
+export const CLOSER = 'closer today';
 /** Under or after the distance left, everywhere. */
 export const LEFT_TO_ROME = 'left to Rome';
-export const toRome = (left: number) => (left ? `${thousands(left)} km ${LEFT_TO_ROME}` : "You're in Rome");
-/** Under the loss, in two sentences: what is left of the day's distance, and of the road. */
-export const movedLines = (covered: number, lost: number, left: number) => [`So you moved ${thousands(covered - lost)} km.`, `${toRome(left)}.`] as const;
-
+export const inRome = "You're in Rome";
+export const toRome = (left: number) => (left ? `${thousands(left)} km ${LEFT_TO_ROME}` : inRome);
 export function alibiGroups(alibis: readonly Move[]): { title: string; seats: Seat[] }[] {
   const said = (move: Move) => alibis.flatMap((one, seat) => (one === move ? [seat] : []));
   const group = (move: Move, what: string) => {

@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import vm from 'node:vm';
 
 import { bezier } from './curves.ts';
-import { headlineFrame, headlineLayers, bridgeLayers, kmCounted } from './headline-clip.ts';
+import { bridgeLayers, bridgeMove, headlineFrame, headlineLayers } from './headline-clip.ts';
+import { barFrame, barLayers, kmCounted } from './rome-bar.ts';
 import type { Frame, Layer } from './layers.ts';
 import { lightOrder } from './light-order.ts';
 import { ROLE_WAITS_AT, roleFrame, roleLayers } from './role-clip.ts';
@@ -130,14 +131,15 @@ test('the distance counts down in whole tens', () => {
 
 const [W, H] = [390, 844];
 const SEATS = ['rufus', 'stan', 'bramble', 'pip', 'otto', 'magda'] as const;
+const bar = (struck: boolean) => ({ w: 350, high: 16, rome: 1680, left: struck ? 660 : 420, lost: struck ? 240 : 0 });
 /** Every clip in every form it has: its length, its picture at a moment, and its layers. */
 const CLIPS: Record<string, { seconds: number; frame: (t: number) => Frame; layers: () => Layer[] }> = {
   role: { seconds: ROLE_WAITS_AT, frame: (t) => roleFrame(t, W, H), layers: () => roleLayers(W, H, SEATS) },
   slip: { seconds: 3.4, frame: (t) => slipFrame(t, W, H), layers: () => slipLayers(W, H, 'magda') },
   ...Object.fromEntries([true, false].flatMap((struck) => [true, false].map((foggy) => [`headline, struck ${struck}, foggy ${foggy}`, {
     seconds: 9,
-    frame: (t: number) => headlineFrame(t, { w: W, h: H, struck, bridge: 1 }),
-    layers: () => [...headlineLayers(W, H, SEATS, 900, foggy), ...bridgeLayers(W, 300, struck)],
+    frame: (t: number) => ({ ...headlineFrame(t, { w: W, h: H, struck, bridge: bridgeMove(W, 169, false), rise: [420, 370, 300] }), ...barFrame(t, bar(struck), { from: 900, covered: foggy ? null : 480, lost: struck && !foggy ? 240 : 0 }) }),
+    layers: () => [...headlineLayers(W, H, SEATS, 900, foggy), ...bridgeLayers(W, 169, 600, false, struck), ...barLayers({ ...bar(struck && !foggy), fog: foggy }, true, { on: '', soft: '', fog: '', orange: '' })],
   }]))),
   ...Object.fromEntries([true, false].map((short) => [`unmask, short ${short}`, {
     seconds: UNMASK_SECONDS,

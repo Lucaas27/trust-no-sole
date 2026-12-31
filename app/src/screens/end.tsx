@@ -16,8 +16,10 @@ import { NightContext, tokens, useColours, useLayout } from '@/theme';
 import { Button, TextButton, TopBar } from '@/ui/controls';
 import { Content, Page } from '@/ui/page';
 import { People, Portrait, Votes } from '@/ui/players';
+import { RoadBar } from '@/ui/road';
 import { StatusBar } from '@/ui/status-bar';
 import { Body, Display, Heading3, Lie } from '@/ui/text';
+import { roadNow } from '@/words/road';
 import { endingWords, EVERYONE_STAYED, NO_SABOTAGE, replayDay, replayVotes, type Said } from '@/words/words';
 
 const page = tokens.colour.unmasking;
@@ -151,6 +153,7 @@ export function Replay({ game: { view } }: { game: Seen }) {
     <Page buttons={<Button label="Continue" onPress={() => next()} />}>
       <TopBar title="What really happened" back={false} />
       <Content>
+        <RoadBar road={roadNow(view)} rome={view.balance.rome} />
         {ending.replay.map((day) => <DayCard key={day.day} day={day} view={view} />)}
         <Heading3>Who voted for whom</Heading3>
         <View style={{ paddingTop: 6, gap: 14 }}>{replayVotes(ending, players, seat).map(({ seat: who, said }) => <Row key={who} player={players[who]!} said={said} />)}</View>

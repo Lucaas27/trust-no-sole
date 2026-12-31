@@ -11,10 +11,12 @@ import { tokens, useColours, useLayout } from '@/theme';
 import { Button, Tap, TopBar } from '@/ui/controls';
 import { StayCover } from '@/ui/cover';
 import { Content, Page } from '@/ui/page';
+import { RoadBar } from '@/ui/road';
 import { RolePanel } from '@/ui/role-panel';
 import { Body, Km, Small } from '@/ui/text';
 import { useNotes, YourNotes } from '@/ui/your-notes';
 import { useHolding, useOneOpen } from '@/use-holding';
+import { roadNow } from '@/words/road';
 import { dayTitle, energyBox, energyLine, ERRAND_REWARD, LONGEST_BOX, notEnough, PACE_HALVES, PACE_LEAD, PACES, paceSpoken, spying } from '@/words/words';
 
 const { box, plate, inside, treads } = prints.rufus;
@@ -68,13 +70,14 @@ export function Energy({ game }: { game: Seen }) {
       }>
       <TopBar title={dayTitle(day, balance)} help="energy" />
       <Content gap={tight ? 9 : undefined}>
+        <RoadBar road={roadNow(view)} rome={balance.rome} />
         <StayCover label="Your role" holding={role} short={tight}><RolePanel /></StayCover>
         {!role.open && (
           <>
             <View accessible accessibilityRole="image" accessibilityLabel={`${energy} of ${all} energy left. This uses ${cost(pace)}.`} style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', maxWidth: tight ? 200 : 267 }}>
               {Array.from({ length: all }, (_, i) => <Sole key={i} height={tight ? 40 : 58} colour={i < left ? c.t : i < energy ? c.line : c.soft} />)}
             </View>
-            <Body weight={800} size={17}>{energyLine(energy, day, balance)}</Body>
+            <Body weight={800} size={17}>{energyLine(energy)}</Body>
             <Small>{PACE_LEAD} <Body size={tokens.size.small} weight={800}>{PACE_HALVES}</Body></Small>
             <View accessibilityRole="radiogroup" style={{ gap: tight ? 6 : tokens.space.list }}>
               {PACES.map((one) => {

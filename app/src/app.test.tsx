@@ -565,20 +565,34 @@ function headline({ covered = 480, lost = 0, first = 400, at = 'headline' as Ste
 
 test('the Headline says how far you moved, and never on the last day', async () => {
   for (const [options, said] of [
-    [{ lost: 240 }, ['480 km travelled today', '240 km lost', 'So you moved 240 km. 1,040 km left to Rome.']],
-    [{ lost: 480 }, ['480 km lost', 'So you moved 0 km. 1,280 km left to Rome.']],
-    [{}, ['480 km travelled today', 'No sabotage today', '800 km left to Rome']],
-    [{ lost: 240, first: 1680 }, ['So you moved 240 km. You\'re in Rome.']],
+    [{ lost: 240 }, ['240 kilometres closer today. 1,040 kilometres left to Rome. 240 of 480 kilometres lost.', '240 km', '1,040 km left to Rome', '240 of 480 km lost']],
+    [{ lost: 480 }, ['0 km', '1,280 km left to Rome', '480 of 480 km lost']],
+    [{}, ['480 kilometres closer today. 800 kilometres left to Rome.', '480 km', '800 km left to Rome', 'No sabotage today']],
+    [{ lost: 240, first: 1680 }, ['240 km', "You're in Rome", '240 of 480 km lost']],
     [{ first: 1680 }, ["You're in Rome"]],
   ] as const) {
     put(headline(options));
     await launch();
     const page = words();
     for (const line of said) expect(page).toContain(line);
+    // Each distance once, and the days wait for the next page.
+    expect(page.join('\n')).not.toMatch(/travelled|moved|to go/);
   }
-  put(headline({ lost: 240, at: 'last' }));
+  // The last day says where everyone knows they were, whether or not the mole struck.
+  const bars: string[] = [];
+  for (const lost of [240, 480, 0]) {
+    put(headline({ lost, at: 'last' }));
+    await launch();
+    const page = words().join('\n');
+    expect(page).toMatch(/km left this morning\nToday: after the vote/);
+    expect(page).not.toMatch(/closer|left to Rome|\bkm lost|kilometres lost|hidden/);
+    bars.push(words().filter((one) => /km|kilometres/.test(one)).join('\n'));
+  }
+  expect(new Set(bars).size).toBe(1);
+  // In Rome already: the title says so, and the bar doesn't repeat it.
+  put(headline({ first: 1680, at: 'last' }));
   await launch();
-  expect(words().join('\n')).not.toMatch(/\d km|moved|left to Rome|travelled/);
+  expect(lib.screen.getAllByText("You're in Rome")).toHaveLength(1);
 });
 
 test('after a sabotage the Headline says how many it could be, with the true number', async () => {
@@ -961,7 +975,10 @@ test('the last Headline keeps every distance hidden, also inside its cover', asy
   for (const one of [0, 1] as const) {
     await lib.fireEvent.press(tab(one));
     expect(words().join('\n')).toMatch(/Sabotage/);
-    expect(words().join('\n')).not.toMatch(/\d km|moved|left to Rome|travelled|\blost\b(?! stays hidden)/);
+    // This morning's place is the only one.
+    const distances = words().filter((one) => /\d (km|kilometres)|closer|\blost\b/.test(one));
+    expect(distances).toHaveLength(2);
+    for (const one of distances) expect(one).toMatch(/left this morning/);
   }
 });
 

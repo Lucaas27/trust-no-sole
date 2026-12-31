@@ -3,21 +3,26 @@
 import { back, mix, out, part, smooth } from './curves.ts';
 import { bridge, towns, type ShoeId } from './data.ts';
 import { DARK, landscape, roadRow, SEATS, type Frame, type Layer, type Place } from './layers.ts';
-import { place, type Drawing } from './shapes.ts';
+import { place, type Box, type Drawing } from './shapes.ts';
 
 export type HeadlineOptions = {
   w: number;
   h: number;
   struck: boolean;
-  /** Points for each unit of the bridge's picture. */
-  bridge: number;
+  /** Where the large bridge is, and where it ends up. */
+  bridge: BridgeMove;
+  /** How far down the words are once the distance, the counts and the box have come in. All of it is measured from what everyone sees. */
+  rise: readonly [distance: number, counts: number, box: number];
 };
+/** Points for each unit of the large bridge's picture, and the move from there to its place on the page. */
+export type BridgeMove = { unit: number; x: number; y: number; size: number };
 
 /** When night falls, and when the page has come in. */
 export const NIGHT_AT = 1.55;
 
-export function headlineFrame(t: number, { w, h, struck, bridge: unit }: HeadlineOptions): Frame {
+export function headlineFrame(t: number, { w, h, struck, bridge, rise }: HeadlineOptions): Frame {
   'worklet';
+  const { unit } = bridge;
   const f: Record<string, Place> = {};
   const show = (key: string, opacity: number) => {
     f[key] = [0, 0, 0, 1, 1, opacity];
@@ -42,7 +47,21 @@ export function headlineFrame(t: number, { w, h, struck, bridge: unit }: Headlin
     show(`night${i}b`, shocked ? 1 : 0);
   }
   f.page = [(1 - go) * w, 0, 0, 1, 1, t < 2.15 ? 0 : 1];
-  // 2. What everybody is told, one after another.
+  // 2. What everybody is told, one after another. The words rise to make room for each, under a bridge that fills the screen. At the end everything takes its place.
+  const settled = smooth(part(t, 6.6, 7));
+  const up1 = mix(rise[0], rise[1], smooth(part(t, 3.45, 3.7)));
+  const down = mix(up1, rise[2], smooth(struck ? part(t, 5.85, 6.05) : part(t, 5.55, 5.8))) * (1 - settled);
+  // Further apart, while there is room.
+  const apart = down > 0 ? 1 - settled : 0;
+  const lower = (key: string, more: number) => {
+    f[key] = [0, down + more * apart, 0, 1, 1, 1];
+  };
+  lower('panel', 0);
+  lower('distance', 4);
+  lower('bar', 7);
+  lower('counts', 10);
+  lower('boxPlace', 13);
+  show('lost', struck && t >= 5.8 ? 1 : 0);
   show('question', part(t, 2.5, 2.7));
   const slam = (key: string, at: number) => {
     const k = part(t, at, at + 0.2);
@@ -53,7 +72,8 @@ export function headlineFrame(t: number, { w, h, struck, bridge: unit }: Headlin
   slam('lied', 4.3);
   if (struck) slam('box', 6.05);
   else show('box', part(t, 5.8, 6.1));
-  // 3. The bridge creaks. Then it blows up, or holds.
+  // 3. The bridge creaks. Then it blows up, or holds. Last, it gets smaller.
+  f.bridgePlace = [bridge.x * settled, bridge.y * settled, 0, mix(1, bridge.size, settled), mix(1, bridge.size, settled), 1];
   const x = struck ? part(t, 5.8, 6.7) : 0;
   const creak = t > 5 && t < 5.8 ? Math.sin(t * 60) * 1.3 : 0;
   const shake = x > 0 ? 1 - part(t, 5.8, 6.5) : 0;
@@ -64,24 +84,19 @@ export function headlineFrame(t: number, { w, h, struck, bridge: unit }: Headlin
   }
   const burst = x > 0 ? back(part(t, 5.8, 6.15)) : 0;
   f.burst = [0, 0, (1 - out(part(t, 5.8, 6.3))) * -40, burst, burst, x > 0 ? 1 : 0];
-  f.bits = [0, mix(-110, 0, out(part(t, 5.85, 6.5))) * unit, 0, 1, 1, x > 0 ? 1 : 0];
+  // What broke off falls out of sight.
+  f.bits = [0, (mix(-110, 0, out(part(t, 5.85, 6.5))) + 160 * part(t, 6.5, 7) ** 2) * unit, 0, 1, 1, x > 0 ? 1 - part(t, 6.6, 6.9) : 0];
   f.loose = [0, 0, Math.sin(t * 7) * 3 * (1 - part(t, 6.2, 7.4)), mix(0.55, 1, back(part(t, 5.85, 6.4))), 1, x > 0.06 ? 1 : 0];
   show('flash', !struck || t < 5.8 ? 0 : 1 - part(t, 5.84, 6.1));
   // 4. What everybody said, and the buttons.
-  show('said', part(t, 6.75, 6.95));
+  show('said', part(t, 6.95, 7.15));
   for (let i = 0; i < SEATS; i++) {
-    const k = part(t, 6.9 + i * 0.13, 7.12 + i * 0.13);
+    const k = part(t, 7 + i * 0.13, 7.22 + i * 0.13);
     f[`face${i}`] = [0, 0, 0, back(k), back(k), k > 0 ? 1 : 0];
   }
   const up = out(part(t, 8.1, 8.6));
   f.foot = [0, (1 - up) * 60, 0, 1, 1, up];
   return f;
-}
-
-/** The distance counts up in whole tens. */
-export function kmCounted(t: number, covered: number) {
-  'worklet';
-  return Math.round((covered * out(part(t, 2.5, 3.4))) / 10) * 10;
 }
 
 /** The town the group had reached with this many kilometres left. */
@@ -119,22 +134,48 @@ export function bridgeWhole(drawing: Drawing, w: number, h: number): Drawing {
 /** Where the bridge's picture lands in a space of w by h. */
 export const bridgeAt = (w: number, h: number) => place(bridgeWhole(bridge.behind, w, h).box, w, h, 'slice-top');
 
-/** The lace bridge in the parts that fly apart. Without a sabotage it only creaks. */
-export function bridgeLayers(w: number, h: number, struck: boolean): Layer[] {
+/** The large bridge of the clip: how many units go across, and the first one below the title. */
+const LARGE = { phone: { across: 350, top: -62 }, small: { across: 400, top: -12 } } as const;
+/** From the large bridge to the place it has on the page, in a space of w by h. */
+export function bridgeMove(w: number, h: number, small: boolean): BridgeMove {
+  const { across, top } = small ? LARGE.small : LARGE.phone;
+  const unit = w / across;
   const { scale, x, y } = bridgeAt(w, h);
-  const part = (id: string, drawing: Drawing, key?: string, pivot?: readonly [number, number]): Layer => ({
-    id, key, drawing: bridgeWhole(drawing, w, h), x: 0, y: 0, w, h, fit: 'slice-top', pivot: pivot && [x + pivot[0] * scale, y + pivot[1] * scale],
+  const size = scale / unit;
+  return { unit, size, x: x - size * (w / 2 - 200 * unit), y: y + size * top * unit };
+}
+
+/** What each part needs of the picture, with room for its edges: x, y, width and height. */
+const PARTS = { burst: [70, -14, 260, 244], bits: [84, 204, 232, 120], laces: [92, 78, 216, 72], posts: [60, 40, 280, 144], loose: [90, 10, 220, 234] } as const;
+/** How far the hills and the ground go on both sides, and how deep the gorge is. */
+const [EDGES, DEEP] = [[-420, 820], 600] as const;
+
+/** The lace bridge in the parts that fly apart, large, for a space of w by `tall`. It ends up in one of w by h. Without a sabotage it only creaks. */
+export function bridgeLayers(w: number, h: number, tall: number, small: boolean, struck: boolean): Layer[] {
+  const { top } = small ? LARGE.small : LARGE.phone;
+  const { unit } = bridgeMove(w, h, small);
+  const [left, up] = [w / 2 - 200 * unit, -top * unit];
+  const part = (id: string, drawing: Drawing, [x, y, bw, bh]: Box, key?: string, pivot?: readonly [number, number]): Layer => ({
+    id, key, drawing: { ...drawing, box: [x, y, bw, bh] }, x: left + x * unit, y: up + y * unit, w: bw * unit, h: bh * unit, pivot: pivot && [(pivot[0] - x) * unit, (pivot[1] - y) * unit],
   });
   const middle = [200, 110] as const;
+  // Enough of the land for the small bridge at the end, and for the shaking.
+  const across = Math.max(w / unit, w / bridgeAt(w, h).scale) + 40;
+  const from = Math.max(EDGES[0], 200 - across / 2);
+  const land: Box = [from, top - 20, Math.min(EDGES[1], 200 + across / 2) - from, Math.min(DEEP, Math.ceil(tall / unit) + top + 20) - top + 20];
+  const all = { x: 0, y: 0, w, h: tall };
   return [{
-    id: 'bridge', key: 'bridge', x: 0, y: 0, w, h,
-    children: [
-      part('behind', bridge.behind),
-      ...(struck ? [part('burst', bridge.burst, 'burst', middle), part('bits', bridge.bits, 'bits')] : []),
-      part('laces', bridge.laces, struck ? 'whole' : undefined),
-      ...bridge.planks.map((plank, i) => part(`plank${i}`, plank.drawing, struck ? `plank${i}` : undefined, [plank.x, plank.y])),
-      part('posts', bridge.posts),
-      ...(struck ? [part('loose', bridge.loose, 'loose', middle)] : []),
-    ],
+    id: 'bridgePlace', key: 'bridgePlace', ...all, pivot: [0, 0],
+    children: [{
+      id: 'bridge', key: 'bridge', ...all,
+      children: [
+        part('behind', bridge.behind, land),
+        ...(struck ? [part('burst', bridge.burst, PARTS.burst, 'burst', middle), { ...part('bits', bridge.bits, PARTS.bits, 'bits'), fades: true }] : []),
+        part('laces', bridge.laces, PARTS.laces, struck ? 'whole' : undefined),
+        ...bridge.planks.map((plank, i) => part(`plank${i}`, plank.drawing, [plank.x - 20, plank.y - 9, 40, 18], struck ? `plank${i}` : undefined, [plank.x, plank.y])),
+        part('posts', bridge.posts, PARTS.posts),
+        ...(struck ? [part('loose', bridge.loose, PARTS.loose, 'loose', middle)] : []),
+      ],
+    }],
   }];
 }

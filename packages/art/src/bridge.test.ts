@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { bridge, pictures } from './data.ts';
-import { bridgeAt, bridgeLayers, bridgeWhole } from './headline-clip.ts';
+import { bridgeAt, bridgeLayers, bridgeMove, bridgeWhole } from './headline-clip.ts';
 import { place, type Drawing } from './shapes.ts';
 
 /** From the burst's top point to the ends of the torn laces. */
@@ -27,11 +27,28 @@ test('it shrinks smoothly from there', () => {
   assert.ok(Math.abs(bridgeAt(400, 250).scale - bridgeAt(400, 249.99).scale) < 1e-3);
 });
 
-test('the still picture and every part of the clip are in the same place', () => {
-  for (const [w, h] of [[375, 127], [390, 254]] as const) {
-    const at = bridgeAt(w, h);
-    const parts = bridgeLayers(w, h, true)[0]!.children!.map(({ drawing }) => drawing!);
-    for (const one of [bridgeWhole(pictures.bridgeBlownNight, w, h), ...parts]) assert.deepEqual(place(one.box, w, h, 'slice-top'), at);
+test('the clip ends with every part exactly where the still picture has it, and starts with the bridge as wide as the screen', () => {
+  for (const [w, h, small] of [[375, 168, true], [390, 169, false], [390, 246, false], [430, 271, false]] as const) {
+    const still = bridgeAt(w, h);
+    const move = bridgeMove(w, h, small);
+    assert.ok(Math.abs(move.unit * (small ? 400 : 350) - w) < 1e-6);
+    const [group] = bridgeLayers(w, h, 600, small, true);
+    for (const { id, drawing, ...one } of group!.children![0]!.children!) {
+      const at = place(drawing!.box, one.w, one.h);
+      assert.ok(Math.abs(at.scale - move.unit) < 1e-6, id);
+      // A point of the drawing, on the screen at the end.
+      const [x, y] = [move.x + move.size * (one.x + at.x + 200 * at.scale), move.y + move.size * (one.y + at.y + 110 * at.scale)];
+      assert.ok(Math.abs(x - (still.x + 200 * still.scale)) < 1e-6 && Math.abs(y - (still.y + 110 * still.scale)) < 1e-6, id);
+    }
+  }
+});
+
+test('the land behind the bridge fills the screen, large and small', () => {
+  for (const [w, h, tall, small] of [[375, 168, 480, true], [390, 125, 640, false], [430, 271, 740, false]] as const) {
+    const { unit, x, size } = bridgeMove(w, h, small);
+    const land = bridgeLayers(w, h, tall, small, false)[0]!.children![0]!.children![0]!;
+    assert.ok(land.x <= 0 && land.x + land.w >= w && land.y <= 0 && land.y + land.h >= tall, `large, ${w} by ${tall}`);
+    assert.ok(x + size * land.x <= 0 && x + size * (land.x + land.w) >= w, `small, ${w} by ${h} at ${unit}`);
   }
 });
 

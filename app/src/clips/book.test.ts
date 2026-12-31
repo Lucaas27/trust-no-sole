@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { headlineFrame, headlineLayers, lightOrder, ROLE_WAITS_AT, UNMASK_SECONDS, UNMASK_STILLS } from '@trust-no-sole/art';
+import { barFrame, bridgeMove, headlineFrame, headlineLayers, lightOrder, ROLE_WAITS_AT, UNMASK_SECONDS, UNMASK_STILLS } from '@trust-no-sole/art';
 import { EASY, EXTRA, GOAL, quickGame, viewFor, type Trip } from '@trust-no-sole/engine';
 
 import clips from '../../../design/handoff/clips.json' with { type: 'json' };
 import { choosePace, chooseTurn, newGame, next, type Game } from '../game/flow.ts';
+import { roadToday } from '../words/road.ts';
 import { BUZZ_MS, headlineClip, roleClip, roleCues, slipClip, unmaskClip, type Clip } from './book.ts';
 
 const LENA = { name: 'Lena', shoe: 'rufus' } as const;
@@ -63,7 +64,9 @@ test('whoever holds the phone, mole or not, a clip has the same length, vibratio
           return {
             clip: headlineClip(today),
             layers: headlineLayers(390, 844, shoes, view.days.at(-2)?.left ?? view.balance.rome, view.phase === 'vote'),
-            frames: [1, 3, 5.9, 7].map((t) => headlineFrame(t, { w: 390, h: 844, struck: blown, bridge: 1 })),
+            frames: [1, 3, 5.9, 7].map((t) => headlineFrame(t, { w: 390, h: 844, struck: blown, bridge: bridgeMove(390, 169, false), rise: [420, 370, 300] })),
+            road: roadToday(view),
+            bar: [1, 3, 5.9, 7].map((t) => barFrame(t, { w: 350, high: 16, rome: view.balance.rome, ...roadToday(view) }, { from: view.days.at(-2)?.left ?? view.balance.rome, covered: today.covered, lost: today.lost ?? 0 })),
           };
         });
         for (const one of pictures) assert.deepEqual(one, pictures[0]);
