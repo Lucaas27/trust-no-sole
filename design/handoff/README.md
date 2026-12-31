@@ -358,8 +358,8 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 **What everyone said and what you know** are apart in *Your notes*. The table has what everyone told everyone. What you did or saw is green, or on the tab *Your days*. All of it is behind the green button. It replaced the *Notes* page on 31 December 2026.
 
 **Your turn** (`turn`)
-- Opens on *Stay* and *I stayed*, or on your saved plan.
-- Tapping *Slip away* shows the player picker. Changing between Stay and Slip away also **sets the alibi back to the truth**, so nobody lies by accident. You can then change it.
+- **Nothing is chosen for you** (approved 31 December 2026), so nobody says something by accident. Both groups open empty, or on what you chose before. A walking trip's screens still open on *Stay*, until they're designed again before Milestone 5.
+- Tapping *Slip away* shows the player picker. Changing between Stay and Slip away **clears the alibi**. Tapping what's already on changes nothing.
 - First pick is 1, second is 2. Removing 1 makes 2 the new 1. Tapping a third replaces the second. One pick is always enough, on an *Extra mile* day too (*Fast* in a quick game).
 - **Choosing a sabotage changes nothing outside the panel,** not *Stay* and not the alibi (approved 29 December 2026). While *Stay* is set and a sabotage is chosen, the line under *Sabotage* says "This only works if you slip away." It replaces "Miss your goal and nothing is used up.", and keeps the same height: on a small phone the longer sentence takes two lines, so reserve two there. The mole's row stays as chosen. A mole who stays anyway makes no sabotage, and neither it nor its trick is used up. A private line tells them that night.
 - *Sabotage + False Trail* opens "Who should look guilty?" inside the panel: one pick. With nobody picked it still works, as GAMEPLAY.md says: the sabotage goes ahead and the trail isn't used up. The panel says so: "Pick someone, or the trail isn't used." (**G19**).
@@ -367,10 +367,16 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 **In a quick game** the same screen changes like this:
 - The pace is already known: one pick at *Steady*, two at *Fast*, and no line under the picker. The rule at the top about reaching your goal is left out, and so is "Miss your goal and nothing is used up." in the mole's panel. **"This only works if you slip away." still appears there** while *Stay* is set and a sabotage is chosen. Otherwise that line is empty but keeps its height, one line, so the rows below don't move. Tapping a row with nothing left puts "None left" there, as in a walking trip.
 - The button says **Done**. The title stays *Your turn*.
+- **A group nobody has answered** (`turnopen`; approved 31 December 2026) has `card` options with a 2.5 edge in `t`. Once one is chosen, the group looks as it always did.
+- **Done with something missing stays on the page** (`turnask`, `turnwho`, `turnsay`) and asks for one thing at a time, in page order: "Choose what you'll do.", "Pick one player to spy on.", "Choose what you'll tell everyone." It closes *Your role* and *Your notes* first.
+  - The missing group gets a frame: `soft`, a 3.5 line in `t`, radius 32, reaching 10 over the margins. The page scrolls to it. The message is above *Done*, or inside the frame at stacked sizes. The next choice takes both away.
+  - A screen reader hears the message, then goes to the group.
+  - The page never says or shows anything that depends on your role.
+- Every tap is saved, also when you go back to the pace, go Home or close the app. **A game saved before this** opens with *Stay* cleared, because it may never have been chosen. *Slip away* and its players stay, and what you'll say is cleared.
 - The back arrow returns to the pace, which can change until Done. Dropping to *Steady* removes the second pick (**G20**). Stage 1's pace row isn't used.
 - **A second green button, *Your notes*, sits just above *Done*,** from day 1 (31 December 2026). The errands' clock is on that button and not on *Your role*.
   - Your choices stay as they were after looking. Opening one green view shuts the other, and *Done* shuts both before the laces start.
-  - "Pick one player to spy on." goes between the green button and *Done*.
+  - The message about what's missing goes between the green button and *Done*.
   - Under 700 points high the page is tighter: 9-point gaps, green buttons of 46 points and *Done* of 48. It then fits a 375 by 667 phone without scrolling, except while that line shows.
   - A walking trip's *Your turn* doesn't have it yet. Ask before Milestone 5.
 - A *Slow* day has no turn and goes straight to the Headline, with "I stayed" as the alibi (**G15**).

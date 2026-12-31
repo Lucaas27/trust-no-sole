@@ -60,8 +60,11 @@ export const game = {
   next: (from: Step, skip?: boolean) => {
     if (save.game?.at !== from) return;
     // Its Continue is what counts as having seen the page, so closing the app on it loses nothing.
-    write({ game: next(save.game, Date.now(), { skip, knows: save.tricks }), tricks: save.tricks || from === 'tricks' });
-    arriving = save.game.at;
+    const to = next(save.game, Date.now(), { skip, knows: save.tricks });
+    // A turn with something missing goes nowhere.
+    if (to === save.game) return;
+    write({ game: to, tricks: save.tricks || from === 'tricks' });
+    arriving = to.at;
   },
   isArriving: (at: Step) => arriving === at,
   arrived: () => {

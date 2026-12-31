@@ -144,6 +144,9 @@ export const MOLE_MUST = 'The mole must slip away to blow up the bridge.';
 /** The two big buttons on Your turn, for a screen reader. */
 export const moveSpoken = (move: Move, pace: number, balance: Balance, players: number) => `${move === 'stay' ? 'Stay with the group' : `Slip away. ${spying(pace)}`}, ${adds(balance, players, pace, move)}.`;
 
+/** What Done on Your turn is waiting for. */
+export const ASKS = { do: "Choose what you'll do.", who: 'Pick one player to spy on.', say: "Choose what you'll tell everyone." } as const;
+
 /* ---------- the Headline ---------- */
 
 /** Beside what the day came to. */

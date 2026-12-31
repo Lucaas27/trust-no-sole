@@ -3,6 +3,8 @@
 import { EASY, EXTRA, GOAL, play, quickGame, viewFor, type Action, type Seat, type ShoeId, type Trip, type Turn, type View } from '@trust-no-sole/engine';
 
 export type Player = { name: string; shoe: ShoeId };
+/** Your turn as far as you've chosen it. The rules only ever get a whole one. */
+export type Choices = Omit<Turn, 'move' | 'alibi'> & { move: Turn['move'] | null; alibi: Turn['alibi'] | null };
 export type Step = 'role' | 'energy' | 'turn' | 'headline' | 'tricks' | 'early' | 'suspect' | 'errand' | 'finished' | 'morning' | 'map' | 'last' | 'verdict' | 'unmask' | 'replay' | 'again';
 
 /** Everything about the game being played. Screens never get this: `trip` holds the mole. They get `seen`. */
@@ -13,8 +15,10 @@ export type Game = {
   turned: boolean;
   /** What's chosen but not done yet. The rules hear about it with Continue or Done. */
   pace: number;
-  turn: Turn;
+  turn: Choices;
   pick: Seat | null;
+  /** `turn` holds only what the player chose. Missing in games saved when it was filled in by itself. */
+  asks?: boolean;
   /** The errand page has been shown. Missing in games saved when it still came after the first Sole Suspect. */
   told?: boolean;
   /** The page for your finished errand has been shown. Missing in games saved before it existed. */
@@ -26,7 +30,11 @@ export type Tracker = 'open' | 'done' | 'up' | null;
 export type Seen = Omit<Game, 'trip'> & { view: View; tracker: Tracker };
 
 const YOU: Seat = 0;
-export const STAYED: Turn = { move: 'stay', follow: [], alibi: 'stay', row: 'nothing', trail: null, free: false };
+const NOTHING: Choices = { move: null, follow: [], alibi: null, row: 'nothing', trail: null, free: false };
+
+const isWhole = (turn: Choices): turn is Turn => turn.move !== null && turn.alibi !== null && (turn.move === 'stay' || turn.follow.length > 0);
+/** What Done still needs, the first in the order of the page: what you'll do, who to spy on, or what you'll say. */
+export const missing = (turn: Choices) => (isWhole(turn) ? null : turn.move === null ? 'do' : turn.move === 'slip' && !turn.follow.length ? 'who' : 'say');
 
 /** Where the arrow goes. Only these screens have one that stays in the game. The page about the tricks comes after the last Headline when that has the first sabotage. */
 export const back = ({ at, view: { phase } }: Pick<Seen, 'at' | 'view'>): Step | undefined =>
@@ -55,7 +63,7 @@ function tracker({ told, cheered }: Omit<Game, 'trip'>, { day, you: { errand } }
 /** A saved game this version can go on with. */
 export const canResume = ({ at, trip }: Game) => trip.version === 1 && (PHASE[at] === trip.phase || (at === 'tricks' && trip.phase === 'vote') || ((at === 'errand' || at === 'finished') && trip.phase === 'day'));
 
-/** Brings a game saved before the errand's reward changed up to date. */
+/** Brings a game saved by an earlier version up to date. */
 export function upgrade(game: Game): Game {
   let { trip, pace, turn, cheered } = game;
   if (cheered === undefined) {
@@ -69,30 +77,35 @@ export function upgrade(game: Game): Game {
     turn = { ...turn, free: false };
     if (game.at === 'turn') trip = play(trip, { type: 'pace', seat: YOU, tenths: EXTRA }, 0);
   }
-  return { ...game, trip, pace, turn, cheered };
+  // Nothing says whether these were chosen or filled in. Stay was the first choice, so it may be nobody's. Nobody slips away by accident, but what they'd say was filled in then too.
+  if (!game.asks) turn = { ...turn, move: turn.move === 'slip' ? 'slip' : null, alibi: null };
+  return { ...game, trip, pace, turn, cheered, asks: true };
 }
 
 /** A new day opens on Steady, or on Fast while an errand's reward makes it as cheap. */
-const fresh = (trip: Trip) => ({ trip, pace: !trip.seats[YOU]!.energy ? EASY : viewFor(trip, YOU).you.free ? EXTRA : GOAL, turn: STAYED, pick: trip.seats[YOU]!.suspect });
+const fresh = (trip: Trip) => ({ trip, pace: !trip.seats[YOU]!.energy ? EASY : viewFor(trip, YOU).you.free ? EXTRA : GOAL, turn: NOTHING, pick: trip.seats[YOU]!.suspect });
 
 export function newGame(player: Player, seed: number, light: number): Game {
   // You always play as an innocent for now.
-  return { ...fresh(quickGame({ seed, light, ...player, role: 'innocent' })), at: 'role', turned: false, told: false, cheered: false };
+  return { ...fresh(quickGame({ seed, light, ...player, role: 'innocent' })), at: 'role', turned: false, told: false, cheered: false, asks: true };
 }
 
 /** How many players a turn can follow. */
 export const mostFollows = (pace: number) => (pace === EXTRA ? 2 : 1);
 
 export function choosePace(game: Game, pace: number): Game {
-  const { turn } = game;
-  // A Slow day has no turn.
-  if (pace === EASY) return { ...game, pace, turn: STAYED };
-  return { ...game, pace, turn: fit(turn, pace) };
+  // A Slow day has no turn, and the rules never hear of one. What was chosen waits for another pace.
+  return pace === EASY ? { ...game, pace } : { ...game, pace, turn: fit(game.turn, pace) };
 }
 
-export const chooseTurn = (game: Game, change: Partial<Turn>): Game => ({ ...game, turn: fit({ ...game.turn, ...change }, game.pace) });
+export function chooseTurn(game: Game, change: Partial<Turn>): Game {
+  const { move } = game.turn;
+  // Someone who changes their mind says it again. The old words could be a lie nobody meant.
+  const switched = move !== null && change.move !== undefined && change.move !== move;
+  return { ...game, turn: fit({ ...game.turn, ...(switched && { alibi: null }), ...change }, game.pace) };
+}
 
-const fit = (turn: Turn, pace: number): Turn => ({ ...turn, follow: turn.move === 'stay' ? [] : turn.follow.slice(0, mostFollows(pace)) });
+const fit = (turn: Choices, pace: number): Choices => ({ ...turn, follow: turn.move === 'slip' ? turn.follow.slice(0, mostFollows(pace)) : [] });
 
 /** Did the group get to Rome at this Headline, and not before? */
 const justArrived = ({ trip }: Game) => {
@@ -126,6 +139,7 @@ export function next(game: Game, now: number, { skip = false, knows = true } = {
       return game.pace === EASY ? endDay(trip) : { ...go('turn'), trip };
     }
     case 'turn':
+      if (!isWhole(game.turn)) return game;
       return endDay(act(game.trip, { type: 'turn', seat: YOU, turn: game.turn }));
     // The first Headline with a sabotage explains the tricks, to everyone alike. It never looks at whether one was used.
     case 'headline':

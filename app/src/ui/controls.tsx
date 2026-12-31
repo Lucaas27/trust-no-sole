@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { tokens, useColours, useLayout } from '@/theme';
+import { tokens, useColours, useLayout, type Colours } from '@/theme';
 
 import { Body, Display, Small } from './text';
 
@@ -80,10 +80,15 @@ export function Tick({ size }: { size: number }) {
   return <View style={{ width: 8 * size + 3, height: 13.6 * size + 3, borderColor: c.ont, borderRightWidth: 3, borderBottomWidth: 3, transform: [{ rotate: '42deg' }, { translateX: -2 }, { translateY: -1 }] }} />;
 }
 
-/** Two choices. The chosen one has a tick as well as a colour. */
-export function Pair({ options, chosen, onChoose }: { options: readonly [string, string]; chosen: number; onChoose: (i: number) => void }) {
+/** An option of a group nobody has answered yet: white, with an edge as thick as this. */
+export const OPEN_EDGE = 2.5;
+export const openLook = (c: Colours) => ({ backgroundColor: c.card, borderWidth: OPEN_EDGE, borderColor: c.t });
+
+/** Two choices. The chosen one has a tick as well as a colour. With nothing chosen yet, both are white with an edge. */
+export function Pair({ options, chosen, onChoose }: { options: readonly [string, string]; chosen: number | null; onChoose: (i: number) => void }) {
   const c = useColours();
   const { stacked, body } = useLayout();
+  const edge = chosen === null ? OPEN_EDGE : 0;
   return (
     <View style={{ flexDirection: stacked ? 'column' : 'row', gap: tokens.space.pair }} accessibilityRole="radiogroup">
       {options.map((label, i) => {
@@ -94,7 +99,7 @@ export function Pair({ options, chosen, onChoose }: { options: readonly [string,
             onPress={() => onChoose(i)}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
-            style={{ flex: stacked ? undefined : 1, minHeight: tokens.height.pair, borderRadius: tokens.radius.pair, backgroundColor: on ? c.on : c.soft, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 * body, paddingHorizontal: 10, paddingVertical: 4 }}>
+            style={[{ flex: stacked ? undefined : 1, minHeight: tokens.height.pair, borderRadius: tokens.radius.pair, backgroundColor: on ? c.on : c.soft, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 * body, paddingHorizontal: 10 - edge, paddingVertical: 4 - edge }, edge > 0 && openLook(c)]}>
             {on && <Tick size={body} />}
             <Body weight={700} colour={on ? c.ont : c.t} style={{ flexShrink: 1 }}>{label}</Body>
           </Tap>

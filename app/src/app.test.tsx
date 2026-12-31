@@ -3,7 +3,7 @@
 import { quickGame } from '@trust-no-sole/engine';
 import type * as Library from 'expo-router/testing-library';
 
-import { newGame, next, type Game, type Step } from './game/flow';
+import { chooseTurn, newGame, next, type Game, type Step } from './game/flow';
 import { pack } from './game/save';
 import { TRICKS, trickSpoken } from './words/tricks';
 import { SPY_ONE_DAY, TABS } from './words/your-notes';
@@ -78,12 +78,14 @@ const saved = () => (JSON.parse(mockDisk.get(KEY)!) as { game: Game | null }).ga
 /** `tricks`: this phone has already shown the page about the mole's tricks. */
 const put = (game: Game | null, tricks = true) => mockDisk.set(KEY, pack({ version: 1, player: PLAYER, game, tricks }));
 
+/** Your turn with everything chosen, so that Done ends the day. */
+const stayed = (game: Game) => chooseTurn(game, { move: 'stay', alibi: 'stay' });
 /** A game that has reached a step, played by its main button. */
 function gameAt(step: Step, day = 1, start = newGame(PLAYER, 11, 5)): Game {
   let game: Game = { ...start, turned: true };
   while (game.at !== step || game.trip.day < day) {
     if (game.at === 'again') throw new Error(`No ${step} on day ${day}`);
-    game = next(game, 0, { skip: game.pick === null });
+    game = next(game.at === 'turn' ? stayed(game) : game, 0, { skip: game.pick === null });
   }
   return game;
 }
@@ -118,10 +120,15 @@ async function playScreen() {
       if (trip.day === 2) await press(/^Slow/, 'radio');
       return press('Continue');
     case 'turn':
+      await press(/^Done$/);
+      lib.screen.getByText("Choose what you'll do.");
       await press(/^Slip away\. /, 'radio');
       await press(/^Done$/);
       lib.screen.getByText('Pick one player to spy on.');
       await press(new RegExp(`^${trip.players[2]!.name}, bot`));
+      await press(/^Done$/);
+      lib.screen.getByText("Choose what you'll tell everyone.");
+      await press('I slipped away', 'radio');
       await press('Done');
       // The laces close, and then the Headline comes.
       return skipClip();
@@ -520,6 +527,8 @@ test('a finished errand: its page, then Done on the buttons, and the reward on C
   await doubleTap(/^Your role\. Hold/);
   expect(lib.screen.queryAllByRole('switch')).toHaveLength(0);
   await press('Hide');
+  await press(/^Stay/, 'radio');
+  await press('I stayed', 'radio');
   await press('Done');
   await skipClip();
   expect(saved()!.trip.seats[0]).toMatchObject({ energy: energy! - 1, freeUsed: true });
@@ -553,8 +562,8 @@ test('an errand settled in the morning gets its page after Who the group suspect
 
 /** Plays from this step up to the start of the next clip. */
 const CLIPS = [
-  { name: 'the lacing', from: () => gameAt('turn', 2), start: 'Done', path: '/game/turn', then: '/game/headline' },
-  { name: 'the Last Headline', from: () => gameAt('turn', 5), start: 'Done', path: '/game/turn', then: '/game/last' },
+  { name: 'the lacing', from: () => stayed(gameAt('turn', 2)), start: 'Done', path: '/game/turn', then: '/game/headline' },
+  { name: 'the Last Headline', from: () => stayed(gameAt('turn', 5)), start: 'Done', path: '/game/turn', then: '/game/last' },
   { name: 'the unmasking', from: () => gameAt('verdict'), start: 'Cast my vote', path: '/game/unmask', then: '/game/unmask' },
 ] as const;
 
@@ -756,7 +765,7 @@ test('looking at your days on Your turn keeps your choices, and opening one gree
 
 test('Done shuts both green views before the laces start', async () => {
   for (const cover of [/^Your role/, /^Your notes/]) {
-    put(gameAt('turn', 3));
+    put(stayed(gameAt('turn', 3)));
     await launch();
     await doubleTap(cover);
     expect(words().join('\n')).toMatch(/You are innocent|What everyone said/);
@@ -776,6 +785,133 @@ test('what is missing on Your turn is said between the green button and Done', a
   expect(at(/^Your notes/)).toBeGreaterThan(-1);
   expect(at(/^Your notes/)).toBeLessThan(at(/^Pick one player to spy on\.$/));
   expect(at(/^Pick one player to spy on\.$/)).toBeLessThan(at(/^Done$/));
+});
+
+const checked = () => lib.screen.getAllByRole('radio').map((one) => (one.props.accessibilityState as { checked: boolean }).checked);
+const MISSING = /^(Choose what you'll (do|tell everyone)\.|Pick one player to spy on\.)$/;
+const asked = () => words().filter((one) => MISSING.test(one));
+/** What the app tells an iPhone's screen reader, from here on. */
+const listen = () => {
+  const said: string[] = [];
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  jest.spyOn((require('react-native') as typeof import('react-native')).AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation((text) => void said.push(text));
+  return said;
+};
+
+test('Your turn opens with nothing chosen, the same for the mole, and Done says one thing at a time', async () => {
+  for (const fontScale of [1, 1.6]) {
+    const pages: string[][] = [];
+    for (const role of ['innocent', 'mole'] as const) {
+      const game = structuredClone(gameAt('turn', 3));
+      if (role === 'mole') game.trip.mole = 0;
+      put(game);
+      await launch('/', undefined, fontScale);
+      const said = listen();
+      const page: string[] = [];
+      const done = async (message?: string) => {
+        await press(/^Done$/);
+        expect(asked()).toEqual(message ? [message] : []);
+        page.push(JSON.stringify(lib.screen.toJSON()));
+      };
+      expect(checked()).toEqual([false, false, false, false]);
+      expect(asked()).toEqual([]);
+      await done("Choose what you'll do.");
+      // A second Done says it again.
+      await done("Choose what you'll do.");
+      await press(/^Slip away\. /, 'radio');
+      expect(asked()).toEqual([]);
+      expect(checked()).toEqual([false, true, false, false]);
+      await done('Pick one player to spy on.');
+      await press(new RegExp(`^${game.trip.players[2]!.name}, bot`));
+      await done("Choose what you'll tell everyone.");
+      expect(saved()!.at).toBe('turn');
+      expect(said).toEqual(["Choose what you'll do.", "Choose what you'll do.", 'Pick one player to spy on.', "Choose what you'll tell everyone."]);
+      await press('I stayed', 'radio');
+      expect(checked()).toEqual([false, true, true, false]);
+      await press('Done');
+      expect(playing()).toBeDefined();
+      expect(saved()!.trip.history.at(-1)!.deeds[0]).toMatchObject({ move: 'slip', alibi: 'stay' });
+      pages.push(page);
+    }
+    expect(pages[1]).toEqual(pages[0]);
+  }
+});
+
+test('what is missing is said above Done, and in large text inside its own group', async () => {
+  for (const fontScale of [1, 1.6])
+    for (const [game, message, before] of [
+      [gameAt('turn', 2), "Choose what you'll do.", "What you'll do"],
+      [chooseTurn(gameAt('turn', 2), { move: 'stay' }), "Choose what you'll tell everyone.", "What you'll tell everyone"],
+      [chooseTurn(gameAt('turn', 2), { move: 'slip' }), 'Pick one player to spy on.', "You'll find out if they slipped away too. The mole must slip away to blow up the bridge."],
+    ] as const) {
+      put(game);
+      await launch('/', undefined, fontScale);
+      await press('Done');
+      const page = words().filter((one) => one !== 'Alert');
+      const at = page.indexOf(message);
+      if (fontScale === 1) expect(page.slice(at + 1)).toEqual(['Done']);
+      else expect(page[at - 1]).toBe(before);
+    }
+});
+
+test('Done with something missing shuts Your role and Your notes first', async () => {
+  for (const cover of [/^Your role/, /^Your notes/]) {
+    put(gameAt('turn', 3));
+    await launch();
+    await doubleTap(cover);
+    await press('Done');
+    noSecrets();
+    expect(asked()).toEqual(["Choose what you'll do."]);
+    expect(checked()).toHaveLength(4);
+    expect(playing()).toBeUndefined();
+  }
+});
+
+test('changing between Stay and Slip away asks again what you will say, and a tap on what is already on changes nothing', async () => {
+  put(gameAt('turn', 2));
+  await launch();
+  await press('I stayed', 'radio');
+  await press(/^Stay/, 'radio');
+  expect(checked()).toEqual([true, false, true, false]);
+  await press(/^Slip away\. /, 'radio');
+  expect(checked()).toEqual([false, true, false, false]);
+  await press('I stayed', 'radio');
+  await press(new RegExp(`^${saved()!.trip.players[2]!.name}, bot`));
+  const disk = mockDisk.get(KEY);
+  await press(/^Slip away\. /, 'radio');
+  await press('I stayed', 'radio');
+  expect(mockDisk.get(KEY)).toBe(disk);
+  // Going back, looking at every pace and coming again keeps them too.
+  await press('Back');
+  for (const pace of [/^Slow/, /^Fast/, /^Steady/]) await press(pace, 'radio');
+  await press('Continue');
+  expect(checked()).toEqual([false, true, true, false]);
+  await launch();
+  expect(checked()).toEqual([false, true, true, false]);
+});
+
+test('Slow and then another pace fills nothing in', async () => {
+  put(gameAt('energy', 2));
+  await launch();
+  await press(/^Slow/, 'radio');
+  await press(/^Steady/, 'radio');
+  await press('Continue');
+  expect(checked()).toEqual([false, false, false, false]);
+});
+
+test('a game saved when Your turn filled itself in opens every page, and asks once', async () => {
+  const saves = require('./game/before-choosing.json') as Record<string, { game: Game }>;
+  for (const [name, save] of Object.entries(saves)) {
+    mockDisk.set(KEY, JSON.stringify(save));
+    await launch();
+    expect(path()).toBe(`/game/${save.game.at}`);
+    if (save.game.at !== 'turn') continue;
+    expect(checked()).toEqual([false, name.includes('slip away'), false, false]);
+    await press(/^Stay/, 'radio');
+    await press('I slipped away', 'radio');
+    await launch();
+    expect(checked()).toEqual([true, false, false, true]);
+  }
 });
 
 test('Your turn is tighter on a phone under 700 points high, and nowhere else', async () => {
@@ -1026,7 +1162,9 @@ test('a game saved by an earlier version opens Your notes on Your turn and on th
   // What you added comes from what was saved.
   expect(words().filter((one) => /^You added \d+ of the group's \d+ kilometres\.$/.test(one))).toHaveLength(day - 1);
   await doubleTap(/^Your notes/);
-  // It was saved with its choices made.
+  // Its choices were filled in, so they're asked for again.
+  await press(/^Stay/, 'radio');
+  await press('I stayed', 'radio');
   await press('Done');
   // The laces, then the Headline's own clip.
   await skipClip();
@@ -1215,7 +1353,7 @@ test('the mole is not on show under the unmasking, until the clip gets there', a
 });
 
 test('leaving the app ends a clip in silence, and it goes on only once you are back', async () => {
-  put(gameAt('turn', 2));
+  put(stayed(gameAt('turn', 2)));
   await launch();
   await press('Done');
   expect(playing()).toBeDefined();
@@ -1235,7 +1373,7 @@ test('leaving the app ends a clip in silence, and it goes on only once you are b
 test('the laces lie over Your notes, which would show through their words', async () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { StyleSheet } = require('react-native') as typeof import('react-native');
-  put(gameAt('turn', 2));
+  put(stayed(gameAt('turn', 2)));
   await launch();
   await press('Done');
   type Node = { props?: { style?: object; accessibilityViewIsModal?: boolean }; children?: (Node | string)[] | null };
@@ -1318,7 +1456,7 @@ test('a game saved on day 1 before that page existed opens where it was, and goe
     await press('Continue');
     expect(path()).toBe(`/game/${then}`);
   }
-  put(gameAt('turn'));
+  put(stayed(gameAt('turn')));
   await launch();
   expect(path()).toBe('/game/turn');
   await press('Done');
@@ -1478,7 +1616,7 @@ test("the Headline's map waits for its clip, and then shows where the group is t
   expect([onPage('Day 2 of 5'), onPage('1,040 km'), onPage('Next town: Lyon')]).toEqual([true, true, true]);
   await shutMap();
   // While the clip plays there's only its Skip.
-  put(gameAt('turn', 2));
+  put(stayed(gameAt('turn', 2)));
   await launch();
   await press('Done');
   await skipClip();

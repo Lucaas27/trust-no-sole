@@ -7,13 +7,13 @@ import vm from 'node:vm';
 import { balances, costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, viewFor, type Ending, type ErrandView, type Move, type Player, type View } from '@trust-no-sole/engine';
 import { examples } from '@trust-no-sole/engine/examples';
 
-import { newGame, next } from '../game/flow.ts';
+import { chooseTurn, newGame, next } from '../game/flow.ts';
 import { mixedGame, playThrough } from '../../../packages/engine/src/random-games.ts';
 import { hintFor } from './hint.ts';
 import { TRICKS } from './tricks.ts';
 import { AFTER_THE_VOTE, closerToday, lostWords, mapNow, roadNow, type Road } from './road.ts';
 import { A_TRICK, CANT_BE, EVERYONE, NO_DAYS, SPY_ONE_DAY, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
-import { alibiGroups, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, NEXT_MILE, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, PACE_HALVES, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, thousands, type Said } from './words.ts';
+import { alibiGroups, ASKS, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, NEXT_MILE, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, PACE_HALVES, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, thousands, type Said } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 /** A made-up game in the design: what the Headlines said, and what only you know. */
@@ -125,6 +125,10 @@ test('Your turn: the buttons have the distances, and the text under Slip away on
   assert.equal(moveSpoken('slip', EXTRA, quick, 6), 'Slip away. Spy on up to 2 players, adds 80 kilometres.');
   assert.equal(SPY_FINDS, "You'll find out if they slipped away too.");
   assert.deepEqual([SPY_FINDS, MOLE_MUST], [D.SPY_FINDS, D.MOLE_MUST]);
+});
+
+test('Your turn: what Done asks for is what the design says, on the page and above Done', () => {
+  for (const [id, words] of [['turnask', ASKS.do], ['turnwho', ASKS.who], ['turnsay', ASKS.say]] as const) assert.equal(screen(id).split(words).length, 3, id);
 });
 
 /** Everything the explanation shows, from the top. */
@@ -404,7 +408,7 @@ test('every ending of a hundred games has words, and none says undefined', () =>
   const results = new Set<string>();
   for (let seed = 1; seed <= 100; seed++) {
     let game = newGame({ name: 'Lena', shoe: 'rufus' }, seed, 1);
-    while (game.at !== 'again') game = next(game, 0, { skip: game.pick === null });
+    while (game.at !== 'again') game = next(game.at === 'turn' ? chooseTurn(game, { move: 'stay', alibi: 'stay' }) : game, 0, { skip: game.pick === null });
     const { ending, players } = viewFor(game.trip, 0);
     results.add(ending!.result);
     const text = endingWords(ending!, players, 0);

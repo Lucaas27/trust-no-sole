@@ -532,6 +532,34 @@
    "stage1": []
   },
   {
+   "id": "turnopen",
+   "name": "Your turn, nothing chosen yet",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "turnask",
+   "name": "Your turn, Done pressed too early",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "turnwho",
+   "name": "Your turn, nobody picked",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "turnsay",
+   "name": "Your turn, nothing said yet",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
    "id": "errand",
    "name": "Everyone has a secret errand",
    "usual": "night",
