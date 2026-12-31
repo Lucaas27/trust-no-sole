@@ -106,14 +106,24 @@ export function headlineLayers(w: number, h: number, seats: readonly ShoeId[], l
   ];
 }
 
+/** How much of the picture has to show, from its top, for the whole bridge and what falls off it. */
+const WHOLE = 250;
+/** The bridge's picture for a space of w by h. Where the bridge would be cut off, this shows more on both sides instead, so all of it fits, smaller. */
+export function bridgeWhole(drawing: Drawing, w: number, h: number): Drawing {
+  const [x, y, across] = drawing.box;
+  if (h <= 0 || h / w >= WHOLE / across) return drawing;
+  const wide = (WHOLE * w) / h;
+  return { ...drawing, box: [x + (across - wide) / 2, y, wide, WHOLE] };
+}
+
 /** Where the bridge's picture lands in a space of w by h. */
-export const bridgeAt = (w: number, h: number) => place(bridge.behind.box, w, h, 'slice-top');
+export const bridgeAt = (w: number, h: number) => place(bridgeWhole(bridge.behind, w, h).box, w, h, 'slice-top');
 
 /** The lace bridge in the parts that fly apart. Without a sabotage it only creaks. */
 export function bridgeLayers(w: number, h: number, struck: boolean): Layer[] {
   const { scale, x, y } = bridgeAt(w, h);
   const part = (id: string, drawing: Drawing, key?: string, pivot?: readonly [number, number]): Layer => ({
-    id, key, drawing, x: 0, y: 0, w, h, fit: 'slice-top', pivot: pivot && [x + pivot[0] * scale, y + pivot[1] * scale],
+    id, key, drawing: bridgeWhole(drawing, w, h), x: 0, y: 0, w, h, fit: 'slice-top', pivot: pivot && [x + pivot[0] * scale, y + pivot[1] * scale],
   });
   const middle = [200, 110] as const;
   return [{

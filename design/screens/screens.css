@@ -91,7 +91,7 @@
 .still .move,.still .wheel{animation:none!important}
 
 .kv>b:last-child{white-space:nowrap}.huge .kv>b:last-child{white-space:normal}.tight .pic{height:33cqh}.tight .tip{font-size:.9375em}.tight .pic{height:31cqh}.small .tight .pic{height:27cqh}.huge .tight .pic{height:270px}
-.sky,.rv,.pic{overflow-x:clip}.ph.small .rbar{grid-template-columns:1fr 1fr}.ph.small .rbar button{font-size:14px}.small .flip{height:60cqh}.small .rv .pool{width:94cqw;aspect-ratio:.9}.small .trip .km{font-size:44px}.small .mpx{top:auto;bottom:18px}.rv+.in{position:relative;z-index:1}.small .fa.k .tx b{font-size:13.500px}.small .fa.k .tx{left:24%;right:24%;font-size:12.500px}
+.sky,.rv{overflow-x:clip}.pic{overflow:clip}.pic>svg{overflow:visible}.ph.small .rbar{grid-template-columns:1fr 1fr}.ph.small .rbar button{font-size:14px}.small .flip{height:60cqh}.small .rv .pool{width:94cqw;aspect-ratio:.9}.small .trip .km{font-size:44px}.small .mpx{top:auto;bottom:18px}.rv+.in{position:relative;z-index:1}.small .fa.k .tx b{font-size:13.500px}.small .fa.k .tx{left:24%;right:24%;font-size:12.500px}
 .huge .card,.huge .in,.huge .kv>span,.huge .card>div{min-width:0;overflow-wrap:anywhere;hyphens:auto}.huge .card.row,.huge .card[style*="auto 1fr"]{display:grid!important;grid-template-columns:minmax(0,1fr)!important}.huge .b{overflow-wrap:anywhere;hyphens:auto}.huge.small{--k:2.8}
 .boom em{display:block;font:400 calc(27px*var(--d))/1.05 var(--disp);margin:2px 0}.last .boom em{display:none}
 .stare{width:46%;margin:2px auto -4px}.huge .stare,.small .stare{display:none}

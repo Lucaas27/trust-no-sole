@@ -1,4 +1,4 @@
-import { bridgeAt, bridgeLayers, headlineFrame, headlineLayers, kmCounted, NIGHT_AT, pictures } from '@trust-no-sole/art';
+import { bridgeAt, bridgeLayers, bridgeWhole, headlineFrame, headlineLayers, kmCounted, NIGHT_AT, pictures } from '@trust-no-sole/art';
 import { Picture, SvgScene } from '@trust-no-sole/art/svg';
 import { useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -79,6 +79,7 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
   const { t } = clip;
   const [withClip] = useState(plays);
   const unit = bridgeAt(width, tall - top).scale;
+  const still = useMemo(() => bridgeWhole(bridge, width, tall - top), [bridge, width, tall, top]);
   const frame = useDerivedValue(() => headlineFrame(t.get(), { w: width, h: height, struck, bridge: unit }));
   const before = view.days.at(-2)?.left ?? view.balance.rome;
   const road = useMemo(() => headlineLayers(width, height, players.map(({ shoe }) => shoe), before, last), [width, height, players, before, last]);
@@ -101,7 +102,7 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
             </Timed>
           }>
           <View style={{ height: tall, backgroundColor: scene.sky, overflow: 'hidden' }}>
-            <View style={{ position: 'absolute', top, left: 0 }}>{withClip ? <SvgScene layers={parts} frame={frame} width={width} height={tall - top} spills /> : <Picture drawing={bridge} width={width} height={tall - top} fit="slice-top" />}</View>
+            <View style={{ position: 'absolute', top, left: 0 }}>{withClip ? <SvgScene layers={parts} frame={frame} width={width} height={tall - top} spills /> : <Picture drawing={still} width={width} height={tall - top} fit="slice-top" />}</View>
             <Display size={tokens.size.bar} line={1.1} center accessibilityRole="header" style={{ paddingTop: insets.top, paddingHorizontal: stacked ? 14 : 0 }}>{last ? 'The Last Headline' : `The Headline, day ${today.day}`}</Display>
             {!clip.on && <View style={{ position: 'absolute', right: 12, bottom: 12 }}><Question topic="headline" round /></View>}
           </View>
