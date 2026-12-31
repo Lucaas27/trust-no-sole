@@ -72,6 +72,8 @@ The kilometres are for six players and follow GAMEPLAY.md's Distance table.
 17. Simpler screens. *Only for you* is the same view everywhere, so *What you know* is gone and each result says what it means in fewer words. *What really happened* is a card for each day. Notes calls its first part "From the Headline". A quick game's Your turn, How to play and the errand's page say less. This replaces the words in 3, 10 and 11.
 8. The Headline says what each distance is: "480 km travelled today", "So you moved 240 km. 800 km left to Rome."
 
+**Approved on 31 December 2026:** the road to Rome bar. One slim bar says how far is left on nearly every page of a quick game. The Headline says each distance once, beside or on the bar. This replaces the words in the line above.
+
 ## Rules for each part
 
 | Part | Approach |
