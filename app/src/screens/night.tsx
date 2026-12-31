@@ -21,7 +21,7 @@ export function Errand({ game }: { game: Seen }) {
   const next = useNext('errand');
   return (
     <Page buttons={<Button label="Continue" onPress={() => next()} />}>
-      <TopBar title="Your errand" back={false} />
+      <TopBar title="Your errand" home />
       <Content middle>
         <Display size={tokens.size.h1}>Everyone has a secret errand</Display>
         <Body>Finish yours by day 4 and your next Fast day costs 1 energy instead of 2. Nobody else sees it.</Body>
@@ -44,7 +44,7 @@ export function Morning({ game }: { game: Seen }) {
           <Button label="Continue" onPress={() => next()} />
         </>
       }>
-      <TopBar title={dayTitle(view.day, view.balance)} back={false} />
+      <TopBar title={dayTitle(view.day, view.balance)} home />
       <Content middle>
         <Display size={tokens.size.h1}>Who the group suspects</Display>
         <Votes players={view.players} counts={counts} />
@@ -64,7 +64,7 @@ export function Finished({ game: { view } }: { game: Seen }) {
   const me = players[seat]!;
   return (
     <Page buttons={<Button label="Continue" onPress={() => next()} />}>
-      <TopBar title={dayTitle(day, balance)} back={false} />
+      <TopBar title={dayTitle(day, balance)} home />
       <Content middle>
         {!cover.open && <View style={{ alignSelf: 'center' }}><Picture drawing={travellers[me.shoe].stand.neutral} width={SHOE} height={SHOE} /></View>}
         <Display size={tokens.size.h1}>{'You have\nprivate news'}</Display>

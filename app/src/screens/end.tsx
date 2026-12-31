@@ -13,7 +13,7 @@ import type { Seen } from '@/game/flow';
 import { useNext, useShow } from '@/game/show';
 import { game as store } from '@/game/store';
 import { NightContext, tokens, useColours, useLayout } from '@/theme';
-import { Button, TextButton, TopBar } from '@/ui/controls';
+import { Button, HomeButton, TextButton, TopBar } from '@/ui/controls';
 import { Content, Page } from '@/ui/page';
 import { People, Portrait, Votes } from '@/ui/players';
 import { RoadBar } from '@/ui/road';
@@ -66,6 +66,7 @@ export function Unmask({ game: { view }, clip: plays }: { game: Seen; clip: bool
           <View style={StyleSheet.absoluteFill}><SvgScene layers={burst} frame={frame} width={width} height={height} /></View>
           {/* Below the clock, so iPhone doesn't shade the page behind it. */}
           <ScrollView style={{ marginTop: insets.top }} contentContainerStyle={{ flexGrow: 1, paddingTop: 8, paddingBottom: Math.max(insets.bottom, 12) }} contentInsetAdjustmentBehavior="never" alwaysBounceVertical={false} showsVerticalScrollIndicator={false}>
+            {!clip.on && <View style={{ position: 'absolute', zIndex: 1, left: 10, top: 2 }}><HomeButton round colour={page.card} /></View>}
             <View style={{ alignItems: 'center' }}><SvgScene layers={climbing} frame={frame} width={wide} height={tall} spills /></View>
             <Content>
               <Timed id="name"><Display size={tokens.size.h1} center accessibilityRole="header">{`It was ${mole.name}`}</Display></Timed>
@@ -151,7 +152,7 @@ export function Replay({ game: { view } }: { game: Seen }) {
   const ending = view.ending!;
   return (
     <Page buttons={<Button label="Continue" onPress={() => next()} />}>
-      <TopBar title="What really happened" back={false} />
+      <TopBar title="What really happened" home />
       <Content>
         <RoadBar road={roadNow(view)} rome={view.balance.rome} />
         {ending.replay.map((day) => <DayCard key={day.day} day={day} view={view} />)}

@@ -22,7 +22,11 @@ Then the road to Rome bar, approved on 31 December 2026. One slim bar says how f
 
 Then four changes to the quick game, approved on 31 December 2026. The map opens from the bar on any page that has it. Day 1 opens on the map, with everyone at the start and "Reach Rome together". Choose a pace, Your turn and *Your notes* say what you add to the group's km. A small mark says whether what you saw matches what they said. That was pull request 21, merged as `2c64185`.
 
-**Change in progress:** three changes approved on 31 December 2026, in one pull request. Pisa and Rome stand on land on the map. *Your notes* works out what your own days and what you saw make certain. Three rules are new: slipping away keeps three quarters of your distance, a sabotage destroys three quarters of the day, and Rome is 1,800 km away. A saved game keeps the rules it started with. **Next:** Table Talk's screens, with the bar on them. Then playing as the mole, and Home's lines.
+**Change in progress:** three changes approved on 31 December 2026, in one pull request. Pisa and Rome stand on land on the map. *Your notes* works out what your own days and what you saw make certain. Three rules are new: slipping away keeps three quarters of your distance, a sabotage destroys three quarters of the day, and Rome is 1,800 km away. A saved game keeps the rules it started with.
+
+Two more changes, approved on the same day, are in their own pull request. Your turn opens with nothing chosen, and *Done* says what's missing. Every page has a way Home, and Home can start a new game while one is running, after asking.
+
+**Next:** Table Talk's screens, with the bar on them. Then playing as the mole, and Home's lines.
 
 **App ID:** `com.trustnosole.app`, for iPhone and Android. Registered with Apple on 30 December 2026, and it doesn't change. HealthKit gets added to it in Milestone 5. **App Store record:** made on 30 December 2026, as "Trust No Sole" in English (UK). **Signing keys for TestFlight** wait for step 8. **Opening splash:** the logo on lilac, approved on 30 December 2026. It's always the day version, because a splash can't know whether it's night in the game. **Before anyone else gets a build:** show the fonts' licences inside the app. **Before anyone gets an Android build:** pass the same two tests on a real Android phone. Until then Android is simulated only, and SVG and Skia both stay.
 

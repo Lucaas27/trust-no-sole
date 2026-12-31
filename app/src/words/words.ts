@@ -13,6 +13,12 @@ export const dayTitle = (day: number, { days }: Balance) => (day === days ? 'Las
 /** Home's first row while a game is on. */
 export const goOn = (day: number, balance: Balance) => `Quick game, ${dayTitle(day, balance).toLowerCase()}`;
 
+/** Home's row for starting a game, with one on or without. */
+export const NEW_GAME = 'New game';
+export const HOW_LONG = '10 to 15 minutes, no walking';
+/** Before a new game ends the one that's on. It says no more about it than Home does. */
+export const askNew = (day: number, { days }: Pick<Balance, 'days'>) => ({ title: 'Start a new game?', message: `Your game on ${day === days ? 'the last day' : `day ${day}`} will end. You can't get it back.`, no: 'Cancel', yes: NEW_GAME });
+
 /* ---------- your role ---------- */
 
 /** GAMEPLAY.md, section 7. */
@@ -143,6 +149,9 @@ export const SPY_FINDS = "You'll find out if they slipped away too.";
 export const MOLE_MUST = 'The mole must slip away to blow up the bridge.';
 /** The two big buttons on Your turn, for a screen reader. */
 export const moveSpoken = (move: Move, pace: number, balance: Balance, players: number) => `${move === 'stay' ? 'Stay with the group' : `Slip away. ${spying(pace)}`}, ${adds(balance, players, pace, move)}.`;
+
+/** What Done on Your turn is waiting for. */
+export const ASKS = { do: "Choose what you'll do.", who: 'Pick one player to spy on.', say: "Choose what you'll tell everyone." } as const;
 
 /* ---------- the Headline ---------- */
 

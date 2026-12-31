@@ -1,6 +1,6 @@
 # The design against GAMEPLAY.md
 
-*Made from rules.json by make.mjs. 71 rules: 56 fit, 0 conflict, 13 gaps, 2 have nothing to see. Checked by AI, by reading.*
+*Made from rules.json by make.mjs. 71 rules: 57 fit, 0 conflict, 12 gaps, 2 have nothing to see. Checked by AI, by reading.*
 
 ## Five conflicts, settled
 
@@ -48,7 +48,7 @@ Reported, not redrawn.
 | 3 | Example numbers match the example games | Fits | Checked against Game 2 and Game 3 |
 | 4 | Stay or slip away, then an alibi, true or not | Fits | Your turn |
 | 3 | What one player adds depends on the number of travellers | Fits | The approved wording, with the km from the table in the build notes |
-| 4 | Changing your turn asks for the alibi again | Gap | The working phone leaves the old alibi. The build notes set it back to the truth, as Stage 1 did |
+| 4 | Changing your turn asks for the alibi again | Fits | In a quick game nothing is chosen for you, and changing between Stay and Slip away clears the alibi. The walking screens follow before Milestone 5 |
 | 4 | Choosing a sabotage never changes Stay. The panel says it only works if you slip away | Fits | Settled, see 1 |
 | 4 | The second pick needs the extra mile | Fits | Said under the picker |
 | 4 | "Someone spied on you today", with no name and no number | Fits | Inside the cover |

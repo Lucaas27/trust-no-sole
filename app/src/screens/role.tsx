@@ -202,7 +202,7 @@ export function Role({ game: { view, turned: seen }, clip: plays }: { game: Seen
         spills={!stacked}
         // Hidden until the shoe has been turned once, for everybody. It keeps its place, so nothing moves.
         buttons={<Animated.View style={later} pointerEvents={over ? 'auto' : 'none'} accessibilityElementsHidden={!over} importantForAccessibility={over ? 'auto' : 'no-hide-descendants'}><Button label="Continue" onPress={() => next()} /></Animated.View>}>
-        <Animated.View style={later} accessibilityElementsHidden={!over} importantForAccessibility={over ? 'auto' : 'no-hide-descendants'}><TopBar title="Your role" back={false} /></Animated.View>
+        <Animated.View style={later} pointerEvents={over ? 'auto' : 'none'} accessibilityElementsHidden={!over} importantForAccessibility={over ? 'auto' : 'no-hide-descendants'}><TopBar title="Your role" home /></Animated.View>
         <View style={{ flex: 1, justifyContent: 'center', minHeight: tall + 16 }} onLayout={({ nativeEvent: { layout } }) => setMiddle(layout.y + layout.height / 2)}>
           <Animated.View style={shoeStyle}><Shoe shoe={view.players[view.seat]!.shoe} holding={holding} height={tall} first={!over} settled={settled} /></Animated.View>
         </View>

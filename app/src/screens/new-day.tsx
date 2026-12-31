@@ -12,7 +12,7 @@ import { useClip } from '@/clips/use-clip';
 import type { Seen } from '@/game/flow';
 import { useNext } from '@/game/show';
 import { tokens, useColours, useLayout } from '@/theme';
-import { Button } from '@/ui/controls';
+import { Button, HomeButton } from '@/ui/controls';
 import { shortest, touchesShoes, WORDS } from '@/ui/map-place';
 import { others } from '@/ui/players';
 import { RoadMap } from '@/ui/road-map';
@@ -21,6 +21,9 @@ import { newDay, thousands, toRome } from '@/words/words';
 
 /** No sound, no vibration and no short version. With Reduce Motion or a screen reader on, it doesn't play. */
 const MOVE: Clip = { seconds: MAP_SECONDS, cues: [], stills: [] };
+
+/** Between what lies on the map: the words, the house and the button. */
+const GAP = 14;
 
 export function NewDay({ game: { view }, clip: plays }: { game: Seen; clip: boolean }) {
   const c = useColours();
@@ -55,8 +58,10 @@ export function NewDay({ game: { view }, clip: plays }: { game: Seen; clip: bool
   const top = insets.top + 4;
   const bottom = Math.max(insets.bottom, small ? 12 : tokens.space.block);
   const go = <View style={{ paddingHorizontal: side }}><Button label="Continue" onPress={() => next()} /></View>;
+  // In the sea at the bottom left. On day 1 everyone's shoes can stand at the top left.
+  const house = <View style={{ position: 'absolute', left: side, bottom: 0 }}><HomeButton round /></View>;
 
-  const space = { flexGrow: 1, justifyContent: 'space-between', gap: above ? 10 : 14, paddingTop: top, paddingBottom: bottom } as const;
+  const space = { flexGrow: 1, justifyContent: 'space-between', gap: above ? 10 : GAP, paddingTop: top, paddingBottom: bottom } as const;
 
   // Only words above the map can need more than the screen. Otherwise nothing scrolls, so an iPhone doesn't blur the map under the clock.
   return (
@@ -66,6 +71,7 @@ export function NewDay({ game: { view }, clip: plays }: { game: Seen; clip: bool
           {words}
           <View style={{ flexGrow: 1, minHeight: shortest(width) }} onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}>
             {room > 0 && <View style={{ position: 'absolute' }}><RoadMap {...map} height={room} /></View>}
+            {house}
           </View>
           {go}
         </ScrollView>
@@ -74,7 +80,10 @@ export function NewDay({ game: { view }, clip: plays }: { game: Seen; clip: bool
           <RoadMap {...map} height={height} />
           <View style={[StyleSheet.absoluteFill, space]} pointerEvents="box-none">
             {words}
-            {go}
+            <View style={{ gap: GAP }}>
+              <View style={{ height: tokens.height.tap }} pointerEvents="box-none">{house}</View>
+              {go}
+            </View>
           </View>
         </>
       )}
