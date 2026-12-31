@@ -9,8 +9,8 @@ export const TRICKS = {
   title: "The mole's tricks",
   intro: "With a sabotage, the mole can also fool spies. You won't be told.",
   heads: ['What happened', 'What a spy sees'],
-  /** Beside each name, only in How to play. */
-  use: '1 use',
+  /** Beside each name. */
+  use: 'Once a game',
   list: [
     { name: 'False Trail', text: 'Someone else looks as if they slipped away.', happened: { picture: 'trailHappened', text: STAYED }, seen: { picture: 'trailSeen', text: SLIPPED } },
     { name: 'Cover Story', text: 'The mole looks as if they stayed.', happened: { picture: 'coverHappened', text: SLIPPED }, seen: { picture: 'coverSeen', text: STAYED } },
@@ -22,6 +22,6 @@ export const TRICKS = {
     { sure: true, when: "The Headline's numbers:", then: 'always true.' },
   ],
 };
-/** One pair of pictures, for a screen reader. */
-export const trickSpoken = ({ name, text, happened, seen }: Trick, use = false) =>
-  `${name}${use ? `, ${TRICKS.use}` : ''}. ${text} ${TRICKS.heads[0]}: ${happened.text.toLowerCase()}. ${TRICKS.heads[1]}: ${seen.text.toLowerCase()}.`;
+/** One trick with its pictures, for a screen reader. */
+export const trickSpoken = ({ name, text, happened, seen }: Trick) =>
+  `${name}. ${TRICKS.use}. ${text} ${TRICKS.heads[0]}: ${happened.text.toLowerCase()}. ${TRICKS.heads[1]}: ${seen.text.toLowerCase()}.`;

@@ -29,7 +29,7 @@ const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'ch
   whoDid: (slippedAway: number) => string;
   yourNotes: (game: Sample, days: number, errands: string, o?: { more?: boolean }) => string;
   erLines: (what: string, bold: string, rest: string) => string;
-  molesTricks: (use?: number) => string;
+  molesTricks: () => string;
   GAME1: Sample;
   GAME2: Sample;
   NO_DAYS: string;
@@ -129,12 +129,13 @@ test('Your turn: the buttons have the distances, and the text under Slip away on
 });
 
 /** Everything the explanation shows, from the top. */
-const tricks = (uses: boolean) => [TRICKS.intro, ...TRICKS.heads, ...TRICKS.list.flatMap(({ name, text, happened, seen }) => [happened.text, seen.text, name, ...(uses ? [TRICKS.use] : []), text]), TRICKS.trust, ...TRICKS.answers.flatMap(({ when, then }) => [when, then])];
+const tricks = [TRICKS.intro, ...TRICKS.list.flatMap(({ name, text, happened, seen }) => [name, TRICKS.use, text, ...TRICKS.heads, happened.text, seen.text]), TRICKS.trust, ...TRICKS.answers.flatMap(({ when, then }) => [when, then])];
 test("the mole's tricks: the same words on their own page, inside Your notes and in How to play", () => {
-  const words = tricks(false).join(' ');
+  const words = tricks.join(' ');
   assert.equal(plain(D.molesTricks()), words);
   assert.equal(screen('tricks'), `${TRICKS.title} ${words} Continue`);
   assert.ok(screen('notestrick').includes(`Back ${TRICKS.title} ${words}`));
+  assert.equal(TRICKS.use, 'Once a game');
   // It explains the rules, and never what happened in this game.
   assert.doesNotMatch(words, /was used|has used|have used|today|tonight/i);
 });
@@ -142,7 +143,7 @@ test("the mole's tricks: the same words on their own page, inside Your notes and
 test('How to play says exactly the approved words', () => {
   type Block = Record<string, string | string[] | string[][]>;
   const { card, topics } = JSON.parse(readFileSync(new URL('how-to-play.json', import.meta.url), 'utf8')) as { card: Block[]; topics: { title: string; blocks: Block[] }[] };
-  const said = (blocks: Block[]) => blocks.flatMap((block) => (block.tricks ? tricks(true) : Object.values(block).flat(2)));
+  const said = (blocks: Block[]) => blocks.flatMap((block) => (block.tricks ? tricks : Object.values(block).flat(2)));
   const app = [...said(card), ...topics.flatMap(({ title, blocks }) => [title, ...said(blocks)])].join(' ');
   const letters = (text: string) => text.replace(/\*\*/g, '').replace(/\s+/g, '');
   assert.equal(letters(app), letters(plain(D.howTo({ rules: 2, open: 'all' })).replace(/^How to play /, '')));

@@ -53,7 +53,7 @@ function Rows({ rows }: { rows: string[][] }) {
 const Blocks = ({ blocks }: { blocks: Block[] }) =>
   blocks.map((block, i) => {
     if (block.h) return <Heading3 key={i} style={{ marginTop: 4 }}>{block.h}</Heading3>;
-    if (block.tricks) return <Tricks key={i} uses />;
+    if (block.tricks) return <Tricks key={i} />;
     if (block.kv) return <Rows key={i} rows={block.kv} />;
     if (block.ul ?? block.ol) return <List key={i} items={(block.ul ?? block.ol)!} numbered={!!block.ol} />;
     return <Rich key={i}>{block.p!}</Rich>;

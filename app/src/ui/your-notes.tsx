@@ -75,7 +75,7 @@ function Notes({ game, touched }: { game: Game; touched: () => void }) {
     then();
   };
   if (!view.days.length) return <Panel key="none" foot={foot} look={{ paddingTop: 14, paddingBottom: 14, paddingHorizontal: 16 }}><Body>{NO_DAYS}</Body></Panel>;
-  if (tricks) return <Panel key="tricks" look={{ paddingHorizontal: stacked ? 14 : 15, paddingTop: stacked ? 8 : 4, paddingBottom: 12, gap: tight ? 4 : 6 }}><Back onPress={and(() => setTricks(false))} /><Tricks inside /></Panel>;
+  if (tricks) return <Panel key="tricks" look={{ paddingHorizontal: stacked ? 14 : 15, paddingTop: stacked ? 8 : 4, paddingBottom: tight && !stacked ? 8 : 12, gap: stacked ? 4 : tight ? 0 : 6 }}><Back onPress={and(() => setTricks(false))} /><Tricks inside /></Panel>;
   const why = and(() => setTricks(true));
   // A small phone just fits the last day.
   const gap = words ? 14 : tab ? 9 : tight ? 2 : 9;

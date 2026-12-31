@@ -457,12 +457,13 @@ The line above says "5 energy for today and 2 more days", "3 energy for today an
 - **It never names who is left.** With fewer than two others left it says only how many players it could be.
 - The code is `app/src/words/hint.ts`. Its test tries every possible truth behind thousands of games.
 
-**The mole's tricks** (`molesTricks()`, screen `tricks`; approved 31 December 2026). One explanation, with the same words and pictures in three places.
+**The mole's tricks** (`molesTricks()`, screen `tricks`; approved 31 December 2026). One explanation, with the same words, pictures and layout in three places.
+- **Each trick, from the top:** its name with "Once a game" on the right, its line, then "What happened" and "What a spy sees" directly above their two pictures.
 - **Its own page,** straight after the first Headline with a sabotage, once on each phone, for every role and whatever you did. If the last day has the first one, it comes before the Verdict. The phone remembers it apart from the game. *Continue* is what counts as seen, so closing the app on it is safe, and the arrow goes back to the Headline.
 - **Inside *Your notes*,** from "a trick".
-- **In How to play,** under *Sabotage and tricks*, with "1 use" beside each name.
+- **In How to play,** under *Sabotage and tricks*.
 - **It explains rules only. Never hint that a trick was used, or which.**
-- The pictures are `trickScene()` in `../scenes/scenes.js`. The green edge marks what a spy sees. They stay side by side at every text size, and a screen reader hears each pair as one sentence.
+- The pictures are `trickScene()` in `../scenes/scenes.js`. The green edge marks what a spy sees. They stay side by side at every text size, and a screen reader hears each trick as one item. On a phone under 700 high the gaps are smaller, so all of it fits.
 - Table Talk's screens will link to it too.
 
 **What else a walking trip or a mole is told,** on a Headline, before the days. None of it is in the app yet, and its place in this view needs a design before Milestone 5:
