@@ -26,11 +26,15 @@ test('the map covers the whole screen, with Calais in it and Rome above the butt
   }
 });
 
+/** Where the Colosseum stands on the boot's toe, as in design/scenes/scenes.js. */
+const COLOSSEUM = 540;
+
 test('in large text all six towns and the marker fit in the space under the words, however little there is', () => {
   for (const [w] of PHONES)
     for (const h of [shortest(w), shortest(w) + 60, 560, 700].filter((one) => one >= shortest(w))) {
       const { scale, x, y, box } = placeMap(w, h, true);
       const name = `${w} by ${h}`;
+      for (const first of [false, true]) assert.ok(placeMap(w, h, true, first).y + COLOSSEUM * scale <= h, `${name}: the Colosseum`);
       assert.ok(box[0] >= -60.001 && box[0] + box[2] <= 440.001 && box[1] >= -200 && box[1] + box[3] <= 860, name);
       assert.ok(y + (calais[1] - 66) * scale >= 0, `${name}: Calais`);
       assert.ok(y + romeName.y * scale <= h, `${name}: Rome's name`);

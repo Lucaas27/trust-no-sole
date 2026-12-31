@@ -581,6 +581,7 @@ The line above says "3 energy left" or "No energy left" (31 December 2026, inste
 | Line, on the last day | "Fog hides the road ahead", and fog covers the road, even when the group didn't move |
 | Line, in Rome | "Name the mole too, and it's a perfect win". On the last day too, and then without fog |
 
+- **Pisa and Rome stand on the boot** (approved 31 December 2026). The Colosseum is on the toe, with "Rome" on the sea beside it. Pisa's tower is on the leg, without its house on this map only, and its name is white, as Milan's is. The leg is slimmer. The road and its towns didn't move. One change to `romeMap()` does every map.
 - A screen reader hears the final distance and the line under it, never the numbers on the way.
 - **At stacked sizes, and on a phone under 350 wide,** the words are a full-width card above the map. On the map they would cover the marker. The page scrolls if it doesn't fit.
 

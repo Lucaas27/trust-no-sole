@@ -20,7 +20,7 @@ const LARGER = 1.05;
 export const WORDS = 152;
 
 /** Large text puts the map under the words. It never gets shorter than this, so all six towns fit. The page scrolls instead. */
-export const shortest = (width: number) => width * 1.1;
+export const shortest = (width: number) => width * 1.16;
 
 /** Where the map lies in its space, and the part of the drawing that shows there. */
 export function placeMap(w: number, h: number, stacked: boolean, first = false): { scale: number; x: number; y: number; box: Box } {
