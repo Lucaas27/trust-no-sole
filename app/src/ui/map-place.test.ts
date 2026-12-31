@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
-import { maps, roadAt } from '@trust-no-sole/art';
+import { maps } from '@trust-no-sole/art';
 
 import { crewMarker } from './marker.ts';
 import { placeMap, shortest, touchesShoes, WORDS } from './map-place.ts';
@@ -11,7 +11,7 @@ import { placeMap, shortest, touchesShoes, WORDS } from './map-place.ts';
 const SHOES = ['rufus', 'otto', 'duchess', 'magda', 'juno', 'bramble', 'pip', 'stan'] as const;
 
 const PHONES = [[320, 568], [375, 667], [375, 812], [390, 844], [402, 874], [440, 956], [360, 640], [412, 915]] as const;
-const [calais, rome] = [roadAt(1680), roadAt(0)];
+const [calais, rome] = [maps.road[0]!.at, maps.road.at(-1)!.at];
 const romeName = maps.day.towns.at(-1)!;
 
 test('the map covers the whole screen, with Calais in it and Rome above the button', () => {

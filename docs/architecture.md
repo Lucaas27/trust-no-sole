@@ -66,7 +66,7 @@ A bot is four files: `suspicion.ts` (whom it suspects), `chat.ts` (what it would
 Rules that keep both places identical:
 
 - **No clock, no random numbers and no network inside.** They are passed in. The checks reject `Date.now` and `Math.random` in the engine.
-- **Whole numbers only.** Count each level in tenths, after halving. With `T` as the group's total and `n` travellers, distance covered is `10 × floor((48T + 5n) / 10n)`, and half a day lost is `10 × floor(covered / 20)`. These were run against all 15 days in GAMEPLAY.md's example games and every one matched.
+- **Whole numbers only.** Count each level in thousandths of a goal, with 75 hundredths of it for anyone who slipped away. With `T` as the group's total and `n` travellers, distance covered is `10 × floor((480T + 5,000n) / 10,000n)`, and what a sabotage destroys, unless it takes everything, is `10 × floor(75 × covered / 1,000)`. The two 75s are data, and a game saved without them has 50. These were run against all 15 days in GAMEPLAY.md's example games and every one matched.
 - **Balance numbers are data,** one set for each way of playing. A trip keeps the set it started with.
 - **Each bot has its own random sequence.** If they shared one, changing a hidden fact would shift every bot's luck and break the fairness test.
 

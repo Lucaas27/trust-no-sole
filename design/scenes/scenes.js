@@ -72,11 +72,11 @@ const bridgeScene = ({ night = true, blown = false, cls = '' } = {}) => { const 
 /* ---------- Rome's map ---------- */
 // km = distance left when you arrive. Near the real road distances, rounded. With these, all three example games in GAMEPLAY.md reach towns on different days.
 const TOWNS = {
-  calais: { name: 'Calais', km: 1680, back: 'sea', x: 290, y: 296, s: 1.35, trees: 'cypress', m: [118, 62], lm: [160, 66, .42], tx: [104, 58, 'end'] },
-  paris: { name: 'Paris', km: 1400, back: 'hills', x: 334, y: 314, s: 1.12, trees: 'cypress', m: [112, 144], lm: [66, 158, .46], tx: [66, 178, 'middle'] },
-  lyon: { name: 'Lyon', km: 1010, back: 'hills', x: 304, y: 310, s: 1.3, trees: 'cypress', m: [138, 236], lm: [86, 250, .46], tx: [122, 268, 'end'] },
-  milan: { name: 'Milan', km: 580, back: 'peaks', x: 306, y: 312, s: 1.3, trees: 'cypress', m: [232, 306], lm: [300, 296, .48], tx: [252, 326, 'start'] },
-  pisa: { name: 'Pisa', km: 350, back: 'hills', x: 322, y: 314, s: 1.12, trees: 'cypress', m: [214, 392], lm: [278, 390, .4], tx: [291, 408, 'middle'] },
+  calais: { name: 'Calais', km: 1800, back: 'sea', x: 290, y: 296, s: 1.35, trees: 'cypress', m: [118, 62], lm: [160, 66, .42], tx: [104, 58, 'end'] },
+  paris: { name: 'Paris', km: 1500, back: 'hills', x: 334, y: 314, s: 1.12, trees: 'cypress', m: [112, 144], lm: [66, 158, .46], tx: [66, 178, 'middle'] },
+  lyon: { name: 'Lyon', km: 1080, back: 'hills', x: 304, y: 310, s: 1.3, trees: 'cypress', m: [138, 236], lm: [86, 250, .46], tx: [122, 268, 'end'] },
+  milan: { name: 'Milan', km: 620, back: 'peaks', x: 306, y: 312, s: 1.3, trees: 'cypress', m: [232, 306], lm: [300, 296, .48], tx: [252, 326, 'start'] },
+  pisa: { name: 'Pisa', km: 380, back: 'hills', x: 322, y: 314, s: 1.12, trees: 'cypress', m: [214, 392], lm: [278, 390, .4], tx: [291, 408, 'middle'] },
   rome: { name: 'Rome', km: 0, back: 'hills', x: 296, y: 312, s: 1.3, trees: 'pine', m: [262, 486], lm: [230, 540, .38], tx: [199, 528, 'end'] },
 };
 const ORDER = Object.keys(TOWNS);
@@ -112,7 +112,7 @@ ${P('M308 308C296 315 293 330 297 350C301 376 312 394 313 418C314 436 313 446 32
 `, eyes = `${eye(282, 512)}${eye(309, 506)}`, near = `${L('M200 566Q212 576 228 566', '#fff', 4)}
 ${P('M112 596Q136 584 164 590Q166 602 150 616Q140 628 128 616Q112 610 112 596Z', boot)}${P('M110 380Q122 372 124 388T116 412Q106 402 110 380ZM104 424Q124 416 126 438T118 474Q102 472 100 448Z', night ? '#4B2560' : '#F1EAFE')}
 ${ORDER.map(t => { const [a, b, s] = TOWNS[t].lm; return `<g transform="translate(${a} ${b}) scale(${s})">${(t === 'pisa' ? (k) => `<g transform="rotate(8)">${pisaTower(k)}</g>` : LANDMARK[t])({ ...c, ...(night ? {} : { s: '#C9B3F1' }) })}</g>`; }).join('')}
-`, road = `${L(roadD, INK, 10)}${L(roadD, night ? '#8A66BC' : '#AE92E6', 4, ' stroke-dasharray="1 8"')}`, lace = `${fog ? L(cut(km), '#fff', 5.500) : km < 1680 ? L(cut(km), '#fff', 5.500) : ''}
+`, road = `${L(roadD, INK, 10)}${L(roadD, night ? '#8A66BC' : '#AE92E6', 4, ' stroke-dasharray="1 8"')}`, lace = `${fog ? L(cut(km), '#fff', 5.500) : km < TOWNS.calais.km ? L(cut(km), '#fff', 5.500) : ''}
 `, eyelets = `${ORDER.map(t => { const { m: [a, b], name, tx } = TOWNS[t]; return `<circle cx="${a}" cy="${b}" r="9.500" fill="${INK}"/><circle cx="${a}" cy="${b}" r="5" fill="${gone(t) ? '#fff' : '#7E5CC0'}"/><text x="${tx[0]}" y="${tx[1]}" text-anchor="${tx[2]}" class="tn" fill="${t === 'milan' || t === 'pisa' ? '#fff' : ink}">${name}</text>`; }).join('')}
 `, mist = `${fog ? `<g class="fog">${[[180, 420, 1.500], [278, 390, 1.9], [330, 450, 1.6], [170, 480, 1.8], [270, 470, 2], [340, 520, 1.6], [200, 540, 1.9], [290, 560, 1.9], [230, 620, 1.7], [340, 600, 1.500]].map((q, i) => cloud(...q, i % 3 ? (night ? '#5A3870' : '#fff') : (night ? '#6B467F' : '#E9DFFC'))).join('')}</g>` : ''}
 `, here = crew ? crewMarker(crew, [x, y]) : `<g transform="translate(${f1(x)} ${f1(y)})" class="here">${P('M0 -3L-11 -20H11Z', INK)}<rect x="-24" y="-66" width="48" height="48" rx="13" fill="${INK}"/><svg x="-21" y="-63" width="42" height="42" viewBox="${CAST[me].crop[0]} ${CAST[me].crop[1]} ${CAST[me].crop[2]} ${CAST[me].crop[2]}"><rect x="-60" y="-60" width="400" height="400" fill="#AE92E6"/>${shoe(me, 'neutral', { inner: true, still: true })}</svg></g>`;

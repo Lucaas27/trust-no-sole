@@ -37,7 +37,7 @@ export function NewDay({ game: { view }, clip: plays }: { game: Seen; clip: bool
     if (now !== before) scheduleOnRN(setKm, now);
   });
   const [room, setRoom] = useState(0);
-  const map = { t, km, from, to, fog, shoes, first, width, stacked: above };
+  const map = { t, km, from, to, rome: view.balance.rome, fog, shoes, first, width, stacked: above };
   const align = above ? 'left' : 'right';
   const words = (
     <View style={[{ borderRadius: 20, backgroundColor: c.card, paddingVertical: 10, paddingHorizontal: 16 }, above ? { marginHorizontal: tokens.space.sideStacked } : { alignSelf: 'flex-end', marginRight: 16 }]}>

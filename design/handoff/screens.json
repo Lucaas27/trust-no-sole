@@ -3,23 +3,23 @@
  "towns": [
   {
    "name": "Calais",
-   "kmLeft": 1680
+   "kmLeft": 1800
   },
   {
    "name": "Paris",
-   "kmLeft": 1400
+   "kmLeft": 1500
   },
   {
    "name": "Lyon",
-   "kmLeft": 1010
+   "kmLeft": 1080
   },
   {
    "name": "Milan",
-   "kmLeft": 580
+   "kmLeft": 620
   },
   {
    "name": "Pisa",
-   "kmLeft": 350
+   "kmLeft": 380
   },
   {
    "name": "Rome",

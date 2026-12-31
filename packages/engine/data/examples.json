@@ -284,44 +284,44 @@
   "expected": {
    "days": [
     {
-     "covered": 560,
+     "covered": 600,
      "slippedAway": 1,
      "lied": 0,
      "lost": 0,
-     "left": 1120,
+     "left": 1200,
      "followed": [
       0,
       3
      ]
     },
     {
-     "covered": 520,
+     "covered": 580,
      "slippedAway": 2,
      "lied": 1,
-     "lost": 520,
-     "left": 1120,
+     "lost": 580,
+     "left": 1200,
      "followed": [
       3,
       4
      ]
     },
     {
-     "covered": 600,
+     "covered": 640,
      "slippedAway": 1,
      "lied": 1,
      "lost": 0,
-     "left": 520,
+     "left": 560,
      "followed": [
       1,
       4
      ]
     },
     {
-     "covered": 600,
+     "covered": 660,
      "slippedAway": 2,
      "lied": 1,
-     "lost": 600,
-     "left": 520,
+     "lost": 660,
+     "left": 560,
      "followed": [
       2,
       3,
@@ -329,11 +329,11 @@
      ]
     },
     {
-     "covered": 600,
+     "covered": 660,
      "slippedAway": 2,
      "lied": 1,
-     "lost": 300,
-     "left": 220,
+     "lost": 490,
+     "left": 390,
      "followed": [
       0,
       1,
@@ -358,7 +358,7 @@
     0
    ],
    "named": 2,
-   "spare": -220,
+   "spare": -390,
    "result": "mole"
   }
  },
@@ -414,7 +414,14 @@
     20
    ],
    [
+    20,
     10,
+    20,
+    10,
+    10
+   ],
+   [
+    20,
     10,
     10,
     10,
@@ -422,20 +429,13 @@
    ],
    [
     10,
-    10,
-    10,
-    10,
-    10
-   ],
-   [
-    10,
-    10,
-    10,
+    20,
+    20,
     10,
     10
    ],
    [
-    10,
+    20,
     10,
     10,
     10,
@@ -620,21 +620,21 @@
   "expected": {
    "days": [
     {
-     "covered": 520,
+     "covered": 780,
      "slippedAway": 1,
      "lied": 0,
      "lost": 0,
-     "left": 1160,
+     "left": 1020,
      "followed": [
       0
      ]
     },
     {
-     "covered": 440,
+     "covered": 580,
      "slippedAway": 2,
      "lied": 2,
-     "lost": 220,
-     "left": 940,
+     "lost": 430,
+     "left": 870,
      "followed": [
       1,
       3,
@@ -642,31 +642,31 @@
      ]
     },
     {
-     "covered": 410,
+     "covered": 590,
      "slippedAway": 1,
      "lied": 0,
      "lost": 0,
-     "left": 530,
+     "left": 280,
      "followed": [
       0
      ]
     },
     {
-     "covered": 480,
+     "covered": 520,
      "slippedAway": 2,
      "lied": 1,
-     "lost": 240,
-     "left": 290,
+     "lost": 390,
+     "left": 150,
      "followed": [
       3,
       4
      ]
     },
     {
-     "covered": 600,
+     "covered": 620,
      "slippedAway": 1,
      "lied": 1,
-     "lost": 300,
+     "lost": 460,
      "left": 0,
      "followed": [
       0
@@ -732,7 +732,7 @@
   ],
   "levels": [
    [
-    10,
+    20,
     10,
     10,
     10,
@@ -753,7 +753,7 @@
     20
    ],
    [
-    10,
+    20,
     5,
     10,
     10,
@@ -762,14 +762,14 @@
    [
     20,
     10,
-    10,
+    20,
     10,
     20
    ],
    [
     10,
     20,
-    10,
+    20,
     10,
     10
    ]
@@ -994,43 +994,43 @@
   "expected": {
    "days": [
     {
-     "covered": 600,
+     "covered": 780,
      "slippedAway": 1,
      "lied": 0,
      "lost": 0,
-     "left": 1080,
+     "left": 1020,
      "followed": [
       3
      ]
     },
     {
-     "covered": 480,
+     "covered": 540,
      "slippedAway": 2,
      "lied": 1,
-     "lost": 240,
-     "left": 840,
+     "lost": 400,
+     "left": 880,
      "followed": [
       0,
       3
      ]
     },
     {
-     "covered": 480,
+     "covered": 680,
      "slippedAway": 2,
      "lied": 1,
      "lost": 0,
-     "left": 360,
+     "left": 200,
      "followed": [
       1,
       4
      ]
     },
     {
-     "covered": 520,
+     "covered": 580,
      "slippedAway": 2,
      "lied": 1,
-     "lost": 520,
-     "left": 360,
+     "lost": 580,
+     "left": 200,
      "followed": [
       2,
       4,
@@ -1038,11 +1038,11 @@
      ]
     },
     {
-     "covered": 680,
+     "covered": 740,
      "slippedAway": 2,
      "lied": 1,
-     "lost": 340,
-     "left": 20,
+     "lost": 550,
+     "left": 10,
      "followed": [
       0,
       1,
@@ -1067,7 +1067,7 @@
     0
    ],
    "named": null,
-   "spare": -20,
+   "spare": -10,
    "result": "mole"
   }
  }

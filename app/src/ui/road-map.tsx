@@ -1,5 +1,5 @@
 // The map of the road to Rome, with the towns, the lace and the marker: each day's opening page, and the one that opens from the bar.
-import { kmOnMap, maps, roadAt, roadTo, type Box, type Drawing, type ShoeId } from '@trust-no-sole/art';
+import { kmOnMap, maps, roadAt, roadFor, roadTo, type Box, type Drawing, type ShoeId } from '@trust-no-sole/art';
 import { Picture } from '@trust-no-sole/art/svg';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -12,12 +12,12 @@ import { CrewMarker, Marker, TownNames } from './map';
 import { placeMap } from './map-place';
 import { crewMarker, TIP } from './marker';
 
-const { road } = maps;
+type Road = ReturnType<typeof roadFor>;
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 /** The white lace, from Calais to where the group is. */
-function Lace({ t, from, to, box, width, height }: { t: SharedValue<number>; from: number; to: number; box: Box; width: number; height: number }) {
-  const sofar = useAnimatedProps(() => ({ d: roadTo(kmOnMap(t.get(), from, to)) }));
+function Lace({ road, t, from, to, box, width, height }: { road: Road; t: SharedValue<number>; from: number; to: number; box: Box; width: number; height: number }) {
+  const sofar = useAnimatedProps(() => ({ d: roadTo(road, kmOnMap(t.get(), from, to)) }));
   const { stroke, width: thick, cap, join } = maps.day.lace;
   return (
     <Svg style={StyleSheet.absoluteFill} width={width} height={height} viewBox={box.join(' ')}>
@@ -33,6 +33,8 @@ type Props = {
   km: number;
   from: number;
   to: number;
+  /** How far Rome is in this game. The towns stay in their places on the road. */
+  rome: number;
   fog: boolean;
   /** Yours first. Only day 1 shows more than yours. */
   shoes: readonly ShoeId[];
@@ -45,9 +47,10 @@ type Props = {
 };
 
 /** A screen reader skips it: the words beside it say the same. */
-export function RoadMap({ t, km, from, to, fog, shoes, first = false, bare = false, width, height, stacked }: Props) {
+export function RoadMap({ t, km, from, to, rome, fog, shoes, first = false, bare = false, width, height, stacked }: Props) {
   const parts = maps[useNight() ? 'night' : 'day'];
   const { scale, x, y, box } = useMemo(() => placeMap(width, height, stacked, first), [width, height, stacked, first]);
+  const road = useMemo(() => roadFor(rome), [rome]);
   const reached = road.filter((town) => town.km >= km).length;
   const awake = km === 0;
   const seen = useMemo(() => (...drawings: Drawing[]): Drawing => ({ box, shapes: drawings.flatMap(({ shapes }) => shapes) }), [box]);
@@ -63,13 +66,13 @@ export function RoadMap({ t, km, from, to, fog, shoes, first = false, bare = fal
     return [across, up] as const;
   }, [first, shoes]);
   const here = useAnimatedStyle(() => {
-    const [a, b] = roadAt(kmOnMap(t.get(), from, to));
+    const [a, b] = roadAt(road, kmOnMap(t.get(), from, to));
     return { transform: [{ translateX: x + (a - tip[0]) * scale }, { translateY: y + (b - tip[1]) * scale }] };
   });
   return (
     <View style={{ width, height, overflow: 'hidden' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none">
       <Picture drawing={ground} width={width} height={height} />
-      <Lace t={t} from={from} to={to} box={box} width={width} height={height} />
+      <Lace road={road} t={t} from={from} to={to} box={box} width={width} height={height} />
       <View style={StyleSheet.absoluteFill}><Picture drawing={eyelets} width={width} height={height} /></View>
       <TownNames towns={parts.towns} scale={scale} x={x} y={y} />
       {fog && <View style={StyleSheet.absoluteFill}><Picture drawing={mist} width={width} height={height} /></View>}

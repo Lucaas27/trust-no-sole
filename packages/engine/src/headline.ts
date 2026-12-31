@@ -1,4 +1,4 @@
-import { covered, EXTRA, GOAL, groupTenths } from './balance.ts';
+import { covered, destroyed, EXTRA, GOAL, groupTotal } from './balance.ts';
 import type { DayRecord, Deed, ErrandId, Move, Seat, Strike, Trip, Turn } from './types.ts';
 
 export const STAYED: Turn = { move: 'stay', follow: [], alibi: 'stay', row: 'nothing', trail: null, free: false };
@@ -35,8 +35,8 @@ export function workOutDay(trip: Trip): DayRecord {
     ...plan,
     follows: follow.slice(0, plan.tenths >= EXTRA ? 2 : 1).map((who) => ({ who, saw: sighting(who, plans[who]!.move, strike, mole, seat) })),
   }));
-  const km = covered(balance, players.length, groupTenths(deeds));
-  const lost = !strike ? 0 : strike.strength === 'all' ? km : 10 * Math.floor(km / 20);
+  const km = covered(balance, players.length, groupTotal(balance, deeds));
+  const lost = strike ? destroyed(balance, km, strike.strength) : 0;
   return { deeds, strike, covered: km, lost, suspects: null };
 }
 

@@ -9,7 +9,7 @@ import { mapNow, roadNow, roadToday } from './road.ts';
 const LENA = { name: 'Lena', shoe: 'rufus' } as const;
 const SEATS = [0, 1, 2, 3, 4, 5];
 const day = (covered: number | null, lost: number | null, left: number | null, sabotage: View['days'][number]['sabotage'] = lost ? 'half' : 'none') => ({ day: 1, covered, lost, left, sabotage, slippedAway: 1, lied: 0, alibis: [], suspected: null });
-const at = (now: number, phase: View['phase'], left: number, ...days: View['days']) => ({ day: now, phase, left, days, balance: { rome: 1680, days: 5 } as View['balance'], ending: null });
+const at = (now: number, phase: View['phase'], left: number, ...days: View['days']) => ({ day: now, phase, left, days, balance: { rome: 1800, days: 5 } as View['balance'], ending: null });
 
 /** Every step of a whole game. */
 function steps(seed: number, role: 'innocent' | 'mole') {
@@ -25,7 +25,7 @@ function steps(seed: number, role: 'innocent' | 'mole') {
 }
 
 test('by day today still counts, and at night only the days to come', () => {
-  assert.deepEqual(roadNow(at(1, 'day', 1680)), { left: 1680, lost: 0, of: 0, fog: false, words: '1,680 km left to Rome', right: '5 days to go', spoken: '1,680 kilometres left to Rome. 5 days to go.' });
+  assert.deepEqual(roadNow(at(1, 'day', 1800)), { left: 1800, lost: 0, of: 0, fog: false, words: '1,800 km left to Rome', right: '5 days to go', spoken: '1,800 kilometres left to Rome. 5 days to go.' });
   assert.equal(roadNow(at(4, 'day', 520, day(480, 240, 520))).right, '2 days to go');
   assert.equal(roadNow(at(3, 'night', 520, day(480, 240, 520))).right, '2 days to go');
   assert.equal(roadNow(at(4, 'night', 220, day(300, 0, 220))).right, '1 day to go');
@@ -68,7 +68,7 @@ test('the map says what the bar says, with the day and what comes next', () => {
     const { title, distance, under, line, fog } = mapNow(view);
     return [title, distance, under, line, fog];
   };
-  assert.deepEqual(words(at(1, 'day', 1680)), ['Day 1 of 5', '1,680 km', 'left to Rome', 'Next town: Paris', false]);
+  assert.deepEqual(words(at(1, 'day', 1800)), ['Day 1 of 5', '1,800 km', 'left to Rome', 'Next town: Paris', false]);
   assert.deepEqual(words(at(4, 'day', 520, day(480, 240, 520))), ['Day 4 of 5', '520 km', 'left to Rome', 'Next town: Pisa', false]);
   // Also after a day that nobody got any closer: which day would that be, at night?
   assert.deepEqual(words(at(3, 'night', 520, day(480, 240, 520), day(480, 480, 520))), ['Day 3 of 5', '520 km', 'left to Rome', 'Next town: Pisa', false]);

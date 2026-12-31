@@ -4,13 +4,13 @@ import { test } from 'node:test';
 import vm from 'node:vm';
 
 import { bezier } from './curves.ts';
-import { bridgeLayers, bridgeMove, headlineFrame, headlineLayers } from './headline-clip.ts';
+import { bridgeLayers, bridgeMove, headlineFrame, headlineLayers, townAt } from './headline-clip.ts';
 import { barFrame, barLayers, kmCounted } from './rome-bar.ts';
 import type { Frame, Layer } from './layers.ts';
 import { lightOrder } from './light-order.ts';
 import { ROLE_WAITS_AT, roleFrame, roleLayers } from './role-clip.ts';
 import { slipFrame, slipLayers } from './slip-clip.ts';
-import { kmOnMap, MAP_SECONDS, MAP_WAITS, roadAt, roadTo } from './road.ts';
+import { kmOnMap, MAP_SECONDS, MAP_WAITS, roadAt, roadFor, roadTo } from './road.ts';
 import { kmLeft, LIGHT, unmaskFrame, UNMASK_SECONDS, UNMASK_STILLS } from './unmask-frames.ts';
 import { unmaskScene } from './unmask-scene.ts';
 import { walkPose, WALKS } from './walk.ts';
@@ -139,7 +139,7 @@ const CLIPS: Record<string, { seconds: number; frame: (t: number) => Frame; laye
   ...Object.fromEntries([true, false].flatMap((struck) => [true, false].map((foggy) => [`headline, struck ${struck}, foggy ${foggy}`, {
     seconds: 9,
     frame: (t: number) => ({ ...headlineFrame(t, { w: W, h: H, struck, bridge: bridgeMove(W, 169, false), rise: [420, 370, 300] }), ...barFrame(t, bar(struck), { from: 900, covered: foggy ? null : 480, lost: struck && !foggy ? 240 : 0 }) }),
-    layers: () => [...headlineLayers(W, H, SEATS, 900, foggy), ...bridgeLayers(W, 169, 600, false, struck), ...barLayers({ ...bar(struck && !foggy), fog: foggy }, true, { on: '', soft: '', fog: '', orange: '' })],
+    layers: () => [...headlineLayers(W, H, SEATS, 900, 1800, foggy), ...bridgeLayers(W, 169, 600, false, struck), ...barLayers({ ...bar(struck && !foggy), fog: foggy }, true, { on: '', soft: '', fog: '', orange: '' })],
   }]))),
   ...Object.fromEntries([true, false].map((short) => [`unmask, short ${short}`, {
     seconds: UNMASK_SECONDS,
@@ -174,15 +174,30 @@ for (const [name, { seconds, frame, layers }] of Object.entries(CLIPS)) {
 test('the road on the map is the one in the design, at every distance', () => {
   const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js'].map(design).join('\n')};({ at, cut })`, {}) as { at: (km: number) => number[]; cut: (km: number) => string };
   const numbers = (d: string) => (d.match(/-?[\d.]+/g) ?? []).map(Number);
-  for (let km = 0; km <= 1680; km += 10) {
+  const road = roadFor(1800);
+  for (let km = 0; km <= 1800; km += 10) {
     const [x, y] = D.at(km) as [number, number];
-    near(roadAt(km)[0], x, `${km} km, x`);
-    near(roadAt(km)[1], y, `${km} km, y`);
+    near(roadAt(road, km)[0], x, `${km} km, x`);
+    near(roadAt(road, km)[1], y, `${km} km, y`);
     // The design rounds to a tenth.
-    const [mine, theirs] = [numbers(roadTo(km)), numbers(D.cut(km))];
+    const [mine, theirs] = [numbers(roadTo(road, km)), numbers(D.cut(km))];
     assert.equal(mine.length, theirs.length);
-    for (let i = 0; i < mine.length; i++) assert.ok(Math.abs(mine[i]! - theirs[i]!) < 0.051, `${km} km: ${roadTo(km)}`);
+    for (let i = 0; i < mine.length; i++) assert.ok(Math.abs(mine[i]! - theirs[i]!) < 0.051, `${km} km: ${roadTo(road, km)}`);
   }
+});
+
+test('a game with a nearer Rome has the same road, with every town where it was', () => {
+  assert.deepEqual(roadFor(1800).map(({ km }) => km), [1800, 1500, 1080, 620, 380, 0]);
+  // The towns as they were when Rome was 1,680 km away.
+  assert.deepEqual(roadFor(1680).map(({ km }) => km), [1680, 1400, 1010, 580, 350, 0]);
+  for (const rome of [1680, 1800]) {
+    const road = roadFor(rome);
+    assert.deepEqual([roadAt(road, rome), roadAt(road, 0)], [road[0]!.at, road.at(-1)!.at]);
+    for (const { km, at } of road) assert.deepEqual(roadAt(road, km), at);
+  }
+  assert.deepEqual([1010, 1000, 350, 340].map((left) => townAt(left, 1680).id), ['lyon', 'lyon', 'pisa', 'pisa']);
+  assert.deepEqual([1020, 1010, 360, 350].map((left) => townAt(left, 1680).id), ['paris', 'lyon', 'milan', 'pisa']);
+  assert.deepEqual([1090, 1080, 390, 380].map((left) => townAt(left, 1800).id), ['paris', 'lyon', 'milan', 'pisa']);
 });
 
 test('the group waits, moves for 2 seconds, only forward, and stops exactly there', () => {

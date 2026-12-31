@@ -25,7 +25,7 @@
       "title": "Getting to Rome",
       "blocks": [
         {
-          "p": "In the game, Rome is 1,680 km away. You all travel together, but the game counts each player's kilometres. It adds up all six, and the group moves that far."
+          "p": "In the game, Rome is 1,800 km away. You all travel together, but the game counts each player's kilometres. It adds up all six, and the group moves that far."
         },
         {
           "p": "On a normal day, you move the group 80 km. If all six players do that on day 1:"
@@ -40,7 +40,7 @@
             [
               "Still to go",
               "",
-              "1,200 km"
+              "1,320 km"
             ]
           ]
         },
@@ -97,7 +97,7 @@
           "kv": [
             [
               "Sabotage",
-              "On a day they slip away, the mole can blow up the bridge. The group loses half of that day's distance, or all of it if the mole went Fast",
+              "On a day they slip away, the mole can blow up the bridge. The group loses most of that day's distance, or all of it if the mole went Fast",
               "3 uses"
             ]
           ]
@@ -132,18 +132,18 @@
             ],
             [
               "Steady",
-              "You move the group 80 km, or 40 if you spy on someone.",
+              "You move the group 80 km, or 60 if you spy on someone.",
               "1 energy"
             ],
             [
               "Fast",
-              "You move the group 160 km, or 80 if you spy on two players.",
+              "You move the group 160 km, or 120 if you spy on two players.",
               "2 energy"
             ]
           ]
         },
         {
-          "p": "Steady and Fast give you a **turn**: stay, or slip away to spy on someone. Slipping away halves how far you move the group. Slow has no turn. You stay, and everyone is told so."
+          "p": "Steady and Fast give you a **turn**: stay, or slip away to spy on someone. You move the group less if you slip away. Slow has no turn. You stay, and everyone is told so."
         },
         {
           "p": "Every player gets 7 energy for all five days. Five Fast days would cost 10, so you can't travel far every day."

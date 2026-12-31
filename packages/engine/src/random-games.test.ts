@@ -52,7 +52,7 @@ test(`${GAMES} random games finish with no illegal state on the way`, () => {
     });
 
     const { mole, named, counts, spare, result, replay } = viewFor(trip, seed % 6).ending!;
-    assert.equal(spare, trip.history.reduce((km, { covered, lost }) => km + covered - lost, 0) - 1680);
+    assert.equal(spare, trip.history.reduce((km, { covered, lost }) => km + covered - lost, 0) - 1800);
     assert.equal(named, counts.filter((count) => count === Math.max(...counts)).length === 1 ? counts.indexOf(Math.max(...counts)) : null);
     assert.equal(result, ['mole', 'named', 'rome', 'perfect'][(spare >= 0 ? 2 : 0) + (named === mole ? 1 : 0)]);
     assert.equal(replay.length, 5);

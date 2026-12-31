@@ -585,11 +585,11 @@ function headline({ covered = 480, lost = 0, first = 400, at = 'headline' as Ste
 
 test('the Headline says how far you moved, and never on the last day', async () => {
   for (const [options, said] of [
-    [{ lost: 240 }, ['240 kilometres closer today.', '1,040 kilometres left to Rome. 240 of 480 kilometres lost.', '240 km', '1,040 km left to Rome', '240 of 480 km lost']],
-    [{ lost: 480 }, ['0 km', '1,280 km left to Rome', '480 of 480 km lost']],
-    [{}, ['480 kilometres closer today.', '800 kilometres left to Rome.', '480 km', '800 km left to Rome', 'No sabotage today']],
-    [{ lost: 240, first: 1680 }, ['240 km', "You're in Rome", '240 of 480 km lost']],
-    [{ first: 1680 }, ["You're in Rome"]],
+    [{ lost: 360 }, ['120 kilometres closer today.', '1,280 kilometres left to Rome. 360 of 480 kilometres lost.', '120 km', '1,280 km left to Rome', '360 of 480 km lost']],
+    [{ lost: 480 }, ['0 km', '1,400 km left to Rome', '480 of 480 km lost']],
+    [{}, ['480 kilometres closer today.', '920 kilometres left to Rome.', '480 km', '920 km left to Rome', 'No sabotage today']],
+    [{ lost: 360, first: 1800 }, ['120 km', "You're in Rome", '360 of 480 km lost']],
+    [{ first: 1800 }, ["You're in Rome"]],
   ] as const) {
     put(headline(options));
     await launch();
@@ -600,7 +600,7 @@ test('the Headline says how far you moved, and never on the last day', async () 
   }
   // The last day says where everyone knows they were, whether or not the mole struck.
   const bars: string[] = [];
-  for (const lost of [240, 480, 0]) {
+  for (const lost of [360, 480, 0]) {
     put(headline({ lost, at: 'last' }));
     await launch();
     const page = words().join('\n');
@@ -610,14 +610,14 @@ test('the Headline says how far you moved, and never on the last day', async () 
   }
   expect(new Set(bars).size).toBe(1);
   // In Rome already: the title says so, and the bar doesn't repeat it.
-  put(headline({ first: 1680, at: 'last' }));
+  put(headline({ first: 1800, at: 'last' }));
   await launch();
   expect(lib.screen.getAllByText("You're in Rome")).toHaveLength(1);
 });
 
 test('after a sabotage the Headline says how many it could be, with the true number', async () => {
   for (const at of ['headline', 'last'] as const) {
-    const game = headline({ lost: 240, at });
+    const game = headline({ lost: 360, at });
     const { deeds } = game.trip.history.at(-1)!;
     for (const slipped of [3, 1]) {
       deeds.forEach((deed, seat) => (deed.move = seat && seat <= slipped ? 'slip' : 'stay'));
@@ -849,7 +849,7 @@ test("the page about the mole's tricks comes once on each phone, straight after 
     await press('Continue');
     expect(path()).not.toBe('/game/tricks');
 
-    put(headline({ lost: 240 }), false);
+    put(headline({ lost: 360 }), false);
     await launch('/', undefined, fontScale);
     await press('Continue');
     expect(path()).toBe('/game/tricks');
@@ -877,7 +877,7 @@ test("the page about the mole's tricks comes once on each phone, straight after 
     // Nor does another game, or closing the app.
     const { tricks } = JSON.parse(mockDisk.get(KEY)!) as { tricks: boolean };
     expect(tricks).toBe(true);
-    put(headline({ lost: 240 }), tricks);
+    put(headline({ lost: 360 }), tricks);
     await launch('/', undefined, fontScale);
     await press('Continue');
     expect(path()).toBe('/game/suspect');
@@ -885,7 +885,7 @@ test("the page about the mole's tricks comes once on each phone, straight after 
 });
 
 test("when the last day has the first sabotage, the page comes before the vote", async () => {
-  put(headline({ lost: 240, at: 'last' }), false);
+  put(headline({ lost: 360, at: 'last' }), false);
   await launch();
   await press('Vote now');
   expect(path()).toBe('/game/tricks');
@@ -899,7 +899,7 @@ test("when the last day has the first sabotage, the page comes before the vote",
 });
 
 test('a phone with a save from before this page sees it once too', async () => {
-  const game = headline({ lost: 240 });
+  const game = headline({ lost: 360 });
   mockDisk.set(KEY, JSON.stringify({ version: 1, player: PLAYER, game }));
   await launch();
   await press('Continue');
@@ -986,7 +986,7 @@ test('What really happened: a card for each day, with everything said in full an
 });
 
 test('the last Headline keeps every distance hidden, also inside its cover', async () => {
-  const game = headline({ lost: 240, at: 'last' });
+  const game = headline({ lost: 360, at: 'last' });
   // A bridge blown up on an earlier day, which everyone was told about.
   Object.assign(game.trip.history[1]!, { covered: 480, lost: 480, strike: { strength: 'all', row: 'sabotage', trail: null } });
   for (const fontScale of [1, 1.6]) {
@@ -1092,7 +1092,7 @@ test('a pace card has one distance, the one for staying on Your turn', async () 
   // The buttons say the distances and how many you can spy on, so the text doesn't.
   lib.screen.getByText('Spy on up to 2 players');
   expect(words().join('\n')).not.toMatch(/Travel with the group|You move|must slip away|find out/);
-  await press('Slip away. Spy on up to 2 players, adds 80 kilometres.', 'radio');
+  await press('Slip away. Spy on up to 2 players, adds 120 kilometres.', 'radio');
   lib.screen.getByText("You'll find out if they slipped away too. The mole must slip away to blow up the bridge.");
   expect(words().join('\n')).not.toMatch(/Pick 1|You move/);
 });
@@ -1177,7 +1177,7 @@ test('what the mole can do is only something to read, and an old guess shows now
     await doubleTap(/^Your role\. Hold/);
     lib.screen.getByText('What the mole can do');
     // A screen reader hears each row in one go, as text.
-    for (const row of ['No sabotage. The mole does nothing today', 'Sabotage, 3 uses. Blows up the bridge. The group loses half the day\'s distance, or all of it if the mole went Fast', 'Sabotage + False Trail, 1 use. Someone else looks as if they slipped away', 'Sabotage + Cover Story, 1 use. The mole looks as if they stayed']) {
+    for (const row of ['No sabotage. The mole does nothing today', 'Sabotage, 3 uses. Blows up the bridge. The group loses most of the day\'s distance, or all of it if the mole went Fast', 'Sabotage + False Trail, 1 use. Someone else looks as if they slipped away', 'Sabotage + Cover Story, 1 use. The mole looks as if they stayed']) {
       const { props } = lib.screen.getByLabelText(row);
       expect([props.accessibilityRole, props.accessibilityState, props.onClick, props.onResponderGrant]).toEqual([undefined, undefined, undefined, undefined]);
     }
@@ -1297,9 +1297,9 @@ test('day 1 opens at the start, with everyone, the same for the mole, and nothin
       await press('Continue');
       expect(path()).toBe('/game/map');
       expect(playing()).toBeUndefined();
-      expect([onPage('1,680 km'), onPage('in 5 days'), onPage('The mole wants the trip to fail')]).toEqual([true, true, true]);
+      expect([onPage('1,800 km'), onPage('in 5 days'), onPage('The mole wants the trip to fail')]).toEqual([true, true, true]);
       lib.screen.getByRole('header', { name: 'Reach Rome together' });
-      lib.screen.getByLabelText('1,680 km in 5 days');
+      lib.screen.getByLabelText('1,800 km in 5 days');
       expect(onPage('left to Rome')).toBe(false);
       noSecrets();
       pages.push(JSON.stringify(lib.screen.toJSON()));
@@ -1332,10 +1332,10 @@ test('the map starts where the group was, and Continue works while it moves', as
   await launch();
   await press('Continue');
   expect(path()).toBe('/game/map');
-  expect([onPage('Day 2 of 5'), onPage('1,680 km'), onPage('Next town: Lyon')]).toEqual([true, true, true]);
+  expect([onPage('Day 2 of 5'), onPage('1,800 km'), onPage('Next town: Lyon')]).toEqual([true, true, true]);
   // A screen reader hears where it ends, and never the numbers on the way.
-  lib.screen.getByLabelText('1,120 km left to Rome');
-  expect(lib.screen.queryByLabelText(/1,680/)).toBeNull();
+  lib.screen.getByLabelText('1,240 km left to Rome');
+  expect(lib.screen.queryByLabelText(/1,800/)).toBeNull();
   noSecrets();
   await press('Continue');
   expect(path()).toBe('/game/energy');
@@ -1345,7 +1345,7 @@ test('opening the app again on the map shows where the group is now', async () =
   put(next(morningAfter(560), 0));
   await launch();
   expect(path()).toBe('/game/map');
-  expect([onPage('1,120 km'), onPage('1,680 km')]).toEqual([true, false]);
+  expect([onPage('1,240 km'), onPage('1,800 km')]).toEqual([true, false]);
 });
 
 test('with Reduce Motion or a screen reader on, the map shows the end at once', async () => {
@@ -1354,16 +1354,16 @@ test('with Reduce Motion or a screen reader on, the map shows the end at once', 
     await launch('/', calm);
     await press('Continue');
     expect(path()).toBe('/game/map');
-    expect([onPage('1,120 km'), onPage('1,680 km')]).toEqual([true, false]);
+    expect([onPage('1,240 km'), onPage('1,800 km')]).toEqual([true, false]);
   }
 });
 
 test('the map on a day nothing moved, on the last day, and in Rome', async () => {
   for (const [moved, said, not] of [
-    [[560, 0], ['Day 3 of 5', '1,120 km', 'left to Rome', 'No closer than yesterday'], /Next town|Fog/],
-    [[560, 560, 280, 0], ['Last day', '280 km', 'left to Rome', 'Fog hides the road ahead'], /Next town|No closer/],
-    [[900, 780, 0], ['Day 4 of 5', "You're in Rome", "Name the mole too, and it's a perfect win"], /left to Rome|No closer|Fog/],
-    [[900, 780, 0, 0], ['Last day', "You're in Rome", "Name the mole too, and it's a perfect win"], /left to Rome|No closer|Fog/],
+    [[560, 0], ['Day 3 of 5', '1,240 km', 'left to Rome', 'No closer than yesterday'], /Next town|Fog/],
+    [[560, 560, 400, 0], ['Last day', '280 km', 'left to Rome', 'Fog hides the road ahead'], /Next town|No closer/],
+    [[900, 900, 0], ['Day 4 of 5', "You're in Rome", "Name the mole too, and it's a perfect win"], /left to Rome|No closer|Fog/],
+    [[900, 900, 0, 0], ['Last day', "You're in Rome", "Name the mole too, and it's a perfect win"], /left to Rome|No closer|Fog/],
   ] as const) {
     put(morningAfter(...moved));
     await launch();
@@ -1472,10 +1472,10 @@ test('with Reduce Motion or a screen reader on, the map comes and goes at once',
 });
 
 test("the Headline's map waits for its clip, and then shows where the group is tonight, without what was lost", async () => {
-  put(headline({ lost: 240 }));
+  put(headline({ lost: 360 }));
   await launch();
   await lib.fireEvent.press(bar());
-  expect([onPage('Day 2 of 5'), onPage('1,040 km'), onPage('Next town: Lyon')]).toEqual([true, true, true]);
+  expect([onPage('Day 2 of 5'), onPage('1,280 km'), onPage('Next town: Lyon')]).toEqual([true, true, true]);
   await shutMap();
   // While the clip plays there's only its Skip.
   put(gameAt('turn', 2));
@@ -1493,7 +1493,7 @@ test("the Headline's map waits for its clip, and then shows where the group is t
 test("until the vote is over the map stays at this morning's place in fog, whether or not the mole struck, and for the mole too", async () => {
   for (const at of ['last', 'verdict'] as const) {
     const seen: string[] = [];
-    for (const lost of [240, 480, 0])
+    for (const lost of [360, 480, 0])
       for (const role of ['innocent', 'mole'] as const) {
         const game = { ...headline({ lost, at: 'last' }), at };
         if (role === 'mole') game.trip.mole = 0;

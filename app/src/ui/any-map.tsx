@@ -84,7 +84,7 @@ function OpenMap({ view, gone }: { view: Seen['view']; gone: () => void }) {
       <Svg width={22} height={22} viewBox="0 0 24 24"><Path d="M5 5L19 19M19 5L5 19" fill="none" stroke={c.maint} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
     </Tap>
   );
-  const map = { t: still, km: left, from: left, to: left, fog, shoes, bare: true, width, stacked: above };
+  const map = { t: still, km: left, from: left, to: left, rome: view.balance.rome, fog, shoes, bare: true, width, stacked: above };
   const top = insets.top + 4;
   return (
     <Animated.View accessibilityViewIsModal onAccessibilityEscape={close} needsOffscreenAlphaCompositing style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }, fading]}>
