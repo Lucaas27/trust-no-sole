@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useDerivedValue } from 'react-native-reanimated';
 
 import { useLayout } from '@/theme';
+import { COVER_LAYER } from '@/ui/cover';
 import { StatusBar } from '@/ui/status-bar';
 import { Body, Display } from '@/ui/text';
 import { CLIP } from '@/words/words';
@@ -22,7 +23,7 @@ export function Lacing({ shoe, then }: { shoe: ShoeId; then: () => void }) {
   const layers = useMemo(() => slipLayers(width, height, shoe), [width, height, shoe]);
   const green = useReached(clip, 0.6);
   return (
-    <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
+    <View style={[StyleSheet.absoluteFill, { zIndex: COVER_LAYER + 1 }]} accessibilityViewIsModal>
       <StatusBar night={green} />
       <Stage clip={clip} frame={frame} colour="transparent">
         <SvgScene layers={layers} frame={frame} width={width} height={height} />

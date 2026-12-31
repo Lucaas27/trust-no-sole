@@ -1183,6 +1183,21 @@ test('leaving the app ends a clip in silence, and it goes on only once you are b
   expect(mockFelt).toEqual([]);
 });
 
+test('the laces lie over Your notes, which would show through their words', async () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { StyleSheet } = require('react-native') as typeof import('react-native');
+  put(gameAt('turn', 2));
+  await launch();
+  await press('Done');
+  type Node = { props?: { style?: object; accessibilityViewIsModal?: boolean }; children?: (Node | string)[] | null };
+  const all = (one: Node | string): Node[] => (typeof one === 'string' ? [] : [one, ...(one.children ?? []).flatMap(all)]);
+  const layer = ({ props }: Node) => (StyleSheet.flatten(props?.style) as { zIndex?: number } | undefined)?.zIndex ?? 0;
+  const page = all({ children: [lib.screen.toJSON()].flat() as unknown as Node[] });
+  const laces = page.find(({ props }) => props?.accessibilityViewIsModal)!;
+  const inLaces = new Set(all(laces));
+  expect(layer(laces)).toBeGreaterThan(Math.max(...page.filter((one) => !inLaces.has(one)).map(layer)));
+});
+
 test('the choices are off the page before the laces move', async () => {
   put(gameAt('turn', 2));
   await launch();

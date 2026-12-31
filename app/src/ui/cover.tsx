@@ -9,6 +9,9 @@ import { TrackerEnd, trackerSpoken, useTrackerBeside, type Line } from './errand
 import { FootReach } from './page';
 import { Body, Small } from './text';
 
+/** A green button and its panel lie over the page. A clip over the whole screen has to go above this. */
+export const COVER_LAYER = 6;
+
 /** `errand` is what the button's end says about errands. `short` is for a phone with little height. */
 type Props = { label: string; holding: ReturnType<typeof useHolding>; children: ReactNode; errand?: Line; short?: boolean };
 
@@ -79,7 +82,7 @@ export function PeekCover({ label, holding, children, errand, short }: Props) {
   }, [over, button, insets.top, reach]);
   const place: ViewStyle = stacked ? { marginTop: 11 } : { position: 'absolute', left: 0, right: 0, bottom: room ? tall + GAP : '100%', maxHeight: room ? room - 2 * GAP : undefined };
   return (
-    <View pointerEvents="box-none" style={[{ zIndex: 6 }, room > 0 && { marginTop: -room, paddingTop: room }]}>
+    <View pointerEvents="box-none" style={[{ zIndex: COVER_LAYER }, room > 0 && { marginTop: -room, paddingTop: room }]}>
       <CoverButton ref={button} label={label} holding={holding} errand={errand} short={short} />
       {open && (
         // White by day and by night.
