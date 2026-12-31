@@ -31,7 +31,7 @@ const KEY = 'trust-no-sole';
 const PLAYER = { name: 'Lena', shoe: 'rufus' } as const;
 
 /** What only you may see, and only inside an open cover. */
-const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|cheaper Fast day/, /next Fast day costs 1 energy instead of 2\.$/m];
+const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /before you got this errand/, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|cheaper Fast day/, /next Fast day costs 1 energy instead of 2\.$/m];
 
 /** What the paces were called before they became Slow, Steady and Fast. */
 const OLD_NAMES = /extra mile|\b(Goal|Easy)\b/i;
@@ -466,6 +466,26 @@ test('your errand and how far along it is are inside Your notes, on every page t
   lib.screen.getByText('1 day left');
   await doubleTap(/^Your notes/);
   expect(words().join(' ')).toMatch(/This can't be finished now\./);
+});
+
+test('spying on the same person twice: day 1 was before the errand, and Your notes says so to whoever spied then', async () => {
+  const line = /Day 1 was before you got this errand\./;
+  const pages = new Set<string>();
+  for (const days of [[1, 2], [2]]) {
+    const game = withErrand(gameAt('energy', 3), 5, { energy: 3 });
+    game.trip.history.forEach(({ deeds }, i) => Object.assign(deeds[0]!, days.includes(i + 1) ? { move: 'slip', alibi: 'slip', follows: [1, 2].map((who) => ({ who, saw: deeds[who]!.move })) } : { move: 'stay', alibi: 'stay', follows: [] }));
+    put(game);
+    await launch();
+    noSecrets();
+    pages.add(JSON.stringify(lib.screen.toJSON()));
+    await doubleTap(/^Your notes/);
+    const page = words().join(' ').replace(/ +/g, ' ');
+    expect(page).toMatch(/1 of 2\. You spied on \w+ and \w+ on day 2\./);
+    if (days.length === 2) expect(page).toMatch(line);
+    else expect(page).not.toMatch(line);
+  }
+  // Shut, nothing tells them apart.
+  expect(pages.size).toBe(1);
 });
 
 test('a finished errand: its page, then Done on the buttons, and the reward on Choose a pace until it is used', async () => {

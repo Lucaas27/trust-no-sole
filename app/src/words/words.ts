@@ -1,6 +1,6 @@
 // The approved words that depend on the game. Most come from design/screens/screens.js, and words.test.ts compares them.
 import { maps } from '@trust-no-sole/art';
-import { costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, type Balance, type Ending, type ErrandId, type ErrandView, type Move, type Player, type PublicDay, type ReplayDay, type Seat, type ShoeId, type View } from '@trust-no-sole/engine';
+import { costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, type Balance, type Ending, type ErrandId, type ErrandView, type Move, type Player, type PrivateDay, type PublicDay, type ReplayDay, type Seat, type ShoeId, type View } from '@trust-no-sole/engine';
 
 export const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 export const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
@@ -31,8 +31,10 @@ export const KEEPS_OLD = 'Your current game keeps your old name and shoe.';
 export const errandTask = (errand: ErrandId) => ERRANDS[errand];
 export const NEXT_MILE = 'Your next Fast day costs 1 energy instead of 2.';
 const either = (names: readonly string[]) => list(names).replace(/ and (?=[^ ]*$)/, ' or ');
+/** For errand 5, when you spied on someone on day 1: that doesn't count. */
+export const BEFORE_ERRAND = 'Day 1 was before you got this errand.';
 /** How far along it is: the first part in bold, then the rest. Only for inside a cover. */
-export function errandStatus({ errand, status, daysLeft, chances, soFar }: ErrandView, { free, energy }: { free: boolean; energy: number | null }, players: readonly Player[]): [string, string] {
+export function errandStatus({ errand, status, daysLeft, chances, soFar }: ErrandView, { free, energy, days: past }: { free: boolean; energy: number | null; days: readonly Pick<PrivateDay, 'day' | 'saw'>[] }, players: readonly Player[]): [string, string] {
   const name = (seat: Seat) => players[seat]!.name;
   const days = `${plural(daysLeft, 'day')} left.`;
   switch (status) {
@@ -51,7 +53,7 @@ export function errandStatus({ errand, status, daysLeft, chances, soFar }: Erran
   }
   if (errand === 5) {
     const spied = [...new Set(soFar.map(({ day }) => day))].map((day) => `${list(soFar.filter((one) => one.day === day).map(({ who }) => name(who)))} on day ${day}`);
-    return [`${spied.length ? 1 : 0} of 2.`, `${spied.length ? `You spied on ${list(spied)}. ` : ''}${days}`];
+    return [`${spied.length ? 1 : 0} of 2.`, `${spied.length ? `You spied on ${list(spied)}. ` : ''}${past.some(({ day, saw }) => day === 1 && saw.length) ? `${BEFORE_ERRAND} ` : ''}${days}`];
   }
   return ['Not done yet.', errand === 3 ? `${plural(chances, 'morning')} left.` : errand === 6 ? `${plural(chances, 'night')} left.` : days];
 }

@@ -13,7 +13,7 @@ import { hintFor } from './hint.ts';
 import { TRICKS } from './tricks.ts';
 import { AFTER_THE_VOTE, closerToday, lostWords, roadNow, type Road } from './road.ts';
 import { A_TRICK, CANT_BE, EVERYONE, NO_DAYS, SPY_ONE_DAY, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
-import { alibiGroups, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, NEXT_MILE, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, PACE_HALVES, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, type Said } from './words.ts';
+import { alibiGroups, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, NEXT_MILE, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, PACE_HALVES, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, type Said } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 /** A made-up game in the design: what the Headlines said, and what only you know. */
@@ -273,7 +273,7 @@ const going = (errand: ErrandView['errand'], change: Partial<ErrandView> = {}): 
 const CAST = ['Lena', 'Otto', 'Magda', 'Pip'].map((name) => ({ name })) as unknown as Player[];
 
 test('how far along each errand is', () => {
-  const said = (errand: ErrandView, you: { free: boolean; energy: number | null } = { free: false, energy: 3 }) => errandStatus(errand, you, CAST).join(' ').trim();
+  const said = (errand: ErrandView, you: { free: boolean; energy: number | null; days?: { day: number; saw: { who: number; saw: Move }[] }[] } = { free: false, energy: 3 }) => errandStatus(errand, { days: [], ...you }, CAST).join(' ').trim();
   for (const errand of [1, 2, 7, 8] as const) assert.equal(said(going(errand)), 'Not done yet. 2 days left.');
   assert.equal(said(going(1, { daysLeft: 1, chances: 1 })), 'Not done yet. 1 day left.');
   assert.equal(said(going(3)), 'Not done yet. 2 mornings left.');
@@ -285,6 +285,13 @@ test('how far along each errand is', () => {
   assert.equal(said(going(5, { soFar: [{ day: 2, who: 2 }, { day: 2, who: 3 }] })), '1 of 2. You spied on Magda and Pip on day 2. 2 days left.');
   assert.equal(said(going(5, { daysLeft: 1, chances: 1, soFar: [{ day: 2, who: 3 }, { day: 3, who: 1 }] })), '1 of 2. You spied on Pip on day 2 and Otto on day 3. 1 day left.');
   assert.equal(said(going(4, { status: 'blocked' })), "This can't be finished now.");
+  // Whoever spied on day 1 may think it counts.
+  const spied = (day: number) => ({ free: false, energy: 3, days: [{ day, saw: [{ who: 2, saw: 'stay' as const }] }] });
+  assert.equal(said(going(5, { soFar: [{ day: 2, who: 2 }] }), spied(1)), `1 of 2. You spied on Magda on day 2. ${BEFORE_ERRAND} 2 days left.`);
+  assert.equal(said(going(5), spied(1)), `0 of 2. ${BEFORE_ERRAND} 2 days left.`);
+  assert.equal(BEFORE_ERRAND, 'Day 1 was before you got this errand.');
+  assert.doesNotMatch(said(going(5, { soFar: [{ day: 2, who: 2 }] }), spied(2)), /Day 1/);
+  for (const one of [going(1), going(4), going(7), going(5, { status: 'blocked' }), going(5, { status: 'missed' }), going(5, { status: 'done' }), going(5, { status: 'used' })]) assert.doesNotMatch(said(one, spied(1)), /Day 1/);
   assert.equal(said(going(1, { status: 'missed', daysLeft: 0 })), 'Not finished. Time is up. It costs you nothing.');
   assert.equal(said(going(1, { status: 'done' }), { free: true, energy: 3 }), 'Done. Your next Fast day costs 1 energy instead of 2.');
   assert.equal(said(going(1, { status: 'done' }), { free: false, energy: 0 }), "Done. You have no energy left, so you can't use your reward.");
@@ -294,7 +301,7 @@ test('how far along each errand is', () => {
 });
 
 test('the errand is in the approved words on every screen that shows it', () => {
-  const box = (errand: ErrandView, free = false) => plain(D.erLines(errandTask(errand.errand), ...errandStatus(errand, { free, energy: 3 }, CAST)));
+  const box = (errand: ErrandView, free = false) => plain(D.erLines(errandTask(errand.errand), ...errandStatus(errand, { free, energy: 3, days: [] }, CAST)));
   for (const id of ['suspect', 'found', 'suspects']) assert.ok(screen(id).includes(box(going(1, { status: id === 'suspects' ? 'open' : 'done' }), true)), id);
   for (const id of ['last', 'verdict', 'notes5', 'notesdays']) assert.ok(screen(id).includes(box(going(1, { status: 'used' }))), id);
   // Your role no longer has it.

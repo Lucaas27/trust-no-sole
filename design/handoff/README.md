@@ -393,7 +393,7 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 | 1, 2, 7, 8 | "**Not done yet.** 2 days left." |
 | 3 | "**Not done yet.** 2 mornings left." |
 | 4 | "**0 of 3 nights done.** 3 nights left.", "**1 of 3 nights done.** Tonight, don't pick Otto again.", "**2 of 3 nights done.** Tonight is the last. Don't pick Otto or Magda again." |
-| 5 | "**0 of 2.** 3 days left.", "**1 of 2.** You spied on Magda and Pip on day 2. 2 days left." |
+| 5 | "**0 of 2.** 3 days left.", "**1 of 2.** You spied on Magda and Pip on day 2. 2 days left." Whoever spied on someone on day 1 also reads, before the days left: "Day 1 was before you got this errand." (approved 31 December 2026) |
 | 6 | "**Not done yet.** 2 nights left." |
 | Certain to fail, with days left | "**This can't be finished now.**" The button outside still counts the days |
 | Time is up | "**Not finished.** Time is up. It costs you nothing." |
