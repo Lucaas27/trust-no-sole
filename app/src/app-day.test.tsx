@@ -52,6 +52,24 @@ test('a day opens with no pace chosen and only how far to go', async () => {
   expect(all()).toMatch(/6 of 7 soles left\.(?! This pace)/);
 });
 
+test('until a pace is chosen all three cards have the edge of a group nobody has answered', async () => {
+  put(gameAt('energy', 2));
+  await launch('/', undefined, 1);
+  const edges = () => lib.screen.queryAllByRole('radio').filter((one) => /^(Slow|Steady|Fast),/.test(String(one.props.accessibilityLabel))).map((one) => {
+    const { borderWidth, borderColor, paddingTop } = style(one) as { borderWidth: number; borderColor: string; paddingTop: number };
+    return { borderWidth, borderColor, inset: borderWidth + paddingTop };
+  });
+  const open = edges();
+  expect(open.map((one) => one.borderWidth)).toEqual([2.5, 2.5, 2.5]);
+  expect(new Set(open.map((one) => one.borderColor)).size).toBe(1);
+  await press(/^Steady/, 'radio');
+  const chosen = edges();
+  expect(chosen[1]!.borderColor).toBe(open[0]!.borderColor);
+  expect([chosen[0]!.borderColor, chosen[2]!.borderColor]).not.toContain(open[0]!.borderColor);
+  // What is on a card doesn't move when the edge changes.
+  expect(chosen.map((one) => one.inset)).toEqual(open.map((one) => one.inset));
+});
+
 test('the questions come one at a time, and the cards stay as they are', async () => {
   put(gameAt('energy', 2));
   await launch('/', undefined, 1);

@@ -101,6 +101,9 @@ function Paces({ game: { view, pace }, onChoose }: { game: Seen; onChoose: (pace
   const { balance, players, you } = view;
   const { spying } = shows(view);
   const furthest = kmFor(balance, players.length, EXTRA, 'stay');
+  // With no pace chosen yet, each card has the edge of a group nobody has answered. A thinner edge is made up inside.
+  const edge = PACES.some((one) => one.pace === pace) ? 3 : OPEN_EDGE;
+  const more = 3 - edge;
   return (
     <View accessibilityRole="radiogroup" style={{ flexDirection: stacked ? 'column' : 'row', gap: stacked ? tokens.space.list : tokens.space.pair }}>
       {PACES.map((one) => {
@@ -117,7 +120,7 @@ function Paces({ game: { view, pace }, onChoose }: { game: Seen; onChoose: (pace
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
             accessibilityLabel={paceSpoken(one.pace, balance, players.length, { reward: you.free, spies: spying })}
-            style={[{ borderRadius: tokens.radius.card, backgroundColor: c.card, borderWidth: 3, borderColor: on ? c.t : c.card }, stacked ? { paddingVertical: 7, paddingHorizontal: 11 } : { flex: 1, alignItems: 'center', paddingTop: close ? 3 : 6, paddingBottom: close ? 4 : 7 }]}>
+            style={[{ borderRadius: tokens.radius.card, backgroundColor: c.card, borderWidth: edge, borderColor: on || edge === OPEN_EDGE ? c.t : c.card }, stacked ? { paddingTop: 7 + more, paddingBottom: 7 + more, paddingHorizontal: 11 + more } : { flex: 1, alignItems: 'center', paddingHorizontal: more, paddingTop: (close ? 3 : 6) + more, paddingBottom: (close ? 4 : 7) + more }]}>
             {stacked ? (
               <>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8 }}>

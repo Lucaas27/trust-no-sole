@@ -137,7 +137,7 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Cover, stay** | `hold(…, {stay: 1})` | Open, it replaces the button and hides the turn below it. Has a Hide button |
 | **Four rows** | `bag(mole, chosen, left)` | An innocent's are plain text under "What the mole can do", with nothing to tap. The mole's are buttons. Selected: 3-point outline inside. Never any other difference |
 | **Choice pair, big** | `.seg.big` | Quick games only. Each button has the choice, what it is ("With the group", "Spy on 1 player") and its distance in the display font. At stacked sizes they sit one above the other |
-| **Pace card** | `.pace` | The pace, a bar as long as its distance is to the others', the soles it uses, and "No spying", "Spy on 1 player" or "Spy on up to 2 players". No distance is written on it. "Errand reward" goes under the cost. None is chosen for you |
+| **Pace card** | `.pace` | The pace, a bar as long as its distance is to the others', the soles it uses, and "No spying", "Spy on 1 player" or "Spy on up to 2 players". No distance is written on it. "Errand reward" goes under the cost. None is chosen for you, and until one is, all three have the 2.5 edge of a group nobody has answered |
 | **Someone you spied on** | `clue` | Inside *your days*: a face, "Magda stopped", and what it means |
 | **Tip** | `.tip` | Radius 18, padding 12 by 16. White by day, lilac with ink text by night |
 | **Soles words** | `.el` | Beside the seven soles. A sentence from the table under **Soles** takes the place of the usual words. Room for the longest is kept, so nothing moves. Read out politely when it changes |
