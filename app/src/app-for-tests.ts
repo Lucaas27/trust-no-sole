@@ -109,6 +109,11 @@ export const skipClip = async () => {
   // The Sole Suspect screen has a Skip of its own.
   if (over && saved()!.at !== 'suspect') await lib.fireEvent.press(over);
 };
+/** Casts your vote and, after a sabotage that day, goes past the page for what the mole took. */
+export async function castVote() {
+  await press('Cast my vote');
+  if (path() === '/game/loss') await press('Continue');
+}
 /** What the phone tells the app when you leave it and come back. */
 export async function phone(state: 'inactive' | 'active') {
   // eslint-disable-next-line @typescript-eslint/no-require-imports

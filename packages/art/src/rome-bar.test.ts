@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
-import { arrivedAt, barEnd, planEnd, barFrame, barLayers, barTall, kmCounted, leftCounted, type DayMoved } from './rome-bar.ts';
+import { arrivedAt, dayBar, barEnd, planEnd, barFrame, barLayers, barTall, kmCounted, leftCounted, type DayMoved } from './rome-bar.ts';
 
 const size = { w: 350, high: 16, rome: 1800 };
 const COLOURS = { on: 'on', plan: 'plan', soft: 'soft', fog: 'fog', orange: 'orange', sign: 'sign' };
@@ -186,4 +186,12 @@ test('your part goes on from the bar as far as your km, just as thick, and stops
   // Nowhere else, and not once the group is there.
   assert.deepEqual(ids(1180), ['track', 'window', 'sign']);
   assert.deepEqual(ids(0, { plan: 60 }), ['track', 'window', 'sign']);
+});
+
+test("the last day's bar: what counts, then the orange piece the mole took, and all orange when it took everything", () => {
+  const colours = { on: 'lilac', orange: 'orange' };
+  assert.deepEqual(dayBar(610, 820, colours).shapes.map(({ fill }) => fill), ['lilac', 'orange']);
+  assert.deepEqual(dayBar(820, 820, colours).shapes.map(({ fill }) => fill), ['orange']);
+  // It breaks where the part that counts ends.
+  assert.match(dayBar(410, 820, colours).shapes[0]!.d, /^M15 8L166 8/);
 });

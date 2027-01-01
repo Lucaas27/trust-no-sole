@@ -268,6 +268,14 @@ const people = (seats: readonly Seat[], players: readonly Player[], you: Seat): 
     const one = seat === you ? { text: 'you', bold: true } : { text: players[seat]!.name };
     return i ? [{ text: i === seats.length - 1 ? ' and ' : ', ' }, one] : [one];
   });
+/** The page for what the mole took on the last day, which nothing said until the vote. */
+export const lossWords = (lost: number, of: number) => ({
+  title: 'The last day',
+  took: 'The mole took',
+  much: `${lost === of ? 'All ' : ''}${thousands(lost)} km`,
+  counts: `${lost === of ? 'None' : `Only ${thousands(of - lost)}`} of today's ${thousands(of)}\u00a0km ${lost === of ? 'counts' : 'count'}.`,
+});
+
 /** Only true on a day when nobody stopped or lied. */
 export const EVERYONE_STAYED = 'Everyone kept going. Nobody lied.';
 

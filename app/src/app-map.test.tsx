@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 // The paces, the clips, the maps and the way Home.
-import { KEY, PLAYER, button, daysShown, doubleTap, everyoneIs, gameAt, headline, launch, lib, mockDisk, mockFelt, mockLuck, noSecrets, path, phone, playing, press, put, saved, skipClip, stayed, words, paced } from './app-for-tests';
+import { castVote, KEY, PLAYER, button, daysShown, doubleTap, everyoneIs, gameAt, headline, launch, lib, mockDisk, mockFelt, mockLuck, noSecrets, path, phone, playing, press, put, saved, skipClip, stayed, words, paced } from './app-for-tests';
 
 import { quickGame } from '@trust-no-sole/engine';
 import { newGame, next, type Game, type Step } from './game/flow';
@@ -104,7 +104,7 @@ test('the mole is not on show under the unmasking, until the clip gets there', a
   put(gameAt('verdict'));
   await launch();
   await press(new RegExp(`^${saved()!.trip.players[2]!.name}, bot`));
-  await press('Cast my vote');
+  await castVote();
   expect(playing()).toBeDefined();
   expect(words()).toContain('left to Rome');
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -463,7 +463,7 @@ test('there is no way Home while a clip plays, nor before the shoe has been turn
   button('Continue');
   expect(house()).toHaveLength(1);
 
-  for (const [from, start] of [[stayed(paced(gameAt('energy', 2))), 'Done'], [{ ...gameAt('verdict'), pick: 2 }, 'Cast my vote']] as const) {
+  for (const [from, start] of [[stayed(paced(gameAt('energy', 2))), 'Done'], [gameAt('loss'), 'Continue']] as const) {
     put(from);
     await launch();
     await press(start);

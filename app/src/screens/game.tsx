@@ -4,6 +4,7 @@ import { Day } from './day';
 import { Early } from './early';
 import { Again, Replay, Unmask } from './end';
 import { Headline } from './headline';
+import { Loss } from './loss';
 import { NewDay } from './new-day';
 import { Errand, Finished, Morning } from './night';
 import { Role } from './role';
@@ -27,6 +28,7 @@ export function GameScreen({ step, game, clip }: { step: Step; game: Seen; clip:
     case 'finished': return <Finished game={game} />;
     case 'morning': return <Morning game={game} />;
     case 'map': return <NewDay game={game} clip={clip} />;
+    case 'loss': return <Loss game={game} />;
     case 'unmask': return <Unmask game={game} clip={clip} />;
     case 'replay': return <Replay game={game} />;
     case 'again': return <Again game={game} />;
