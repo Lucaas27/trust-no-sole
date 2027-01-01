@@ -393,7 +393,7 @@ From top to bottom:
 2. *Your role*.
 3. *How far will you go today?*: the seven soles, with "**Make 6 soles last 4 days.**" beside them. On the last day it's "**3 soles for today.**", and with none "**You have no soles left.**"
 4. The three paces, as under **Pace card**. None is chosen when the day opens, also when only one costs nothing. At *Slow*, and at any pace on day 1 of a first game, which has no choices to show it on, "You add **40 km**" (or 80, or 160) goes under them.
-5. Once a pace is chosen, *Will you stop to spy?*, with "Stop, and see if someone stopped too.", then "Keep going", "You add **80 km**", and "Stop to spy", "Spy, and add **60 km**".
+5. Once a pace is chosen, *Will you stop to spy?*, with "Stop, and see if someone stopped too.", then "Keep going", "You add **80 km**", and "Stop to spy", "You add **60 km**".
 6. After *Stop to spy*: *Who will you spy on?*, and the faces. "Spy on one or two players" at *Fast*, and one at *Steady*.
 7. After *Keep going*, or a pick: *What you'll tell everyone*.
 
