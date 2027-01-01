@@ -78,7 +78,7 @@ export function RoundTable({ game, clip }: { game: Seen; clip: boolean }) {
     <View style={{ flex: 1 }}>
       <Stack.Screen options={{ gestureEnabled: rest }} />
       <Page
-        bar={<TopBar title={TABLE.title} home={rest} />}
+        bar={<TopBar title={TABLE.title} home={rest} bare={!rest} />}
         buttons={
           // The buttons hold their place all along, so that the table doesn't jump when they come.
           <View style={{ gap: tokens.space.list, opacity: rest ? 1 : 0 }} accessibilityElementsHidden={!rest} importantForAccessibility={rest ? 'auto' : 'no-hide-descendants'}>
@@ -167,7 +167,8 @@ function Table({ players, you, night, order, n, rest, small }: Shown & { rest: b
             return (
               <View key={seat} style={{ position: 'absolute', left: x - u / 2, top: y - u / 2, width: u, alignItems: 'center', gap: 4 }}>
                 <View style={{ width: u, height: u }}>
-                  <View style={dim && { filter: [{ brightness: 0.5 }] }}>
+                  {/* Faded, not a brightness filter: on an iPhone that shades the empty corners into a square. */}
+              <View style={dim && { opacity: 0.5 }}>
                     <Portrait player={one} size={u} mood={mood} short />
                   </View>
                   {on && <Ring size={u} by={3} gap={3} colour={c.on} />}
