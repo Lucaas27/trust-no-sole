@@ -38,7 +38,9 @@ Then a first game that teaches one new idea a day, over five scripted days, appr
 
 Then a whole day on one page, approved on 1 January 2027. The pace, what you'll do and what you'll tell everyone are together, and *Done* sends them at once. Your own piece of the bar shows what you'd add. The first game's lines lose "New:", and each stays on its own day, also after going Slow. The rules and the numbers are the same, and a game saved on either old page opens on the new one. Ordinary games are in pull request 31, merged as `cfdbf96`. The first game, the design notes and these docs are in pull request 32, merged as `e74857a`.
 
-**Change in progress:** Table Talk's screens, as approved on 30 December 2026, with the Last Headline's one button, "Talk before you vote". Every night of an ordinary quick game has them. The first game has none.
+Then Table Talk's screens, as approved on 30 December 2026, with the Last Headline's one button, "Talk before you vote". Every night of an ordinary quick game has them. The first game has none. That was pull request 33, merged as `c4d4e25`.
+
+**Change in progress:** what the mole took on the last day gets a page of its own, between the vote and the unmasking, approved on 1 January 2027. It shows only after a sabotage that day, in every game.
 
 **Next:** playing as the mole, where the Verdict needs its line for both roles, and Home's lines.
 
@@ -52,7 +54,7 @@ Then a whole day on one page, approved on 1 January 2027. The pace, what you'll 
 | 4. Accounts and secrets | Done for now: app ID and App Store record. Signing keys wait for step 8 |
 | 5. Foundation | Done, 30 December 2026: Milestone 1, merged in pull request 1 |
 | 6. First feature | Done, 30 December 2026: Milestone 2, confirmed by the project owner on their iPhone |
-| 7. More features | Milestone 3 authorised on 30 December 2026: every design approved, Table Talk's screens in progress |
+| 7. More features | Milestone 3 authorised on 30 December 2026: every design approved, Table Talk's screens in the app |
 | 8 and 9 | Not started |
 
 **Version on a phone:** a build of `e74857a`, installed by cable on 1 January 2027, with everything up to pull request 32. Nothing is on TestFlight yet.
