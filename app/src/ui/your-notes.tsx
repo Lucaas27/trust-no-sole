@@ -1,5 +1,5 @@
 import type { Move, View as Seen } from '@trust-no-sole/engine';
-import { useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
@@ -10,7 +10,7 @@ import { useHolding } from '@/use-holding';
 import { daysOf, hintFor, NOTES_ADD } from '@/words/hint';
 import { TRICKS } from '@/words/tricks';
 import { OTHERS_MAY_NOT, type Box } from '@/words/what-you-know';
-import { A_TRICK, DID, EVERYONE, NO_DAYS, placeBoxes, SABOTAGE, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line, type Mark, type Row, type Square } from '@/words/your-notes';
+import { A_TRICK, DID, EVERYONE, GROUP_SUSPECTS, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, placeBoxes, SABOTAGE, suspectsSoFar, TABS, THE_MOST, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line, type Mark, type Row, type Square } from '@/words/your-notes';
 
 import { Tap } from './controls';
 import { Panel, PeekCover } from './cover';
@@ -22,7 +22,7 @@ import { Tricks } from './tricks';
 /** For the page that has the button. It stays open longer than the other covers. */
 export const useNotes = () => useHolding('peek', { closeAfterMs: NOTES_CLOSE_AFTER_MS });
 
-/** The green button on nearly every page: what everyone said, your own days, and your errand. */
+/** The green button on nearly every page: what everyone said, your own days, who the group suspects, and your errand. */
 export function YourNotes({ game, holding, short }: { game: Game; holding: ReturnType<typeof useNotes>; short?: boolean }) {
   return (
     <PeekCover label="Your notes" holding={holding} errand={trackerLine(game)} short={short}>
@@ -49,10 +49,16 @@ const SHRINKS_TO = 0.85;
 /** The width a day needs at the size it's drawn. */
 const DAY = 54;
 
+/** How wide the panel is inside. */
+function useRoom() {
+  const { width, side, tight } = useLayout();
+  return width - 2 * side - 6 - (tight ? 14 : 20);
+}
+
 /** How the days fit across this phone. */
 function useTable(days: number) {
-  const { width, side, tight, stacked, body } = useLayout();
-  const room = width - 2 * side - 6 - (tight ? 14 : 20);
+  const { stacked, body } = useLayout();
+  const room = useRoom();
   const each = (names: number) => (room - names) / days;
   // The name goes beside the face while there's room for it.
   const beside = each(108) >= 60;
@@ -65,7 +71,7 @@ function Notes({ game, touched }: { game: Game; touched: () => void }) {
   const { tight, stacked } = useLayout();
   const [tab, setTab] = useState(0);
   const [tricks, setTricks] = useState(false);
-  // The other tab is at least as tall, so the tabs stay under your finger.
+  // The other tabs are at least as tall, so the tabs stay under your finger.
   const height = useRef(0);
   const [atLeast, setAtLeast] = useState(0);
   const { words } = useTable(view.days.length);
@@ -79,7 +85,7 @@ function Notes({ game, touched }: { game: Game; touched: () => void }) {
   if (tricks) return <Panel key="tricks" look={{ paddingHorizontal: stacked ? 14 : 15, paddingTop: stacked ? 8 : 4, paddingBottom: tight && !stacked ? 8 : 12, gap: stacked ? 4 : tight ? 0 : 6 }}><Back onPress={and(() => setTricks(false))} /><Tricks inside /></Panel>;
   const why = and(() => setTricks(true));
   // A small phone just fits the last day.
-  const gap = words ? 14 : tab ? 9 : tight ? 2 : 9;
+  const gap = (tab === 2 ? stacked : words) ? 14 : tab === 1 || !tight ? 9 : tab ? 5 : 2;
   const edge = tight && !words && !tab ? { paddingTop: 6, paddingBottom: 1 } : null;
   return (
     <Panel key={tab} foot={foot} look={{ gap, ...edge }} atLeast={atLeast} onHeight={(now) => void (height.current = now)}>
@@ -87,21 +93,22 @@ function Notes({ game, touched }: { game: Game; touched: () => void }) {
         setAtLeast(height.current);
         setTab(to);
       })()} />
-      {tab === 0 ? <Everyone view={view} why={why} touched={touched} /> : <Days view={view} why={why} />}
+      {tab === 0 ? <Everyone view={view} why={why} touched={touched} /> : tab === 1 ? <Days view={view} why={why} /> : <Suspects view={view} />}
     </Panel>
   );
 }
 
 function Tabs({ chosen, onChoose }: { chosen: number; onChoose: (tab: number) => void }) {
   const c = useColours();
-  const { stacked } = useLayout();
+  const { stacked, width } = useLayout();
+  const narrow = !stacked && width <= 390;
   return (
     <View accessibilityRole="tablist" style={{ flexDirection: stacked ? 'column' : 'row', gap: 4, backgroundColor: c.bg, borderRadius: 22, padding: 2 }}>
       {TABS.map((name, i) => {
         const on = i === chosen;
         return (
-          <Tap key={name} onPress={() => onChoose(i)} hitSlop={{ top: 2, bottom: 2 }} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ flexGrow: 1, minHeight: 40, borderRadius: 19, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, paddingVertical: stacked ? 8 : 0, borderWidth: 2, borderColor: on ? c.t : c.bg, backgroundColor: on ? c.white : c.bg }}>
-            <Body size={stacked ? 16 : 15} line={1.15} weight={on ? 800 : 600} colour={on ? c.t : c.mut} center>{name}</Body>
+          <Tap key={name} onPress={() => onChoose(i)} hitSlop={{ top: 2, bottom: 2 }} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ flexGrow: 1, flexShrink: stacked ? 0 : 1, minHeight: 40, borderRadius: 19, alignItems: 'center', justifyContent: 'center', paddingHorizontal: narrow ? 3 : 8, paddingVertical: stacked ? 8 : 0, borderWidth: 2, borderColor: on ? c.t : c.bg, backgroundColor: on ? c.white : c.bg }}>
+            <Body size={stacked ? 16 : narrow ? 14 : 15} line={1.15} weight={on ? 800 : 600} colour={on ? c.t : c.mut} center>{name}</Body>
           </Tap>
         );
       })}
@@ -211,7 +218,7 @@ function Title({ children, header }: { children: string; header?: boolean }) {
 }
 
 /** What's certain, first of all. A screen reader hears it in one go, and all of it opens what "a trick" means. */
-function Top({ box: { bold, text, trick, end, yours }, why }: { box: Box; why: () => void }) {
+function Top({ box: { bold, text, yours }, why }: { box: Box; why: () => void }) {
   const c = useColours();
   const { stacked } = useLayout();
   const look = useText();
@@ -219,11 +226,11 @@ function Top({ box: { bold, text, trick, end, yours }, why }: { box: Box; why: (
   const words = (
     <>
       <Title>{bold}</Title>
-      <Body {...look}>{text}{trick && <Body {...look} style={{ textDecorationLine: 'underline' }}>{A_TRICK}</Body>}{end}{yours && <Body {...look} weight={700} colour={c.mine}>{` ${OTHERS_MAY_NOT}`}</Body>}</Body>
+      <Body {...look}>{text.map((part, i) => <Fragment key={i}>{i > 0 && <Body {...look} style={{ textDecorationLine: 'underline' }}>{A_TRICK}</Body>}{part}</Fragment>)}{yours && <Body {...look} weight={700} colour={c.mine}>{` ${OTHERS_MAY_NOT}`}</Body>}</Body>
     </>
   );
-  const spokenAs = `${bold} ${text}${trick ? A_TRICK : ''}${end}${yours ? ` ${OTHERS_MAY_NOT}` : ''}`;
-  if (!trick) return <View accessible accessibilityLabel={spokenAs} style={style}>{words}</View>;
+  const spokenAs = `${bold} ${text.join(A_TRICK)}${yours ? ` ${OTHERS_MAY_NOT}` : ''}`;
+  if (text.length < 2) return <View accessible accessibilityLabel={spokenAs} style={style}>{words}</View>;
   return <Tap onPress={why} accessibilityRole="link" accessibilityLabel={spokenAs} accessibilityHint={TRICKS.title} style={style}>{words}</Tap>;
 }
 
@@ -455,5 +462,86 @@ function WhatYouSaw({ saw, why, words }: { saw: readonly Line[]; why: () => void
         </View>
       ))}
     </View>
+  );
+}
+
+/* ---------- who the group suspects ---------- */
+
+/** The width a night needs at the size it's drawn. */
+const NIGHT = 50;
+
+/** The most of a night is white on dark, so it has a shape as well as a colour. */
+function Most({ count, size, width, height }: { count?: number; size: number; width: number; height: number }) {
+  const c = useColours();
+  return <View style={{ minWidth: width, minHeight: height, borderRadius: height / 2, backgroundColor: c.t, alignItems: 'center', justifyContent: 'center' }}>{count !== undefined && <Body size={size} line={1.2} weight={800} colour={c.white}>{count}</Body>}</View>;
+}
+
+/** The same totals as each morning's page, which everybody saw. */
+function Suspects({ view }: { view: Seen }) {
+  const c = useColours();
+  const { tight, stacked, body } = useLayout();
+  const { nights, rows, key, nobody } = suspectsSoFar(view);
+  const room = useRoom();
+  const look = useText();
+  const side = { paddingHorizontal: stacked ? 0 : 5 };
+  const names = tight ? 100 : 108;
+  const words = stacked || (room - names) / nights.length < NIGHT * body;
+  if (!nights.length) return <Body {...look} style={{ ...side, paddingTop: 4 }}>{NO_NIGHTS}</Body>;
+  const title = <View style={side}><Title header>{GROUP_SUSPECTS}</Title></View>;
+  const legend = key && (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ ...side, flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 2 }}>
+      {stacked ? <Most size={16} width={44} height={28} /> : <Most size={14} width={26} height={18} />}
+      <Body size={stacked ? 16 : 14} line={tight ? 1.2 : 1.3} colour={c.mut} style={{ flexShrink: 1 }}>{THE_MOST}</Body>
+    </View>
+  );
+  if (words)
+    return (
+      <>
+        {title}
+        {legend}
+        {nights.map(({ night, most, lines }) => (
+          <View key={night} style={{ ...side, gap: 6, borderTopWidth: 2, borderColor: c.soft, paddingTop: 10 }}>
+            <Body line={1.3} weight={800} accessibilityRole="header">{`Night ${night}`}</Body>
+            {lines.map(({ name, count }) => (
+              <View key={name} accessible accessibilityLabel={`${name}, ${count}${count === most ? `, ${THE_MOST.toLowerCase()}` : ''}`} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                <Body line={1.3} colour={c.mut} style={{ flexShrink: 1 }}>{name}</Body>
+                {count === most ? <Most count={count} size={16} width={58} height={38} /> : <Body line={1.3} weight={800} center style={{ minWidth: 58 }}>{count}</Body>}
+              </View>
+            ))}
+            {!lines.length && <Body line={1.3}>{NOBODY_PICKED}</Body>}
+          </View>
+        ))}
+      </>
+    );
+  const high = tight ? 27 : 40;
+  return (
+    <>
+      {title}
+      <View style={{ gap: tight ? 2 : 8, paddingBottom: 2 }}>
+        {/* Each row says its nights itself. */}
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row' }}>
+          <View style={{ width: names }} />
+          {nights.map(({ night }) => <View key={night} style={{ flex: 1 }}><Body size={tight ? 13 : 14} line={1.15} weight={600} center numberOfLines={1}>{`Night ${night}`}</Body></View>)}
+        </View>
+        {rows.map(({ seat, name, spoken: aloud }) => (
+          <View key={seat} accessible accessibilityLabel={aloud} style={{ flexDirection: 'row', alignItems: 'center', paddingTop: tight ? 6 : 8 }}>
+            <View style={{ width: names, flexDirection: 'row', alignItems: 'center', gap: 7, paddingLeft: 5 }}>
+              <Portrait player={view.players[seat]!} size={high} short={tight} />
+              <Body size={13} line={1.15} weight={600} numberOfLines={1} style={{ flexShrink: 1 }}>{name}</Body>
+            </View>
+            {nights.map(({ night, counts, most }) => {
+              const count = counts[seat]!;
+              return (
+                <View key={night} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+                  {count > 0 && count === most ? <Most count={count} size={tight ? 16 : 17} width={tight ? 38 : 42} height={tight ? 25 : 30} /> : <Body size={tight ? 16 : 17} line={1.2} weight={count ? 700 : 500} colour={count ? c.t : QUIET}>{count}</Body>}
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+      {legend}
+      {nobody && <Body {...look} style={side}>{nobody}</Body>}
+    </>
   );
 }

@@ -456,17 +456,27 @@ The line above says "**3 soles left.** Going faster wears out soles.", or only "
 
 **Player picker for a vote or suspicion** starts on your last pick, if there is one. You're never in the list.
 
-**Your notes** (`yourNotes()`, screens `notes`, `notes5`, `notesdays` and `notestrick`; approved 31 December 2026). One green button for everything that has happened and your errand. It replaced the *Notes* page and its white buttons, and the green *Only for you*.
+**Your notes** (`yourNotes()`, screens `notes`, `notes5`, `notesdays`, `notessus`, `notesseen` and `notestrick`; approved 31 December 2026, *Suspects* and the softer words on 1 January 2027). One green button for everything that has happened and your errand. It replaced the *Notes* page and its white buttons, and the green *Only for you*.
 
 - **Where:** just above the main button on Choose a pace, Your turn, both Headlines, Sole Suspect, the Verdict and Who the group suspects. Not on the first role page, in clips, on the errand's own two pages, on a map, or after the vote. Table Talk gets it with its screens. *Your role* is a separate green button at the top of Choose a pace and Your turn.
 - **It opens over the page,** which never moves: hold, or tap twice. At stacked sizes it opens under the button. Tabs and links work once two taps have left it open. The button is there for everyone, every day, and looks the same shut.
-- **The tabs stay where they are.** The other tab is at least as tall as the one you leave, so the panel doesn't jump under your finger.
+- **Three tabs:** *What everyone said*, *Your days* and *Suspects*. On a phone 390 wide or less their names are 14 instead of 15. **They stay where they are:** the next tab is at least as tall as the one you leave, so the panel doesn't jump under your finger.
 - Before the first Headline it says only "Your days will show here after each Headline." and has no tabs.
 - **Days run from 1, left to right.** "Sabotage", with an orange line under it, marks the days the bridge blew up. The only kilometres are in *You added*, and the last day's give nothing away.
 
 *What everyone said:*
 - **What you can be certain of comes first** (approved 31 December 2026): a bold sentence, and why. It adds your own days and what you saw to everybody's numbers. When it says more than the hint, it ends in green: "The others may not know this."
   - The answers: "It could be anyone.", "It could still be anyone.", "It isn't Pip or Otto.", "Only two players could be the mole." and "Only one player could be the mole." The newest reason is here. Older ones are under *Can't be the mole*.
+  - **Someone you caught is named with the facts** (approved 1 January 2027). Caught means that you saw them slip away on a day with a sabotage, and they said they stayed. A day you saw them stay never clears them, because a trick can explain it.
+
+    | Nobody is ruled out for certain | After "It could still be anyone." |
+    |---|---|
+    | Caught once | "On day 2 you saw Otto slip away, or a trick. They said they stayed." If you also saw them stay: "On day 4 you saw them stay, or a trick." If you saw someone else stay, "But it isn't Rufus, unless you saw a trick." comes first |
+    | Several caught once each | "You saw Otto slip away on day 2 and Juno on day 4, but they said they stayed. Only one of those can be a trick." |
+    | Caught twice or more | "You saw Otto slip away on days 3 and 5, both with a sabotage, but they said they stayed. On day 4 you saw them stay, or a trick." Without that day: "Only one of those can be a trick." |
+    | Two caught equally often, twice or more | "You saw both Juno and Otto slip away on two days with a sabotage, but they said they stayed. Only one of those can be a trick." |
+
+  - **"Otto looks the most suspicious." only when others are ruled out for certain** and someone who could still be the mole was caught at least twice. It comes after today's sentences: "You saw them slip away on days 2 and 3, but they said they stayed." With nobody ruled out, the player it would name is hardly more often the mole than a guess.
   - **It never says who the last one is,** and then no line on either tab says what a sighting means. "You can work out who."
   - The reasoning is `packages/engine/src/certain.ts` and the words are `app/src/words/what-you-know.ts`. Its test tries every possible story behind thousands of games, with 4 to 8 players and both tricks.
 - **The table** has a row for each player it could still be: "Stayed" quiet, "Slipped away" bold. With fewer than 5 days the name is beside the face, with 5 it's under it.
@@ -474,12 +484,20 @@ The line above says "**3 soles left.** Going faster wears out soles.", or only "
 - **Everything you saw has a mark** (`sawMark()`, approved 31 December 2026): a white tick on green when it's what they said, "≠" in a green ring when it isn't, and none if you didn't spy on them that day. It's beside the word for up to 3 days and under "Stayed" from day 4, and before each green line. The rows don't get taller. Sightings that match and ones that don't have a line each. On a phone under 700 high, the table keeps 8 free on the right until day 4, so the last day's mark doesn't touch the edge. **A mark never says that someone lied:** the mole can fake what you see.
 - **Can't be the mole** has those who are ruled out, small and dimmed, with any reasons that aren't at the top. *What they said* opens their rows. When nobody can be named it isn't there, and everyone is in the table.
 
-*Your days:* what you did, what you said, with "Lie" under a lie, and whether someone spied on you. Then how many slipped away and lied, counting you, and *What you saw*, each with what it's worth: "Can't be the mole", "Not the mole, unless it was a trick", "Could be the mole, unless it was a trick", or "Is the mole, or was framed by a trick". "Really slipped away" means that no trick could explain it. On day 1 only, "You didn't spy on anyone. Slip away one day to spy on someone."
+*Your days:* what you did, what you said, with "Lie" under a lie, and whether someone spied on you. Then how many slipped away and lied, counting you, and *What you saw*, each with what it's worth: "Can't be the mole", "Not the mole, unless it was a trick", "Could be the mole, unless it was a trick", or "Is the mole, or was framed by a trick". "Really slipped away" means that no trick could explain it. Someone you caught on another day gets "Otto stayed, unless it was a trick", on a line of their own (approved 1 January 2027). On day 1 only, "You didn't spy on anyone. Slip away one day to spy on someone."
 - **"Yes" and "No" under *Spied on you* are true even after a trick. Never add that they saw you stay:** a False Trail can make that false, and the player isn't told.
 - **You added** (approved 31 December 2026) is under *Spied on you*: "80 km" and "of 480", your part of what everyone covered before any loss. Before the vote the last day says "80 km" and "of ?", and under the table "The group's km for day 5 come after the vote.", with the last day's own number. In words: "You added: 80 of 480 km". A screen reader hears "You added 80 of the group's 480 kilometres." With 5 or 7 players the shares can miss the total by a few kilometres, because each is rounded.
 - *What others say they saw* comes with Table Talk.
 
-*Both:*
+*Suspects* (`suspectsTab()`, approved 1 January 2027): the totals of each night, the same ones as on *Who the group suspects* each morning.
+- **A row for each player,** you first, then the order of the other tabs. Nobody is left out: none is a quiet 0. A column for each night, from the next morning, so four at most. The last night is the vote.
+- **The most of a night** is white on a dark pill, so it has a shape as well as a colour. A tie marks everyone in it. "The most that night" under the table says what it means.
+- **It never shows who picked whom,** nor your own picks.
+- Before the first morning: "Who the group suspects will show here each morning." After a night with no picks, which marks nobody: "Nobody picked a suspect on night 1.", or "on nights 1 and 2." A night saved without totals is left out.
+- At stacked sizes it goes by night: the most first, and "Everyone else" with 0 for those with none, or "Nobody picked a suspect."
+- A screen reader hears a row: "Otto. Night 1, 0. Night 4, 4, the most that night."
+
+*All three:*
 - **"a trick" is always a link,** at least 44 high. It opens the explanation in the same panel, with *Back*.
 - **At stacked sizes the tables become sentences,** a block for each player or day (`.yw`). The app also does this whenever the table's words would have to shrink by more than 15%.
 - On a phone under 700 high the faces are smaller and ruled-out names sit beside their faces. They do with any name over 8 letters too.

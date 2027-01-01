@@ -1,10 +1,11 @@
 // What each tab of Your notes says. Only for inside its green cover: it has what you did, what you saw and what it could mean.
 import type { Move, Seat, View } from '@trust-no-sole/engine';
 
-import { daysOf } from './hint.ts';
+import { daysOf, list } from './hint.ts';
 import { whatYouKnow, type Seen } from './what-you-know.ts';
+import { ranked } from './words.ts';
 
-export const TABS = ['What everyone said', 'Your days'] as const;
+export const TABS = ['What everyone said', 'Your days', 'Suspects'] as const;
 export const NO_DAYS = 'Your days will show here after each Headline.';
 /** Under Your days on day 1 only, for someone who stayed. */
 export const SPY_ONE_DAY = "You didn't spy on anyone. Slip away one day to spy on someone.";
@@ -13,6 +14,12 @@ export const WHAT_THEY_SAID = 'What they said';
 export const SABOTAGE = 'Sabotage';
 export const EVERYONE = 'Everyone, counting you';
 export const YOU_SAW = 'What you saw';
+export const GROUP_SUSPECTS = 'Who the group suspects';
+/** On Suspects, before the first morning. */
+export const NO_NIGHTS = 'Who the group suspects will show here each morning.';
+export const THE_MOST = 'The most that night';
+/** In large text, under its own night. */
+export const NOBODY_PICKED = 'Nobody picked a suspect.';
 /** Always a link to the explanation. */
 export const A_TRICK = 'a trick';
 
@@ -36,7 +43,7 @@ const days = ({ days: all, you }: View) => all.map((one) => ({ ...one, struck: o
 
 const markOf = (saw: Move, said: Move): Mark => (saw === said ? 'same' : 'other');
 
-const lineOf = ({ day, text, trick }: Seen, end = ''): Line => ({ day, text, trick, end });
+const lineOf = ({ day, text, trick, end: after = '' }: Seen, end = after): Line => ({ day, text, trick, end });
 
 /** The first tab: what's certain, and what everyone said, from day 1. */
 export function whatEveryoneSaid(view: View) {
@@ -105,6 +112,29 @@ export function yourDays(view: View) {
     saw: whatYouKnow(view).saw.map((one) => lineOf(one)),
     waits: hidden ? afterTheVote(hidden.day) : null,
     tip: all.length === 1 && !all[0]!.saw.length ? SPY_ONE_DAY : null,
+  };
+}
+
+/** The third tab: the same totals as each morning's page. Never your own pick, or who picked whom. A night shows from the next morning, and the last night is the vote. */
+export function suspectsSoFar({ days: all, players, seat: you }: Pick<View, 'days' | 'players' | 'seat'>) {
+  const name = (seat: Seat) => (seat === you ? 'You' : players[seat]!.name);
+  const nights = all.flatMap(({ day: night, suspected: counts }) => {
+    if (!counts) return [];
+    const some = ranked(counts).sort((a, b) => counts[b]! - counts[a]! || Number(b === you) - Number(a === you) || a - b);
+    const lines = some.map((seat) => ({ name: name(seat), count: counts[seat]! }));
+    return [{ night, counts, most: Math.max(...counts), lines: lines.length && lines.length < counts.length ? [...lines, { name: 'Everyone else', count: 0 }] : lines }];
+  });
+  const empty = nights.filter(({ most }) => !most).map(({ night }) => night);
+  return {
+    nights,
+    rows: [you, ...players.map((_, seat) => seat).filter((seat) => seat !== you)].map((seat) => ({
+      seat,
+      name: name(seat),
+      spoken: [name(seat), ...nights.map(({ night, counts, most }) => `Night ${night}, ${counts[seat]}${most && counts[seat] === most ? `, ${THE_MOST.toLowerCase()}` : ''}`)].join('. ') + '.',
+    })),
+    /** What the dark number means, once there is one. */
+    key: empty.length < nights.length,
+    nobody: empty.length ? `Nobody picked a suspect on night${empty.length > 1 ? 's' : ''} ${list(empty)}.` : null,
   };
 }
 

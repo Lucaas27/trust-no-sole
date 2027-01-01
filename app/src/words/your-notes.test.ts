@@ -7,7 +7,7 @@ import { viewFor, type Move, type View } from '@trust-no-sole/engine';
 import { playThrough } from '../../../packages/engine/src/random-games.ts';
 import { hintFor } from './hint.ts';
 import { OTHERS_MAY_NOT, whatYouKnow } from './what-you-know.ts';
-import { A_TRICK, placeBoxes, whatEveryoneSaid, yourDays, type Line } from './your-notes.ts';
+import { A_TRICK, placeBoxes, suspectsSoFar, whatEveryoneSaid, yourDays, type Line } from './your-notes.ts';
 
 const NAMES = ['Lena', 'Otto', 'Duchess', 'Magda', 'Juno', 'Bramble'];
 type Mine = { did?: Move; by?: boolean; saw?: [number, Move][] };
@@ -30,7 +30,7 @@ const GAME = [
 const view = (days: typeof GAME, mole = false) => ({ seat: 0, players: NAMES.map((name) => ({ name })), balance: { days: 5 }, days: days.map(({ open }) => open), you: { mole, days: days.map(({ mine }) => mine) } }) as unknown as View;
 const flat = ({ text, trick, end }: Line) => `${text}${trick ? A_TRICK : ''}${end}`;
 
-const boxed = ({ box: { bold, text, trick, end, yours } }: ReturnType<typeof whatEveryoneSaid>) => `${bold} ${text}${trick ? A_TRICK : ''}${end}${yours ? ` ${OTHERS_MAY_NOT}` : ''}`;
+const boxed = ({ box: { bold, text, yours } }: ReturnType<typeof whatEveryoneSaid>) => `${bold} ${text.join(A_TRICK)}${yours ? ` ${OTHERS_MAY_NOT}` : ''}`;
 
 test('the first tab on day 3, when the numbers alone rule out two players', () => {
   const third = whatEveryoneSaid(view(GAME.slice(0, 3)));
@@ -73,6 +73,88 @@ for (const [what, days, box, under, saw] of MOMENTS)
     assert.deepEqual(said.saw.map(flat), under);
     assert.deepEqual(yourDays(view(days)).saw.map(flat), saw);
   });
+
+/** Who really slipped away and who lied each day, and what you were told. The Headline's numbers and what everyone said come from that. */
+type Truth = { slips: number[]; lies?: number[]; saw?: [number, Move][] };
+const PEOPLE = ['You', 'Magda', 'Juno', 'Duchess', 'Otto', 'Rufus'];
+const [M, J, D, O, R] = [1, 2, 3, 4, 5];
+/** Days with something to see had a sabotage, unless they're `calm`. */
+const truth = (days: readonly (Truth & { calm?: boolean })[], mole = false) =>
+  ({
+    seat: 0,
+    players: PEOPLE.map((name) => ({ name })),
+    balance: { days: 5 },
+    days: days.map(({ slips, lies = [], saw = [], calm = !saw.length }, i) => ({ day: i + 1, covered: 400, slippedAway: slips.length, lied: lies.length, sabotage: calm ? 'none' : 'half', alibis: PEOPLE.map((_, who) => (slips.includes(who) === lies.includes(who) ? 'stay' : 'slip')) })),
+    you: { mole, days: days.map(({ slips, saw = [] }, i) => ({ day: i + 1, km: 80, move: slips.includes(0) ? 'slip' : 'stay', followed: false, saw: saw.map(([who, one]) => ({ who, saw: one })) })) },
+  }) as unknown as View;
+/** The reported game: Otto was the mole, and day 4 was a Cover Story. */
+const OTTO: (Truth & { calm?: boolean })[] = [
+  { slips: [M] },
+  { slips: [0], lies: [0], saw: [[J, 'stay']], calm: true },
+  { slips: [0, M, J, O], lies: [M, O], saw: [[J, 'slip'], [O, 'slip']] },
+  { slips: [0, J, O], lies: [O], saw: [[O, 'stay'], [R, 'stay']] },
+  { slips: [0, O, R], lies: [0, O], saw: [[O, 'slip']] },
+];
+const ALL_LIE = { slips: [0, M, D, J, O], lies: [M, D, J, O] };
+
+test('someone seen slipping away on two sabotage days while saying they stayed is never cleared by a day they stayed', () => {
+  const now = truth(OTTO);
+  const said = whatEveryoneSaid(now);
+  assert.equal(boxed(said), `It could still be anyone. You saw Otto slip away on days 3 and 5, both with a sabotage, but they said they stayed. On day 4 you saw them stay, or a trick. ${OTHERS_MAY_NOT}`);
+  assert.equal(said.ruledOut, null);
+  assert.deepEqual(said.saw.map(flat), ['Day 3: you saw Otto slip away, or a trick.', 'Day 4: you saw Otto and Rufus stay, or a trick.', 'Day 5: you saw Otto slip away, or a trick.']);
+  assert.deepEqual(yourDays(now).saw.map((line) => `${line.day} ${flat(line)}`), [
+    '2 Juno stayed',
+    '3 Juno really slipped away. Could be the mole',
+    '3 Otto slipped away, but said stayed. Could be the mole, unless it was a trick',
+    '4 Otto stayed, unless it was a trick',
+    '4 Rufus stayed. Not the mole, unless it was a trick',
+    '5 Otto slipped away, but said stayed. Could be the mole, unless it was a trick',
+  ]);
+  // The mole reads only what everybody can work out.
+  assert.equal(boxed(whatEveryoneSaid(truth(OTTO, true))), "It could still be anyone. The mole slipped away on day 5, but the numbers don't rule out anyone.");
+});
+
+const CAUGHT: [what: string, days: (Truth & { calm?: boolean })[], box: string][] = [
+  ['once', [{ slips: [M] }, { slips: [0, M, O], lies: [O], saw: [[O, 'slip']] }], 'It could still be anyone. On day 2 you saw Otto slip away, or a trick. They said they stayed.'],
+  ['once, and seen to stay on another day', [{ slips: [0, M, J, O], lies: [M, O], saw: [[O, 'slip']] }, { slips: [0, J, O], lies: [O], saw: [[O, 'stay']] }], 'It could still be anyone. On day 1 you saw Otto slip away, or a trick. They said they stayed. On day 2 you saw them stay, or a trick.'],
+  ['once, and someone else seen to stay', [{ slips: [0, M, D, O], lies: [O, D], saw: [[O, 'slip'], [R, 'stay']] }], "It could still be anyone. But it isn't Rufus, unless you saw a trick. On day 1 you saw Otto slip away, or a trick. They said they stayed."],
+  ['once each, on two days', [{ slips: [0, M, D, J, O], lies: [M, D, J, O], saw: [[O, 'slip']] }, { slips: [] }, { ...ALL_LIE, saw: [[J, 'slip']] }], 'It could still be anyone. You saw Otto slip away on day 1 and Juno on day 3, but they said they stayed. Only one of those can be a trick.'],
+  ['once each, on one day', [{ ...ALL_LIE, saw: [[J, 'slip'], [O, 'slip']] }], 'It could still be anyone. You saw Juno and Otto slip away on day 1, but they said they stayed. Only one of those can be a trick.'],
+  ['twice, and never seen to stay', [{ slips: [] }, { ...ALL_LIE, saw: [[O, 'slip']] }, { ...ALL_LIE, saw: [[O, 'slip']] }], 'It could still be anyone. You saw Otto slip away on days 2 and 3, both with a sabotage, but they said they stayed. Only one of those can be a trick.'],
+  ['three times', [1, 2, 3].map(() => ({ ...ALL_LIE, saw: [[O, 'slip']] as [number, Move][] })), 'It could still be anyone. You saw Otto slip away on days 1, 2 and 3, all with a sabotage, but they said they stayed. Only one of those can be a trick.'],
+  ['two players, equally often', [{ ...ALL_LIE, saw: [[J, 'slip'], [O, 'slip']] }, { slips: [] }, { ...ALL_LIE, saw: [[J, 'slip'], [O, 'slip']] }], 'It could still be anyone. You saw both Juno and Otto slip away on two days with a sabotage, but they said they stayed. Only one of those can be a trick.'],
+  ['twice, with others ruled out for certain', [{ slips: [M] }, { slips: [0, D, J, O], lies: [J, O], saw: [[O, 'slip']] }, { slips: [0, D, J, O], lies: [J, O], saw: [[O, 'slip']] }, { slips: [J, O, D], saw: [[M, 'stay']] }], "It isn't Magda or Rufus. Nobody lied on day 4, so they really stayed, while the mole slipped away. Otto looks the most suspicious. You saw them slip away on days 2 and 3, but they said they stayed."],
+];
+for (const [what, days, box] of CAUGHT) test(`the box for someone caught ${what}`, () => assert.equal(boxed(whatEveryoneSaid(truth(days))), `${box} ${OTHERS_MAY_NOT}`));
+
+test('Suspects has the totals of every night so far, you first, and never who picked whom', () => {
+  const nights = (...suspected: (number[] | null | undefined)[]) => ({ seat: 1, balance: { days: 5 }, players: ['Otto', 'Lena', 'Juno'].map((name) => ({ name })), days: suspected.map((one, i) => ({ day: i + 1, suspected: one })) }) as unknown as View;
+  const two = suspectsSoFar(nights([2, 0, 1], [1, 1, 0], null));
+  assert.deepEqual(two.nights.map(({ night, counts, most }) => [night, counts, most]), [[1, [2, 0, 1], 2], [2, [1, 1, 0], 1]]);
+  assert.deepEqual(two.rows.map(({ seat, name, spoken }) => [seat, name, spoken]), [
+    [1, 'You', 'You. Night 1, 0. Night 2, 1, the most that night.'],
+    [0, 'Otto', 'Otto. Night 1, 2, the most that night. Night 2, 1, the most that night.'],
+    [2, 'Juno', 'Juno. Night 1, 1. Night 2, 0.'],
+  ]);
+  assert.deepEqual([two.nobody, two.key], [null, true]);
+  // A night without picks marks nobody.
+  const none = suspectsSoFar(nights([0, 0, 0]));
+  assert.deepEqual([none.nobody, none.key, none.rows[0]!.spoken], ['Nobody picked a suspect on night 1.', false, 'You. Night 1, 0.']);
+  assert.equal(suspectsSoFar(nights([0, 0, 0], [0, 0, 0], [0, 1, 0])).nobody, 'Nobody picked a suspect on nights 1 and 2.');
+  // Before the first morning, and a night that was saved without totals.
+  assert.deepEqual(suspectsSoFar(nights(null)).nights, []);
+  assert.deepEqual(suspectsSoFar(nights(undefined, [1, 0, 0])).nights.map(({ night }) => night), [2]);
+});
+
+test('by night, for large text: the most first, and players with none share a line', () => {
+  const game = { seat: 1, balance: { days: 5 }, players: ['Otto', 'Lena', 'Juno', 'Pip'].map((name) => ({ name })), days: [{ day: 1, suspected: [1, 0, 2, 1] }, { day: 2, suspected: [0, 0, 0, 0] }, { day: 3, suspected: [1, 1, 1, 1] }] } as unknown as View;
+  assert.deepEqual(suspectsSoFar(game).nights.map(({ lines }) => lines), [
+    [{ name: 'Juno', count: 2 }, { name: 'Otto', count: 1 }, { name: 'Pip', count: 1 }, { name: 'Everyone else', count: 0 }],
+    [],
+    [{ name: 'You', count: 1 }, { name: 'Otto', count: 1 }, { name: 'Juno', count: 1 }, { name: 'Pip', count: 1 }],
+  ]);
+});
 
 test('the newest reason is in the box, and older ones are under Can\'t be the mole', () => {
   const { ruledOut, ...said } = whatEveryoneSaid(view([day(1, 3, 0, [1, 3, 4], true), day(2, 2, 1, [0], true, slip([[1, 'slip'], [3, 'stay']]))]));
@@ -182,11 +264,25 @@ test('over many games of 4 to 8 players: the hint never knows more, the last pla
         assert.doesNotMatch(yourDays(now).saw.map(flat).join(' '), /mole/);
         for (const { squares } of said.rows) for (const { day: on, mark, spoken } of squares) if (mark) assert.equal(spoken.includes('or a trick'), now.days[on - 1]!.sabotage !== 'none');
       }
+      // Someone caught on a sabotage day is never cleared by another day, and nobody ruled out is pointed at.
+      const struck = new Set(now.days.filter(({ sabotage }) => sabotage !== 'none').map((day) => day.day));
+      const caught = now.you.days.flatMap(({ day: on, saw }) => saw.filter(({ who, saw: what }) => struck.has(on) && what === 'slip' && now.days[on - 1]!.alibis[who] === 'stay').map(({ who }) => who));
+      const unless = `${boxed(said)} ${yourDays(now).saw.map(flat).join('. ')}`;
+      for (const who of caught) if (!known.out.includes(who)) assert.doesNotMatch(unless, new RegExp(`But it isn't [^.]*${now.players[who]!.name}|${now.players[who]!.name}[^.]* stayed\\. (Not|Neither)`));
+      const points = /([A-Z]\w+)(?: and ([A-Z]\w+))? looks? the most suspicious/.exec(boxed(said));
+      if (points) {
+        kinds.points = (kinds.points ?? 0) + 1;
+        assert.ok(known.out.length || said.box.bold.startsWith('Only two'));
+        for (const name of points.slice(1).filter(Boolean)) {
+          const who = now.players.findIndex((one) => one.name === name);
+          assert.ok(!known.out.includes(who) && caught.filter((one) => one === who).length > 1);
+        }
+      }
       if (!said.box.yours && hint.kind !== 'one') assert.ok(!said.ruledOut || said.ruledOut.rows.every(({ seat }) => hint.out.includes(seat)));
       kinds[said.box.bold.split(' ').slice(0, 4).join(' ')] = (kinds[said.box.bold.split(' ').slice(0, 4).join(' ')] ?? 0) + 1;
     }
   }
-  assert.ok(kinds['Only one player could']! > 50 && kinds['Only two players could']! > 50 && kinds['It could still be']! > 50, JSON.stringify(kinds));
+  assert.ok(kinds['Only one player could']! > 50 && kinds['Only two players could']! > 50 && kinds['It could still be']! > 50 && kinds.points! > 5, JSON.stringify(kinds));
 });
 
 test('the hint and the pages never import what only you know', () => {
