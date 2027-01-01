@@ -164,7 +164,7 @@ Order: distance, how many stopped, how many lied, sabotage, then the alibis. The
 
 ### Sole Suspect
 
-Optional. After the Headline, privately pick who you suspect. The next morning everyone sees how many people suspect each player, but not who picked whom. If you skip a night, your last pick stands.
+Optional. After the Headline, privately pick who you suspect. The next morning everyone sees who suspects whom: the picks turn over one at a time at a round table, and then each player shows how many suspect them. With friends, a trip can turn the names off, and then everyone sees only how many. If you skip a night, your last pick stands, and the table says it's from last night. *(Names decided on 1 January 2027.)*
 
 ## 7. Secret errands
 
@@ -180,12 +180,14 @@ Starting set *(Provisional)*:
 
 1. Stop to spy, and say you kept going.
 2. Keep going, and say you stopped.
-3. Be the top suspect one morning. A tie counts.
+3. Be the top suspect after one night. A tie counts.
 4. Suspect a different player on each of the first three nights.
 5. Spy on the same person twice.
 6. Suspect the same person as at least two others.
 7. Have someone spy on you on a day you kept going.
 8. Go the extra mile on a day you stop to spy. In a quick game: stop to spy on a Fast day.
+
+Others see who suspects whom, so they can sometimes notice errands 4 and 6. The errands still work, but are less secret.
 
 About half should give people a reason to lie or look guilty. That is what stops a perfectly honest group from winning every time.
 
@@ -294,7 +296,7 @@ Day 5 ends an hour early, to leave time for the vote. With a 9pm Headline:
 | Whom you spied on, and what you saw | Yes | Only if you say so | Yes |
 | Being spied on | "Someone spied on you" | No | Yes |
 | Your errand, how far along it is, and whether you have its reward | Yes | No | Yes |
-| Your Sole Suspect | Yes | Group totals only | Yes |
+| Your Sole Suspect | Yes | **Yes, the next morning** (only totals, if a trip turns names off) | Yes |
 | That you opted out of being the mole | Yes | Never | Never |
 | Mole's tricks used | Mole only | No | Yes |
 | That a player is a bot or on autopilot | Yes | **Yes, always** | Yes |
@@ -309,7 +311,7 @@ During the day the map moves forward without showing numbers, and updates only a
 
 **A hint says who can't be the mole,** on Sole Suspect and the Verdict. It uses only the Headlines' numbers and what everyone said, so it's the same for every role and no trick can change it. It never names the last player left. *(Decided on 31 December 2026.)*
 
-**Your notes adds what only you know:** your own days and what you saw. It works out what is certain even if a trick was used, says why, and never names the last player left. It's behind the green cover. The mole's own notes have only what everybody can work out. *(Decided on 31 December 2026.)* It names whoever you saw stop on a day with a sabotage while they said they kept going, and a day you saw them keep going never clears them. It says that someone looks the most suspicious only when others are ruled out for certain. It also keeps every night's suspicion totals, which everybody saw, and never who picked whom. *(Decided on 1 January 2027.)*
+**Your notes adds what only you know:** your own days and what you saw. It works out what is certain even if a trick was used, says why, and never names the last player left. It's behind the green cover. The mole's own notes have only what everybody can work out. *(Decided on 31 December 2026.)* It names whoever you saw stop on a day with a sabotage while they said they kept going, and a day you saw them keep going never clears them. It says that someone looks the most suspicious only when others are ruled out for certain. It also keeps who suspected whom on every night, which everybody saw at the round table. *(Decided on 1 January 2027.)*
 
 **An innocent has nothing to choose there.** *(Decided on 30 December 2026.)* Their four rows are a plain explanation, under "What the mole can do". An earlier version let them guess the mole's move, but the guess had no effect and nobody else saw it.
 
@@ -357,7 +359,7 @@ Bots know that a False Trail or Cover Story may be in play, so no single sightin
 
 **Innocent bots sometimes say something untrue about what they saw.** *(Decided on 30 December 2026.)* Otherwise one caught lie would name the mole. What the mole says follows the same habits, a little more often.
 
-**Nothing a bot says shows that its own story was a lie,** unless it admits it. *(30 December 2026.)* What it says aloud goes by the story it told, so it answers a true and a made-up story the same way, and blames people as if its story were true. Its Sole Suspect and its vote use everything it knows. Asked whom she spied on, Magda always says she'd rather not say.
+**Nothing a bot says shows that its own story was a lie,** unless it admits it. *(30 December 2026.)* What it says aloud goes by the story it told, so it answers a true and a made-up story the same way, and blames people as if its story were true. Its Sole Suspect goes by what it told everyone, because everyone sees it. Its vote uses everything it knows. Asked whom she spied on, Magda always says she'd rather not say.
 
 **As the mole,** a bot picks a loose plan at the start (strike early, spread out, wait, or react to the race) and adapts. It saves its Cover Story for when it feels suspected and aims its False Trail at someone people already doubt. It never knows if it was seen, only that someone spied on it.
 
@@ -487,6 +489,8 @@ Movement counts for a trip only while you're in it. On the day you switch, only 
 | Keep going with the group, if innocent | Walk any distance |
 | Use one remaining sabotage each day, if the mole. Always three quarters of the day, never all of it, with no goal needed | Use tricks, talk, react, accuse or vote, even by an earlier Sole Suspect |
 | Always say "I kept going", which counts as a lie if it isn't true | Give itself away: anyone spying on it learns only "on autopilot" |
+
+An autopilot character adds nothing to the round table: the pick it made before it left isn't shown there.
 
 ### Making up the distance
 

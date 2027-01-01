@@ -335,6 +335,7 @@ test('a finished errand: its page, then Done on the buttons, and the reward on i
   lib.screen.getByText('Done');
   await press('Skip');
   expect(path()).toBe('/game/morning');
+  await skipClip();
   await press('Continue');
   expect(path()).toBe('/game/map');
   noSecrets();
