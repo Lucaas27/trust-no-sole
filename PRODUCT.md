@@ -48,7 +48,7 @@ A group travels to Rome together over five days. Everyday movement carries them 
 |---|---|---|---|---|
 | Length | 10 to 15 minutes | Five days | Five days | Five days |
 | Players | You and bots | You and bots | 4 to 8 people | People and bots, 4 to 8 |
-| Movement | Simulated, as energy | Real | Real | Real |
+| Movement | Simulated, as soles | Real | Real | Real |
 | Roles | Innocent or mole | Innocent or mole | Random | Random, bots included |
 
 All four are **Approved**. Solo is a core part of the product, not a practice mode. Each way of playing is tested and balanced on its own.
@@ -78,7 +78,7 @@ All four are **Approved**. Solo is a core part of the product, not a practice mo
 | Collectible postcards | Approved |
 | Table Talk: tap-to-say statements, no typing | Approved |
 | Character reactions to alibis and statements | Approved. The set of six is provisional |
-| Energy instead of walking in accelerated solo | Approved. The amount is provisional |
+| Soles instead of walking in accelerated solo | Approved. The amount is provisional |
 | Steady-paced bots in five-day solo, varied bots in mixed games | Approved. The pace is provisional |
 | Autopilot when someone drops out | Approved. The details are provisional |
 | Showdown, energy points for the mole, extra innocent powers | Left out on purpose |
@@ -134,7 +134,7 @@ These come from the rules, whatever the style turns out to be.
 - **The mole is never an avatar you can pick,** and no selectable character may look like the obvious culprit.
 - **Bots are clearly marked.**
 - **Every character has six reactions** that are easy to tell apart when small: shocked, suspicious, laughing, nervous, smug and innocent.
-- **The energy bar shows the cost of a choice** before you make it.
+- **The seven soles show the cost of a choice** before you make it.
 - **Distance, sabotage and who said what** can be read at a glance on the Headline.
 - **Players never see each other's fitness,** and no design suggests it.
 - **Colour is never the only signal.** Larger text, screen readers and reduced motion all work.

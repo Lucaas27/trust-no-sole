@@ -192,7 +192,7 @@ test('a game saved before the paces were renamed keeps its choice and goes on to
 });
 
 test('the question mark opens the topic for its page', async () => {
-  for (const [step, text] of [['energy', /Every player gets 7 energy/], ['headline', /These facts are always true/], ['suspect', /You can't vote for yourself/]] as const) {
+  for (const [step, text] of [['energy', /Every player gets 7 soles/], ['headline', /These facts are always true/], ['suspect', /You can't vote for yourself/]] as const) {
     put(gameAt(step));
     await launch();
     await press('How to play');
@@ -201,7 +201,7 @@ test('the question mark opens the topic for its page', async () => {
   put(null);
   await launch();
   await press(/^How to play/);
-  expect(lib.screen.queryByText(/Every player gets 7 energy/)).toBeNull();
+  expect(lib.screen.queryByText(/Every player gets 7 soles/)).toBeNull();
   expect(lib.screen.queryByText('Back to the game')).toBeNull();
 });
 
@@ -336,7 +336,7 @@ test('a finished errand: its page, then Done on the buttons, and the reward on C
   lib.screen.getByText('You have private news');
   noSecrets();
   await doubleTap(/^Only for you/);
-  for (const line of ['Errand done', 'Slip away and say you stayed.', 'Your reward', 'Your next Fast day costs 1 energy instead of 2.']) lib.screen.getByText(line);
+  for (const line of ['Errand done', 'Slip away and say you stayed.', 'Your reward', 'Your next Fast day uses 1 sole instead of 2.']) lib.screen.getByText(line);
   await press('Continue');
   expect(path()).toBe('/game/suspect');
   lib.screen.getByText('Done');
@@ -347,11 +347,12 @@ test('a finished errand: its page, then Done on the buttons, and the reward on C
   noSecrets();
   await press('Continue');
   expect(path()).toBe('/game/energy');
-  const reward = 'Fast, adds 160 kilometres, 1 energy, errand reward. Spy on up to 2 players.';
+  const reward = 'Fast, adds 160 kilometres, uses 1 sole, errand reward. Spy on up to 2 players.';
   expect(button(reward, 'radio').props.accessibilityState).toEqual({ checked: true });
   lib.screen.getByText('Errand reward');
   const { energy } = saved()!.trip.seats[0]!;
-  lib.screen.getByLabelText(`${energy} of 7 energy left. This uses 1.`);
+  lib.screen.getByLabelText(`${energy} of 7 soles left. This pace uses 1.`);
+  expect(lib.screen.getAllByText('Uses 1 sole')).toHaveLength(2);
   await press('Continue');
   // No switch, on any page.
   await doubleTap(/^Your role\. Hold/);
@@ -364,16 +365,17 @@ test('a finished errand: its page, then Done on the buttons, and the reward on C
   expect(saved()!.trip.seats[0]).toMatchObject({ energy: energy! - 1, freeUsed: true });
   while (saved()!.at !== 'energy') await playScreen();
   expect(lib.screen.queryByText('Errand reward')).toBeNull();
-  button(/^Fast, adds 160 kilometres, 2 energy/, 'radio');
+  button(/^Fast, adds 160 kilometres, uses 2 soles/, 'radio');
 });
 
-test('with 1 energy left, the reward still buys a Fast day', async () => {
+test('with 1 sole left, the reward still buys a Fast day', async () => {
   put(withErrand(gameAt('energy', 5), 1, { errandDone: 4, energy: 1 }, { cheered: true, pace: 20 }));
   await launch();
+  expect(words().join(' ').replace(/ +/g, ' ')).toContain('1 sole left. Going faster wears out soles.');
   await press(/^Steady/, 'radio');
-  await press(/^Fast, adds 160 kilometres, 1 energy, errand reward/, 'radio');
+  await press(/^Fast, adds 160 kilometres, uses 1 sole, errand reward/, 'radio');
   expect(saved()!.pace).toBe(20);
-  expect(words().join(' ')).not.toMatch(/You have 1 energy left/);
+  expect(words().join(' ')).not.toMatch(/You only have 1 sole left/);
 });
 
 test('an errand settled in the morning gets its page after Who the group suspects', async () => {

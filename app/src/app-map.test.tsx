@@ -9,9 +9,10 @@ import { TABS } from './words/your-notes';
 test('a pace card has one distance, the one for staying on Your turn', async () => {
   put(gameAt('energy', 2));
   await launch();
-  button('Steady, adds 80 kilometres, 1 energy. Spy on 1 player.', 'radio');
+  button('Steady, adds 80 kilometres, uses 1 sole. Spy on 1 player.', 'radio');
   expect(words().filter((text) => /^\+?\d+ km$/.test(text))).toEqual(['+40 km', '+80 km', '+160 km']);
-  await press('Fast, adds 160 kilometres, 2 energy. Spy on up to 2 players.', 'radio');
+  expect(words().filter((text) => /^Uses/.test(text))).toEqual(['Uses 0 soles', 'Uses 1 sole', 'Uses 2 soles']);
+  await press('Fast, adds 160 kilometres, uses 2 soles. Spy on up to 2 players.', 'radio');
   await press('Continue');
   button('Stay with the group, adds 160 kilometres.', 'radio');
   // The buttons say the distances and how many you can spy on, so the text doesn't.

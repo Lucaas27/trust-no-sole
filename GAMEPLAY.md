@@ -171,7 +171,7 @@ Optional. After the Headline, privately pick who you suspect. The next morning e
 - Everyone, mole included, gets one errand right after the first Headline, before the first Sole Suspect. No two players get the same one.
 - It must be finished by the day 4 Headline.
 - **Reward in a walking trip:** one free extra mile, to use on a later day when you've reached your goal.
-- **Reward in a quick game** *(decided on 30 December 2026)*: your next Fast day costs 1 energy instead of 2. It's used by itself, once, and works with exactly 1 energy left. Bots get the same.
+- **Reward in a quick game** *(decided on 30 December 2026)*: your next Fast day uses 1 sole instead of 2. It's used by itself, once, and works with exactly 1 sole left. Bots get the same.
 - **You can always see how it's going,** behind a cover: how far along it is, and "This can't be finished now" as soon as that's certain. Outside the cover everyone sees the same number of days left.
 - Failing costs nothing. A reward nobody uses is simply lost.
 - The app checks every errand itself, at the Headline or when picks are counted in the morning.
@@ -386,37 +386,37 @@ Bots know that a False Trail or Cover Story may be in play, so no single sightin
 
 The same rules, with each day lasting about two to three minutes.
 
-**Movement becomes energy.** You have **7 energy for five days**. *(Provisional)* So does each bot, and it spends all 7, spread to suit its personality. The steady-pace rule doesn't apply here.
+**Movement becomes soles.** You have **7 soles for five days**, and going faster wears out more of them. *(Provisional)* They were called energy until 31 December 2026, and still are in the code and in saved games. So does each bot, and it spends all 7, spread to suit its personality. The steady-pace rule doesn't apply here.
 
-| Pace | Energy | Counts as |
+| Pace | Soles | Counts as |
 |---|---|---|
 | Slow | 0 | Half a goal, no turn |
 | Steady | 1 | Goal |
 | Fast | 2 | Extra mile |
 
-**Walking trips will use the same names from Milestone 5** *(decided on 30 December 2026)*, with the steps you need in place of the energy.
+**Walking trips will use the same names from Milestone 5** *(decided on 30 December 2026)*, with the steps you need in place of the soles.
 
-The choice needs a cost, or everyone would go Fast every day. There is no rest day in this format. A finished errand makes your next Fast day cost 1 energy instead of 2.
+The choice needs a cost, or everyone would go Fast every day. There is no rest day in this format. A finished errand makes your next Fast day use 1 sole instead of 2.
 
 **The cost is always visible before you commit.**
 
-- **An energy bar** shows what's left, with the days still to come beside it.
-- **Each pace shows its cost, how far it moves the group if you stay, and whether you can spy.** You add less if you spy. The energy bar shows what the pace leaves.
-- **A plain warning** appears if a slower pace would leave more turns later: *"You'll only have energy to spy on 1 of the next 2 days."*
+- **Seven soles** show what's left, with the days still to come beside it.
+- **Each pace shows how many soles it uses, how far it moves the group if you stay, and whether you can spy.** You add less if you spy. The seven soles show what the pace leaves.
+- **A plain warning** appears if a slower pace would leave more turns later: *"You'll only have enough soles to spy on 1 of the next 2 days."*
 - **If you're the mole,** it adds: *"You can't sabotage on a Slow day."*
 - **It never blocks you.** Spending everything early is a real strategy.
-- **Nothing is carried over.** If you have more energy than you can use and could go faster, it says so: *"You have energy to spare, so you can go Fast."*
+- **Nothing is carried over.** If you have more soles than you can use and could go faster, it says so: *"You have soles to spare, so you can go Fast."*
 - You can change your pace until you end the day.
 
-You need 1 energy for every turn, so your later turns can't be more than the energy you have left:
+You need 1 sole for every turn, so your later turns can't be more than the soles you have left:
 
-| Your start | Energy left | What's left |
+| Your start | Soles left | What's left |
 |---|---|---|
 | Steady, Steady | 5 for 3 days | A turn every day, and up to two Fast days |
 | Fast, Steady | 4 for 3 days | A turn every day, and up to one Fast day |
 | Fast, Fast | 3 for 3 days | A turn every day, but no Fast day unless you skip a turn |
 | Three Fast days | 1 for 2 days | **One turn at most** |
-| Slow, Slow | 7 for 3 days | A Fast day every day, and 1 energy wasted |
+| Slow, Slow | 7 for 3 days | A Fast day every day, and 1 sole wasted |
 
 A mole who wants three full-strength sabotages needs 6 of the 7. It's possible, but it leaves almost nothing for blending in.
 
@@ -591,7 +591,7 @@ Everything from here to "Things to watch" was measured with the old rules: slipp
 
 | Way of playing | Starting point | Group wins | Rome reached |
 |---|---|---|---|
-| Accelerated solo, you're innocent | 7 energy, Rome at 70% | about 63% | about 25% |
+| Accelerated solo, you're innocent | 7 soles, Rome at 70% | about 63% | about 25% |
 | Five-day solo, you're innocent | Steady bots, Rome at 70% | about 69% | about 30% |
 | Five-day solo, you're the mole | Steady bots, Rome at 70% | about 57% | about 11% |
 | Two people and four bots | Varied bots, Rome at 70% | about 69% | about 41% |
@@ -617,7 +617,7 @@ There is a real trade-off: **a stronger mole means a Rome that's harder to reach
 | Losing a whole day feels cruel | People stop walking after it happens | Three quarters after an extra mile too, instead of all, **together with** a Rome further away |
 | Autopilot feels unfair | Complaints after a dropout | Start it after one missed day |
 | Autopilot clears someone | Players rule out an absent player because no sabotage happened | Let an autopilot mole skip some days at random |
-| Energy runs out unnoticed | People surprised to lose a turn | A clearer warning before more energy |
+| Soles run out unnoticed | People surprised to lose a turn | A clearer warning before more soles |
 | Bots are predictable | Players beat them the same way each time | More plans and more mistakes, before more cleverness |
 | Solo gets stale | People stop after a few games | New errands and lines first, then new characters |
 | Mixed games feel uneven | Bots always blamed, or always right | Adjust how much bots trust claims |
@@ -630,7 +630,7 @@ For automatic checks later. Each game lists everything that was chosen, then wha
 
 **How to read it**
 
-- **Levels:** 1 is goal, 2 is the extra mile, anything lower has no turn. In Game 1, a quick game, 1 is Steady, 2 is Fast and 0.5 is a Slow day costing no energy.
+- **Levels:** 1 is goal, 2 is the extra mile, anything lower has no turn. In Game 1, a quick game, 1 is Steady, 2 is Fast and 0.5 is a Slow day using no soles.
 - **Errand numbers** are from section 7.
 - **Distances** are in km. One goal is worth 80.
 - **Sole Suspects** are the picks made after each Headline.

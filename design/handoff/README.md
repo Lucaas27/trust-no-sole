@@ -30,7 +30,7 @@
 | Headline | The nightly result: distance, how many slipped away, how many lied, sabotage, alibis |
 | Cover | A green button hiding something only you may see |
 | Spy on | What you do when you slip away: the app tells you, and only you, whether that player slipped away |
-| Quick game | Solo, 10 to 15 minutes, energy instead of walking. Milestones 2 to 4 build only this |
+| Quick game | Solo, 10 to 15 minutes, soles instead of walking. Milestones 2 to 4 build only this |
 | Walking trip | Five real days with real steps. Milestone 5 onwards |
 
 ## 2. Colour
@@ -56,7 +56,7 @@ The same by day and night: `ink` #2A1238, `lilac` #CDB6F5, `tile` #AE92E6 (behin
 - **Green on a control means "only for you".** Never use it for success. (Green hills and Rufus are pictures, not controls.)
 - **Colour is never the only signal.** Selected choices also get a tick, a number, a filled dot or a thick outline.
 - **The unmasking has its own set:** page `orange`, card #FF9A4F, all text and buttons `ink`, button label white, portrait tile #FFD0AC, rays alternating #FF7A1A and #F46A08 every 10 degrees.
-- Contrast, worked out from these values: the lowest text pair is 5.6 to 1 (ink on the darker orange ray). The next is 5.8 (white on the night cover). Used energy soles are drawn in `line`, which is fine only because the words below say the same. `line` is too faint for text or for anything a person must see.
+- Contrast, worked out from these values: the lowest text pair is 5.6 to 1 (ink on the darker orange ray). The next is 5.8 (white on the night cover). Used soles are drawn in `line`, which is fine only because the words below say the same. `line` is too faint for text or for anything a person must see.
 
 ## 3. Type
 
@@ -139,10 +139,10 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Pace card** | `.pace` | On one line the pace, one distance (if you stay) in the display font, and the cost on the right. The distances line up under each other. Below, "No spying", "Spy on 1 player" or "Spy on up to 2 players". "Errand reward" goes under the cost |
 | **Someone you spied on** | `clue` | Inside *your days*: a face, "Magda slipped away", and what it means |
 | **Tip** | `.tip` | Radius 18, padding 12 by 16. White by day, lilac with ink text by night |
-| **Energy box** | `.warn` | The same box in `soft`, only when a different pace helps. Its space is kept without it, so nothing moves. Read out politely when it appears or changes |
+| **Soles box** | `.warn` | The same box in `soft`, only when a different pace helps. Its space is kept without it, so nothing moves. Read out politely when it appears or changes |
 | **Switch** | `.sw` | 54 by 32 in a 44-high area. Off `mut`, on `on` |
 | **Goal lace** | `lace(p)` | Hidden, shown. Below the lace, two lines: "**Your goal: 4,340 steps**" with "45% there" or "Reached" on the right, and "**Extra mile: 7,130**" with "Optional, counts double" or "Reached, counts double". Nine eyelets: the bow at the sixth is the goal, the ninth is the extra mile. Walking trips only |
-| **Energy** | `energy(left, days, chosen)` | Seven soles: left after this choice `t`, used by this choice `line`, already spent `soft` |
+| **Soles** | `energy(left, days, chosen)` | Seven soles: left after this choice `t`, used by this choice `line`, already spent `soft` |
 | **Message** | `say(who, text, reactions)` | Plain, yours (right side, lilac), or asking you (3-point outline) |
 | **Reaction bar** | `.rbar` | Six faces of *your* shoe. Selected: 3-point ring |
 | **Suspicion and vote bars** | `votes` | Bar as a share of the biggest number, at least 10 wide. Always with the number. Leaves out anyone with none |
@@ -391,7 +391,7 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
   - A walking trip's *Your turn* doesn't have it yet. Ask before Milestone 5.
 - A *Slow* day has no turn and goes straight to the Headline, with "I stayed" as the alibi (**G15**).
 
-**A free extra mile, in walking trips only,** is a switch *inside* the role panel, as in `panel5`, never outside it as in Stage 1 `a23` (**G21**). Off at first. Nothing outside changes. Turning it off removes the second pick. **A quick game has no switch** (approved 30 December 2026): the next Fast day simply costs 1 energy, once, as below.
+**A free extra mile, in walking trips only,** is a switch *inside* the role panel, as in `panel5`, never outside it as in Stage 1 `a23` (**G21**). Off at first. Nothing outside changes. Turning it off removes the second pick. **A quick game has no switch** (approved 30 December 2026): the next Fast day simply uses 1 sole, once, as below.
 
 **Errands.** GAMEPLAY.md lists them. At the bottom of *Your notes*, two lines: "**Your errand:** Slip away and say you stayed." and how far along it is. The page (`errand`) that introduces it (Stage 1 `e16`, or `a10` in a first game) comes right after day 1's Headline, before the first Sole Suspect, so that errand 4 can always be done (changed on 30 December 2026). Its title is *Your errand*, and its green button is *Only for you*. That opens only the errand and how far along it is, without the reward, which the page already says (approved 30 December 2026). *Your errand* is only in *Your notes* since 31 December 2026, and no longer in *Your role*. Before that page has been shown, it isn't there.
 
@@ -414,36 +414,36 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 | 6 | "**Not done yet.** 2 nights left." |
 | Certain to fail, with days left | "**This can't be finished now.**" The button outside still counts the days |
 | Time is up | "**Not finished.** Time is up. It costs you nothing." |
-| Done | "**Done.** Your next Fast day costs 1 energy instead of 2." |
+| Done | "**Done.** Your next Fast day uses 1 sole instead of 2." |
 | Done, and the reward used | "**Done.** You used your reward." |
-| Done, with no energy | "**Done.** You have no energy left, so you can't use your reward." |
+| Done, with no soles | "**Done.** You have no soles left, so you can't use your reward." |
 | Done, the game is over, and it was never used | "**Done.**" |
 
 **When you finish it** a page of its own comes next (`finished`, approved 30 December 2026). At night it's after the Headline, and Rome if you got there, and before Sole Suspect. Errands 3, 4 and 6 finish in the morning, so there it's after Who the group suspects. It has night colours then too. Outside its cover it says only "You have private news". Inside, by when it comes:
-- "Your next Fast day costs 1 energy instead of 2."
+- "Your next Fast day uses 1 sole instead of 2."
 - At the day 4 Headline, also: "Tomorrow is your last chance to use it." (`finished4`)
-- With no energy left: "A cheaper Fast day. But you have no energy left, so you can't use it in this game." (`finished0`)
+- With no soles left: "A Fast day that uses only 1 sole. But you have no soles left, so you can't use it in this game." (`finished0`)
 
-**The reward in a quick game** (`energyr`). Choose a pace opens on *Fast*, which says "Errand reward" and "1 energy" until it's used. It works with exactly 1 energy left, and it's used by itself. While it waits, the later days can use 1 energy less, so the box says that there's energy to spare one earlier.
+**The reward in a quick game** (`energyr`). Choose a pace opens on *Fast*, which says "Errand reward" and "Uses 1 sole" until it's used. It works with exactly 1 sole left, and it's used by itself. While it waits, the later days can use 1 sole less, so the box says that there are soles to spare one earlier.
 
-**Energy** (`energy`, sums in `paint()`). `r` is what's left after this choice, `d` the days after today. Opens on *Steady*, on *Fast* while an errand's reward is ready, on *Slow* with no energy, and on *Fast* on the first day of a first game.
+**Soles** (`energy`, the name the code and saved games keep; sums in `paint()`). `r` is what's left after this choice, `d` the days after today. Opens on *Steady*, on *Fast* while an errand's reward is ready, on *Slow* with no soles, and on *Fast* on the first day of a first game.
 
-The line above says "3 energy left" or "No energy left" (31 December 2026, instead of **G16**). The bar at the top says how many days are still to come.
+The line above says "**3 soles left.** Going faster wears out soles.", or only "**No soles left.**" (soles instead of energy, approved 31 December 2026; the count is there instead of **G16**). Each card says what it uses: "Uses 1 sole", "Uses 2 soles". The bar at the top says how many days are still to come.
 
 **The box below only appears when the player can do something about it** (approved 30 December 2026):
 
 | Case | Box |
 |---|---|
-| More left than the later days can use, and *Fast* can be paid for | "You have energy to spare, so you can go Fast." |
-| The same, but only *Steady* can be paid for | "You have energy to spare, so you can go Steady." |
-| `r < d`, on *Steady* or *Fast* | "You'll only have energy to spy on 1 of the next 2 days." |
-| `r = 0`, one day after today | "You won't have energy to spy tomorrow." |
-| `r = 0`, more days after today | "You won't have energy to spy on any of the next 2 days." |
-| Enough. Energy to spare on *Fast*. Too little on *Slow*. No energy | No box |
+| More left than the later days can use, and *Fast* can be paid for | "You have soles to spare, so you can go Fast.", or "a sole" with 1 left |
+| The same, but only *Steady* can be paid for | "You have a sole to spare, so you can go Steady." |
+| `r < d`, on *Steady* or *Fast* | "You'll only have enough soles to spy on 1 of the next 2 days." |
+| `r = 0`, one day after today | "You won't have enough soles to spy tomorrow." |
+| `r = 0`, more days after today | "You won't have enough soles to spy on any of the next 2 days." |
+| Enough. Soles to spare on *Fast*. Too few on *Slow*. No soles | No box |
 
 - *Slow* adds "You can't sabotage on a Slow day.", also when there's nothing else to say. Only the mole sees it.
-- A pace you can't afford stays visible and looks the same. Tapping it doesn't select it, and the box says "You have 1 energy left.", or "You have no energy left.", until you choose again. The seven soles are the sneaker's print for everybody.
-- **The cards say what the pace is worth** (approved 30 December 2026). Above them, since 31 December: "Everyone's km are added together. **You add less if you spy on the next page.**" Each has one distance, for staying, with a plus: "+80 km". It comes from the rules, never typed in. A screen reader hears a card as one sentence: "Steady, adds 80 kilometres, 1 energy. Spy on 1 player.", or "Fast, adds 160 kilometres, 1 energy, errand reward. Spy on up to 2 players." Both distances are on Your turn.
+- A pace you can't afford stays visible and looks the same. Tapping it doesn't select it, and the box says "You only have 1 sole left.", or "You have no soles left.", until you choose again. The seven soles are the sneaker's print for everybody.
+- **The cards say what the pace is worth** (approved 30 December 2026). Above them, since 31 December: "Everyone's km are added together. **You add less if you spy on the next page.**" Each has one distance, for staying, with a plus: "+80 km". It comes from the rules, never typed in. A screen reader hears a card as one sentence: "Steady, adds 80 kilometres, uses 1 sole. Spy on 1 player.", or "Fast, adds 160 kilometres, uses 1 sole, errand reward. Spy on up to 2 players." Both distances are on Your turn.
 - **The page fits a 375 by 667 phone without scrolling.** Under 700 points high, the soles, gaps and cards are tighter.
 - The title is "Day 3 of 5", or "Last day". The back arrow goes Home. **A quick game is saved after every tap,** and Home then says Continue (**G22**).
 
@@ -540,12 +540,12 @@ The line above says "3 energy left" or "No energy left" (31 December 2026, inste
 
 | From | Opens at |
 |---|---|
-| Choose a pace, Your turn | *Quick game: energy and your turn* |
+| Choose a pace, Your turn | *Quick game: soles and your turn* |
 | The Headline, the Last Headline | *Reading the Headline* |
 | Sole Suspect, The Verdict | *Suspects and the vote* |
 | The main screen, Your role | The top, with nothing open |
 
-- *Your turn* in a walking trip opens at the top for now, because energy has no part there. Which topic it should open isn't decided: ask before Milestone 5.
+- *Your turn* in a walking trip opens at the top for now, because soles have no part there. Which topic it should open isn't decided: ask before Milestone 5.
 - **The way back:** the arrow, and *Back to the game* during a game, return to the same screen, at the same place, with your choices as you left them. Every cover is closed first.  *Your role* has no page of its own in a quick game: it opens on *Choose a pace* and *Your turn*, and shuts when you leave.
 - It's never on the role reveal or in a clip.
 - **The app's sample screens don't have any of this yet.** They still show the old words, and no way to How to play. Milestone 2 replaces them.

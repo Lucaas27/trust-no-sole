@@ -17,7 +17,7 @@ import { Body, Km, Small } from '@/ui/text';
 import { useNotes, YourNotes } from '@/ui/your-notes';
 import { useHolding, useOneOpen } from '@/use-holding';
 import { roadNow } from '@/words/road';
-import { dayTitle, energyBox, energyLine, ERRAND_REWARD, LONGEST_BOX, notEnough, PACE_LESS, PACE_LEAD, PACES, paceSpoken, spying } from '@/words/words';
+import { dayTitle, energyBox, energyLine, ERRAND_REWARD, FASTER_WEARS, LONGEST_BOX, notEnough, PACE_LESS, PACE_LEAD, PACES, paceSpoken, soleSpoken, spying, uses } from '@/words/words';
 
 const { box, plate, inside, treads } = prints.rufus;
 
@@ -74,10 +74,10 @@ export function Energy({ game }: { game: Seen }) {
         <StayCover label="Your role" holding={role} short={tight}><RolePanel /></StayCover>
         {!role.open && (
           <>
-            <View accessible accessibilityRole="image" accessibilityLabel={`${energy} of ${all} energy left. This uses ${cost(pace)}.`} style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', maxWidth: tight ? 200 : 267 }}>
+            <View accessible accessibilityRole="image" accessibilityLabel={soleSpoken(energy, all, cost(pace))} style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', maxWidth: tight ? 200 : 267 }}>
               {Array.from({ length: all }, (_, i) => <Sole key={i} height={tight ? 40 : 58} colour={i < left ? c.t : i < energy ? c.line : c.soft} />)}
             </View>
-            <Body weight={800} size={17}>{energyLine(energy)}</Body>
+            <Body weight={800} size={17}>{energyLine(energy)}{energy > 0 && <Small>{` ${FASTER_WEARS}`}</Small>}</Body>
             <Small>{PACE_LEAD} <Body size={tokens.size.small} weight={800}>{PACE_LESS}</Body></Small>
             <View accessibilityRole="radiogroup" style={{ gap: tight ? 6 : tokens.space.list }}>
               {PACES.map((one) => {
@@ -98,7 +98,7 @@ export function Energy({ game }: { game: Seen }) {
                       {/* The distances line up under each other. */}
                       <Body weight={800} size={17} style={{ minWidth: 62 * body }}>{one.name}</Body>
                       <View style={{ flexGrow: 1 }}><Km km={kmAdded(balance, players.length, one.pace, 'stay')} line={1.25} /></View>
-                      <Body weight={800} style={{ marginLeft: 'auto' }}>{`${cost(one.pace)} energy`}</Body>
+                      <Body weight={800} style={{ marginLeft: 'auto' }}>{uses(cost(one.pace))}</Body>
                     </View>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 8, rowGap: 2 }}>
                       <Body size={15} line={1.3}>{spying(one.pace)}</Body>

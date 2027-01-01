@@ -248,6 +248,9 @@ test('a game saved when Your turn filled itself in opens every page, and asks on
     mockDisk.set(KEY, JSON.stringify(save));
     await launch();
     expect(path()).toBe(`/game/${save.game.at}`);
+    // The save calls them energy. No page does, and nor does a screen reader.
+    expect(words().join(' ')).not.toMatch(/energy/i);
+    if (save.game.at === 'energy') expect(words().join(' ').replace(/ +/g, ' ')).toContain('3 soles left. Going faster wears out soles.');
     if (save.game.at !== 'turn') continue;
     expect(checked()).toEqual([false, name.includes('slip away'), false, false]);
     await press(/^Stay/, 'radio');
@@ -524,7 +527,7 @@ test('a game saved by an earlier version opens Your notes on Your turn and on th
   expect(dayHeads()).toHaveLength(day);
 });
 
-test('the energy box comes and goes with the pace, is read out, and never moves the page', async () => {
+test('the box about soles comes and goes with the pace, is read out, and never moves the page', async () => {
   let said: string[] = [];
   const open = async (energy: number, pace: number) => {
     const game = structuredClone(gameAt('energy', 4));
@@ -542,7 +545,7 @@ test('the energy box comes and goes with the pace, is read out, and never moves 
     if (shown) expect(shown.props.style).toMatchObject({ position: 'absolute' });
     return shown && words(shown as unknown as Tree).join('');
   };
-  const spare = 'You have energy to spare, so you can go Fast.';
+  const spare = 'You have soles to spare, so you can go Fast.';
   await open(3, 20);
   expect(box()).toBeNull();
   await press(/^Slow/, 'radio');
@@ -553,17 +556,20 @@ test('the energy box comes and goes with the pace, is read out, and never moves 
 
   // Too expensive: the same message as before, and the chosen pace stays.
   await open(1, 10);
-  expect(box()).toBe("You won't have energy to spy tomorrow.");
+  expect(box()).toBe("You won't have enough soles to spy tomorrow.");
   await press(/^Fast/, 'radio');
   expect(saved()!.pace).toBe(10);
-  expect(box()).toBe('You have 1 energy left.');
+  expect(box()).toBe('You only have 1 sole left.');
   await press(/^Slow/, 'radio');
   expect(box()).toBeNull();
-  expect(said).toEqual(['You have 1 energy left.']);
+  expect(said).toEqual(['You only have 1 sole left.']);
 
-  // With no energy at all there's nothing to do about it, until you try.
+  // With no soles at all there's nothing to do about it, until you try.
   await open(0, 5);
+  lib.screen.getByText('No soles left.');
+  lib.screen.getByLabelText('0 of 7 soles left. This pace uses 0.');
+  expect(words().join(' ')).not.toMatch(/wears out/);
   expect(box()).toBeNull();
   await press(/^Steady/, 'radio');
-  expect(box()).toBe('You have no energy left.');
+  expect(box()).toBe('You have no soles left.');
 });

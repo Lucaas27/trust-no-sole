@@ -21,7 +21,7 @@
 | Eight unmaskings | 288 × 356 vector | Needs converting | 2 | Claude, characters/mole.js | Ours | The same mole in each shoe |
 | The mole, full figure | 240 × 240 vector | Finished | 4 | Claude, characters/mole.js | Ours | No approved app screen uses it. Kept for later |
 | Two role soles, innocent and mole | 220 × 440 vector | Needs converting | 2 | Claude, characters/soles.js | Ours |  |
-| Eight sole prints | 220 × 440 vector | Needs converting | 2 | Claude, characters/soles.js | Ours | Energy uses Rufus's. Postcard backs use all of them |
+| Eight sole prints | 220 × 440 vector | Needs converting | 2 | Claude, characters/soles.js | Ours | Choose a pace uses Rufus's. Postcard backs use all of them |
 
 ## Brand
 

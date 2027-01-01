@@ -16,7 +16,7 @@
       "p": "You see your role before day 1. Nobody else does. **Your role** shows it again."
     },
     {
-      "p": "The steps your phone counts don't matter in a quick game. Energy decides how far you travel."
+      "p": "The steps your phone counts don't matter in a quick game. You choose how fast to go, and going faster wears out your soles."
     }
   ],
   "topics": [
@@ -115,30 +115,30 @@
     },
     {
       "id": "energy",
-      "title": "Quick game: energy and your turn",
+      "title": "Quick game: soles and your turn",
       "blocks": [
         {
           "p": "A day takes about two or three minutes."
         },
         {
-          "p": "You use **energy**. Each day you choose a **pace**, which is how far you travel. Travelling further costs more energy."
+          "p": "Each day you choose a **pace**, which is how far you travel. Going faster takes you further, but wears out more **soles**."
         },
         {
           "kv": [
             [
               "Slow",
               "You move the group 40 km. You can't spy on anyone.",
-              "0 energy"
+              "Uses 0 soles"
             ],
             [
               "Steady",
               "You move the group 80 km, or 60 if you spy on someone.",
-              "1 energy"
+              "Uses 1 sole"
             ],
             [
               "Fast",
               "You move the group 160 km, or 120 if you spy on two players.",
-              "2 energy"
+              "Uses 2 soles"
             ]
           ]
         },
@@ -146,12 +146,12 @@
           "p": "Steady and Fast give you a **turn**: stay, or slip away to spy on someone. You move the group less if you slip away. Slow has no turn. You stay, and everyone is told so."
         },
         {
-          "p": "Every player gets 7 energy for all five days. Five Fast days would cost 10, so you can't travel far every day."
+          "p": "Every player gets 7 soles for all five days. Five Fast days would use 10, so you can't go Fast every day."
         },
         {
           "ul": [
-            "With no energy left, you can only choose Slow.",
-            "Energy left at the end is wasted."
+            "With no soles left, you can only choose Slow.",
+            "Soles left at the end are wasted."
           ]
         }
       ]
@@ -205,7 +205,7 @@
         },
         {
           "ul": [
-            "Finish it by the day 4 Headline, and your next Fast day costs 1 energy instead of 2.",
+            "Finish it by the day 4 Headline, and your next Fast day uses 1 sole instead of 2.",
             "Not finishing costs nothing."
           ]
         }
