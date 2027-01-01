@@ -141,7 +141,7 @@ test('a view holds only these things, so nothing new slips in unnoticed', () => 
     mine: 'covered day errandDone followed km move noSabotage saw suspect',
     saw: 'saw who',
     player: 'bot name shoe',
-    ending: 'counts errands mole named replay result spare votes',
+    ending: 'counts errands mole named oneVote replay result spare votes',
     replay: 'day players strike',
     replayed: 'alibi follows lied move suspect',
     followed: 'fooled saw who',

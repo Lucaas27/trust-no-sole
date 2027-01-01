@@ -79,6 +79,8 @@ export type Balance = {
   bag: Bag;
   /** Errands must be finished by this day's Headline. */
   errandsBy: number;
+  /** Alone and innocent, only your vote counts. It says nothing about your role: every new game has it. Missing in games saved before 1 January 2027: the most votes decide. */
+  oneVote?: boolean;
 };
 
 /** What one seat really did on a finished day. */
@@ -186,6 +188,8 @@ export type ReplayDay = {
 };
 export type Ending = {
   mole: Seat;
+  /** Only the vote of the one person playing counted. The others' votes aren't in here. */
+  oneVote: boolean;
   votes: (Seat | null)[];
   counts: number[];
   /** Null after a tie, or if nobody voted. */

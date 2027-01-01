@@ -1,6 +1,6 @@
 // The approved words that depend on the game. Most come from design/screens/screens.js, and words.test.ts compares them.
 import { maps, roadFor } from '@trust-no-sole/art';
-import { costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, type Balance, type Ending, type ErrandId, type ErrandView, type Move, type Player, type PrivateDay, type PublicDay, type ReplayDay, type Seat, type ShoeId, type View } from '@trust-no-sole/engine';
+import { costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, oneVoteDecides, type Balance, type Ending, type ErrandId, type ErrandView, type Move, type Player, type PrivateDay, type PublicDay, type ReplayDay, type Seat, type ShoeId, type View } from '@trust-no-sole/engine';
 
 export const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 export const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
@@ -208,6 +208,19 @@ export function newDay({ day, balance, days, left: to }: Pick<View, 'day' | 'bal
   return { title: dayTitle(day, balance), from, to, under: LEFT_TO_ROME, line, fog, first: false };
 }
 
+/* ---------- the vote ---------- */
+
+/** Under the Verdict's title. Nobody can be the mole alone yet, so this can speak to an innocent. Once they can, it needs the line for both roles in design/handoff/README.md: two different lines would give the role away. */
+export const verdictAbout = (view: Pick<View, 'balance' | 'players'>) =>
+  oneVoteDecides(view) ? "Your vote decides. Name the mole and you win, even if you don't reach Rome." : 'Whoever gets the most votes is named. A tie names nobody.';
+
+/** How to play as it was, for a game saved when the most votes still decided: today's line, then the line from before. */
+export const BEFORE_ONE_VOTE: Readonly<Record<string, string>> = {
+  "On day 5, there's a vote on who the mole is.": 'On day 5, everyone votes on who the mole is.',
+  "On day 5 there's a vote on who the mole is. If you're innocent, only your vote counts. If you're the mole, everyone votes, and the player with the most votes is **named**.": 'On day 5 everyone votes, the mole too. The player with the most votes is **named** as the mole.',
+  'When everyone votes, a tie names nobody.': "If there's a tie, nobody is named.",
+};
+
 /* ---------- the end ---------- */
 
 export function endingWords({ result, named, spare }: Ending, players: readonly Player[], you: Seat): [string, string] {
@@ -260,6 +273,13 @@ export function replayDay({ day, strike, players: deeds }: ReplayDay, { covered,
   };
 }
 
+/** On the unmasking when only your vote counted. Null if you had none. */
+export function yourVote({ counts }: Pick<Ending, 'counts'>, players: readonly Player[]): { seat: Seat; said: Said } | null {
+  const [seat] = ranked(counts);
+  return seat === undefined ? null : { seat, said: [{ text: 'You voted for ' }, { text: players[seat]!.name, bold: true }] };
+}
+/** Above the votes in What really happened. */
+export const votesTitle = ({ oneVote }: Pick<Ending, 'oneVote'>) => (oneVote ? 'Your vote' : 'Who voted for whom');
 /** "You and Magda voted for Duchess", the most votes first. */
 export const replayVotes = ({ votes, counts, mole }: Pick<Ending, 'votes' | 'counts' | 'mole'>, players: readonly Player[], you: Seat) =>
   ranked(counts).map((seat) => {

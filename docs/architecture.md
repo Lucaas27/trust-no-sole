@@ -67,7 +67,7 @@ Rules that keep both places identical:
 
 - **No clock, no random numbers and no network inside.** They are passed in. The checks reject `Date.now` and `Math.random` in the engine.
 - **Whole numbers only.** Count each level in thousandths of a goal, with 75 hundredths of it for anyone who slipped away. With `T` as the group's total and `n` travellers, distance covered is `10 × floor((480T + 5,000n) / 10,000n)`, and what a sabotage destroys, unless it takes everything, is `10 × floor(75 × covered / 1,000)`. The two 75s are data, and a game saved without them has 50. These were run against all 15 days in GAMEPLAY.md's example games and every one matched.
-- **Balance numbers are data,** one set for each way of playing. A trip keeps the set it started with.
+- **Balance numbers are data,** one set for each way of playing. A trip keeps the set it started with. The set also says whether the vote of an innocent playing alone decides (`oneVote`). Every new game has it, whatever the role, and a game saved without it counts the most votes. The bots still vote, because they can't know whether it counts, and `viewFor` leaves their votes out of the ending.
 - **Each bot has its own random sequence.** If they shared one, changing a hidden fact would shift every bot's luck and break the fairness test.
 
 **Alternative:** write the server's rules separately. Rejected: two copies would drift apart.

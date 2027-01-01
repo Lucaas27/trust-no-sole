@@ -286,6 +286,13 @@ Two Headlines have no clip of their own in Stage 4 (**G9**):
 | Short, and the group named you | It was Tom. **The mole wins.** You were 220 km short, and the group named you. ‡ | |
 | Short, tie | It was Tom. **The mole wins.** A tie names nobody, and you were 10 km short of Rome. | It was you. **You win.** A tie names nobody, and they were 10 km short of Rome. |
 
+**Playing alone and innocent, only your vote counts** (approved 1 January 2027), so the two ties and the two rows where the group named you can't happen. The headlines and sentences of the other four rows don't change. They still come in a game that started before this rule, in games with friends, and some when you're the mole.
+
+- **On the unmasking** (`unmask1`) one line takes the place of the vote bars: the face of the player you voted for, and "You voted for **Pip**". The other endings keep the bars (`unmask`).
+- **On the Verdict** (`verdict1`): "Your vote decides. Name the mole and you win, even if you don't reach Rome." It goes by the rule the game started with and never by your role, so the page is the same for everyone.
+- **Before anyone can play as the mole,** that line has to become "If you're innocent, your vote decides. If you're the mole, the most votes decide.", for both roles.
+- **How to play** follows the same rule. Opened from a game that started before it, it has the earlier lines.
+
 ## 10. Sound and vibration
 
 - Fifteen sounds, all made in code in `../sound/sound.js`. No samples and no licence to buy. The `.wav` files are whole clips, exported.
@@ -510,7 +517,7 @@ The line above says "**3 soles left.** Going faster wears out soles.", or only "
 - **With no sabotage** the top is plain: the day and "No sabotage".
 - **Then a line for everyone who slipped away or lied,** in the order of travellers, with their face: "**Otto** spied on **you**", or "**Stan** stayed". Under it, only for a lie, a "Lie" label and what they said: "Said they stayed". Nobody else is listed.
 - **"Everyone stayed. Nobody lied."** only when both are true. That can't happen on a day with a sabotage.
-- **"Who voted for whom"** has the same lines without a card, the most votes first, with the face of the player voted for: "You, Sam and Otto voted for **Magda**, the mole".
+- **"Who voted for whom"** has the same lines without a card, the most votes first, with the face of the player voted for: "You, Sam and Otto voted for **Magda**, the mole". If only your vote counted, it's "Your vote" with one line (`replay1`).
 - You are "you", and bold. So is whoever a line is about.
 - A screen reader hears each line in one go: "Magda spied on Sam. Lie. Said they stayed".
 
@@ -665,7 +672,7 @@ Screen ids from `screens.json`. Words that differ in a quick game are in Stage 1
 5. **How to play:** `howto` opens from Home and from the question mark on any of these screens that has one, and goes back to the same place.
 6. **Reaching Rome early:** `early` comes after that night's Headline.
 
-`votes` ("4 of 6 have voted") is skipped, because bots vote at once.
+Playing alone and innocent, `verdict1`, `unmask1` and `replay1` take the place of `verdict`, `unmask` and `replay`. `votes` ("4 of 6 have voted") is skipped, because bots vote at once.
 
 **Milestone 1's sample screens** should be `day`, `turn`, `headline` and `role`, each by day and by night. Between them they use the type, nearly every component, a landscape, a cover and the characters.
 

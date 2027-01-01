@@ -40,6 +40,7 @@
 ["9","Last day locks an hour early, then an hour to talk and vote","fits",""],
 ["9","The Last Headline hides the distance, and fog hides the map","fits","The Headline clip counts a distance up, so the build notes remove it on the last night"],
 ["9","Everyone votes. You can't vote for yourself. A tie names nobody","fits","Said on the screen"],
+["9","Alone and innocent, only your vote counts","fits","Said on the screen"],
 ["9","No vote: your last suspect counts","gap","No screen says so. A quick game always asks for a vote. To design before Milestone 6"],
 ["9","Last stretch, then the unmasking, then the replay","fits","One clip, then a page"],
 ["9","Four possible results","gap","Two were drawn. All are worded in the build notes, some of them new"],

@@ -1,6 +1,6 @@
 import { burstLayers, chaseLayers, DARK, lightOrder, moleLayers, moleScale, unmaskFrame, unmasking } from '@trust-no-sole/art';
 import { SvgScene } from '@trust-no-sole/art/svg';
-import type { Player, ReplayDay } from '@trust-no-sole/engine';
+import type { Ending, Player, ReplayDay } from '@trust-no-sole/engine';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useDerivedValue } from 'react-native-reanimated';
@@ -20,7 +20,7 @@ import { RoadBar } from '@/ui/road';
 import { StatusBar } from '@/ui/status-bar';
 import { Body, Display, Heading3, Lie } from '@/ui/text';
 import { roadNow } from '@/words/road';
-import { endingWords, EVERYONE_STAYED, NO_SABOTAGE, replayDay, replayVotes, type Said } from '@/words/words';
+import { endingWords, EVERYONE_STAYED, NO_SABOTAGE, replayDay, replayVotes, votesTitle, yourVote, type Said } from '@/words/words';
 
 const page = tokens.colour.unmasking;
 
@@ -70,7 +70,7 @@ export function Unmask({ game: { view }, clip: plays }: { game: Seen; clip: bool
             <View style={{ alignItems: 'center' }}><SvgScene layers={climbing} frame={frame} width={wide} height={tall} spills /></View>
             <Content>
               <Timed id="name"><Display size={tokens.size.h1} center accessibilityRole="header">{`It was ${mole.name}`}</Display></Timed>
-              <Votes players={players} counts={ending.counts} tile={page.tile} />
+              {ending.oneVote ? <YourVote ending={ending} players={players} /> : <Votes players={players} counts={ending.counts} tile={page.tile} />}
               <Timed id="result" style={{ gap: 4, paddingTop: 6 }}>
                 <Display center>{title}</Display>
                 <Body weight={600} center>{about}</Body>
@@ -84,10 +84,23 @@ export function Unmask({ game: { view }, clip: plays }: { game: Seen; clip: bool
   );
 }
 
-function Sentence({ said, colour }: { said: Said; colour?: string }) {
-  return <Body line={1.27} colour={colour}>{said.map(({ text, bold }, i) => (bold ? <Body key={i} line={1.27} weight={800} colour={colour}>{text}</Body> : text))}</Body>;
+function Sentence({ said, size }: { said: Said; size?: number }) {
+  return <Body size={size} line={1.27}>{said.map(({ text, bold }, i) => (bold ? <Body key={i} size={size} line={1.27} weight={800}>{text}</Body> : text))}</Body>;
 }
 const words = (said: Said) => said.map(({ text }) => text).join('');
+
+/** The one vote that counted, where the bars would be. It comes in when the first bar would. */
+function YourVote({ ending, players }: { ending: Ending; players: readonly Player[] }) {
+  const vote = yourVote(ending, players);
+  return vote && (
+    <Timed id="vote0">
+      <View accessible accessibilityLabel={words(vote.said)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, paddingTop: 6, paddingBottom: 4 }}>
+        <Portrait player={players[vote.seat]!} size={52} tile={page.tile} />
+        <View style={{ flexShrink: 1 }}><Sentence said={vote.said} size={18} /></View>
+      </View>
+    </Timed>
+  );
+}
 
 /** Someone's face, what they did, and what they said if it was a lie. */
 function Row({ player, said, lie = null }: { player: Player; said: Said; lie?: string | null }) {
@@ -156,7 +169,7 @@ export function Replay({ game: { view } }: { game: Seen }) {
       <Content>
         <RoadBar road={roadNow(view)} rome={view.balance.rome} />
         {ending.replay.map((day) => <DayCard key={day.day} day={day} view={view} />)}
-        <Heading3>Who voted for whom</Heading3>
+        <Heading3>{votesTitle(ending)}</Heading3>
         <View style={{ paddingTop: 6, gap: 14 }}>{replayVotes(ending, players, seat).map(({ seat: who, said }) => <Row key={who} player={players[who]!} said={said} />)}</View>
       </Content>
     </Page>

@@ -463,3 +463,77 @@ test('after a sabotage the Headline says how many it could be, with the true num
   await launch();
   expect(words().join('\n')).not.toMatch(/slipped away did it/);
 });
+
+/** From the Verdict to the end, by voting for this seat. */
+async function voteFor(seat: number) {
+  await press(new RegExp(`^${saved()!.trip.players[seat]!.name}, bot`));
+  await press('Cast my vote');
+  await skipClip();
+  expect(path()).toBe('/game/unmask');
+}
+
+test('your vote decides: the Verdict says so, the unmasking shows only your vote, and so does the replay', async () => {
+  for (const fontScale of [1, 3.1]) {
+    for (const right of [true, false]) {
+      const game = { ...gameAt('verdict'), pick: null };
+      const { players, mole } = game.trip;
+      const seat = right ? mole : 1 + (mole % 5);
+      const { name } = players[seat]!;
+      put(game);
+      await launch('/', undefined, fontScale);
+      if (path() === '/') await press(/^Continue/);
+      lib.screen.getByText("Your vote decides. Name the mole and you win, even if you don't reach Rome.");
+      noSecrets();
+      await voteFor(seat);
+      lib.screen.getByText(`It was ${players[mole]!.name}`);
+      lib.screen.getByLabelText(`You voted for ${name}`);
+      lib.screen.getByText(right ? /^(You win|A perfect win)$/ : /^(You win|The mole wins)$/);
+      // No bars, and nobody else's vote.
+      for (const { name: other } of players) expect(words()).not.toContain(`${other}, bot, 1`);
+      await press('See what really happened');
+      lib.screen.getByText('Your vote');
+      lib.screen.getByLabelText(`You voted for ${name}${right ? ', the mole' : ''}`);
+      expect(words().filter((one) => / voted for /.test(one) && !one.startsWith('You voted for '))).toEqual([]);
+      expect(lib.screen.queryByText('Who voted for whom')).toBeNull();
+    }
+  }
+});
+
+test('a game saved before your vote decided keeps its Verdict, its bars, its replay and its How to play', async () => {
+  const { saves, named } = require('./game/before-one-vote.json') as { named: number; saves: Record<'verdict' | 'unmask' | 'replay', { game: Game }> };
+  const open = async (at: keyof typeof saves) => {
+    mockDisk.set(KEY, JSON.stringify(saves[at]));
+    await launch();
+    if (path() === '/') await press(/^Continue/);
+    expect(path()).toBe(`/game/${at}`);
+  };
+  const { players } = saves.verdict.game.trip;
+  const unmasked = () => {
+    lib.screen.getByText('The mole wins');
+    lib.screen.getByText(new RegExp(`short, and you blamed ${players[named]!.name}\\.$`));
+    lib.screen.getByLabelText(`${players[named]!.name}, bot, 3`);
+    expect(words().join('\n')).not.toMatch(/You voted for/);
+  };
+  await open('verdict');
+  lib.screen.getByText('Whoever gets the most votes is named. A tie names nobody.');
+  await press('How to play');
+  lib.screen.getByText("If there's a tie, nobody is named.");
+  lib.screen.getByText(/^On day 5 everyone votes, the mole too\./);
+  await press('Back to the game');
+  await press('Cast my vote');
+  await skipClip();
+  unmasked();
+  await open('unmask');
+  unmasked();
+  await open('replay');
+  lib.screen.getByText('Who voted for whom');
+  expect(words().filter((one) => / voted for (?!whom)\w+(, the mole)?$/.test(one))).toHaveLength(3);
+});
+
+test('How to play says the new rule from Home and from a new game', async () => {
+  put(gameAt('verdict'));
+  await launch();
+  await press('How to play');
+  lib.screen.getByText(/^On day 5 there's a vote on who the mole is\. If you're innocent, only your vote counts\./);
+  lib.screen.getByText('When everyone votes, a tie names nobody.');
+});

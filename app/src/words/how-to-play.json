@@ -66,7 +66,7 @@
           "p": "**For example,** you slip away to check on Magda, but tell everyone “I stayed”. Magda says “I stayed” too. The Headline says two players slipped away and two lied. Only you are told that Magda slipped away. So she lied, and you pick her as your suspect."
         },
         {
-          "p": "On day 5, everyone votes on who the mole is."
+          "p": "On day 5, there's a vote on who the mole is."
         }
       ]
     },
@@ -219,7 +219,10 @@
           "p": "On days 1 to 4 you can pick a suspect. The next morning, everyone sees how many suspect each player, but not who picked whom."
         },
         {
-          "p": "On day 5 everyone votes, the mole too. The player with the most votes is **named** as the mole. Then you find out if you reached Rome, and who the mole really was."
+          "p": "On day 5 there's a vote on who the mole is. If you're innocent, only your vote counts. If you're the mole, everyone votes, and the player with the most votes is **named**."
+        },
+        {
+          "p": "Then you find out if you reached Rome, and who the mole really was."
         },
         {
           "p": "If the group reached Rome and named the mole too, that's a **perfect win**, the best result."
@@ -230,7 +233,7 @@
         {
           "ul": [
             "You can't vote for yourself.",
-            "If there's a tie, nobody is named.",
+            "When everyone votes, a tie names nobody.",
             "If you skip picking a suspect, your last pick stands.",
             "If you reach Rome early, nothing can undo it. The vote can still make it a perfect win."
           ]

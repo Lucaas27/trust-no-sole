@@ -12,10 +12,10 @@ import { RoadBar } from '@/ui/road';
 import { Body, Display } from '@/ui/text';
 import { HintBox, useNotes, YourNotes } from '@/ui/your-notes';
 import { roadNow } from '@/words/road';
+import { verdictAbout } from '@/words/words';
 
-type Words = { bar: string; title: string; about: string; button: string };
-const SUSPECT: Words = { bar: 'Sole Suspect', title: 'Who do you suspect?', about: 'Optional. Tomorrow everyone sees the totals, never who picked whom.', button: 'Save' };
-const VERDICT: Words = { bar: 'The Verdict', title: 'Who is the mole?', about: 'Whoever gets the most votes is named. A tie names nobody.', button: 'Cast my vote' };
+const SUSPECT = { bar: 'Sole Suspect', title: 'Who do you suspect?', about: 'Optional. Tomorrow everyone sees the totals, never who picked whom.', button: 'Save' };
+const VERDICT = { bar: 'The Verdict', title: 'Who is the mole?', button: 'Cast my vote' };
 
 /** Sole Suspect each night, and the Verdict on the last. The button never names anyone. */
 export function Vote({ step, game }: { step: 'suspect' | 'verdict'; game: Seen }) {
@@ -24,7 +24,7 @@ export function Vote({ step, game }: { step: 'suspect' | 'verdict'; game: Seen }
   const notes = useNotes();
   const { page, ask, answered, group } = useAsking();
   const faces = group('pick');
-  const { bar, title, about, button } = step === 'suspect' ? SUSPECT : VERDICT;
+  const { bar, title, about, button } = step === 'suspect' ? SUSPECT : { ...VERDICT, about: verdictAbout(view) };
   const done = () => {
     if (pick !== null) return next();
     // An open panel would cover the message.

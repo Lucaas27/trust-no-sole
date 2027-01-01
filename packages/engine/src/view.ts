@@ -82,9 +82,14 @@ function privateDay({ history, mole, seats, errands, balance, players }: Trip, s
   };
 }
 
+/** Does one person play alone, in a game where an innocent's vote then decides? It can't tell if they are innocent, so it gives nothing away. */
+export const oneVoteDecides = ({ balance, players }: Pick<View, 'balance' | 'players'>) => balance.oneVote === true && players.filter(({ bot }) => !bot).length === 1;
+
 function ending(trip: Trip): Ending {
-  const { mole, history, seats, errands, balance } = trip;
-  const votes = seats.map(({ vote }) => vote);
+  const { mole, history, seats, errands, balance, players } = trip;
+  // The bots vote all the same: they can't know if theirs will count.
+  const oneVote = oneVoteDecides(trip) && players[mole]!.bot;
+  const votes = seats.map(({ vote }, seat) => (oneVote && players[seat]!.bot ? null : vote));
   const counts = countPicks(votes);
   const top = Math.max(...counts);
   const leaders = counts.flatMap((count, i) => (count === top ? [i] : []));
@@ -92,6 +97,7 @@ function ending(trip: Trip): Ending {
   const spare = progress(trip) - balance.rome;
   return {
     mole,
+    oneVote,
     votes,
     counts,
     named,

@@ -266,12 +266,14 @@ Day 5 ends an hour early, to leave time for the vote. With a 9pm Headline:
 | 9pm | The last stretch, the unmasking and the replay. Watch it later if you're busy |
 
 1. **Last Headline:** alibis, **how many** slipped away, how many lied, whether there was a sabotage, and your private sightings. It leaves out the **distance**, and the map is hidden by fog.
-2. **Verdict:** everyone votes for who they think the mole is, mole included. You can't vote for yourself.
+2. **Verdict:** everyone votes for who they think the mole is, mole included. You can't vote for yourself. If you play alone and you're innocent, only your vote counts.
 3. **Last stretch:** the travellers run the final part of the map. They make it, or they don't.
 4. **Unmasking.**
-5. **The replay:** each day again. It says how much was lost, who blew up the bridge, which trick they used and whom it fooled, who spied on whom, who lied, and at the end who voted for whom.
+5. **The replay:** each day again. It says how much was lost, who blew up the bridge, which trick they used and whom it fooled, who spied on whom, who lied, and at the end who voted for whom. If only your vote counted, it shows only yours.
 
-**The mole is named only if they get more votes than anyone else.** A tie names nobody. If you miss the vote, your last Sole Suspect counts as your vote. If you never picked one, you have no vote.
+**Playing alone and innocent, your vote decides.** *(Decided on 1 January 2027.)* Name the mole and you win, even if you don't reach Rome. The bots' votes aren't counted or shown. Their Sole Suspects on nights 1 to 4, and the totals, stay as they are. A game that was already running keeps the rule it started with.
+
+**In every other game, the mole is named only if they get more votes than anyone else.** That's every game with friends, and playing alone as the mole. A tie names nobody. If you miss the vote, your last Sole Suspect counts as your vote. If you never picked one, you have no vote.
 
 | | Mole named | Mole not named |
 |---|---|---|
@@ -522,7 +524,7 @@ I checked the arithmetic in all three against the rules above. *(Worked out agai
 
 On day 3 the liar was Pip, doing an errand and sweating about it. On day 4 Bramble spied on Pip, "saw" Pip slip away, and never let it go. On day 5 Otto spied on both you and Pip. Both seemed to stay, and Otto said so. Bramble ignored it, because Bramble always does.
 
-**Verdict:** Pip gets four votes. **Last stretch:** 390 km short. **You win.**
+**Verdict:** you're the mole, so the most votes decide. Pip gets four. **Last stretch:** 390 km short. **You win.**
 
 Pip, next game: "I'm not sitting next to you."
 
@@ -573,6 +575,16 @@ Measured on the finished rules, not the calculator: 1,500 quick games for each r
 | Spy every day | 50% | 17% | 40% |
 
 **With Table Talk,** where you say what you saw on sabotage days, the group wins 59%, 57% and 51%. Its screens aren't built yet, so look at this again then.
+
+**Since 1 January 2027 your vote decides** when you play alone and innocent, and no number changed with it. Measured again on that rule: 12,000 quick games for each row, without Table Talk. Give or take about 1 point.
+
+| You | Group wins | Rome reached | Mole named | Group won when the most votes decided |
+|---|---|---|---|---|
+| Guess | 35% | 19% | 21% | 47% |
+| Go by what you saw | 60% | 19% | 48% | 48% |
+| Weigh up everything | 65% | 19% | 54% | 49% |
+
+So playing well now matters, and careful play wins more than the half we aimed for. With Table Talk the three are 35%, 60% and 64%. Whether to change a number is still open.
 
 **Walking trips have the same three rules, but weren't measured.** Do that before Milestone 5.
 
