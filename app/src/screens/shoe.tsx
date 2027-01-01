@@ -8,16 +8,16 @@ import { useShow } from '@/game/show';
 import { game } from '@/game/store';
 import { tokens, useColours, useLayout } from '@/theme';
 import { Group, useAsking } from '@/ui/asking';
-import { Button, Card, TopBar } from '@/ui/controls';
+import { Button, Card, TextButton, TopBar } from '@/ui/controls';
 import { Content, Page } from '@/ui/page';
 import { Picker } from '@/ui/players';
 import { Body, Small } from '@/ui/text';
-import { KEEPS_OLD, SHOES } from '@/words/words';
+import { KEEPS_OLD, SHOES, SKIP_FIRST } from '@/words/words';
 
 const CHOICES = SHOES.map(({ shoe }, id) => ({ id, shoe, name: travellers[shoe].name }));
 const LONGEST_NAME = 10;
 
-/** From Welcome it starts your first game. Once you've played, it only changes your name and shoe, for the next game. */
+/** From Welcome it starts the first game, which teaches the rules, or an ordinary one if you skip that. Once you've played, it only changes your name and shoe, for the next game. */
 export function Shoe() {
   const c = useColours();
   const { body, insets, stacked } = useLayout();
@@ -46,11 +46,11 @@ export function Shoe() {
   }, [keepInSight]);
   const at = SHOES.findIndex((one) => one.shoe === shoe);
   const { name: title, about } = SHOES[at]!;
-  const go = () => {
+  const go = (start: () => void) => () => {
     if (!name.trim()) return ask('name');
     game.setPlayer({ name: name.trim(), shoe });
     if (before) return router.dismissTo('/');
-    game.startFirst();
+    start();
     show();
   };
   return (
@@ -61,7 +61,12 @@ export function Shoe() {
         onRoom={keepInSight}
         scrollButtons
         shrinks
-        buttons={<Button label={before ? 'Save' : 'Continue'} onPress={go} />}>
+        buttons={
+          <>
+            <Button label={before ? 'Save' : 'Continue'} onPress={go(game.startFirst)} />
+            {!before && <TextButton label={SKIP_FIRST} onPress={go(game.start)} />}
+          </>
+        }>
         <TopBar title="Your shoe" />
         <Content>
           {/* You always have one shoe, so a second tap on it changes nothing. */}

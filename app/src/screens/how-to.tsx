@@ -5,13 +5,17 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import type { Seen } from '@/game/flow';
+import { useShow } from '@/game/show';
+import { game as store } from '@/game/store';
 import { tokens, useColours, useLayout } from '@/theme';
-import { Button, Card, Tap, TopBar } from '@/ui/controls';
+import { Button, Card, LinkRow, Tap, TopBar } from '@/ui/controls';
 import { Content, Page } from '@/ui/page';
+import { startOver } from '@/ui/start-over';
 import { Body, Display, Heading3, Small } from '@/ui/text';
 import { Tricks } from '@/ui/tricks';
 import words from '@/words/how-to-play.json';
-import { BEFORE_ONE_VOTE } from '@/words/words';
+import { askFirst, BEFORE_ONE_VOTE, FIRST_ROW } from '@/words/words';
 
 type Block = { p?: string; h?: string; ul?: string[]; ol?: string[]; kv?: string[][]; tricks?: boolean };
 const WALKERS: ShoeId[] = ['rufus', 'bramble', 'pip', 'otto', 'juno', 'magda'];
@@ -63,8 +67,8 @@ const Blocks = ({ blocks }: { blocks: Block[] }) =>
 const before = (text: string) => BEFORE_ONE_VOTE[text] ?? text;
 const asBefore = (blocks: Block[]): Block[] => blocks.map((block) => ({ ...block, ...(block.p && { p: before(block.p) }), ...(block.ul && { ul: block.ul.map(before) }) }));
 
-/** The same page for everyone: nothing on it depends on your role or your choices. `mostVotes`: it was opened from a game saved when everyone's vote counted. */
-export function HowTo({ topic, playing, mostVotes }: { topic?: string; playing: boolean; mostVotes: boolean }) {
+/** The same page for everyone: nothing on it depends on your role or your choices. `mostVotes`: it was opened from a game saved when everyone's vote counted. `game`: the one that's on, which the first game would end. `named`: you have a name and shoe, so there's someone to play it. */
+export function HowTo({ topic, playing, mostVotes, game, named }: { topic?: string; playing: boolean; mostVotes: boolean; game: Seen | null; named: boolean }) {
   const c = useColours();
   const { width, side, stacked } = useLayout();
   const [open, setOpen] = useState<string[]>(topic ? [topic] : []);
@@ -76,6 +80,11 @@ export function HowTo({ topic, playing, mostVotes }: { topic?: string; playing: 
     if (now.done || now.card === undefined || now.topic === undefined) return;
     now.done = true;
     requestAnimationFrame(() => scroller.current?.scrollTo({ y: now.card! + now.topic! - 6, animated: false }));
+  };
+  const show = useShow();
+  const first = () => {
+    store.startFirst();
+    show();
   };
   const cell = (width - 2 * side - 20) / 6;
   const size = cell * 1.18;
@@ -90,6 +99,7 @@ export function HowTo({ topic, playing, mostVotes }: { topic?: string; playing: 
           <Display accessibilityRole="header">{title!.h}</Display>
           <Blocks blocks={card} />
         </Card>
+        {named && <LinkRow {...FIRST_ROW} onPress={() => startOver(game, askFirst, first)} />}
         <View onLayout={(e) => arrived({ card: e.nativeEvent.layout.y })} style={{ backgroundColor: c.card, borderRadius: tokens.radius.card, paddingHorizontal: 16 }}>
           {words.topics.map(({ id, title: name, blocks }, i) => {
             const on = open.includes(id);

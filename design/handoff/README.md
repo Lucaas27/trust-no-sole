@@ -11,10 +11,10 @@
 | This page | Values, components, movement, sound, privacy, and the gaps filled in Stage 5 |
 | [tokens.json](tokens.json) | Every colour, size and font, read by script from the approved files. The app should read this same file |
 | [clips.json](clips.json) | The four big moments: length, every sound and vibration cue, still pictures for the short version |
-| [screens.json](screens.json) | All 83 screens: id, name, day or night, the milestone that first needs it, and the Stage 1 states it stands for |
+| [screens.json](screens.json) | All 115 screens: id, name, day or night, the milestone that first needs it, and the Stage 1 states it stands for |
 | [ASSETS.md](ASSETS.md) | Every asset for Milestones 1 to 4: size, status, source, licence |
 | [RULES.md](RULES.md) | The design checked against GAMEPLAY.md, with the five conflicts, now settled |
-| `../screens/screens.js`, `screens.css`, `tokens.css` | The 83 screens. `SCREENS` lists them by id. How to play's words are here too, in `howTo()` |
+| `../screens/screens.js`, `screens.css`, `tokens.css` | The 115 screens. `SCREENS` lists them by id. How to play's words are here too, in `howTo()` |
 | `../screens/moments.js`, `moments.css` | The clips. `draw(q, t, …)` gives the exact picture at any time `t` |
 | `../stage-1/screens.js` | The approved flows and their words. Look here for any state without its own Stage 4 picture |
 
@@ -559,6 +559,7 @@ The line above says "**3 soles left.** Going faster wears out soles.", or only "
 - **One page, the same for everyone.** Nothing on it depends on your role, your choices or the day. A short card comes first, then topics, all closed at first. They close again when you leave.
 - **The words are in `howTo()`** in `screens.js`. Use them exactly. The numbers are for six players: with other group sizes the page still says six, which needs an answer before Milestone 6.
 - **From Milestone 5** three parts appear, all about walking trips: the topic *Walking trip: how your steps count*, the last line of *Spying on someone*, and the sentence about real steps in the card. Until then `howto` has eight topics, and its card says that daily steps don't count.
+- **The first game,** in a row of its own under the card (approved 1 January 2027): "Play the first game", "Learn one new thing a day". See *The first game* in section 13.
 - **From Home:** a row under the games, "How to play", "All the rules on one page". *Help* in Settings opens it too.
 - **During a game:** the question mark. It opens the page with one topic open, its name just under the top bar:
 
@@ -722,6 +723,17 @@ The number on day 4 is 2 if you stayed. **Going Slow skips *Your turn*.** Then d
 **The order of the pages:** role reveal → `role` → `newday1` → `firstpace` → Headline clip → `first` → `newday` → `firstpace2` → `firstturn2` → lacing clip → Headline clip → `firstnews2` → the same for days 3 and 4 → `newdayfog` → `energy` → `firstturn5` → Last Headline clip → `last` → `firstverdict` → the unmasking, `replay` and `again`, as ever. There is nothing to do at night, so the next morning's map follows each Headline. The question mark stays, and opens all the rules. The first game never counts as having shown *The mole's tricks*.
 
 ***Your notes* in a first game** has no tabs and no table. *What you saw* is the only heading, in green, with a row for each day you spied: "Juno slipped away". From day 4 a box above it says what the numbers and what you saw prove, in the ordinary words (`firstnotes4`, `firstnotes5`). Nothing can be a trick, so it never says "or a trick" or "really". Someone you saw stay on a day with a sabotage: "Magda stayed. Can't be the mole". If you haven't spied on anyone: "You didn't spy on anyone. Slip away one day to spy on someone.", and only the first sentence once the last day is over.
+
+**Around it** (approved 1 January 2027):
+
+| Where | What |
+|---|---|
+| `shoe`, the first time only, under *Continue* | "Skip the first game", as a text button. It needs a name too, and starts an ordinary game. *Name and shoe* (`myshoe`) doesn't have it |
+| Home, while it's on (`firsthome`) | "First game, day 2 of 5" under *Continue*. *New game* leaves it for an ordinary one, and asks first, as ever |
+| *How to play*, under the first card | "Play the first game", "Learn one new thing a day". Absent until you have a name and shoe |
+| The last page (`firstagain`) | "Next time there's more: secret errands, and a mole with tricks.", under the title. *Play again* starts an ordinary game |
+
+With a game on, the row in *How to play* asks first, in the phone's own box: "Start the first game?", "Your game on day 3 will end. You can't get it back.", with "Keep playing" and "Start", red on an iPhone. Without one, or once the game has reached *When are we playing again?*, it starts at once.
 
 ## 14. Moving it to React Native
 

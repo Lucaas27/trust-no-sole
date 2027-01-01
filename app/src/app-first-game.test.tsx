@@ -1,8 +1,8 @@
 /// <reference types="jest" />
 // The first game on its pages: one new thing a day, and nothing before its day.
-import { KEY, PLAYER, button, doubleTap, gameAt, launch, lib, mockDisk, noSecrets, path, phone, playing, press, put, saved, skipClip, words } from './app-for-tests';
+import { KEY, PLAYER, button, doubleTap, gameAt, launch, lib, mockDisk, mockLuck, noSecrets, path, phone, playing, press, put, saved, skipClip, words } from './app-for-tests';
 
-import { choosePace, chooseTurn, firstGame, next, type Game, type Step } from './game/flow';
+import { choosePace, chooseTurn, firstGame, newGame, next, type Game, type Step } from './game/flow';
 
 const SLOW = 5;
 const all = () => words().join('\n');
@@ -16,6 +16,12 @@ function firstAt(step: Step, day = 1, slow: readonly number[] = []): Game {
     if (game.at === 'verdict') game = { ...game, pick: 1 };
     game = next(game, 0);
   }
+  return game;
+}
+/** A first game whose replay is over. */
+function firstOver(): Game {
+  let game = firstAt('unmask', 5);
+  while (game.at !== 'again') game = next(game, 0);
   return game;
 }
 const open = async (game: Game, fontScale?: number) => {
@@ -226,5 +232,112 @@ test('with everything shut, the pages of a first game are the same whoever the m
       pages.add(JSON.stringify(lib.screen.toJSON()));
     }
     expect(pages.size).toBe(1);
+  }
+});
+
+/** The phone's own box, which only the tests can press. */
+function asking() {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  return jest.spyOn((require('react-native') as typeof import('react-native')).Alert, 'alert').mockImplementation(() => {});
+}
+const NEXT_TIME = "Next time there's more: secret errands, and a mole with tricks.";
+
+test('someone new can skip the first game, once they have a name', async () => {
+  mockDisk.clear();
+  await launch();
+  await press('Play');
+  await press('Skip the first game');
+  lib.screen.getByText('Enter your name.');
+  expect([path(), playing()]).toEqual(['/shoe', undefined]);
+  await lib.fireEvent.changeText(lib.screen.getByLabelText('Your name'), 'Lena');
+  mockLuck.push(1234, 99);
+  await press('Skip the first game');
+  expect(path()).toBe('/game/role');
+  expect(saved()).toEqual(JSON.parse(JSON.stringify(newGame({ name: 'Lena', shoe: 'rufus' }, 1234, 99))));
+});
+
+test('only someone new is offered to skip it: Name and shoe has just Save', async () => {
+  for (const game of [null, firstAt('energy', 2), gameAt('energy')]) {
+    put(game);
+    await launch('/shoe');
+    button('Save');
+    expect(all()).not.toMatch(/Skip|first game/);
+  }
+});
+
+test('Home says which game you go back to', async () => {
+  for (const [game, about] of [[firstAt('energy', 2), 'First game, day 2 of 5'], [firstAt('verdict', 5), 'First game, last day'], [gameAt('energy', 2), 'Quick game, day 2 of 5']] as const) {
+    put(game);
+    await launch('/shoe');
+    await press('Back');
+    await press(`Continue. ${about}`);
+    expect(path()).toBe(`/game/${game.at}`);
+  }
+});
+
+test('leaving the first game for a new one asks first, and that one is ordinary', async () => {
+  put(firstAt('energy', 2));
+  await launch('/shoe');
+  await press('Back');
+  const ask = asking();
+  await press(/^New game/);
+  expect(ask.mock.calls[0]!.slice(0, 2)).toEqual(['Start a new game?', "Your game on day 2 will end. You can't get it back."]);
+  await lib.act(async () => ask.mock.calls[0]![2]![1]!.onPress!());
+  expect(saved()!.trip.parts).toBeUndefined();
+});
+
+test('How to play starts the first game, at once without a game and after a question with one', async () => {
+  const row = 'Play the first game. Learn one new thing a day';
+  for (const over of [null, gameAt('again'), firstOver()]) {
+    put(over);
+    await launch('/shoe');
+    await press('Back');
+    await press(/^How to play/);
+    const ask = asking();
+    await press(row);
+    expect(ask).not.toHaveBeenCalled();
+    expect(path()).toBe('/game/role');
+    expect([saved()!.trip.parts?.length, saved()!.trip.day]).toEqual([5, 1]);
+    ask.mockRestore();
+  }
+  // From Home and from the question mark, in an ordinary game and in a first one.
+  for (const [game, day] of [[gameAt('energy', 3), 'on day 3'], [firstAt('headline', 2), 'on day 2'], [gameAt('verdict'), 'on the last day']] as const) for (const from of ['/shoe', '/']) {
+    put(game);
+    await launch(from);
+    if (from === '/shoe') await press('Back');
+    else if (path() === '/') await press(/^Continue/);
+    await skipClip();
+    await press(/^How to play/);
+    const ask = asking();
+    const disk = mockDisk.get(KEY);
+    await press(row);
+    const [title, message, buttons, options] = ask.mock.calls[0]!;
+    expect([title, message]).toEqual(['Start the first game?', `Your game ${day} will end. You can't get it back.`]);
+    expect(buttons!.map(({ text, style }) => [text, style])).toEqual([['Keep playing', 'cancel'], ['Start', 'destructive']]);
+    // Android's Back is Keep playing.
+    expect(options).toEqual({ cancelable: true });
+    await lib.act(async () => buttons![0]!.onPress?.());
+    expect([path(), mockDisk.get(KEY)]).toEqual(['/howto', disk]);
+    mockLuck.push(1234, 99);
+    await lib.act(async () => buttons![1]!.onPress!());
+    expect(path()).toBe('/game/role');
+    expect(saved()).toEqual(JSON.parse(JSON.stringify(firstGame(PLAYER, 1234, 99))));
+    ask.mockRestore();
+  }
+});
+
+test('How to play has no first game for someone without a name yet: theirs starts by itself', async () => {
+  mockDisk.clear();
+  await launch('/howto');
+  expect(all()).not.toMatch(/first game/);
+});
+
+test('the last page says what comes next after a first game only, and Play again is an ordinary game', async () => {
+  for (const [first, game] of [[false, gameAt('again')], [true, firstOver()]] as const) {
+    await open(game);
+    expect(lib.screen.queryAllByText(NEXT_TIME)).toHaveLength(first ? 1 : 0);
+    await press('Play again');
+    expect(path()).toBe('/game/role');
+    expect(saved()!.trip.parts).toBeUndefined();
   }
 });

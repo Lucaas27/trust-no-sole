@@ -839,6 +839,22 @@
    ]
   },
   {
+   "id": "firsthome",
+   "name": "First game: Home, while it's on",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "firstagain",
+   "name": "First game: the last page",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "a20 What next?"
+   ]
+  },
+  {
    "id": "firstnotes5",
    "name": "First game: the Verdict, notes open",
    "usual": "night",

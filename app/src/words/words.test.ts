@@ -15,7 +15,7 @@ import { OTHERS_MAY_NOT } from './what-you-know.ts';
 import { TRICKS } from './tricks.ts';
 import { AFTER_THE_VOTE, closerToday, lostWords, mapNow, roadNow, type Road } from './road.ts';
 import { A_TRICK, CANT_BE, EVERYONE, GROUP_SUSPECTS, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, SPY_ONE_DAY, suspectsSoFar, TABS, THE_MOST, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
-import { alibiGroups, ASKS, askNew, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, FASTER_WEARS, KEEPS_OLD, LONGEST_BOX, NEXT_MILE, notEnough, soleSpoken, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, BEFORE_ONE_VOTE, verdictAbout, votesTitle, yourVote, PACE_LESS, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, uses, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, thousands, type Said } from './words.ts';
+import { alibiGroups, ASKS, askFirst, askNew, FIRST_ROW, NEXT_TIME, SKIP_FIRST, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, FASTER_WEARS, KEEPS_OLD, LONGEST_BOX, NEXT_MILE, notEnough, soleSpoken, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, BEFORE_ONE_VOTE, verdictAbout, votesTitle, yourVote, PACE_LESS, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, uses, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, thousands, type Said } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 /** A made-up game in the design: what the Headlines said, and what only you know. */
@@ -175,6 +175,16 @@ test('Home with a game: the design has the same rows, and the question never say
   assert.ok(screen('homegame').includes(`Continue ${goOn(3, quick)} ${NEW_GAME} ${HOW_LONG}`));
   assert.equal(askNew(3, quick).message, "Your game on day 3 will end. You can't get it back.");
   assert.equal(askNew(5, quick).message, "Your game on the last day will end. You can't get it back.");
+  // The first game's own lines.
+  assert.ok(screen('firsthome').includes(`Continue ${goOn(2, quick, true)} ${NEW_GAME} ${HOW_LONG}`));
+  assert.equal(goOn(5, quick, true), 'First game, last day');
+  assert.ok(screen('howto').includes(`${FIRST_ROW.title} ${FIRST_ROW.about} Getting to Rome`));
+  assert.ok(screen('shoe').endsWith(`Continue ${SKIP_FIRST}`));
+  assert.ok(!screen('myshoe').includes(SKIP_FIRST));
+  assert.ok(screen('firstagain').includes(`When are we playing again? ${NEXT_TIME}`));
+  assert.ok(!screen('again').includes(NEXT_TIME));
+  const { title, message, no, yes } = askFirst(3, quick);
+  assert.deepEqual([title, message, no, yes], ['Start the first game?', "Your game on day 3 will end. You can't get it back.", 'Keep playing', 'Start']);
 });
 
 /** Everything the explanation shows, from the top. */
@@ -193,7 +203,7 @@ test('How to play says exactly the approved words', () => {
   type Block = Record<string, string | string[] | string[][]>;
   const { card, topics } = JSON.parse(readFileSync(new URL('how-to-play.json', import.meta.url), 'utf8')) as { card: Block[]; topics: { title: string; blocks: Block[] }[] };
   const said = (blocks: Block[]) => blocks.flatMap((block) => (block.tricks ? tricks : Object.values(block).flat(2)));
-  const app = [...said(card), ...topics.flatMap(({ title, blocks }) => [title, ...said(blocks)])].join(' ');
+  const app = [...said(card), FIRST_ROW.title, FIRST_ROW.about, ...topics.flatMap(({ title, blocks }) => [title, ...said(blocks)])].join(' ');
   const letters = (text: string) => text.replace(/\*\*/g, '').replace(/\s+/g, '');
   assert.equal(letters(app), letters(plain(D.howTo({ rules: 2, open: 'all' })).replace(/^How to play /, '')));
   assert.equal(card.at(-1)!.p, "The steps your phone counts don't matter in a quick game. You choose how fast to go, and going faster wears out your soles.");
