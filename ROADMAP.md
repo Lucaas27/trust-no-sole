@@ -47,7 +47,7 @@ The work follows a nine-step way of building apps, called `build-app`. Progress 
 | Step | Done when |
 |---|---|
 | **Approve these documents** | Done, 29 December 2026 |
-| **Visual design** | Done, 29 December 2026. The steps in DESIGN-APPROACH.md are done: type, colours, main components, character direction and navigation are agreed, along with the main screens: role reveal, map, turn, energy, Headline, Table Talk, Verdict and unmasking |
+| **Visual design** | Done, 29 December 2026. The steps in DESIGN-APPROACH.md are done: type, colours, main components, character direction and navigation are agreed, along with the main screens: role reveal, map, turn, Choose a pace, Headline, Table Talk, Verdict and unmasking |
 | **Architecture review** | Done, 30 December 2026: [docs/architecture.md](docs/architecture.md) answers the questions below |
 
 ### Developer accounts
@@ -94,7 +94,7 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
 
 **Objective:** play a whole accelerated game from role reveal to unmasking, using the visual foundations, with simple artwork. Approved to start on 30 December 2026, and in progress.
 
-- **You'll see:** five days in 10 to 15 minutes as an innocent, against five simple bots. The energy bar always shows what a choice costs and what it leaves.
+- **You'll see:** five days in 10 to 15 minutes as an innocent, against five simple bots. The seven soles always show what a choice uses and what it leaves.
 - **Includes:**
   - **Notes:** the facts from each Headline, and what everyone claimed.
   - **Home** with only the quick game, How to play and *Name and shoe*, decided on 30 December 2026. Each other part appears in the milestone that makes it work.

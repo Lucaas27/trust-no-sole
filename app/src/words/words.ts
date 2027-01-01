@@ -35,7 +35,7 @@ const ERRANDS: Record<ErrandId, string> = {
 /** On Your shoe, while a game is in progress. */
 export const KEEPS_OLD = 'Your current game keeps your old name and shoe.';
 export const errandTask = (errand: ErrandId) => ERRANDS[errand];
-export const NEXT_MILE = 'Your next Fast day costs 1 energy instead of 2.';
+export const NEXT_MILE = 'Your next Fast day uses 1 sole instead of 2.';
 const either = (names: readonly string[]) => list(names).replace(/ and (?=[^ ]*$)/, ' or ');
 /** For errand 5, when you spied on someone on day 1: that doesn't count. */
 export const BEFORE_ERRAND = 'Day 1 was before you got this errand.';
@@ -47,7 +47,7 @@ export function errandStatus({ errand, status, daysLeft, chances, soFar }: Erran
     case 'used':
       return ['Done.', 'You used your reward.'];
     case 'done':
-      return ['Done.', free ? NEXT_MILE : energy === 0 ? "You have no energy left, so you can't use your reward." : ''];
+      return ['Done.', free ? NEXT_MILE : energy === 0 ? "You have no soles left, so you can't use your reward." : ''];
     case 'missed':
       return ['Not finished.', 'Time is up. It costs you nothing.'];
     case 'blocked':
@@ -65,7 +65,7 @@ export function errandStatus({ errand, status, daysLeft, chances, soFar }: Erran
 }
 /** The reward, on the finished errand's page. `last` is when only tomorrow is left. */
 export const errandReward = ({ free, last }: { free: boolean; last: boolean }) =>
-  !free ? "A cheaper Fast day. But you have no energy left, so you can't use it in this game." : `${NEXT_MILE}${last ? ' Tomorrow is your last chance to use it.' : ''}`;
+  !free ? "A Fast day that uses only 1 sole. But you have no soles left, so you can't use it in this game." : `${NEXT_MILE}${last ? ' Tomorrow is your last chance to use it.' : ''}`;
 /** At the end of a green button. */
 export const trackerWords = (tracker: 'open' | 'done' | 'up', daysLeft: number): [string, string] =>
   tracker === 'open' ? ['Errands', `${plural(daysLeft, 'day')} left`] : ['Errand', tracker === 'done' ? 'Done' : 'Time is up'];
@@ -116,9 +116,13 @@ export const spying = (pace: number) => (pace === EASY ? 'No spying' : `Spy on $
 export const ERRAND_REWARD = 'Errand reward';
 /** What a choice gives the group, for a screen reader. On the screen it's "+80 km". */
 const adds = (balance: Balance, players: number, pace: number, move: Move) => `adds ${kmAdded(balance, players, pace, move)} kilometres`;
+/** What you choose a pace with. The rules and saved games call it energy. */
+const soles = (count: number) => `${count} ${count === 1 ? 'sole' : 'soles'}`;
+/** What a pace costs, on its card. */
+export const uses = (cost: number) => `Uses ${soles(cost)}`;
 /** A card on Choose a pace, for a screen reader. `reward` is an errand's, ready to use. */
 export const paceSpoken = (pace: number, balance: Balance, players: number, reward = false) =>
-  `${paceName(pace)}, ${adds(balance, players, pace, 'stay')}, ${costOf(pace, reward)} energy${reward && pace === EXTRA ? `, ${ERRAND_REWARD.toLowerCase()}` : ''}. ${spying(pace)}.`;
+  `${paceName(pace)}, ${adds(balance, players, pace, 'stay')}, uses ${soles(costOf(pace, reward))}${reward && pace === EXTRA ? `, ${ERRAND_REWARD.toLowerCase()}` : ''}. ${spying(pace)}.`;
 /** In How to play. */
 export function paceWorth(pace: number, balance: Balance, players: number) {
   const [stay, slip] = [kmAdded(balance, players, pace, 'stay'), kmAdded(balance, players, pace, 'slip')];
@@ -127,22 +131,26 @@ export function paceWorth(pace: number, balance: Balance, players: number) {
 }
 
 /** Above the paces. The bar at the top says how many days it has to last. */
-export const energyLine = (energy: number) => (energy ? `${energy} energy left` : 'No energy left');
+export const energyLine = (energy: number) => `${energy ? soles(energy) : 'No soles'} left.`;
+/** After it, unless none are left. */
+export const FASTER_WEARS = 'Going faster wears out soles.';
+/** The seven soles, for a screen reader. */
+export const soleSpoken = (energy: number, all: number, cost: number) => `${energy} of ${all} soles left. This pace uses ${cost}.`;
 /** The box under the paces, or null. It only says what a different pace can change. */
 export function energyBox(energy: number, day: number, pace: number, balance: Balance, reward = false): string | null {
   const { left, daysAfter, easyDays, wasted } = energyAfter(balance, energy, day, pace, reward)!;
   if (wasted) {
     const fastest = costOf(EXTRA, reward) <= energy ? EXTRA : GOAL;
-    return pace < fastest ? `You have energy to spare, so you can go ${paceName(fastest)}.` : null;
+    return pace < fastest ? `You have ${energy === 1 ? 'a sole' : 'soles'} to spare, so you can go ${paceName(fastest)}.` : null;
   }
   // Nothing is slower than Slow.
   if (!easyDays || pace === EASY) return null;
-  if (left) return `You'll only have energy to spy on ${left} of the next ${daysAfter} days.`;
-  return daysAfter === 1 ? "You won't have energy to spy tomorrow." : `You won't have energy to spy on any of the next ${daysAfter} days.`;
+  if (left) return `You'll only have enough soles to spy on ${left} of the next ${daysAfter} days.`;
+  return daysAfter === 1 ? "You won't have enough soles to spy tomorrow." : `You won't have enough soles to spy on any of the next ${daysAfter} days.`;
 }
 /** The longest the box can say. Its space is kept, so nothing moves when it comes and goes. */
-export const LONGEST_BOX = "You won't have energy to spy on any of the next 3 days.";
-export const notEnough = (energy: number) => (energy ? `You have ${energy} energy left.` : 'You have no energy left.');
+export const LONGEST_BOX = "You won't have enough soles to spy on any of the next 3 days.";
+export const notEnough = (energy: number) => (energy ? `You only have ${soles(energy)} left.` : 'You have no soles left.');
 
 /** Under Slip away, on Your turn. The buttons above say the rest. */
 export const SPY_FINDS = "You'll find out if they slipped away too.";

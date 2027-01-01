@@ -26,7 +26,9 @@ Then three changes, approved on 31 December 2026. Pisa and Rome stand on land on
 
 Then two more, approved on the same day. Your turn opens with nothing chosen, and *Done* says what's missing. Every page has a way Home, and Home can start a new game while one is running, after asking. That was pull request 23, merged as `a091d76`.
 
-**Change in progress:** clearer messages, approved on 31 December 2026. When something still needs picking, the message is in bold with a "!", inside a frame around what's missing, instead of just above the button. It's on Your turn, Sole Suspect, the Verdict and Name and shoe.
+Then clearer messages, approved on 31 December 2026. When something still needs picking, the message is in bold with a "!", inside a frame around what's missing, instead of just above the button. It's on Your turn, Sole Suspect, the Verdict and Name and shoe. That was pull request 24, merged as `e474052`. It isn't on the project owner's iPhone yet.
+
+**Change in progress:** soles instead of energy, approved on 31 December 2026. A quick game gives you 7 soles, and going faster wears out more of them. Only the words change, on Choose a pace, the errand's reward, *Your notes* and How to play. The code and saved games still say `energy`, so a game in progress still opens.
 
 **Next:** Table Talk's screens, with the bar on them. Then playing as the mole, and Home's lines.
 

@@ -26,7 +26,7 @@
 .sky{position:relative;flex:none;height:55cqh;margin-top:-46px;background:var(--lilac)}.night .sky{background:#2A0B35}.small .sky{height:49cqh;margin-top:-26px}.sky>svg{position:absolute;inset:0;height:100%}.sky .mapb{position:absolute;left:12px;top:auto;bottom:88px;z-index:4;background:var(--card);border-radius:22px;min-height:44px;padding:0 14px 0 10px;display:flex;align-items:center;gap:7px;font-weight:700;font-size:.9375em}.mapb svg{width:24px}.small .sky .mapb{bottom:66px}.sky.short{height:44cqh}
 .huge .trip{position:static;padding:8px 14px 0;order:-1;background:var(--lilac);margin-top:-46px;padding-top:50px}.huge.small .trip{margin-top:-26px;padding-top:30px}.huge.night .trip{background:#2A0B35}.huge .sky,.huge.small .sky{height:300px;margin-top:0}
 .wk{position:absolute;left:3px;right:3px;bottom:9px;display:flex;justify-content:space-between;align-items:flex-end}.wk>div{width:calc(118%/var(--n));margin:0 calc(-9%/var(--n))}.wk svg{overflow:visible}
-.status{font-weight:800;font-size:1.0625em}
+.status{font-weight:800;font-size:1.0625em}.status.el span{font-weight:500;font-size:calc(15em/17);color:var(--mut)}
 .goal .gh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.goal .gh button{min-height:44px;min-width:52px;text-align:end;font-weight:800;text-decoration:underline;text-underline-offset:4px}.goal{gap:0;padding-block:5px 9px}.goal .gp{display:none}.goal.open .gp{display:grid;gap:3px}.goal.open .gx{display:none}
 .lace path{fill:none;stroke-width:6.500;stroke-linecap:round}.lace .off{stroke:var(--soft)}.lace .on{stroke:#6B3FA0}.night .lace .on{stroke:#fff}.night .lace .off{stroke:#7E5CA0}.lace circle{fill:var(--t)}.lace text{font:800 13px var(--body);fill:var(--t)}
 
