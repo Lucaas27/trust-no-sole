@@ -20,7 +20,7 @@ import { RoadBar } from '@/ui/road';
 import { StatusBar } from '@/ui/status-bar';
 import { Body, Display, Heading3, Lie } from '@/ui/text';
 import { roadNow } from '@/words/road';
-import { endingWords, EVERYONE_STAYED, NO_SABOTAGE, replayDay, replayVotes, votesTitle, yourVote, type Said } from '@/words/words';
+import { endingWords, EVERYONE_STAYED, NEXT_TIME, NO_SABOTAGE, replayDay, replayVotes, votesTitle, yourVote, type Said } from '@/words/words';
 
 const page = tokens.colour.unmasking;
 
@@ -193,6 +193,7 @@ export function Again({ game: { view } }: { game: Seen }) {
       }>
       <Content middle style={{ paddingTop: insets.top }}>
         <Display size={tokens.size.h1} accessibilityRole="header">When are we playing again?</Display>
+        {view.firstGame && <Body>{NEXT_TIME}</Body>}
         <People players={view.players} />
       </Content>
     </Page>

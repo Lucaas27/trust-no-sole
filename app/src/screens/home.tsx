@@ -2,13 +2,14 @@ import { pictures, travellers, type ShoeId } from '@trust-no-sole/art';
 import { Picture } from '@trust-no-sole/art/svg';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import type { Player, Seen } from '@/game/flow';
 import { useShow } from '@/game/show';
 import { game as store } from '@/game/store';
 import { tokens, useLayout } from '@/theme';
 import { LinkRow } from '@/ui/controls';
+import { startOver } from '@/ui/start-over';
 import { askNew, goOn, HOW_LONG, nameAndShoe, NEW_GAME } from '@/words/words';
 
 // Only a picture: the same six for everyone, all in the plain mood, and nothing moves.
@@ -54,12 +55,6 @@ export function Home({ player, game }: { player: Player; game: Seen | null }) {
     store.start();
     show();
   };
-  /** The phone's own box. Once the replay is over there's nothing left to lose, so then it doesn't ask. */
-  const again = ({ at, view: { day, balance } }: Seen) => {
-    if (at === 'again') return start();
-    const { title, message, no, yes } = askNew(day, balance);
-    Alert.alert(title, message, [{ text: no, style: 'cancel' }, { text: yes, style: 'destructive', onPress: start }], { cancelable: true });
-  };
   return (
     <ScrollView style={{ backgroundColor: tokens.colour.sceneDay.sky }} contentContainerStyle={{ flexGrow: 1 }} contentInsetAdjustmentBehavior="never" alwaysBounceVertical={false} showsVerticalScrollIndicator={false}>
       <View style={{ zIndex: 1, alignItems: 'center', paddingTop: insets.top + 2, paddingBottom: 8 }} accessible accessibilityRole="header" accessibilityLabel="Trust No Sole">
@@ -68,8 +63,8 @@ export function Home({ player, game }: { player: Player; game: Seen | null }) {
       <View style={{ zIndex: 1, paddingHorizontal: side, gap: tokens.space.list }}>
         {game ? (
           <>
-            <LinkRow title="Continue" about={goOn(game.view.day, game.view.balance)} onPress={show} />
-            <LinkRow title={NEW_GAME} about={HOW_LONG} onPress={() => again(game)} />
+            <LinkRow title="Continue" about={goOn(game.view.day, game.view.balance, game.view.firstGame)} onPress={show} />
+            <LinkRow title={NEW_GAME} about={HOW_LONG} onPress={() => startOver(game, askNew, start)} />
           </>
         ) : <LinkRow title="Quick game" about={HOW_LONG} onPress={start} />}
         <LinkRow title="How to play" about="All the rules on one page" onPress={() => router.push('/howto')} />
