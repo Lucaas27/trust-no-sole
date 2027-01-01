@@ -17,12 +17,10 @@ import { others, Picker } from '@/ui/players';
 import { RoadBar } from '@/ui/road';
 import { RolePanel } from '@/ui/role-panel';
 import { Body, Heading3, Km, Small } from '@/ui/text';
-import { Tip } from '@/ui/tip';
 import { useNotes, YourNotes } from '@/ui/your-notes';
 import { useHolding, useOneOpen } from '@/use-holding';
-import { lessons, shows } from '@/words/first-game';
 import { roadNow } from '@/words/road';
-import { besideSoles, dayTitle, energyBox, energyLine, ERRAND_REWARD, HOW_FAR, kmFor, MOLE_MUST, moveSpoken, notEnough, nowSpying, PACES, paceSpoken, soleSpoken, SPY_ON, spyingShort, STOP_AT_ALL, uses, YOU_ADD, YOU_STAY, youGoSlow } from '@/words/words';
+import { besideSoles, dayTitle, energyBox, energyLine, ERRAND_REWARD, HOW_FAR, kmFor, moveSpoken, notEnough, nowSpying, PACES, paceSpoken, soleSpoken, SPY_ON, spyingShort, STOP_AT_ALL, uses, YOU_ADD, YOU_STAY, youGoSlow } from '@/words/words';
 
 const MOVES = ['stay', 'slip'] as const;
 type Move = (typeof MOVES)[number];
@@ -54,9 +52,7 @@ function Soles({ game: { view, pace }, short }: { game: Seen; short: boolean }) 
   const chosen = pace !== UNCHOSEN;
   // With no soles left there's no pace to speak of.
   const cost = chosen && view.you.energy ? costOf(pace, free) : null;
-  // Day 1 of a first game has nothing to warn about, and no spying to name yet.
-  const warns = shows(view).spying;
-  const warning = !warns ? null : short ? notEnough(now) : chosen ? energyBox(now, day, pace, balance, free) : null;
+  const warning = short ? notEnough(now) : chosen ? energyBox(now, day, pace, balance, free) : null;
   // Android reads it out by itself. An iPhone has to be told, after it has read the card you tapped.
   const told = useRef(warning);
   useEffect(() => {
@@ -75,7 +71,7 @@ function Soles({ game: { view, pace }, short }: { game: Seen; short: boolean }) 
       <View style={stacked ? { width: '100%' } : { flex: 1 }}>
         {/* Everything a pace can put here today, side by side and unseen, each as wide as the room. So it's as tall as the tallest, and nothing below ever moves. */}
         <View testID="soles-room" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', overflow: 'hidden', opacity: 0 }}>
-          {[usual, ...(warns ? besideSoles(now, day, balance, free) : []).map(warned)].map((words, i) => <View key={i} style={{ width: '100%', flexShrink: 0 }}>{words}</View>)}
+          {[usual, ...besideSoles(now, day, balance, free).map(warned)].map((words, i) => <View key={i} style={{ width: '100%', flexShrink: 0 }}>{words}</View>)}
         </View>
         <View testID="soles-words" accessible accessibilityLiveRegion="polite" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, justifyContent: 'center' }}>{warning ? warned(warning) : usual}</View>
       </View>
@@ -99,7 +95,6 @@ function Paces({ game: { view, pace }, onChoose }: { game: Seen; onChoose: (pace
   const c = useColours();
   const { body, close, stacked } = useLayout();
   const { balance, players, you } = view;
-  const { spying } = shows(view);
   const furthest = kmFor(balance, players.length, EXTRA, 'stay');
   // With no pace chosen yet, each card has the edge of a group nobody has answered. A thinner edge is made up inside.
   const edge = PACES.some((one) => one.pace === pace) ? 3 : OPEN_EDGE;
@@ -119,7 +114,7 @@ function Paces({ game: { view, pace }, onChoose }: { game: Seen; onChoose: (pace
             onPress={() => onChoose(one.pace)}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
-            accessibilityLabel={paceSpoken(one.pace, balance, players.length, { reward: you.free, spies: spying })}
+            accessibilityLabel={paceSpoken(one.pace, balance, players.length, { reward: you.free })}
             style={[{ borderRadius: tokens.radius.card, backgroundColor: c.card, borderWidth: edge, borderColor: on || edge === OPEN_EDGE ? c.t : c.card }, stacked ? { paddingTop: 7 + more, paddingBottom: 7 + more, paddingHorizontal: 11 + more } : { flex: 1, alignItems: 'center', paddingHorizontal: more, paddingTop: (close ? 3 : 6) + more, paddingBottom: (close ? 4 : 7) + more }]}>
             {stacked ? (
               <>
@@ -128,7 +123,7 @@ function Paces({ game: { view, pace }, onChoose }: { game: Seen; onChoose: (pace
                   {tag}
                 </View>
                 {distance}
-                <Body weight={600} size={15} line={1.3}>{spying ? `${used}. ${spyingShort(one.pace)}` : used}</Body>
+                <Body weight={600} size={15} line={1.3}>{`${used}. ${spyingShort(one.pace)}`}</Body>
               </>
             ) : (
               <>
@@ -136,7 +131,7 @@ function Paces({ game: { view, pace }, onChoose }: { game: Seen; onChoose: (pace
                 <Body weight={800} size={17} line={1.25} center>{one.name}</Body>
                 {distance}
                 <Body weight={700} size={14} line={1.3} center>{used}</Body>
-                {spying && <Body size={13} line={1.3} center>{spyingShort(one.pace)}</Body>}
+                <Body size={13} line={1.3} center>{spyingShort(one.pace)}</Body>
               </>
             )}
           </Tap>
@@ -192,20 +187,18 @@ export function Day({ game }: { game: Seen }) {
   const { page, reveal, ask, answered, group: asking } = useAsking();
   const { view, turn, pace } = game;
   const { balance, day, players, seat, you } = view;
-  const parts = shows(view);
-  const lesson = lessons(view);
-  // On a Slow day everyone stays, and on day 1 of a first game.
+  // On a Slow day everyone stays.
   const slow = pace === EASY;
   const chosen = pace !== UNCHOSEN;
   // With no soles left there's only Slow, and nothing to choose.
   const out = !you.energy;
-  const choosing = parts.spying && chosen && !slow;
+  const choosing = chosen && !slow;
   const slip = turn.move === 'slip';
   const bold = you.energy ? YOU_STAY.bold : youGoSlow(kmFor(balance, players.length, EASY, 'stay'));
-  const stays = parts.saying || !you.energy ? `${bold} ${YOU_STAY.text}` : bold;
+  const stays = `${bold} ${YOU_STAY.text}`;
   // Each question comes once the one before it is answered.
   const whom = SPY_ON[pace === EXTRA ? 1 : 0];
-  const says = choosing && parts.saying && turn.move !== null && (!slip || turn.follow.length > 0);
+  const says = choosing && turn.move !== null && (!slip || turn.follow.length > 0);
   const doView = useRef<ComponentRef<typeof View>>(null);
   const whoView = useRef<ComponentRef<typeof View>>(null);
   const sayView = useRef<ComponentRef<typeof View>>(null);
@@ -234,9 +227,8 @@ export function Day({ game }: { game: Seen }) {
     answered();
     store.pace(to);
     // Both change further down the page than the tap.
-    if (to === EASY) {
-      if (parts.spying) tell(stays);
-    } else if (slip && turn.follow.length > mostFollows(to)) tell(nowSpying(players[turn.follow[0]!]!.name));
+    if (to === EASY) tell(stays);
+    else if (slip && turn.follow.length > mostFollows(to)) tell(nowSpying(players[turn.follow[0]!]!.name));
   };
   const done = () => {
     // Your role lies where the choices are, so it goes first.
@@ -261,24 +253,23 @@ export function Day({ game }: { game: Seen }) {
         close={close}
         buttons={
           <>
-            {parts.notes && <YourNotes game={game} holding={notes} short={close} />}
+            <YourNotes game={game} holding={notes} short={close} />
             <Button label="Done" pale={!whole} short={tight} onPress={done} />
           </>
         }>
         <TopBar title={dayTitle(day, balance)} help="energy" />
         <Content gap={close ? 8.5 : undefined}>
           <RoadBar road={roadNow(view)} rome={balance.rome} plan={shut || !chosen ? 0 : kmFor(balance, players.length, pace, move)} />
-          {parts.rest && <StayCover label="Your role" holding={role} short={close}><RolePanel /></StayCover>}
+          <StayCover label="Your role" holding={role} short={close}><RolePanel /></StayCover>
           {!shut && (
             <>
-              <Tip lesson={lesson.pace} />
               {out ? (
                 <Soles game={game} short={short} />
               ) : (
                 <Group title={<Heading3>{HOW_FAR}</Heading3>} {...group('far')}>
                   <Soles game={game} short={short} />
                   <Paces game={game} onChoose={choosePace} />
-                  {/* With no choices to show it on, as on Slow or day 1 of a first game. */}
+                  {/* With no choices to show it on, as on Slow. */}
                   {chosen && !choosing && (
                     <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 9 }}>
                       <Body weight={600}>{YOU_ADD}</Body>
@@ -292,7 +283,6 @@ export function Day({ game }: { game: Seen }) {
           {!shut && choosing && (
             <>
               <View ref={doView} collapsable={false} style={{ gap }}>
-                <Tip lesson={lesson.spying} />
                 {/* A tap on what's already on changes nothing. */}
                 <Group title={<Heading3>{STOP_AT_ALL.ask}</Heading3>} {...group('do')}>
                   <Small>{STOP_AT_ALL.why}</Small>
@@ -301,7 +291,6 @@ export function Day({ game }: { game: Seen }) {
               </View>
               {slip && (
                 <View ref={whoView} collapsable={false} style={{ gap }}>
-                  {!parts.rest && parts.vote && <Small>{MOLE_MUST}</Small>}
                   <Group title={<Heading3>{whom}</Heading3>} {...group('who')}>
                     {/* Room for the antennas. */}
                     <View style={{ paddingTop: 6 }}>
@@ -312,7 +301,6 @@ export function Day({ game }: { game: Seen }) {
               )}
               {says && (
                 <View ref={sayView} collapsable={false} style={{ gap }}>
-                  <Tip lesson={lesson.saying} />
                   <Group title={<Heading3>{"What you'll tell everyone"}</Heading3>} {...group('say')}>
                     <Pair short={close} options={['I kept going', 'I stopped']} chosen={turn.alibi && MOVES.indexOf(turn.alibi)} onChoose={(i) => MOVES[i] !== turn.alibi && change({ alibi: MOVES[i] })} />
                   </Group>
@@ -320,12 +308,10 @@ export function Day({ game }: { game: Seen }) {
               )}
             </>
           )}
-          {!shut && slow && (parts.spying || out) && (
+          {!shut && slow && (
             <>
-              {/* A first game's line stays when you go Slow. There's nothing to tap. */}
-              <Tip lesson={lesson.saying && { ...lesson.saying, text: lesson.saying.text.replace(" Tap what you'll say.", '') }} />
               <View accessible accessibilityLabel={stays} style={{ backgroundColor: c.soft, borderRadius: tokens.radius.card, paddingVertical: 11, paddingHorizontal: 16 }}>
-                <Body weight={600}><Body weight={800}>{bold}</Body>{(parts.saying || out) && ` ${YOU_STAY.text}`}</Body>
+                <Body weight={600}><Body weight={800}>{bold}</Body>{` ${YOU_STAY.text}`}</Body>
               </View>
             </>
           )}

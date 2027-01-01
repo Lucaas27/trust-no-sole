@@ -24,7 +24,7 @@ export const askNew = (day: number, { days }: Pick<Balance, 'days'>) => ({ title
 export const SKIP_FIRST = 'Skip the first game';
 export const FIRST_ROW = { title: 'Play the first game', about: 'Learn one new thing a day' };
 export const askFirst: typeof askNew = (day, balance) => ({ ...askNew(day, balance), title: 'Start the first game?', no: 'Keep playing', yes: 'Start' });
-export const NEXT_TIME = "Next time there's more: secret errands, and a mole with tricks.";
+export const NEXT_TIME = "Next time the mole also has tricks. What you see when you spy won't always be true.";
 
 /* ---------- your role ---------- */
 
@@ -130,9 +130,9 @@ const adds = (balance: Balance, players: number, pace: number, move: Move) => `a
 const soles = (count: number) => `${count} ${count === 1 ? 'sole' : 'soles'}`;
 /** What a pace costs, on its card. */
 export const uses = (cost: number) => `Uses ${soles(cost)}`;
-/** A pace's card, for a screen reader. Its distance follows what you'll do. `reward` is an errand's, ready to use. `spies` is false before a first game teaches spying. */
-export const paceSpoken = (pace: number, balance: Balance, players: number, { move = 'stay', reward = false, spies = true }: { move?: Move; reward?: boolean; spies?: boolean } = {}) =>
-  `${paceName(pace)}, ${adds(balance, players, pace, move)}, uses ${soles(costOf(pace, reward))}${reward && pace === EXTRA ? `, ${ERRAND_REWARD.toLowerCase()}` : ''}.${spies ? ` ${spying(pace)}.` : ''}`;
+/** A pace's card, for a screen reader. Its distance follows what you'll do. `reward` is an errand's, ready to use. */
+export const paceSpoken = (pace: number, balance: Balance, players: number, { move = 'stay', reward = false }: { move?: Move; reward?: boolean } = {}) =>
+  `${paceName(pace)}, ${adds(balance, players, pace, move)}, uses ${soles(costOf(pace, reward))}${reward && pace === EXTRA ? `, ${ERRAND_REWARD.toLowerCase()}` : ''}. ${spying(pace)}.`;
 /** In How to play. */
 export function paceWorth(pace: number, balance: Balance, players: number) {
   const [stay, slip] = [kmAdded(balance, players, pace, 'stay'), kmAdded(balance, players, pace, 'slip')];
@@ -170,8 +170,6 @@ export const STOP_AT_ALL = { ask: 'Will you stop to spy?', why: 'Stop, and see i
 export const SPY_ON = ['Who will you spy on?', 'Spy on one or two players'] as const;
 /** With no soles left. */
 export const youGoSlow = (km: number) => `Today you go Slow and add ${km} km.`;
-/** Above the faces on the last day of a first game. */
-export const MOLE_MUST = 'The mole must stop to blow up the bridge.';
 /** On a Slow day, in place of what there is to choose. */
 export const YOU_STAY = { bold: "On a Slow day there's no time to stop.", text: 'Everyone is told that you kept going.' };
 /** Going down a pace takes the second player away, further down the page than the tap. Only for a screen reader. */

@@ -766,7 +766,7 @@ The number on day 4 is 2 if you kept going. **Each line is always on its own day
 | `shoe`, the first time only, under *Continue* | "Skip the first game", as a text button. It needs a name too, and starts an ordinary game. *Name and shoe* (`myshoe`) doesn't have it |
 | Home, while it's on (`firsthome`) | "First game, day 2 of 5" under *Continue*. *New game* leaves it for an ordinary one, and asks first, as ever |
 | *How to play*, under the first card | "Play the first game", "Learn one new thing a day". Absent until you have a name and shoe |
-| The last page (`firstagain`) | "Next time there's more: secret errands, and a mole with tricks.", under the title. *Play again* starts an ordinary game |
+| The last page (`firstagain`) | "Next time the mole also has tricks. What you see when you spy won't always be true.", under the title. *Play again* starts an ordinary game |
 
 With a game on, the row in *How to play* asks first, in the phone's own box: "Start the first game?", "Your game on day 3 will end. You can't get it back.", with "Keep playing" and "Start", red on an iPhone. Without one, or once the game has reached *When are we playing again?*, it starts at once.
 
