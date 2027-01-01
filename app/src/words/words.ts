@@ -137,7 +137,7 @@ export const paceSpoken = (pace: number, balance: Balance, players: number, { mo
 export function paceWorth(pace: number, balance: Balance, players: number) {
   const [stay, slip] = [kmAdded(balance, players, pace, 'stay'), kmAdded(balance, players, pace, 'slip')];
   if (pace === EASY) return `You move the group ${stay} km. You can't spy on anyone`;
-  return `You move the group ${stay} km, or ${slip} if you spy on ${pace === EXTRA ? 'two players' : 'someone'}`;
+  return `You move the group ${stay} km, or ${slip} if you spy${pace === EXTRA ? '' : ' on someone'}`;
 }
 
 /** Beside the soles: how many days they have to last, today included. */

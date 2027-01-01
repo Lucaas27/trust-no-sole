@@ -137,7 +137,7 @@
             ],
             [
               "Fast",
-              "You move the group 160 km, or 120 if you spy on two players.",
+              "You move the group 160 km, or 120 if you spy.",
               "Uses 2 soles"
             ]
           ]
@@ -208,6 +208,18 @@
             "Finish it by the day 4 Headline, and your next Fast day uses 1 sole instead of 2.",
             "Not finishing costs nothing."
           ]
+        }
+      ]
+    },
+    {
+      "id": "talk",
+      "title": "Table Talk",
+      "blocks": [
+        {
+          "p": "After each Headline, players talk. You can say one thing a night, and up to three on the last night. Answers are free."
+        },
+        {
+          "p": "Anyone can lie. **What really happened** shows who lied about what they saw."
         }
       ]
     },
