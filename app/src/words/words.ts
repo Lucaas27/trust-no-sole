@@ -263,7 +263,6 @@ const people = (seats: readonly Seat[], players: readonly Player[], you: Seat): 
     const one = seat === you ? { text: 'you', bold: true } : { text: players[seat]!.name };
     return i ? [{ text: i === seats.length - 1 ? ' and ' : ', ' }, one] : [one];
   });
-/** Only true on a day when nobody slipped away or lied. */
 /** The page for what the mole took on the last day, which nothing said until the vote. */
 export const lossWords = (lost: number, of: number) => ({
   title: 'The last day',
@@ -272,6 +271,7 @@ export const lossWords = (lost: number, of: number) => ({
   counts: `${lost === of ? 'None' : `Only ${thousands(of - lost)}`} of today's ${thousands(of)}\u00a0km ${lost === of ? 'counts' : 'count'}.`,
 });
 
+/** Only true on a day when nobody slipped away or lied. */
 export const EVERYONE_STAYED = 'Everyone stayed. Nobody lied.';
 
 /** One day of "What really happened": the sabotage, its trick, then a line for everyone who slipped away or lied. `lie` is what they said, when it was a lie. */
