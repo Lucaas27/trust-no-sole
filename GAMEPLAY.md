@@ -305,7 +305,7 @@ During the day the map moves forward without showing numbers, and updates only a
 
 **An innocent's panel never reacts to the game.** It shows the same four rows with the fixed rules ("3 uses", "1 use"), and is identical on every day of every trip. It never shows how many are left, and nothing in it is ever switched off, hidden or restyled. Only the mole sees what is left.
 
-**Anything that gives away your turn is covered,** on every screen: your set turn, what you saw (in Your notes, on every page that has it), your errand, and in a walking trip your free extra mile. In a quick game nobody else is playing, so Choose a pace shows the errand's reward openly.
+**Anything that gives away your turn is covered,** on every screen: your set turn, what you saw (in Your notes, on every page that has it), your errand, and in a walking trip your free extra mile. In a quick game nobody else is playing, so the day's page shows the errand's reward openly.
 
 **A hint says who can't be the mole,** on Sole Suspect and the Verdict. It uses only the Headlines' numbers and what everyone said, so it's the same for every role and no trick can change it. It never names the last player left. *(Decided on 31 December 2026.)*
 

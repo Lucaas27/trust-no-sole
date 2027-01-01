@@ -241,11 +241,11 @@ export function Day({ game }: { game: Seen }) {
               <Tip lesson={lesson.pace} />
               <Soles game={game} short={short} />
               <Paces game={game} move={move} onChoose={choosePace} />
+              <Tip lesson={lesson.spying} />
             </>
           )}
           {!shut && choosing && (
             <>
-              <Tip lesson={lesson.spying} />
               {/* A tap on what's already on changes nothing. */}
               <Group title={<Heading3>{"What you'll do"}</Heading3>} {...group('do')}>
                 <Moves chosen={turn.move} pace={pace} view={view} onChoose={(to) => to !== turn.move && change({ move: to })} />
@@ -265,9 +265,13 @@ export function Day({ game }: { game: Seen }) {
             </>
           )}
           {!shut && parts.spying && slow && (
-            <View accessible accessibilityLabel={stays} style={{ backgroundColor: c.soft, borderRadius: tokens.radius.card, paddingVertical: 11, paddingHorizontal: 16 }}>
-              <Body weight={600}><Body weight={800}>{YOU_STAY.bold}</Body>{parts.saying && ` ${YOU_STAY.text}`}</Body>
-            </View>
+            <>
+              {/* A first game's line stays when you go Slow. */}
+              <Tip lesson={lesson.saying} />
+              <View accessible accessibilityLabel={stays} style={{ backgroundColor: c.soft, borderRadius: tokens.radius.card, paddingVertical: 11, paddingHorizontal: 16 }}>
+                <Body weight={600}><Body weight={800}>{YOU_STAY.bold}</Body>{parts.saying && ` ${YOU_STAY.text}`}</Body>
+              </View>
+            </>
           )}
         </Content>
       </Page>

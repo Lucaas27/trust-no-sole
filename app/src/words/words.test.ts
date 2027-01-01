@@ -43,7 +43,7 @@ const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'ch
   suspectsTab: (names: string[], nights: number[][]) => string;
   SPY_FINDS: string;
   SPY_ONE_DAY: string;
-  NEW_IDEA: Record<'pace' | 'spying' | 'saying' | 'people' | 'sabotage' | 'vote', string>;
+  NEW_IDEA: Record<'pace' | 'spying' | 'saying' | 'sabotage' | 'vote', string>;
   SCREENS: { id: string; html: (night: boolean) => string }[];
 };
 const plain = (html: string) => html.replace(/<[^>]+>/g, ' ').replaceAll('&nbsp;', ' ').replace(/\s+/g, ' ').trim();
@@ -641,9 +641,9 @@ test('the first game: its new lines and its notes say what the design says', () 
     return (at: string) => views.get(at)!;
   };
   const view = play();
-  const says = (at: string, place: keyof Lessons, from = view) => { const { bold, text } = lessons(from(at))[place]!; return `${bold} ${text}`; };
-  const { pace, spying: spies, saying, people, sabotage, vote } = D.NEW_IDEA;
-  assert.deepEqual([says('energy 1', 'pace'), says('energy 2', 'spying'), says('energy 3', 'saying'), says('headline 3', 'news', play([3])), says('headline 4', 'news'), says('verdict 5', 'vote')], [pace, spies, saying, people, sabotage, vote].map(plain));
+  const says = (at: string, place: keyof Lessons) => { const { bold, text } = lessons(view(at))[place]!; return `<b>${bold}</b> ${text}`; };
+  const { pace, spying: spies, saying, sabotage, vote } = D.NEW_IDEA;
+  assert.deepEqual([says('energy 1', 'pace'), says('energy 2', 'spying'), says('energy 3', 'saying'), says('headline 4', 'news'), says('verdict 5', 'vote')], [pace, spies, saying, sabotage, vote]);
 
   const page = (id: string) => plain(D.SCREENS.find((one) => one.id === id)!.html(true));
   const notes = (at: string) => {
