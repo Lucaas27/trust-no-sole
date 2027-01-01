@@ -85,7 +85,7 @@ test('what the mole can do is only something to read, and an old guess shows now
     await doubleTap(/^Your role\. Hold/);
     lib.screen.getByText('What the mole can do');
     // A screen reader hears each row in one go, as text.
-    for (const row of ['No sabotage. The mole does nothing today', 'Sabotage, 3 uses. Blows up the bridge. The group loses most of the day\'s distance, or all of it if the mole went Fast', 'Sabotage + False Trail, 1 use. Someone else looks as if they slipped away', 'Sabotage + Cover Story, 1 use. The mole looks as if they stayed']) {
+    for (const row of ['No sabotage. The mole does nothing today', 'Sabotage, 3 uses. Blows up the bridge. The group loses most of the day\'s distance, or all of it if the mole went Fast', 'Sabotage + False Trail, 1 use. Someone else looks as if they stopped', 'Sabotage + Cover Story, 1 use. The mole looks as if they kept going']) {
       const { props } = lib.screen.getByLabelText(row);
       expect([props.accessibilityRole, props.accessibilityState, props.onClick, props.onResponderGrant]).toEqual([undefined, undefined, undefined, undefined]);
     }
@@ -158,11 +158,11 @@ test('the laces lie over Your notes, which would show through their words', asyn
 test('the choices are off the page before the laces move', async () => {
   put(gameAt('energy', 2));
   await launch();
-  await press(/^Slip away\. /, 'radio');
+  await press(/^Stop to spy/, 'radio');
   await press(new RegExp(`^${saved()!.trip.players[2]!.name}, bot`));
-  await press('I stayed', 'radio');
+  await press('I kept going', 'radio');
   await press('Done');
-  expect(words().join('\n')).not.toMatch(/I stayed|Slip away|, bot/);
+  expect(words().join('\n')).not.toMatch(/I kept going|Stop to spy|, bot/);
 });
 
 test('the role reveal looks and feels the same for the mole, until the shoe is turned over', async () => {
@@ -299,8 +299,8 @@ test('a tap on the bar opens the map over the page, and the cross brings the sam
   for (const fontScale of [1, 1.6]) {
     put(gameAt('energy', 3));
     await launch('/', undefined, fontScale);
-    await press(/^Slip away/, 'radio');
-    await press('I slipped away', 'radio');
+    await press(/^Stop to spy/, 'radio');
+    await press('I stopped', 'radio');
     const before = JSON.stringify(lib.screen.toJSON());
     expect(bar().props.accessibilityHint).toBe('Opens the map');
     await lib.fireEvent.press(bar());

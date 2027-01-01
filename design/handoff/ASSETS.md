@@ -71,7 +71,7 @@
 |---|---|---|---|---|---|---|
 | Role reveal, 7.8 s | Code and cues | Needs converting | 2 | Claude, screens/moments.js | Ours | Simple in Milestone 2, finished in 4. Needs the waiting part added |
 | Headline, 9.0 s | Code and cues | Needs converting | 2 | Claude, screens/moments.js | Ours | Plus the Last Headline and first Headline described in the build notes |
-| Slipping away, 3.6 s | Code and cues | Needs converting | 2 | Claude, screens/moments.js | Ours |  |
+| Stopping, 3.6 s | Code and cues | Needs converting | 2 | Claude, screens/moments.js | Ours |  |
 | Unmasking, 13.4 s | Code and cues | Needs converting | 2 | Claude, screens/moments.js | Ours |  |
 
 ## Sounds
@@ -81,7 +81,7 @@
 | Role reveal | 10.3 s WAV, 0.9 MB | Needs converting | 4 | Claude, made in code, sound/sound.js | Ours, no samples | Split in four: the opening, one hold tick, turning over, turning back. The clip waits for a finger, so one long file can't fit |
 | Headline, sabotage | 11.5 s WAV, 1.0 MB | Needs converting | 4 | Claude, made in code, sound/headline.wav | Ours, no samples | Compress. Also for a Last Headline with a sabotage |
 | Headline, quiet day | 11.5 s WAV, 1.0 MB | Needs converting | 4 | Claude, made in code, sound/headline-quiet.wav | Ours, no samples | Compress. Also for a quiet Last Headline. Days 1 to 3 of the first game need their own versions, without what isn't on the page yet |
-| Slipping away | 6.1 s WAV, 0.5 MB | Needs converting | 4 | Claude, made in code, sound/slip.wav | Ours, no samples | Compress |
+| Stopping | 6.1 s WAV, 0.5 MB | Needs converting | 4 | Claude, made in code, sound/slip.wav | Ours, no samples | Compress |
 | Unmasking, Rome reached | 15.9 s WAV, 1.4 MB | Needs converting | 4 | Claude, made in code, sound/unmask.wav | Ours, no samples | Compress |
 | Unmasking, fell short | 15.9 s WAV, 1.4 MB | Needs converting | 4 | Claude, made in code, sound/unmask-short.wav | Ours, no samples | Compress |
 | One tick, for the short versions | Under 0.1 s | Needs converting | 4 | Claude, tick in sound/sound.js | Ours, no samples | Recipe exists. Never exported by itself |

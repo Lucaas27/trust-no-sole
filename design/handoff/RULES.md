@@ -6,13 +6,13 @@
 
 The recommended answer to all five was approved on 29 December 2026. Numbers 1, 4 and 5 are already in GAMEPLAY.md and the screens. Numbers 2 and 3 still need a small design before the milestone shown. The descriptions say how things were before.
 
-1. **The mole's choice moves something everyone can see.** The rules say choosing a sabotage changes *Stay* to *Slip away*. The approved phone doesn't. The rule is risky among friends: if someone beside you sees Stay, watches you open your panel, then sees Slip away, they know. An innocent's panel never does that.
-   **Answer:** Change the rule. Picking a sabotage changes nothing outside. Inside, the panel says "This only works if you slip away." You change that yourself, like anyone else. *(Changes the rule. Needed by Milestone 3.)*
+1. **The mole's choice moves something everyone can see.** The rules say choosing a sabotage changes *Keep going* to *Stop to spy*. The approved phone doesn't. The rule is risky among friends: if someone beside you sees Keep going, watches you open your panel, then sees Stop to spy, they know. An innocent's panel never does that.
+   **Answer:** Change the rule. Picking a sabotage changes nothing outside. Inside, the panel says "This only works if you stop." You change that yourself, like anyone else. *(Changes the rule. Needed by Milestone 3.)*
 2. **The replay leaves things out.** The rules say the reveal shows errands, suspicions, everyone who was spied on and stamped claims. The approved replay shows the main events and the votes.
    **Answer:** Keep the short replay, because it's the funny part. Tapping a day opens the rest. That needs one small new design before Milestone 3. *(Changes the design. Needed by Milestone 3.)*
 3. **Autopilot isn't marked everywhere.** The rules say it's always visible. The design says it once, on the main screen. On the Headline, in Your notes and when voting, Tom looks normal.
    **Answer:** Add an "Autopilot" tag wherever the "Bot" tag goes. Stage 1 had one. *(Changes the design. Needed by Milestone 6.)*
-4. **Two lists of answers.** The rules say agree, disagree, explain or say nothing. The approved screen answers "Where were you?" with I stayed, I slipped away, Why do you ask? or nothing.
+4. **Two lists of answers.** The rules say agree, disagree, explain or say nothing. The approved screen answers "Where were you?" with I kept going, I stopped, Why do you ask? or nothing.
    **Answer:** Keep the screen. Update the rule: the answers depend on the question. *(Changes the rule. Needed by Milestone 3.)*
 5. **An innocent is warned about sabotage.** "No turn means no sabotage" is meant for the mole. The approved Choose a pace screen shows it to everyone who picks Slow.
    **Answer:** Follow the rule. It's a solo screen, so there's nobody to hide it from. *(Changes the design. Needed by Milestone 2.)*
@@ -46,18 +46,18 @@ Reported, not redrawn.
 | 3 | One rest day, private, never with a free extra mile | Gap | Private, yes. The screen doesn't say the two can't be combined. Milestone 5 |
 | 3 | Distances rounded to 10 km | Fits | Every number on every screen |
 | 3 | Example numbers match the example games | Fits | Checked against Game 2 and Game 3 |
-| 4 | Stay or slip away, then an alibi, true or not | Fits | Your turn |
+| 4 | Keep going or stop, then an alibi, true or not | Fits | Your turn |
 | 3 | What one player adds depends on the number of travellers | Fits | The approved wording, with the km from the table in the build notes |
-| 4 | Changing your turn asks for the alibi again | Fits | In a quick game nothing is chosen for you, and changing between Stay and Slip away clears the alibi. The walking screens follow before Milestone 5 |
-| 4 | Choosing a sabotage never changes Stay. The panel says it only works if you slip away | Fits | Settled, see 1 |
+| 4 | Changing your turn asks for the alibi again | Fits | In a quick game nothing is chosen for you, and changing between Keep going and Stop to spy clears the alibi. The walking screens follow before Milestone 5 |
+| 4 | Choosing a sabotage never changes Keep going. The panel says it only works if you stop | Fits | Settled, see 1 |
 | 4 | The second pick needs the extra mile | Fits | Said under the picker |
 | 4 | "Someone spied on you today", with no name and no number | Fits | Inside the cover |
-| 4 | A missed goal cancels the plan, tells everyone "I stayed", and uses nothing up | Fits | A plan that didn't happen |
+| 4 | A missed goal cancels the plan, tells everyone "I kept going", and uses nothing up | Fits | A plan that didn't happen |
 | 4 | Told privately how the plan went, every night of a walking trip | Fits | Only for you |
 | 4 | Quick games leave out how the plan went | Gap | Written into the build notes |
 | 5 | Three sabotages, one False Trail, one Cover Story, one a day, tricks only with a sabotage | Fits | One choice from four rows makes a wrong mix impossible |
 | 5 | Nobody is told when a trick was used until the reveal | Fits |  |
-| 6 | Order: distance, slipped away, lied, sabotage, alibis, then private | Fits | Screen and clip both |
+| 6 | Order: distance, stopped, lied, sabotage, alibis, then private | Fits | Screen and clip both |
 | 6 | The Headline always says when there was a sabotage | Fits | Except days 1 to 3 of the first game, which never have one |
 | 6 | Suspicion: totals only, never who picked whom | Fits | Sole Suspect, morning |
 | 6 | If you skip, your last pick stands | Gap | True, but the screen doesn't say so. The picker opens on your last pick |

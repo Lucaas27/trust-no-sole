@@ -167,7 +167,7 @@ test('on a day each message follows its heading, or comes right before the faces
     for (const [game, message, before] of [
       [gameAt('energy', 2), "Choose what you'll do.", "What you'll do"],
       [chooseTurn(gameAt('energy', 2), { move: 'stay' }), "Choose what you'll tell everyone.", "What you'll tell everyone"],
-      [chooseTurn(gameAt('energy', 2), { move: 'slip' }), 'Pick one player to spy on.', "You'll find out if they slipped away too."],
+      [chooseTurn(gameAt('energy', 2), { move: 'slip' }), 'Pick one player to spy on.', "You'll find out if they stopped too."],
     ] as const) {
       put(game);
       await launch('/', undefined, fontScale);

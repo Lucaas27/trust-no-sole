@@ -8,8 +8,8 @@ import { claimed } from './talk.ts';
 
 export const TABS = ['What everyone said', 'Your days', 'Suspects'] as const;
 export const NO_DAYS = 'Your days will show here after each Headline.';
-/** Under Your days on day 1 only, for someone who stayed. */
-export const SPY_ONE_DAY = "You didn't spy on anyone. Slip away one day to spy on someone.";
+/** Under Your days on day 1 only, for someone who kept going. */
+export const SPY_ONE_DAY = "You haven't spied on anyone. Stop one day to spy on someone.";
 export const CANT_BE = "Can't be the mole";
 export const WHAT_THEY_SAID = 'What they said';
 export const SABOTAGE = 'Sabotage';
@@ -24,7 +24,7 @@ export const NOBODY_PICKED = 'Nobody picked a suspect.';
 /** Always a link to the explanation. */
 export const A_TRICK = 'a trick';
 
-export const DID: Record<Move, string> = { stay: 'Stayed', slip: 'Slipped away' };
+export const DID: Record<Move, string> = { stay: 'Kept going', slip: 'Stopped' };
 const low = (move: Move) => DID[move].toLowerCase();
 
 /** A line of what you saw. With `trick`, "a trick" comes after `text`, and then `end`. */
@@ -111,7 +111,7 @@ export function yourDays(view: View) {
         slippedAway,
         lied,
         spoken: `Day ${day}. You ${low(did)} and said you ${low(said)}${lie ? ', a lie' : ''}. ${spied ? 'Someone' : 'Nobody'} spied on you.`,
-        counted: { slippedAway: `Day ${day}: ${slippedAway || 'nobody'} slipped away.`, lied: `Day ${day}: ${lied || 'nobody'} lied.` },
+        counted: { slippedAway: `Day ${day}: ${slippedAway || 'nobody'} stopped.`, lied: `Day ${day}: ${lied || 'nobody'} lied.` },
       };
     }),
     saw: whatYouKnow(view).saw.map((one) => lineOf(one)),

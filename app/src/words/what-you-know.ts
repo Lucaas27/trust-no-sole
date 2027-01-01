@@ -24,7 +24,7 @@ export type Known = {
   couldBeTrick: (day: number, who: Seat) => boolean;
 };
 
-const DID: Record<Move, string> = { stay: 'stayed', slip: 'slipped away' };
+const DID: Record<Move, string> = { stay: 'kept going', slip: 'stopped' };
 /** Where "a trick" goes, until the sentence is split there. */
 const TRICK = '\n';
 
@@ -62,17 +62,17 @@ export function whatYouKnow(view: View): Known {
       case 'numbers':
         return provenBy({ ...reason, slipped: reason.slippedAway }, alone && who.length > 1 ? 'they' : named(who));
       case 'yourLie':
-        return `The one who lied on day ${day} was you, so ${named(who)} really stayed, while the mole slipped away.`;
+        return `The one who lied on day ${day} was you, so ${named(who)} really kept going, while the mole stopped.`;
       case 'yourDay':
         return `You know what you did on day ${day}. With the numbers, that rules out ${named(who)}.`;
       case 'oneOfTwo':
-        return `Two slipped away on day ${day}, and one was you. You saw ${named(reason.slips)} slip away, so the mole is one of them.`;
+        return `Two stopped on day ${day}, and one was you. You saw ${named(reason.slips)} stop, so the mole is one of them.`;
       case 'bothFake':
-        return `Two slipped away on day ${day}, and one was you. You saw ${named([reason.slip])} slip away and ${named(who)} stay. One trick can't fake both.`;
+        return `Two stopped on day ${day}, and one was you. You saw ${named([reason.slip])} stop and ${named(who)} keep going. One trick can't fake both.`;
       case 'sawDay':
         return `What you saw on day ${day} and the numbers don't fit ${named(who, 'or')}${evenThen}.`;
       case 'twice':
-        return `You saw ${named(who)} stay on ${daysOf(reason.days)}, both with a sabotage. The mole can fake that only once a game.`;
+        return `You saw ${named(who)} keep going on ${daysOf(reason.days)}, both with a sabotage. The mole can fake that only once a game.`;
       case 'all':
         return `All you saw and the numbers don't fit ${named(who, 'or')}${evenThen}.`;
     }
@@ -80,14 +80,14 @@ export function whatYouKnow(view: View): Known {
 
   const name = (seat: Seat) => players[seat]!.name;
   const sabotage = new Set(view.days.filter((one) => one.sabotage !== 'none').map(({ day }) => day));
-  /** Who could still be the mole and was caught: you saw them slip away on a day with a sabotage, and they said they stayed. One day they seem to have stayed never clears them. */
+  /** Who could still be the mole and was caught: you saw them stop on a day with a sabotage, and they said they kept going. One day they seem to have kept going never clears them. */
   const caught = new Map<Seat, Sighting[]>();
   if (!you.mole && could.length > 1) for (const one of seen) if (sabotage.has(one.day) && one.saw === 'slip' && one.said === 'stay' && could.includes(one.who)) caught.set(one.who, [...(caught.get(one.who) ?? []), one]);
   const most = Math.max(0, ...[...caught.values()].map((all) => all.length));
   /** Caught most often, and at least twice. */
   const top = most > 1 ? [...caught].filter(([, all]) => all.length === most) : [];
   const onlyOne = (all: readonly Sighting[]) => (all.some(({ trick }) => trick) ? ` Only one of those can be ${TRICK}.` : '');
-  const alsoStayed = (who: Seat) => seen.flatMap((one) => (one.who === who && one.saw === 'stay' && sabotage.has(one.day) ? [` On day ${one.day} you saw them stay, or ${TRICK}.`] : [])).join('');
+  const alsoStayed = (who: Seat) => seen.flatMap((one) => (one.who === who && one.saw === 'stay' && sabotage.has(one.day) ? [` On day ${one.day} you saw them keep going, or ${TRICK}.`] : [])).join('');
 
   /** The newest sighting of somebody who is the mole or was framed, when nobody can be ruled out. What you saw twice goes before it, unless that was of somebody else. */
   const either = ruledOut.length ? undefined : seen.filter(({ means }) => means === 'either').at(-1);
@@ -97,23 +97,23 @@ export function whatYouKnow(view: View): Known {
   const pointing = () => {
     if (!top.length) return '';
     const [[who, all]] = top as [(typeof top)[number]];
-    if (top.length > 1) return ` ${named(top.map(([seat]) => seat))} look the most suspicious. You saw ${top.length > 2 ? 'them all' : 'both'} slip away on ${NUMBERS[most]} days with a sabotage, but they said they stayed.`;
-    return ` ${name(who)} looks the most suspicious. You saw them slip away on ${daysOf(all.map(({ day }) => day))}, but they said they stayed.`;
+    if (top.length > 1) return ` ${named(top.map(([seat]) => seat))} look the most suspicious. You saw ${top.length > 2 ? 'them all' : 'both'} stop on ${NUMBERS[most]} days with a sabotage, but they said they kept going.`;
+    return ` ${name(who)} looks the most suspicious. You saw them stop on ${daysOf(all.map(({ day }) => day))}, but they said they kept going.`;
   };
   /** What you saw of those who were caught, when nobody is ruled out. */
   const facts = () => {
-    if (top.length > 1) return `You saw ${top.length > 2 ? '' : 'both '}${named(top.map(([who]) => who))} slip away on ${NUMBERS[most]} days with a sabotage, but they said they stayed.${onlyOne(top.flatMap(([, all]) => all))}`;
+    if (top.length > 1) return `You saw ${top.length > 2 ? '' : 'both '}${named(top.map(([who]) => who))} stop on ${NUMBERS[most]} days with a sabotage, but they said they kept going.${onlyOne(top.flatMap(([, all]) => all))}`;
     if (top.length) {
       const [[who, all]] = top as [(typeof top)[number]];
-      return `You saw ${name(who)} slip away on ${daysOf(all.map(({ day }) => day))}, ${all.length > 2 ? 'all' : 'both'} with a sabotage, but they said they stayed.${alsoStayed(who) || onlyOne(all)}`;
+      return `You saw ${name(who)} stop on ${daysOf(all.map(({ day }) => day))}, ${all.length > 2 ? 'all' : 'both'} with a sabotage, but they said they kept going.${alsoStayed(who) || onlyOne(all)}`;
     }
     const once = [...caught.values()].flat();
     if (once.length === 1) {
       const [{ who, day, trick }] = once as [Sighting];
-      return `On day ${day} you saw ${name(who)} slip away${trick ? `, or ${TRICK}. They` : ', but they'} said they stayed.${alsoStayed(who)}`;
+      return `On day ${day} you saw ${name(who)} stop${trick ? `, or ${TRICK}. They` : ', but they'} said they kept going.${alsoStayed(who)}`;
     }
     const days = [...new Set(once.map(({ day }) => day))].sort((a, b) => a - b);
-    return `You saw ${list(days.map((day, i) => `${named(once.filter((one) => one.day === day).map(({ who }) => who))}${i ? '' : ' slip away'} on day ${day}`))}, but they said they stayed.${onlyOne(once)}`;
+    return `You saw ${list(days.map((day, i) => `${named(once.filter((one) => one.day === day).map(({ who }) => who))}${i ? '' : ' stop'} on day ${day}`))}, but they said they kept going.${onlyOne(once)}`;
   };
   const box = (): Box => {
     // Before the first sabotage, and for the mole, it's what everybody can work out.
@@ -124,7 +124,7 @@ export function whatYouKnow(view: View): Known {
       const bold = could.length === 2 ? 'Only two players could be the mole.' : `It isn't ${named(outs, 'or')}.`;
       return plain(bold, because(who, reason, could.length > 2 && ruledOut.length === 1) + pointing(), top.length > 0 || ruledOut.some((one) => one.reason.kind !== 'numbers'));
     }
-    if (framed) return plain(hint.bold, `The mole slipped away on day ${framed.day}. ${name(framed.who)} is the mole, or was framed by ${TRICK}.`, true);
+    if (framed) return plain(hint.bold, `The mole stopped on day ${framed.day}. ${name(framed.who)} is the mole, or was framed by ${TRICK}.`, true);
     const stayed = could.filter((seat) => !caught.has(seat) && seen.some(({ who, means }) => who === seat && means === 'stay'));
     const but = stayed.length && !top.length ? `But it isn't ${named(stayed, 'or')}, unless you saw ${TRICK}.` : '';
     if (caught.size) return plain(hint.bold, `${but && `${but} `}${facts()}`, true);
@@ -138,12 +138,12 @@ export function whatYouKnow(view: View): Known {
     out: outs,
     older: you.mole || could.length === 1 ? [] : ruledOut.slice(1).map(({ who, reason }) => because(who, reason)),
     under: together(({ means, trick, who }) => (means === 'either' && !framed ? `${who}` : `${trick}`)).flatMap(({ day, saw, said, means, trick, who }) =>
-      trick ? [{ day, same: saw === said, trick, text: means === 'either' && !framed ? `Day ${day}: ${who} is the mole, or was framed by ` : `Day ${day}: you saw ${who} ${saw === 'slip' ? 'slip away' : 'stay'}, or ` }] : [],
+      trick ? [{ day, same: saw === said, trick, text: means === 'either' && !framed ? `Day ${day}: ${who} is the mole, or was framed by ` : `Day ${day}: you saw ${who} ${saw === 'slip' ? 'stop' : 'keep going'}, or ` }] : [],
     ),
     saw: together(({ means, who }) => (means === 'either' || (means === 'stay' && caught.has(who)) ? `${who}` : means)).map(({ day, saw, said, means, who, two, group }) => {
       const other = said !== saw ? `, but said ${DID[said]}` : '';
       // They were caught on another day, so this doesn't speak for them.
-      if (means === 'stay' && caught.has(group)) return { day, same: saw === said, trick: true, text: `${who} stayed, unless it was `, end: other };
+      if (means === 'stay' && caught.has(group)) return { day, same: saw === said, trick: true, text: `${who} kept going, unless it was `, end: other };
       // Without tricks, whoever you saw stay on a day with a sabotage really did.
       const sure = means === 'bare' && !tricks && saw === 'stay' ? 'cant' : means;
       const [more, trick] = {

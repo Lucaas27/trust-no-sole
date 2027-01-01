@@ -5,17 +5,17 @@ import type { View } from '@trust-no-sole/engine';
 import { NUMBERS } from './hint.ts';
 import { whatYouKnow } from './what-you-know.ts';
 import { SPY_ONE_DAY } from './your-notes.ts';
-import { thousands, verdictAbout } from './words.ts';
+import { thousands, verdictAbout, whoDid } from './words.ts';
 
 /** What a page may show. */
 export type Parts = {
-  /** Spying on the pace cards, what you'll do, and how many slipped away. */
+  /** Spying on the pace cards, what you'll do, and how many stopped. */
   spying: boolean;
   /** What you'll tell everyone, how many lied, and who said what. */
   saying: boolean;
   /** Whether there was a sabotage. */
   sabotage: boolean;
-  /** The last day's hint that the mole must slip away. */
+  /** The last day's hint that the mole must stop. */
   vote: boolean;
   /** Your role's button. Errands, tricks and suspects don't exist in a first game's rules, so their pages never come. */
   rest: boolean;
@@ -41,9 +41,9 @@ export function lessons(view: View): Lessons {
   const on = (when: number, bold: string, text: string) => (day === when ? { bold, text } : null);
   return {
     pace: on(1, `The ${NUMBERS[players.length]} of you need ${thousands(balance.rome)} km to reach Rome.`, "Choose how many you'll add today."),
-    spying: on(2, 'The mole has to slip away to cause trouble.', 'Spy on a player to find out if they slipped away.'),
-    saying: on(3, 'Tonight everyone says if they stayed or slipped away.', 'Anyone can lie, even you.'),
-    news: today ? on(4, `One of the ${today.slippedAway} who slipped away did it.`, "Anyone who stayed isn't the mole.") : null,
+    spying: on(2, 'The mole has to stop to cause trouble.', 'Spy on a player to find out if they stopped too.'),
+    saying: on(3, 'Tonight everyone says if they stopped or kept going.', 'Anyone can lie, even you.'),
+    news: today ? on(4, `${whoDid(today.slippedAway)}.`, "Anyone who kept going isn't the mole.") : null,
     vote: on(balance.days, decides!, win!),
   };
 }

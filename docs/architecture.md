@@ -70,7 +70,7 @@ A bot is four files: `suspicion.ts` (whom it suspects), `chat.ts` (what it would
 Rules that keep both places identical:
 
 - **No clock, no random numbers and no network inside.** They are passed in. The checks reject `Date.now` and `Math.random` in the engine.
-- **Whole numbers only.** Count each level in thousandths of a goal, with 75 hundredths of it for anyone who slipped away. With `T` as the group's total and `n` travellers, distance covered is `10 × floor((480T + 5,000n) / 10,000n)`, and what a sabotage destroys, unless it takes everything, is `10 × floor(75 × covered / 1,000)`. The two 75s are data, and a game saved without them has 50. These were run against all 15 days in GAMEPLAY.md's example games and every one matched.
+- **Whole numbers only.** Count each level in thousandths of a goal, with 75 hundredths of it for anyone who stopped. With `T` as the group's total and `n` travellers, distance covered is `10 × floor((480T + 5,000n) / 10,000n)`, and what a sabotage destroys, unless it takes everything, is `10 × floor(75 × covered / 1,000)`. The two 75s are data, and a game saved without them has 50. These were run against all 15 days in GAMEPLAY.md's example games and every one matched.
 - **Balance numbers are data,** one set for each way of playing. A trip keeps the set it started with. The set also says whether the vote of an innocent playing alone decides (`oneVote`). Every new game has it, whatever the role, and a game saved without it counts the most votes. The bots still vote, because they can't know whether it counts, and `viewFor` leaves their votes out of the ending.
 - **Each bot has its own random sequence.** If they shared one, changing a hidden fact would shift every bot's luck and break the fairness test.
 
@@ -82,7 +82,7 @@ Rules that keep both places identical:
 
 | Where it could leak | What we do |
 |---|---|
-| Replies to other phones | Role, tricks, turns, suspicions, votes and errands appear only in their owner's view until the reveal. Someone who spies on a player gets one answer, "stayed" or "slipped away", with nothing to show that a trick changed it. **Never sent to anyone else, even in the replay:** a missed goal or cancelled plan, movement levels, a rest day, and opting out of being the mole |
+| Replies to other phones | Role, tricks, turns, suspicions, votes and errands appear only in their owner's view until the reveal. Someone who spies on a player gets one answer, "kept going" or "stopped", with nothing to show that a trick changed it. **Never sent to anyone else, even in the replay:** a missed goal or cancelled plan, movement levels, a rest day, and opting out of being the mole |
 | Bot behaviour | Bots receive a seat's view, never the trip |
 | The random seed | Never leaves the server. It would reveal everything |
 | What a phone sends | Mole and innocent send the same message: turn, alibi, picks, and **which of the four rows** is chosen. The False Trail target is always there, empty if unused. An innocent's is always the first row, and only the server knows which row was sent |
@@ -118,7 +118,7 @@ Rules that keep both places identical:
 1. **Report on every wake,** not at 9pm: the level so far, in tenths, up to goal or extra mile. If offline, keep it and try again.
 2. **The optional reminder helps.** Tapping it opens the app, which reports at once. It has the same words and time for everybody.
 3. **Solo works out the day when you open the app,** using the steps between the two Headlines. Nothing can arrive late (decision 4). Save each finished day once and never recalculate it.
-4. **With friends, the approved rule stands:** movement counts if it arrives before the Headline. If it doesn't, the last level that did arrive is used, and with no goal the player counts as having stayed. On the next opening the phone looks back, sees that the goal was reached, and says so privately (gap 2). Nobody else learns why.
+4. **With friends, the approved rule stands:** movement counts if it arrives before the Headline. If it doesn't, the last level that did arrive is used, and with no goal the player counts as having kept going. On the next opening the phone looks back, sees that the goal was reached, and says so privately (gap 2). Nobody else learns why.
 5. **If the test in section 5 fails,** a promise to "plan and forget" would be unfair. Propose a rule change then, not before.
 
 **Other movement facts**
@@ -388,7 +388,7 @@ No rule or screen was changed. These need an answer at the milestone shown.
 | 3 | If our server is down before a Headline, people lose a day through no fault of theirs | Let that Headline wait until the server is back | 6 |
 | 4 | The rules promise the reminder at the same moment for everyone. Android can be some minutes late | Accept it. The delay has nothing to do with your turn, so it reveals nothing | 5 |
 | 5 | The design's Android vibration lengths (8 to 40 ms) are shorter than `expo-haptics` gives (about 43 to 61 ms [[C]](https://github.com/expo/expo/blob/sdk-58/packages/expo-haptics/android/src/main/java/expo/modules/haptics/arguments/HapticsTypes.kt)) | Try the library's first. Change only if it feels heavy | 2 |
-| 6 | Slipping away implies you reached your goal, and the reveal shows it. That comes from health data, and both stores limit sharing it | Ask for clear consent when someone joins friends, in plain words. Check it in the privacy review | 6 and 7 |
+| 6 | Stopping implies you reached your goal, and the reveal shows it. That comes from health data, and both stores limit sharing it | Ask for clear consent when someone joins friends, in plain words. Check it in the privacy review | 6 and 7 |
 | 7 | Solo sends nothing about your game, but the beta has to count finished solo games | A small anonymous count, with no game details, explained to players. Design it in Milestone 7 | 7 |
 | 8 | No approved screen shows "saved, but not sent yet", "can't reach the trip" or "please update" | A small design before Milestone 6 | 6 |
 

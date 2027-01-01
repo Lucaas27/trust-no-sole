@@ -33,7 +33,7 @@ export const KEY = 'trust-no-sole';
 export const PLAYER = { name: 'Lena', shoe: 'rufus' } as const;
 
 /** What only you may see, and only inside an open cover. */
-export const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /will show here each morning|The most that night|^Nobody picked a suspect/m, /You added|group's/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /The others may not know this/, /before you got this errand/, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|Fast day that uses only 1 sole|no soles left, so/, /next Fast day uses 1 sole instead of 2\.$/m];
+export const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Stop to spy one day/, /\bYou (did|stopped|kept going|didn't spy|haven't spied)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /will show here each morning|The most that night|^Nobody picked a suspect/m, /You added|group's/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /The others may not know this/, /before you got this errand/, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|Fast day that uses only 1 sole|no soles left, so/, /next Fast day uses 1 sole instead of 2\.$/m];
 
 /** What the paces were called before they became Slow, Steady and Fast. */
 export const OLD_NAMES = /extra mile|\b(Goal|Easy)\b/i;
@@ -130,13 +130,13 @@ export async function playScreen() {
       if (saved()!.pace === EASY) return press('Done');
       await press(/^Done$/);
       lib.screen.getByText("Choose what you'll do.");
-      await press(/^Slip away\. /, 'radio');
+      await press(/^Stop to spy/, 'radio');
       await press(/^Done$/);
       lib.screen.getByText('Pick one player to spy on.');
       await press(new RegExp(`^${trip.players[2]!.name}, bot`));
       await press(/^Done$/);
       lib.screen.getByText("Choose what you'll tell everyone.");
-      await press('I slipped away', 'radio');
+      await press('I stopped', 'radio');
       await press('Done');
       // The laces close, and then the Headline comes.
       return skipClip();
@@ -190,5 +190,5 @@ export const style = (one: { props: object }) => {
   return StyleSheet.flatten((one.props as { style?: object }).style) as { minHeight?: number };
 };
 
-/** What you'll do and what you'll say: Stay, Slip away, I stayed, I slipped away. The paces are left out, because one is always on. */
+/** What you'll do and what you'll say: Keep going, Stop to spy, I kept going, I stopped. The paces are left out, because one is always on. */
 export const checked = () => lib.screen.queryAllByRole('radio').filter((one) => !/^(Slow|Steady|Fast),/.test(String(one.props.accessibilityLabel))).map((one) => (one.props.accessibilityState as { checked: boolean }).checked);
