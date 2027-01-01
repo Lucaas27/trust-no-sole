@@ -275,7 +275,8 @@ export function Day({ game }: { game: Seen }) {
                 <Group title={<Heading3>{HOW_FAR}</Heading3>} {...group('far')}>
                   <Soles game={game} short={short} />
                   <Paces game={game} onChoose={choosePace} />
-                  {slow && (
+                  {/* With no choices to show it on, as on Slow or day 1 of a first game. */}
+                  {chosen && !choosing && (
                     <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 9 }}>
                       <Body weight={600}>{YOU_ADD}</Body>
                       <Km km={kmFor(balance, players.length, pace, 'stay')} size={20} line={1.25} />

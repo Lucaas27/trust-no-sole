@@ -521,7 +521,8 @@ function paint(el) {
   el.querySelector('.el').innerHTML = (at < 0 || !left ? '' : paceNote(left, days, at, el.hasAttribute('data-mole'), rw)) || solesLeft(left, days);
   const road = el.querySelector('.road'); road.outerHTML = roadBar({ left: +road.dataset.km, right: road.dataset.right, plan: at < 0 ? 0 : parseInt(CARDS[at][at && slip ? 2 : 1]) });
   const show = (sel, is) => { const x = el.querySelector(sel); if (x) x.hidden = !is; };
-  show('.sum', at === 0); show('.slow', at === 0); show('.choose', at > 0); show('.choose .slip', slip); show('.tell', done1);
+  const alone = at === 0 || (at > 0 && !el.querySelector('.choose'));
+  show('.sum', alone); if (alone) { const km = el.querySelector('.sum strong'); if (km) km.textContent = CARDS[at][1]; } show('.slow', at === 0); show('.choose', at > 0); show('.choose .slip', slip); show('.tell', done1);
   if (at > 0) el.querySelectorAll('.moves .x b').forEach((b, i) => { b.textContent = CARDS[at][i + 1]; });
   const whom = el.querySelector('.whom'); if (whom) whom.textContent = SPY_ON[at === 2 ? 1 : 0];
   const said = !el.querySelector('.tell') || !!el.querySelector('.tell [aria-pressed=true]');

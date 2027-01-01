@@ -140,6 +140,15 @@ test('the paces: day 1 opens with none chosen and only has distances, and day 2 
   expect(all()).not.toMatch(/told/);
 });
 
+test('day 1 says what the chosen pace adds, as it has no choices to show it on', async () => {
+  await open(unchosen(1));
+  expect(all()).not.toMatch(/You add/);
+  for (const [card, km] of [[/^Steady/, 80], [/^Fast/, 160], [/^Slow/, 40]] as const) {
+    await press(card, 'radio');
+    expect(words().join(' ')).toMatch(new RegExp(`You add ${km}\\s+km`));
+  }
+});
+
 test('the choices: day 2 only asks what you do, and day 3 also what you say', async () => {
   const first = (game: Game) => game.trip.players[2]!.name;
   await open(unchosen(2));
