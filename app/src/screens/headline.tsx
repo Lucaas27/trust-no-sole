@@ -17,7 +17,9 @@ import { Portrait, spoken } from '@/ui/players';
 import { RoadBar } from '@/ui/road';
 import { StatusBar } from '@/ui/status-bar';
 import { Body, Display, Heading3 } from '@/ui/text';
+import { Tip } from '@/ui/tip';
 import { useNotes, YourNotes } from '@/ui/your-notes';
+import { lessons, shows } from '@/words/first-game';
 import { closerSpoken, roadToday } from '@/words/road';
 import { alibiGroups, CLOSER, inRome, thousands, whoDid } from '@/words/words';
 
@@ -62,6 +64,8 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
   const { players } = view;
   const today = view.days.at(-1)!;
   const struck = today.sabotage !== 'none';
+  const shown = shows(view);
+  const { news: lesson } = lessons(view);
   // A sabotage has the most to say, so its lines stand closer together.
   const snug = struck && !stacked;
   const road = useMemo(() => roadToday(view), [view]);
@@ -75,7 +79,10 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
   const [distance, counts, box] = facts;
   const [{ below, buttons, ends }, setRoom] = useState<{ below: number; buttons: number; ends: readonly [number, number, number] }>({ below: 0, buttons: 0, ends: [0, 0, 0] });
   useLayoutEffect(() => {
-    const now = { below: words.current?.offsetHeight ?? 0, buttons: foot.current?.offsetHeight ?? 0, ends: [bottom(distance.current), bottom(counts.current), bottom(box.current)] as const };
+    const first = bottom(distance.current);
+    // A first game leaves some of these out. Then the words stay where the one before put them.
+    const second = Math.max(first, bottom(counts.current));
+    const now = { below: words.current?.offsetHeight ?? 0, buttons: foot.current?.offsetHeight ?? 0, ends: [first, second, Math.max(second, bottom(box.current))] as const };
     setRoom((before) => (before.below === now.below && before.buttons === now.buttons && before.ends.every((one, i) => one === now.ends[i]) ? before : now));
   }, [width, height, body, insets.bottom, today, distance, counts, box]);
   const tall = stacked ? 290 : small ? approvedHeight(width, top, small) : pictureHeight({ approved: approvedHeight(width, top, small), height, width, top, below, buttons });
@@ -84,7 +91,8 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
   const bridge = struck ? (night ? pictures.bridgeBlownNight : pictures.bridgeBlownDay) : night ? pictures.bridgeNight : pictures.bridgeDay;
 
   // The clip knows only what everybody is told: whether the mole struck, and the town they slept in the night before.
-  const clip = useClip(headlineClip(today), plays);
+  const script = useMemo(() => headlineClip(today, shows(view)), [today, view]);
+  const clip = useClip(script, plays);
   const { t } = clip;
   const [withClip] = useState(plays);
   const move = useMemo(() => bridgeMove(width, tall - top, small), [width, tall, top, small]);
@@ -113,7 +121,7 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
           spills={clip.on}
           buttons={
             <Timed id="foot" style={{ gap: small ? 7 : tokens.space.list }}>
-              <YourNotes game={game} holding={notes} />
+              {shown.notes && <YourNotes game={game} holding={notes} />}
               <Button label={last ? 'Vote now' : 'Continue'} onPress={() => next()} />
             </Timed>
           }>
@@ -136,29 +144,33 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
               </Timed>
               <Timed id="bar"><RoadBar road={road} rome={view.balance.rome} news={news} bare={last && !road.left} /></Timed>
             </View>
-            <View ref={counts} style={{ marginTop: -3 }}>
-              <Timed id="counts" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 26, rowGap: 2 }}>
-                <Timed id="slipped"><Count n={today.slippedAway} what="slipped away" /></Timed>
-                <Timed id="lied"><Count n={today.lied} what="lied" /></Timed>
-              </Timed>
-            </View>
-            <View ref={box}>
+            {shown.spying && (
+              <View ref={counts} style={{ marginTop: -3 }}>
+                <Timed id="counts" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 26, rowGap: 2 }}>
+                  <Timed id="slipped"><Count n={today.slippedAway} what="slipped away" /></Timed>
+                  {shown.saying && <Timed id="lied"><Count n={today.lied} what="lied" /></Timed>}
+                </Timed>
+              </View>
+            )}
+            {shown.sabotage && <View ref={box}>
               <Timed id="boxPlace">
                 <Timed id="box">
                   {struck ? (
                     <View style={{ backgroundColor: c.orange, borderRadius: tokens.radius.box, paddingVertical: 7, paddingHorizontal: 15, transform: [{ rotate: '-1.5deg' }] }}>
                       <Body weight={800} size={18} line={1.2} colour={c.ink}>The mole blew up the bridge</Body>
-                      <Body weight={600} line={1.2} colour={c.ink}>{whoDid(today.slippedAway)}</Body>
+                      {/* A first game's new line under it says this, and what it means. */}
+                      {!lesson && <Body weight={600} line={1.2} colour={c.ink}>{whoDid(today.slippedAway)}</Body>}
                     </View>
                   ) : (
                     <View style={{ backgroundColor: c.card, borderRadius: tokens.radius.box, paddingVertical: 7, paddingHorizontal: 15 }}><Body weight={700}>No sabotage today</Body></View>
                   )}
                 </Timed>
               </Timed>
-            </View>
+            </View>}
+            {lesson && <Timed id="said"><Tip lesson={lesson} snug={snug} /></Timed>}
             {/* An open cover hides what everyone said, so the two are never read together. */}
             <View style={{ flexDirection: stacked ? 'column' : 'row', flexWrap: stacked ? 'nowrap' : 'wrap', columnGap: 16, rowGap: snug ? 10 : 16, paddingTop: 5, opacity: notes.open && !stacked ? 0 : 1 }}>
-              {groups.map(({ title, seats }) => (
+              {shown.saying && groups.map(({ title, seats }) => (
                 <View key={title} style={{ gap: 12 }}>
                   <Timed id="said"><Heading3>{title}</Heading3></Timed>
                   <View style={{ flexDirection: stacked ? 'column' : 'row', flexWrap: stacked ? 'nowrap' : 'wrap', columnGap: small ? 3 : 7, rowGap: 14 }}>

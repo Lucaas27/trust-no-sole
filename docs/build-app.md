@@ -34,9 +34,9 @@ Then your vote decides, approved on 1 January 2027. Playing alone and innocent, 
 
 Then a Suspects tab and a fairer hint in *Your notes*, approved on 1 January 2027. *Suspects* keeps every night's totals. Someone you saw slip away on a day with a sabotage, while they said they stayed, is no longer cleared by a day you saw them stay. A game in progress shows both at once. That was pull request 27, merged as `891eebe`. It isn't on the project owner's iPhone yet.
 
-**Change in progress:** a first game that teaches one new idea a day, over five scripted days, approved on 1 January 2027. It was planned for Milestone 4, and now comes before Table Talk's screens. It takes three pull requests: the rules, the pages, then skipping it, playing it again, Home and the last page. The rules come first: the script, and a game without tricks or errands. The app doesn't use them yet, and ordinary games play exactly as before.
+**Change in progress:** a first game that teaches one new idea a day, over five scripted days, approved on 1 January 2027. It was planned for Milestone 4, and now comes before Table Talk's screens. It takes three pull requests: the rules, the pages, then skipping it, playing it again, Home and the last page. The rules are in pull request 28: the script, and a game without tricks or errands. The pages follow it: each day shows only what has been taught, with one line for the new thing, and a phone with no name and shoe yet starts with this game. Ordinary games play and look exactly as before.
 
-**Next:** the first game's pages. Then Table Talk's screens, with the bar on them. Then playing as the mole, where the Verdict needs its line for both roles, and Home's lines.
+**Next:** skipping the first game, playing it again from How to play, and its lines on Home and the last page. Then Table Talk's screens, with the bar on them. Then playing as the mole, where the Verdict needs its line for both roles, and Home's lines.
 
 **App ID:** `com.trustnosole.app`, for iPhone and Android. Registered with Apple on 30 December 2026, and it doesn't change. HealthKit gets added to it in Milestone 5. **App Store record:** made on 30 December 2026, as "Trust No Sole" in English (UK). **Signing keys for TestFlight** wait for step 8. **Opening splash:** the logo on lilac, approved on 30 December 2026. It's always the day version, because a splash can't know whether it's night in the game. **Before anyone else gets a build:** show the fonts' licences inside the app. **Before anyone gets an Android build:** pass the same two tests on a real Android phone. Until then Android is simulated only, and SVG and Skia both stay.
 
@@ -71,7 +71,7 @@ Then a Suspects tab and a fairer hint in *Your notes*, approved on 1 January 202
 
 - How a walking trip's screens get *Your notes*, before Milestone 5.
 - The walking screens with the names Slow, Steady and Fast, and the steps each one needs, before Milestone 5.
-- Words that still say "walk" for travelling in the game: the guided first game before it's built, the rest before Milestone 5. They're listed in the build notes, section 12.
+- Words that still say "walk" for travelling in the game: before Milestone 5. They're listed in the build notes, section 12.
 - What *How do you move?* and *We can't see any steps* tell someone whose phone can't measure movement, before Milestone 5. Whether and how they can join a walking trip is an open question in the roadmap.
 - Where a walking trip's plan and the mole's own news go in *Your notes*, before Milestone 5.
 - An "Autopilot" tag, before Milestone 6.

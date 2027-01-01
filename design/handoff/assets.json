@@ -38,7 +38,7 @@
 ["Clips","Unmasking, 13.4 s","Code and cues","convert",2,"Claude, screens/moments.js","Ours",""],
 ["Sounds","Role reveal","10.3 s WAV, 0.9 MB","convert",4,"Claude, made in code, sound/sound.js","Ours, no samples","Split in four: the opening, one hold tick, turning over, turning back. The clip waits for a finger, so one long file can't fit"],
 ["Sounds","Headline, sabotage","11.5 s WAV, 1.0 MB","convert",4,"Claude, made in code, sound/headline.wav","Ours, no samples","Compress. Also for a Last Headline with a sabotage"],
-["Sounds","Headline, quiet day","11.5 s WAV, 1.0 MB","convert",4,"Claude, made in code, sound/headline-quiet.wav","Ours, no samples","Compress. Also for a quiet Last Headline. The first game needs one more version without the second thud"],
+["Sounds","Headline, quiet day","11.5 s WAV, 1.0 MB","convert",4,"Claude, made in code, sound/headline-quiet.wav","Ours, no samples","Compress. Also for a quiet Last Headline. Days 1 to 3 of the first game need their own versions, without what isn't on the page yet"],
 ["Sounds","Slipping away","6.1 s WAV, 0.5 MB","convert",4,"Claude, made in code, sound/slip.wav","Ours, no samples","Compress"],
 ["Sounds","Unmasking, Rome reached","15.9 s WAV, 1.4 MB","convert",4,"Claude, made in code, sound/unmask.wav","Ours, no samples","Compress"],
 ["Sounds","Unmasking, fell short","15.9 s WAV, 1.4 MB","convert",4,"Claude, made in code, sound/unmask-short.wav","Ours, no samples","Compress"],

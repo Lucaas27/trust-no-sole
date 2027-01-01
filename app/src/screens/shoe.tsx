@@ -50,7 +50,7 @@ export function Shoe() {
     if (!name.trim()) return ask('name');
     game.setPlayer({ name: name.trim(), shoe });
     if (before) return router.dismissTo('/');
-    game.start();
+    game.startFirst();
     show();
   };
   return (

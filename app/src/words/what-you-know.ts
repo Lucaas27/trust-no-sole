@@ -40,6 +40,9 @@ export function whatYouKnow(view: View): Known {
   const { players, you } = view;
   const found = once(view);
   const { could, ruledOut, bySight } = found;
+  /** The first game has none, and its words never mention them. */
+  const tricks = view.balance.bag.falseTrail + view.balance.bag.coverStory > 0;
+  const evenThen = tricks ? ', even with a trick' : '';
   const named = (who: readonly Seat[], word?: string) => list(who.map((seat) => players[seat]!.name), word);
   const hint = hintFor(view);
   const seen = found.sightings;
@@ -67,11 +70,11 @@ export function whatYouKnow(view: View): Known {
       case 'bothFake':
         return `Two slipped away on day ${day}, and one was you. You saw ${named([reason.slip])} slip away and ${named(who)} stay. One trick can't fake both.`;
       case 'sawDay':
-        return `What you saw on day ${day} and the numbers don't fit ${named(who, 'or')}, even with a trick.`;
+        return `What you saw on day ${day} and the numbers don't fit ${named(who, 'or')}${evenThen}.`;
       case 'twice':
         return `You saw ${named(who)} stay on ${daysOf(reason.days)}, both with a sabotage. The mole can fake that only once a game.`;
       case 'all':
-        return `All you saw and the numbers don't fit ${named(who, 'or')}, even with a trick.`;
+        return `All you saw and the numbers don't fit ${named(who, 'or')}${evenThen}.`;
     }
   };
 
@@ -141,6 +144,8 @@ export function whatYouKnow(view: View): Known {
       const other = said !== saw ? `, but said ${DID[said]}` : '';
       // They were caught on another day, so this doesn't speak for them.
       if (means === 'stay' && caught.has(group)) return { day, same: saw === said, trick: true, text: `${who} stayed, unless it was `, end: other };
+      // Without tricks, whoever you saw stay on a day with a sabotage really did.
+      const sure = means === 'bare' && !tricks && saw === 'stay' ? 'cant' : means;
       const [more, trick] = {
         plain: ['', false] as const,
         // Saying more would name the last player.
@@ -150,8 +155,8 @@ export function whatYouKnow(view: View): Known {
         sure: ['. Could be the mole', false] as const,
         slip: ['. Could be the mole, unless it was ', true] as const,
         either: ['. Is the mole, or was framed by ', true] as const,
-      }[means];
-      return { day, same: saw === said, trick, text: `${who} ${means === 'sure' ? 'really ' : ''}${DID[saw]}${other}${more}` };
+      }[sure];
+      return { day, same: saw === said, trick, text: `${who} ${means === 'sure' && tricks ? 'really ' : ''}${DID[saw]}${other}${more}` };
     }),
     couldBeTrick: (day, who) => seen.some((one) => one.day === day && one.who === who && one.trick),
   };

@@ -533,7 +533,6 @@
    "usual": "day",
    "milestone": 2,
    "stage1": [
-    "a4 Day 1: how far to go",
     "b4 Day 2: choose a pace",
     "i11 Out of energy"
    ]
@@ -732,22 +731,120 @@
    ]
   },
   {
-   "id": "first",
-   "name": "The first Headline",
-   "usual": "night",
+   "id": "firstpace",
+   "name": "First game, day 1: choose a pace",
+   "usual": "day",
    "milestone": 2,
    "stage1": [
-    "a5 Day 1: the first Headline",
-    "e15 The first Headline"
+    "a4 Day 1: how far to go"
    ]
   },
   {
-   "id": "means",
-   "name": "Working it out",
+   "id": "first",
+   "name": "First game, day 1: the Headline",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "a5 Day 1: the first Headline"
+   ]
+  },
+  {
+   "id": "firstpace2",
+   "name": "First game, day 2: choose a pace",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": [
+    "a7 Day 2: your turn"
+   ]
+  },
+  {
+   "id": "firstturn2",
+   "name": "First game, day 2: your turn",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": [
+    "a7 Day 2: your turn"
+   ]
+  },
+  {
+   "id": "firstnews2",
+   "name": "First game, day 2: the Headline, notes open",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "a8 Day 2: sabotage"
+   ]
+  },
+  {
+   "id": "firstturn3",
+   "name": "First game, day 3: your turn",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": [
+    "a10 Day 3: your errand"
+   ]
+  },
+  {
+   "id": "firstnews3",
+   "name": "First game, day 3: the Headline",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "a11 Day 3: you're the liar"
+   ]
+  },
+  {
+   "id": "firstslow3",
+   "name": "First game, day 3: the Headline after a Slow day",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "a11 Day 3: you're the liar"
+   ]
+  },
+  {
+   "id": "firstnews4",
+   "name": "First game, day 4: the Headline",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "a22 Day 4: the Headline"
+   ]
+  },
+  {
+   "id": "firstnotes4",
+   "name": "First game, day 4: what it proves",
    "usual": "night",
    "milestone": 2,
    "stage1": [
     "a9 Working it out"
+   ]
+  },
+  {
+   "id": "firstturn5",
+   "name": "First game, last day: your turn",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": [
+    "a23 Day 5: spend your reward"
+   ]
+  },
+  {
+   "id": "firstverdict",
+   "name": "First game: the Verdict",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "a16 The Verdict"
+   ]
+  },
+  {
+   "id": "firstnotes5",
+   "name": "First game: the Verdict, notes open",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": [
+    "a15 Make your case"
    ]
   },
   {

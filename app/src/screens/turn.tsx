@@ -15,8 +15,10 @@ import { others, Picker } from '@/ui/players';
 import { RoadBar } from '@/ui/road';
 import { RolePanel } from '@/ui/role-panel';
 import { Body, Heading3, Km, Small } from '@/ui/text';
+import { Tip } from '@/ui/tip';
 import { useNotes, YourNotes } from '@/ui/your-notes';
 import { useHolding, useOneOpen } from '@/use-holding';
+import { lessons, shows } from '@/words/first-game';
 import { roadNow } from '@/words/road';
 import { MOLE_MUST, moveSpoken, SPY_FINDS, spying } from '@/words/words';
 
@@ -63,6 +65,10 @@ export function Turn({ game }: { game: Seen }) {
   const [tying, setTying] = useState(false);
   const { page, ask, answered, group: asking } = useAsking();
   const { view, turn, pace } = game;
+  const parts = shows(view);
+  const lesson = lessons(view);
+  // A first game's own line has said what spying is for. Only its last day adds the other half.
+  const under = parts.rest ? `${SPY_FINDS} ${MOLE_MUST}` : parts.vote ? MOLE_MUST : null;
   const slip = turn.move === 'slip';
   const change = (to: Parameters<typeof store.turn>[0]) => {
     answered();
@@ -85,30 +91,34 @@ export function Turn({ game }: { game: Seen }) {
         scroller={page}
         buttons={
           <>
-            <YourNotes game={game} holding={notes} short={tight} />
+            {parts.notes && <YourNotes game={game} holding={notes} short={tight} />}
             <Button label="Done" short={tight} onPress={done} />
           </>
         }>
         <TopBar title="Your turn" help="energy" />
         <Content gap={gap}>
           <RoadBar road={roadNow(view)} rome={view.balance.rome} />
-          <StayCover label="Your role" holding={role} short={tight}><RolePanel /></StayCover>
+          {parts.rest && <StayCover label="Your role" holding={role} short={tight}><RolePanel /></StayCover>}
           {/* The choices go before anything moves, so nobody can read them during the clip. */}
           {!role.open && !tying && (
             <>
+              <Tip lesson={lesson.spying} />
               {/* A tap on what's already on changes nothing. */}
               <Group title={<Heading3>{"What you'll do"}</Heading3>} {...group('do')}>
                 <Moves chosen={turn.move} pace={pace} view={view} onChoose={(move) => move !== turn.move && change({ move })} />
               </Group>
-              {slip && <Small style={{ marginBottom: 4 }}>{`${SPY_FINDS} ${MOLE_MUST}`}</Small>}
+              {slip && under && <Small style={{ marginBottom: 4 }}>{under}</Small>}
               {slip && (
                 <Group {...group('who')}>
                   <Picker choices={others(view.players, view.seat)} chosen={turn.follow} max={mostFollows(pace)} onChoose={(follow) => change({ follow })} />
                 </Group>
               )}
-              <Group title={<Heading3>{"What you'll tell everyone"}</Heading3>} {...group('say')}>
-                <Pair options={['I stayed', 'I slipped away']} chosen={turn.alibi && MOVES.indexOf(turn.alibi)} onChoose={(i) => MOVES[i] !== turn.alibi && change({ alibi: MOVES[i] })} />
-              </Group>
+              <Tip lesson={lesson.saying} />
+              {parts.saying && (
+                <Group title={<Heading3>{"What you'll tell everyone"}</Heading3>} {...group('say')}>
+                  <Pair options={['I stayed', 'I slipped away']} chosen={turn.alibi && MOVES.indexOf(turn.alibi)} onChoose={(i) => MOVES[i] !== turn.alibi && change({ alibi: MOVES[i] })} />
+                </Group>
+              )}
             </>
           )}
         </Content>

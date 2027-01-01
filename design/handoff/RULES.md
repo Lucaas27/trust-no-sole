@@ -58,7 +58,7 @@ Reported, not redrawn.
 | 5 | Three sabotages, one False Trail, one Cover Story, one a day, tricks only with a sabotage | Fits | One choice from four rows makes a wrong mix impossible |
 | 5 | Nobody is told when a trick was used until the reveal | Fits |  |
 | 6 | Order: distance, slipped away, lied, sabotage, alibis, then private | Fits | Screen and clip both |
-| 6 | The Headline always says when there was a sabotage | Fits | Except day 1 of the guided first game, which never has one |
+| 6 | The Headline always says when there was a sabotage | Fits | Except days 1 to 3 of the first game, which never have one |
 | 6 | Suspicion: totals only, never who picked whom | Fits | Sole Suspect, morning |
 | 6 | If you skip, your last pick stands | Gap | True, but the screen doesn't say so. The picker opens on your last pick |
 | 7 | An errand each, after the first Headline, done by day 4 | Fits | Inside the panel. Left out before the first Headline. Its page comes before the first Sole Suspect |

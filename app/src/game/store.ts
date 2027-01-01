@@ -5,7 +5,7 @@ import { getRandomValues } from 'expo-crypto';
 import Storage from 'expo-sqlite/kv-store';
 import { useSyncExternalStore } from 'react';
 
-import { back, choosePace, chooseTurn, newGame, next, seen, type Game, type Player, type Seen, type Step } from './flow';
+import { back, choosePace, chooseTurn, firstGame, newGame, next, seen, type Game, type Player, type Seen, type Step } from './flow';
 import { pack, unpack, type Save } from './save';
 
 const KEY = 'trust-no-sole';
@@ -42,15 +42,19 @@ export const useSaved = () => useSyncExternalStore(subscribe, now);
 /** A whole number from the phone's own secure source. */
 const chance = () => getRandomValues(new Uint32Array(1))[0]!;
 
+function begin(make: typeof newGame) {
+  if (!save.player) return;
+  write({ game: make(save.player, chance(), chance()) });
+  arriving = 'role';
+}
+
 export const game = {
   now,
   setPlayer: (player: Player) => write({ player }),
   /** The seed and the unmasking's light are picked separately, so seeing the light says nothing about the mole. */
-  start: () => {
-    if (!save.player) return;
-    write({ game: newGame(save.player, chance(), chance()) });
-    arriving = 'role';
-  },
+  start: () => begin(newGame),
+  /** The one that teaches the game, a new thing each day. */
+  startFirst: () => begin(firstGame),
   finish: () => write({ game: null }),
   turned: () => change((one) => (one.turned ? one : { ...one, turned: true })),
   pace: (pace: number) => change((one) => choosePace(one, pace)),

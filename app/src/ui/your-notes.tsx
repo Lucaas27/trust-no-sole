@@ -7,6 +7,7 @@ import type { Seen as Game } from '@/game/flow';
 import { NOTES_CLOSE_AFTER_MS } from '@/holding';
 import { tokens, useColours, useLayout } from '@/theme';
 import { useHolding } from '@/use-holding';
+import { notesOf } from '@/words/first-game';
 import { daysOf, hintFor, NOTES_ADD } from '@/words/hint';
 import { TRICKS } from '@/words/tricks';
 import { OTHERS_MAY_NOT, type Box } from '@/words/what-you-know';
@@ -26,7 +27,7 @@ export const useNotes = () => useHolding('peek', { closeAfterMs: NOTES_CLOSE_AFT
 export function YourNotes({ game, holding, short }: { game: Game; holding: ReturnType<typeof useNotes>; short?: boolean }) {
   return (
     <PeekCover label="Your notes" holding={holding} errand={trackerLine(game)} short={short}>
-      <Notes game={game} touched={holding.touched} />
+      {game.view.firstGame ? <FirstNotes view={game.view} /> : <Notes game={game} touched={holding.touched} />}
     </PeekCover>
   );
 }
@@ -94,6 +95,32 @@ function Notes({ game, touched }: { game: Game; touched: () => void }) {
         setTab(to);
       })()} />
       {tab === 0 ? <Everyone view={view} why={why} touched={touched} /> : tab === 1 ? <Days view={view} why={why} /> : <Suspects view={view} />}
+    </Panel>
+  );
+}
+
+/** In a first game: what it proves once there's been a sabotage, and what you saw. No tabs, and nothing about what hasn't come up yet. */
+function FirstNotes({ view }: { view: Seen }) {
+  const c = useColours();
+  const { stacked } = useLayout();
+  const { box, saw, none } = notesOf(view);
+  const look = { line: 1.3 } as const;
+  return (
+    <Panel look={{ gap: stacked ? 10 : 4, paddingTop: 12, paddingBottom: 12, paddingHorizontal: stacked ? 14 : 15 }}>
+      {box && (
+        <View accessible accessibilityLabel={`${box.bold} ${box.text}`} style={{ borderBottomWidth: 2, borderColor: c.soft, paddingBottom: 9, marginBottom: 4 }}>
+          <Title>{box.bold}</Title>
+          <Body {...look}>{box.text}</Body>
+        </View>
+      )}
+      <Body weight={800} line={1.25} colour={c.mine} accessibilityRole="header">{YOU_SAW}</Body>
+      {none && <Body {...look}>{none}</Body>}
+      {saw.map(({ day, lines }) => (
+        <View key={day} accessible accessibilityLabel={`Day ${day}. ${lines.join('. ')}`} style={{ flexDirection: stacked ? 'column' : 'row', columnGap: 10 }}>
+          <Body {...look} colour={c.mut}>{`Day ${day}`}</Body>
+          <View style={{ flexShrink: 1 }}>{lines.map((line) => <Body key={line} {...look}>{line}</Body>)}</View>
+        </View>
+      ))}
     </Panel>
   );
 }

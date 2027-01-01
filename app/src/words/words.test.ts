@@ -7,7 +7,8 @@ import vm from 'node:vm';
 import { balances, costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, viewFor, type Ending, type ErrandView, type Move, type Player, type View } from '@trust-no-sole/engine';
 import { examples } from '@trust-no-sole/engine/examples';
 
-import { chooseTurn, newGame, next } from '../game/flow.ts';
+import { choosePace, chooseTurn, firstGame, newGame, next, seen } from '../game/flow.ts';
+import { lessons, notesOf, type Lessons } from './first-game.ts';
 import { mixedGame, playThrough } from '../../../packages/engine/src/random-games.ts';
 import { hintFor, NOTES_ADD } from './hint.ts';
 import { OTHERS_MAY_NOT } from './what-you-know.ts';
@@ -19,7 +20,7 @@ import { alibiGroups, ASKS, askNew, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, end
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 /** A made-up game in the design: what the Headlines said, and what only you know. */
 type Sample = { names: string[]; sus: number[][]; hint: Record<number, [string, string, number[]?]>; days: { day: number; sabotage: number; slippedAway: number; lied: number; away: number[]; did: Move; me: number; all: number | null; spied: number; saw: [number, Move][] }[] };
-const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, solesLeft, uses, PACE, CARDS, LEAD, LESS, MOLE_MUST, whoDid, yourNotes, erLines, molesTricks, GAME1, GAME2, GAME3, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, suspectsTab, SPY_FINDS, SPY_ONE_DAY, SCREENS })`, {}) as {
+const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, solesLeft, uses, PACE, CARDS, LEAD, LESS, MOLE_MUST, whoDid, yourNotes, erLines, molesTricks, GAME1, GAME2, GAME3, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, suspectsTab, SPY_FINDS, SPY_ONE_DAY, NEW_IDEA, SCREENS })`, {}) as {
   paceNote: (left: number, days: number, pace: number, mole?: boolean, reward?: boolean) => string;
   er: (what: string, bold: string, rest: string) => string;
   howTo: (o: { rules: number; open: 'all' }) => string;
@@ -43,6 +44,7 @@ const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'ch
   suspectsTab: (names: string[], nights: number[][]) => string;
   SPY_FINDS: string;
   SPY_ONE_DAY: string;
+  NEW_IDEA: Record<'pace' | 'spying' | 'saying' | 'people' | 'sabotage' | 'vote', string>;
   SCREENS: { id: string; html: (night: boolean) => string }[];
 };
 const plain = (html: string) => html.replace(/<[^>]+>/g, ' ').replaceAll('&nbsp;', ' ').replace(/\s+/g, ' ').trim();
@@ -594,4 +596,42 @@ test('What really happened in the approved words, for the example game in the de
   const named = replayVotes({ votes, counts: expected.votes, mole }, players, 0).map(({ said }) => flat(said));
   const letters = (text: string) => text.replace(/\s+/g, '');
   assert.equal(letters(['What really happened', "You're in Rome", '1,280 km lost to the mole', ...cards, 'Who voted for whom', ...named, 'Continue'].join('')), letters(screen('replay')));
+});
+
+test('the first game: its new lines and its notes say what the design says', () => {
+  // The design's own game: you go Fast, then spy on the parts that Juno, Pip, Magda, and Otto and Magda have there.
+  const spied = [[], [1], [4], [3], [0, 3]];
+  const play = (slow: readonly number[] = []) => {
+    let game = firstGame({ name: 'Lena', shoe: 'rufus' }, 3, 9);
+    const views = new Map<string, View>();
+    while (game.at !== 'unmask') {
+      const { day, parts } = game.trip;
+      views.set(`${game.at} ${day}`, seen(game).view);
+      if (game.at === 'energy' && day > 1) game = choosePace(game, slow.includes(day) ? EASY : day === 5 ? EXTRA : GOAL);
+      if (game.at === 'turn') game = chooseTurn(chooseTurn(game, { move: 'slip' }), { follow: spied[day - 1]!.map((part) => parts![part]!), ...(day > 2 && { alibi: 'slip' }) });
+      game = next({ ...game, pick: 1 }, 0);
+    }
+    return (at: string) => views.get(at)!;
+  };
+  const view = play();
+  const says = (at: string, place: keyof Lessons, from = view) => { const { bold, text } = lessons(from(at))[place]!; return `${bold} ${text}`; };
+  const { pace, spying: spies, saying, people, sabotage, vote } = D.NEW_IDEA;
+  assert.deepEqual([says('energy 1', 'pace'), says('turn 2', 'spying'), says('turn 3', 'saying'), says('headline 3', 'news', play([3])), says('headline 4', 'news'), says('verdict 5', 'vote')], [pace, spies, saying, people, sabotage, vote].map(plain));
+
+  const page = (id: string) => plain(D.SCREENS.find((one) => one.id === id)!.html(true));
+  const notes = (at: string) => {
+    const { box, saw } = notesOf(view(at));
+    const named = (text: string) => ['Otto', 'Juno', 'Bramble', 'Magda', 'Pip'].reduce((words, name, part) => words.replaceAll(view(at).players[partsOf[part]!]!.name, `<${name}>`), text).replace(/<|>/g, '');
+    return { box: box && named(`${box.bold} ${box.text}`), saw: saw.map(({ day, lines }) => `Day ${day} ${[...lines].map(named).sort().reverse().join(' ')}`) };
+  };
+  const partsOf = firstGame({ name: 'Lena', shoe: 'rufus' }, 3, 9).trip.parts!;
+  for (const [at, id] of [['headline 2', 'firstnews2'], ['headline 4', 'firstnotes4'], ['verdict 5', 'firstnotes5']] as const) {
+    const { box, saw } = notes(at);
+    // The names come in the order of the seats, which the deal changes.
+    if (box) for (const word of box.split(/[ ,.]+/)) assert.ok(page(id).includes(word), word);
+    for (const line of saw) assert.ok(page(id).includes(line), `${id}: ${line}`);
+    assert.ok(page(id).includes(YOU_SAW));
+  }
+  for (const id of ['firstpace', 'first', 'firstpace2', 'firstturn2', 'firstnews2', 'firstturn3', 'firstnews3', 'firstslow3', 'firstnews4', 'firstturn5', 'firstverdict']) assert.doesNotMatch(page(id), /[Ee]rrand|trick|[Ss]uspect|Your role|No sabotage/);
+  assert.doesNotMatch(page('firstpace') + page('first'), /[Ss]py|slip/);
 });
