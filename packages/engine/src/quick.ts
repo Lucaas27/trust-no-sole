@@ -1,9 +1,10 @@
 import { balances } from './balance.ts';
 import { decide } from './bots.ts';
 import { type Offer, offers } from './chat.ts';
-import { mix, randomFrom } from './random.ts';
+import { scripted } from './first-game.ts';
+import { mix, type Random, randomFrom } from './random.ts';
 import { apply, newTrip, settle } from './rules.ts';
-import type { Action, Line, Seat, ShoeId, Trip } from './types.ts';
+import type { Action, Line, Player, Seat, ShoeId, Trip } from './types.ts';
 import { viewFor } from './view.ts';
 
 export type Role = 'innocent' | 'mole' | 'surprise';
@@ -21,26 +22,41 @@ const BOTS: readonly { name: string; shoe: ShoeId }[] = [
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-/** A quick game: you in seat 0, and five bots at random in the shoes that are left. None has your name. Only the tests ask for another number of players. Seed and light are whole numbers picked by chance, separately. */
-export function quickGame({ seed, light, name, shoe, role }: { seed: number; light: number; name: string; shoe: ShoeId; role: Role }, players = 6): Trip {
-  const random = randomFrom(mix(seed, 3));
+type You = { name: string; shoe: ShoeId };
+/** You in seat 0, and bots at random in the shoes that are left. None has your name. */
+function cast(random: Random, { name, shoe }: You, players: number): Player[] {
   const bots = random.shuffle(BOTS.filter((bot) => bot.shoe !== shoe && !same(bot.name, name))).slice(0, players - 1);
+  return [{ name, shoe, bot: false }, ...bots.map((bot) => ({ ...bot, bot: true }))];
+}
+
+/** A quick game with five bots. Only the tests ask for another number of players. Seed and light are whole numbers picked by chance, separately. */
+export function quickGame({ seed, light, name, shoe, role }: You & { seed: number; light: number; role: Role }, players = 6): Trip {
+  const random = randomFrom(mix(seed, 3));
+  const everyone = cast(random, { name, shoe }, players);
   const seats = Array.from({ length: players }, (_, seat) => seat);
   return newTrip({
     seed,
     light,
     balance: balances.quick,
     schedule: null,
-    players: [{ name, shoe, bot: false }, ...bots.map((bot) => ({ ...bot, bot: true }))],
+    players: everyone,
     mole: role === 'mole' ? 0 : random.pick(role === 'surprise' ? seats : seats.slice(1)),
   });
 }
 
-/** What the bot in this seat does next, from its own view and its own luck. */
-export const botActions = (trip: Trip, seat: Seat): Action[] => decide(viewFor(trip, seat), trip.luck[seat]!);
+/** Your first game: you're innocent, and the bots follow a script. Its five parts are dealt by chance, so the mole can be any of them. */
+export function firstGame({ seed, light, ...you }: You & { seed: number; light: number }): Trip {
+  const random = randomFrom(mix(seed, 3));
+  const players = cast(random, you, 6);
+  const parts = random.shuffle([1, 2, 3, 4, 5]);
+  return newTrip({ seed, light, balance: balances.first, schedule: null, players, mole: parts[0]!, parts });
+}
+
+/** What the bot in this seat does next: from the script in a first game, or else from its own view and its own luck. */
+export const botActions = (trip: Trip, seat: Seat): Action[] => trip.parts ? scripted(trip, trip.parts, seat) : decide(viewFor(trip, seat), trip.luck[seat]!);
 
 /** Everything the bot in this seat would say now. */
-export const botOffers = (trip: Trip, seat: Seat): Offer[] => (trip.players[seat]!.bot ? offers(viewFor(trip, seat), trip.luck[seat]!) : []);
+export const botOffers = (trip: Trip, seat: Seat): Offer[] => (trip.players[seat]!.bot && !trip.parts ? offers(viewFor(trip, seat), trip.luck[seat]!) : []);
 
 /** One tap in a quick game: your action, then the bots', then anything that is due. When you say something, they only answer: the talk goes on until you're done. */
 export function play(trip: Trip, action: Action, now: number): Trip {

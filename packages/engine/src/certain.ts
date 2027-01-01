@@ -74,7 +74,7 @@ function struckDays({ seat, days, you }: View): Struck[] {
 }
 
 /** Every story that fits. For each player who could be the mole, what each sighting may really have been. */
-function stories({ seat, players }: View, struck: readonly Struck[], { sight = true, only }: Options = {}) {
+function stories({ seat, players, balance: { bag } }: View, struck: readonly Struck[], { sight = true, only }: Options = {}) {
   const could: Seat[] = [];
   /** By day and player: some story has it faked, and some story has an innocent player really do it. */
   const seen = new Map<string, { fake: boolean; honest: boolean }>();
@@ -88,9 +88,9 @@ function stories({ seat, players }: View, struck: readonly Struck[], { sight = t
         const wrong = sight ? saw.filter((one) => one.saw !== slipped(mask, one.who)) : [];
         if (!wrong.length) fits.none.push(mask);
         // The mole looks as if they stayed.
-        if (sight && saw.every((one) => one.saw === (one.who === mole ? 'stay' : slipped(mask, one.who)))) fits.cover.push(mask);
+        if (bag.coverStory && sight && saw.every((one) => one.saw === (one.who === mole ? 'stay' : slipped(mask, one.who)))) fits.cover.push(mask);
         // One other player looks as if they slipped away.
-        if (wrong.length === 1 && wrong[0]!.who !== mole && wrong[0]!.saw === 'slip') fits.trail.push(mask);
+        if (bag.falseTrail && wrong.length === 1 && wrong[0]!.who !== mole && wrong[0]!.saw === 'slip') fits.trail.push(mask);
       }
       return fits;
     });
@@ -134,7 +134,9 @@ function proven({ day, open }: Struck): { out: Seat[]; reason: Reason } {
 }
 
 export function certain(view: View): Certain {
-  const { seat, players, days, you } = view;
+  const { seat, players, days, you, balance } = view;
+  /** The first game has none, so there every sighting is true. */
+  const tricks = balance.bag.falseTrail + balance.bag.coverStory > 0;
   const struck = struckDays(view);
   const proofs = struck.map(proven);
   const others = players.map((_, who) => who).filter((who) => who !== seat);
@@ -158,8 +160,8 @@ export function certain(view: View): Certain {
     for (const { day, open, saw } of latest) {
       if (by(day, true).includes(who)) continue;
       const slips = saw.filter((one) => one.saw === 'slip').map((one) => one.who);
-      if (open.slippedAway === 2 && slips.length === 2) return { kind: 'oneOfTwo', day, slips };
-      if (open.slippedAway === 2 && slips.length === 1 && saw.some((one) => one.saw === 'stay' && one.who === who)) return { kind: 'bothFake', day, slip: slips[0]! };
+      if (tricks && open.slippedAway === 2 && slips.length === 2) return { kind: 'oneOfTwo', day, slips };
+      if (tricks && open.slippedAway === 2 && slips.length === 1 && saw.some((one) => one.saw === 'stay' && one.who === who)) return { kind: 'bothFake', day, slip: slips[0]! };
       return { kind: 'sawDay', day };
     }
     const stayed = struck.filter(({ saw }) => saw.some((one) => one.who === who && one.saw === 'stay')).map(({ day }) => day);
@@ -179,7 +181,7 @@ export function certain(view: View): Certain {
   const worth = ({ day, who, saw }: Sighting): Pick<Sighting, 'means' | 'trick'> => {
     const fact = seen?.get(`${day} ${who}`);
     if (!fact) return { means: 'plain', trick: false };
-    if (could.length === 1) return { means: 'bare', trick: true };
+    if (could.length === 1) return { means: 'bare', trick: tricks };
     if (!could.includes(who)) return { means: 'cant', trick: fact.fake };
     if (saw === 'stay') return { means: 'stay', trick: true };
     if (!fact.fake) return { means: 'sure', trick: false };

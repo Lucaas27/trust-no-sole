@@ -27,7 +27,8 @@ const GAME = [
   day(4, 1, 1, [], false, { did: 'slip', saw: [[3, 'stay'], [5, 'stay']] }),
   day(5, 3, 1, [2, 3], true, { did: 'slip', by: true, saw: [[4, 'stay'], [1, 'stay']] }),
 ];
-const view = (days: typeof GAME, mole = false) => ({ seat: 0, players: NAMES.map((name) => ({ name })), balance: { days: 5 }, days: days.map(({ open }) => open), you: { mole, days: days.map(({ mine }) => mine) } }) as unknown as View;
+const BALANCE = { days: 5, bag: { sabotage: 3, falseTrail: 1, coverStory: 1 } };
+const view = (days: typeof GAME, mole = false) => ({ seat: 0, players: NAMES.map((name) => ({ name })), balance: BALANCE, days: days.map(({ open }) => open), you: { mole, days: days.map(({ mine }) => mine) } }) as unknown as View;
 const flat = ({ text, trick, end }: Line) => `${text}${trick ? A_TRICK : ''}${end}`;
 
 const boxed = ({ box: { bold, text, yours } }: ReturnType<typeof whatEveryoneSaid>) => `${bold} ${text.join(A_TRICK)}${yours ? ` ${OTHERS_MAY_NOT}` : ''}`;
@@ -83,7 +84,7 @@ const truth = (days: readonly (Truth & { calm?: boolean })[], mole = false) =>
   ({
     seat: 0,
     players: PEOPLE.map((name) => ({ name })),
-    balance: { days: 5 },
+    balance: BALANCE,
     days: days.map(({ slips, lies = [], saw = [], calm = !saw.length }, i) => ({ day: i + 1, covered: 400, slippedAway: slips.length, lied: lies.length, sabotage: calm ? 'none' : 'half', alibis: PEOPLE.map((_, who) => (slips.includes(who) === lies.includes(who) ? 'stay' : 'slip')) })),
     you: { mole, days: days.map(({ slips, saw = [] }, i) => ({ day: i + 1, km: 80, move: slips.includes(0) ? 'slip' : 'stay', followed: false, saw: saw.map(([who, one]) => ({ who, saw: one })) })) },
   }) as unknown as View;

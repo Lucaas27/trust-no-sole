@@ -1,9 +1,12 @@
 import type { Balance, Move, Strike } from './types.ts';
 
 const shared = { rome: 1800, groupKm: 480, slipKeeps: 75, strikeTakes: 75, days: 5, bag: { sabotage: 3, falseTrail: 1, coverStory: 1 }, errandsBy: 4, oneVote: true };
+const quick: Balance = { ...shared, energy: 7 };
 /** One set for each way of playing. Provisional: GAMEPLAY.md, section 15. */
-export const balances: { quick: Balance; walking: Balance } = {
-  quick: { ...shared, energy: 7 },
+export const balances: { quick: Balance; first: Balance; walking: Balance } = {
+  quick,
+  /** Your first game: no tricks and no errands. */
+  first: { ...quick, bag: { sabotage: 3, falseTrail: 0, coverStory: 0 }, errandsBy: 0 },
   walking: { ...shared, energy: null },
 };
 
