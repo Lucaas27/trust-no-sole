@@ -348,6 +348,15 @@ function TableRow({ row: { seat, name, squares }, view, names, beside, fit, dim 
           ))}
         </View>
         <Clashes squares={squares} lower={long} />
+        {squares.some(({ claims }) => claims.length) && (
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', alignItems: 'flex-start', paddingTop: long && !squares.some(({ clash }) => clash) ? 16 : 3 }}>
+            {squares.map(({ day, claims }) => (
+              <View key={day} style={{ flex: 1, paddingHorizontal: 2, gap: 3 }}>
+                {claims.map((one) => <Body key={one} size={12} line={1.15} weight={600} colour={dim ? c.mut : c.t} center>{one}</Body>)}
+              </View>
+            ))}
+          </View>
+        )}
       </View>
     </View>
   );

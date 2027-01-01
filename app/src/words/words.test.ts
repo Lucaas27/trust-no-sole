@@ -223,7 +223,9 @@ test('How to play says exactly the approved words', () => {
   const app = [...said(card), FIRST_ROW.title, FIRST_ROW.about, ...topics.flatMap(({ title, blocks }) => [title, ...said(blocks)])].join(' ');
   const letters = (text: string) => text.replace(/\*\*/g, '').replace(/\s+/g, '');
   assert.equal(letters(app), letters(plain(D.howTo({ rules: 2, open: 'all' })).replace(/^How to play /, '')));
-  assert.equal(card.at(-1)!.p, "The steps your phone counts don't matter in a quick game. You choose how fast to go, and going faster wears out your soles.");
+  assert.equal(card.at(-1)!.p, "The steps your phone counts don't matter in a quick game. You choose how fast to go, and going faster uses more soles.");
+  const energy = (JSON.parse(readFileSync(new URL('how-to-play.json', import.meta.url), 'utf8')) as { topics: { id: string; title: string }[] }).topics.find(({ id }) => id === 'energy')!;
+  assert.equal(energy.title, 'Quick game: your day and your soles');
   // The two pages keep their names.
   assert.match(screen('suspect'), /^Sole Suspect /);
   assert.match(screen('verdict'), /^The Verdict 150 km left this morning Today: after the vote Who is the mole\? Whoever gets the most votes is named\. A tie names nobody\. It could still be anyone\./);

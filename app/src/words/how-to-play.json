@@ -16,7 +16,7 @@
       "p": "You see your role before day 1. Nobody else does. **Your role** shows it again."
     },
     {
-      "p": "The steps your phone counts don't matter in a quick game. You choose how fast to go, and going faster wears out your soles."
+      "p": "The steps your phone counts don't matter in a quick game. You choose how fast to go, and going faster uses more soles."
     }
   ],
   "topics": [
@@ -115,13 +115,13 @@
     },
     {
       "id": "energy",
-      "title": "Quick game: soles and your turn",
+      "title": "Quick game: your day and your soles",
       "blocks": [
         {
-          "p": "A day takes about two or three minutes."
+          "p": "A day takes about two or three minutes. You choose everything on one page, then tap **Done**."
         },
         {
-          "p": "Each day you choose a **pace**, which is how far you travel. Going faster takes you further, but wears out more **soles**."
+          "p": "First choose a **pace**, which is how far you travel. Going faster takes you further, but uses more **soles**."
         },
         {
           "kv": [
@@ -143,7 +143,7 @@
           ]
         },
         {
-          "p": "Steady and Fast give you a **turn**: stay, or slip away to spy on someone. You move the group less if you slip away. Slow has no turn. You stay, and everyone is told so."
+          "p": "On a Steady or Fast day, you also choose to stay, or slip away to spy on someone, and what you'll tell everyone. You move the group less if you slip away. On a Slow day you stay, and everyone is told so."
         },
         {
           "p": "Every player gets 7 soles for all five days. Five Fast days would use 10, so you can't go Fast every day."

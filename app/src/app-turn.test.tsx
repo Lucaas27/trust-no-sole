@@ -437,9 +437,12 @@ test("the page about the mole's tricks comes once on each phone, straight after 
     await press('Continue');
     expect(path()).toBe('/game/tricks');
     await press('Continue');
+    expect(path()).toBe('/game/talk');
+    await press('Continue');
     expect(path()).toBe('/game/suspect');
     // Going back over the Headline doesn't show it twice.
     await press('Back');
+    expect(path()).toBe('/game/talk');
     await press('Continue');
     expect(path()).toBe('/game/suspect');
 
@@ -449,22 +452,24 @@ test("the page about the mole's tricks comes once on each phone, straight after 
     put(headline({ lost: 360 }), tricks);
     await launch('/', undefined, fontScale);
     await press('Continue');
-    expect(path()).toBe('/game/suspect');
+    expect(path()).toBe('/game/talk');
   }
 });
 
 test("when the last day has the first sabotage, the page comes before the vote", async () => {
   put(headline({ lost: 360, at: 'last' }), false);
   await launch();
-  await press('Vote now');
+  await press('Talk before you vote');
   expect(path()).toBe('/game/tricks');
   await press('Back');
   expect(path()).toBe('/game/last');
-  await press('Vote now');
+  await press('Talk before you vote');
   await press('Continue');
+  expect(path()).toBe('/game/talk');
+  await press('Vote now');
   expect(path()).toBe('/game/verdict');
   await press('Back');
-  expect(path()).toBe('/game/last');
+  expect(path()).toBe('/game/talk');
 });
 
 test('a phone with a save from before this page sees it once too', async () => {
@@ -530,6 +535,8 @@ test('What really happened: a card for each day, with everything said in full an
     const { players, mole } = game.trip;
     const [a, b, c, d] = players.map((_, seat) => seat).filter((seat) => seat && seat !== mole).map((seat) => players[seat]!.name);
     const M = players[mole]!.name;
+    // What was said at Table Talk adds its own lies, which app-talk.test.tsx checks.
+    game.trip.said = [];
     put(game);
     await launch('/', undefined, fontScale);
     if (path() === '/') await press(/^Continue/);

@@ -124,7 +124,7 @@ function Row({ player, said, lie = null }: { player: Player; said: Said; lie?: s
 function DayCard({ day, view }: { day: ReplayDay; view: Seen['view'] }) {
   const c = useColours();
   const { players, seat, days, ending } = view;
-  const { title, loss, blew, trick, lines } = replayDay(day, days[day.day - 1]!, players, seat, ending!.mole);
+  const { title, loss, blew, trick, lines } = replayDay(day, days[day.day - 1]!, players, seat, ending!.mole, view.said, ending!.replay);
   const struck = loss !== null;
   const colour = struck ? c.ink : c.t;
   const heading = <Body size={17} line={1.25} weight={800} colour={colour} accessibilityRole="header">{title}</Body>;

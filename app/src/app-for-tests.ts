@@ -65,8 +65,11 @@ export function words(tree = lib.screen.toJSON() as Tree | Tree[] | string | nul
   const { accessibilityLabel, accessibilityHint } = (tree.props ?? {}) as Record<string, string | undefined>;
   return [accessibilityLabel, accessibilityHint].filter((one) => one !== undefined).concat((tree.children ?? []).flatMap((one) => words(one)));
 }
+/** What's said aloud at Table Talk, and what you may tap there: the same for every role. */
+const SPOKEN = /(^|: )(I spied on |It was a False Trail\.)|^What's a False Trail\?$/;
 export const noSecrets = () => {
-  const page = words();
+  // The talk stays under the pages that follow it.
+  const page = words().filter((one) => !SPOKEN.test(one));
   // The page that gives out the errand has it as its title, for everyone.
   if (path() === '/game/errand') page.splice(page.indexOf('Your errand'), 1);
   // The page about the tricks says only the rules, to everyone.
@@ -143,7 +146,10 @@ export async function playScreen() {
       if (pick !== 3) await press(new RegExp(`^${trip.players[3]!.name}, bot`));
       return press('Save');
     case 'last':
-      return press('Vote now');
+      // A game saved before Table Talk goes straight to the vote.
+      return press(trip.phase === 'talk' ? 'Talk before you vote' : 'Vote now');
+    case 'talk':
+      return press(trip.day === trip.balance.days ? 'Vote now' : 'Continue');
     case 'verdict':
       return press('Cast my vote');
     case 'unmask':

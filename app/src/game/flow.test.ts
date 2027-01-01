@@ -4,8 +4,7 @@ import { test } from 'node:test';
 
 import { EASY, EXTRA, GOAL, quickGame, type Trip } from '@trust-no-sole/engine';
 
-import { back, canResume, choosePace, chooseTurn, firstGame, isNight, missing, newGame, next as nextStep, seen, type Game, type Step } from './flow.ts';
-import { couldBeMole } from '../../../packages/engine/src/suspicion.ts';
+import { back, canResume, choosePace, chooseTurn, firstGame, isNight, missing, newGame, next as nextStep, say, seen, type Game, type Step } from './flow.ts';
 import { endingWords, newDay, replayVotes, verdictAbout, votesTitle, yourVote } from '../words/words.ts';
 import { mapNow, roadNow } from '../words/road.ts';
 import { EMPTY, pack, unpack, type Save } from './save.ts';
@@ -38,11 +37,11 @@ function walk(seed: number, paces: number[], { balance }: Pick<Trip, 'balance'> 
 test('five days, in the approved order', () => {
   const { steps } = walk(1, [GOAL, EASY, GOAL, GOAL, GOAL]);
   const early = steps.includes('early') ? ['early'] : [];
-  assert.deepEqual(steps.slice(0, 7 + (steps[4] === 'early' ? 1 : 0)), ['role', 'map', 'energy', 'headline', ...(steps[4] === 'early' ? early : []), 'errand', 'suspect', 'morning']);
+  assert.deepEqual(steps.slice(0, 8 + (steps[4] === 'early' ? 1 : 0)), ['role', 'map', 'energy', 'headline', ...(steps[4] === 'early' ? early : []), 'errand', 'talk', 'suspect', 'morning']);
   // A Slow day has the same pages.
   const second = steps.indexOf('morning') + 1;
   assert.deepEqual(steps.slice(second, second + 3), ['map', 'energy', 'headline']);
-  assert.deepEqual(steps.slice(-5), ['energy', 'last', 'verdict', 'unmask', 'replay']);
+  assert.deepEqual(steps.slice(-6), ['energy', 'last', 'talk', 'verdict', 'unmask', 'replay']);
   assert.equal(steps.filter((at) => at === 'headline').length, 4);
 });
 
@@ -188,7 +187,7 @@ test('the errand is known before the first Sole Suspect', () => {
   const errand = evening('errand');
   assert.equal(errand.trip.day, 1);
   assert.notEqual(seen(errand).view.you.errand, null);
-  assert.equal(next(errand, 0).at, 'suspect');
+  assert.equal(next(errand, 0).at, 'talk');
 });
 
 test('games saved with guesses in them open, go on to the end and ignore them', () => {
@@ -286,7 +285,7 @@ test('a finished errand gets a page of its own, once, at the right moment', () =
       found.day++;
     } else {
       assert.ok(['headline', 'early'].includes(games[i - 1]!.at));
-      assert.deepEqual([games[i + 1]!.at, trip.phase, trip.day], ['suspect', 'night', errandDone]);
+      assert.deepEqual([games[i + 1]!.at, trip.phase, trip.day], ['talk', 'talk', errandDone]);
       found.night++;
     }
   }
@@ -420,8 +419,11 @@ test('games saved before the map existed open where they were, and go on to the 
 });
 
 test('the arrow only goes back to a screen of the same part of the day', () => {
-  const from = (at: Step, phase: 'night' | 'vote' = 'night') => back({ at, view: { phase } } as Parameters<typeof back>[0]);
-  assert.deepEqual([from('suspect'), from('verdict'), from('tricks'), from('tricks', 'vote')], ['headline', 'last', 'headline', 'last']);
+  const from = (at: Step, phase = 'talk', day = 2) => back({ at, view: { phase, day, balance: { days: 5 } } } as Parameters<typeof back>[0]);
+  assert.deepEqual([from('suspect'), from('verdict'), from('talk'), from('tricks')], ['talk', 'talk', 'headline', 'headline']);
+  assert.deepEqual([from('talk', 'talk', 5), from('tricks', 'talk', 5)], ['last', 'last']);
+  // A game saved before Table Talk had screens has no talk to go back to.
+  assert.deepEqual([from('suspect', 'night'), from('verdict', 'vote', 5), from('tricks', 'night'), from('tricks', 'vote', 5)], ['headline', 'last', 'headline', 'last']);
   for (const at of ['role', 'energy', 'headline', 'last', 'early', 'errand', 'finished', 'morning', 'map', 'unmask', 'replay'] as const) assert.equal(from(at), undefined);
 });
 
@@ -461,49 +463,124 @@ test('you always play as an innocent', () => {
   assert.equal(quickGame({ seed: 1, light: 1, ...LENA, role: 'mole' }).mole, 0);
 });
 
-// Made by the version from before Table Talk: how whole games went, and real saves from an evening and from the last night.
-const BEFORE_TALK = JSON.parse(readFileSync(new URL('before-talk.json', import.meta.url), 'utf8')) as { games: Record<string, string>; saves: Record<string, Save> };
-const digits = (picks: (number | null)[] | null) => picks?.map((who) => who ?? '-').join('') ?? '';
-/** What was covered and lost, whom everyone suspected each night, and the votes. */
-const summary = ({ history, seats }: Trip) => [...history.map(({ covered, lost, suspects }) => `${covered}-${lost} ${digits(suspects)}`), digits(seats.map(({ vote }) => vote))].join(', ');
-const PACES = [[GOAL, EXTRA, GOAL, GOAL, GOAL], [EXTRA, EXTRA, EXTRA, GOAL, EASY], [EASY, GOAL, EXTRA, EXTRA, EXTRA]];
+/** Every game on the way, by step. */
+const at = (games: Game[], step: Step) => games.filter((game) => game.at === step);
+const yours = (game: Game) => seen(game).view.said.filter(({ seat, night }) => seat === 0 && night === game.trip.day);
+const ALL_FIVE = [GOAL, GOAL, GOAL, GOAL, GOAL];
 
-test('until Table Talk has a screen it is skipped, and games go as before until a bot would have blamed somebody proven innocent', () => {
-  let same = 0;
-  assert.equal(Object.keys(BEFORE_TALK.games).length, 60);
-  for (const [seed, before] of Object.entries(BEFORE_TALK.games)) {
-    // By the rules of those games, which every saved game carries with it.
-    const { games } = walk(Number(seed), PACES[Number(seed) % 3]!, BEFORE_TALK.saves.headline!.game!.trip);
-    const [was, is] = [before.split(', '), summary(games.at(-1)!.trip).split(', ')];
-    const at = is.findIndex((part, i) => part !== was[i]);
-    if (at < 0) same++;
-    else {
-      // The first difference is a night's picks, or the votes. The distances that day are still the same.
-      const [day, votes] = [Math.min(at, 4), at === 5];
-      if (!votes) assert.equal(is[day]!.split(' ')[0], was[day]!.split(' ')[0]);
-      const view = seen(games.find(({ trip }) => trip.history.length === day + 1)!).view;
-      const [old, now] = [was, is].map((parts) => [...(votes ? parts[5]! : parts[day]!.split(' ')[1]!)]) as [string[], string[]];
-      old.forEach((who, seat) => {
-        if (who !== now[seat]) assert.ok(!couldBeMole({ ...view, seat }).includes(Number(who)), `game ${seed}, day ${day + 1}, seat ${seat}`);
-      });
-    }
-    for (const { trip } of games) assert.ok(trip.phase !== 'talk' && !trip.said!.length);
+test('Table Talk comes every night, after the Headline and before Sole Suspect or the Verdict', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const { steps, games } = walk(seed, ALL_FIVE);
+    assert.equal(at(games, 'talk').length, 5);
+    assert.deepEqual(steps.filter((one) => ['headline', 'last', 'talk', 'suspect', 'verdict'].includes(one)), [...Array(4).fill(['headline', 'talk', 'suspect']).flat(), 'last', 'talk', 'verdict']);
+    for (const game of at(games, 'talk')) assert.equal(game.trip.phase, 'talk');
+    // The bots have had their say by the time the page opens, and it stays.
+    assert.ok(at(games, 'talk').some((game) => seen(game).view.said.length));
   }
-  assert.ok(same > 10 && same < 60, `${same}`);
 });
 
-test('a game saved before Table Talk opens where it was and ends the same', () => {
-  assert.deepEqual(Object.keys(BEFORE_TALK.saves), ['headline', 'suspect', 'last', 'verdict']);
-  for (const [at, save] of Object.entries(BEFORE_TALK.saves)) {
+test('the arrow goes back from Sole Suspect to what was said, and from there to the Headline', () => {
+  const { games } = walk(1, ALL_FIVE);
+  const [talk, suspect, verdict] = [at(games, 'talk')[0]!, at(games, 'suspect')[0]!, at(games, 'verdict')[0]!];
+  assert.equal(back(seen(suspect)), 'talk');
+  assert.equal(back(seen(talk)), 'headline');
+  assert.equal(back(seen(verdict)), 'talk');
+  assert.equal(back(seen(at(games, 'talk').at(-1)!)), 'last');
+  const again = next({ ...talk, at: 'headline' }, 5);
+  assert.deepEqual(again.trip.said, talk.trip.said);
+});
+
+test('what you say is saved, is yours once a night, and can be skipped', () => {
+  const talk = at(walk(1, ALL_FIVE).games, 'talk')[1]!;
+  assert.equal(seen(talk).view.you.sayLeft, 1);
+  const said = say(talk, { type: 'accuse', who: 1 }, null, 0);
+  assert.deepEqual(yours(said).map(({ line }) => line), [{ type: 'accuse', who: 1 }]);
+  assert.equal(seen(said).view.you.sayLeft, 0);
+  // A second tap changes nothing.
+  assert.equal(say(said, { type: 'trust', who: 1 }, null, 0), said);
+  const save = { version: 1 as const, player: LENA, tricks: false, game: said };
+  assert.deepEqual(unpack(pack(save)).game, said);
+  assert.equal(next(said, 0).at, 'suspect');
+  assert.equal(next(talk, 0).at, 'suspect');
+});
+
+test('on the last night you have three things to say, and then the vote', () => {
+  let talk = at(walk(1, ALL_FIVE).games, 'talk').at(-1)!;
+  assert.equal(seen(talk).view.you.sayLeft, 3);
+  for (const who of [1, 2, 3]) talk = say(talk, { type: 'accuse', who }, null, 0);
+  assert.equal(yours(talk).length, 3);
+  assert.equal(seen(talk).view.you.sayLeft, 0);
+  const verdict = next(talk, 0);
+  assert.equal(verdict.at, 'verdict');
+  assert.equal(next(verdict, 0, { skip: true }).trip.phase, 'over');
+});
+
+test('what is said to you can be answered once', () => {
+  let found = 0;
+  for (let seed = 1; seed <= 60 && !found; seed++) {
+    for (const talk of at(walk(seed, ALL_FIVE).games, 'talk')) {
+      const open = seen(talk).view.you.answer;
+      if (!open) continue;
+      found++;
+      const answered = say(talk, open.lines[0]!, open.to, 0);
+      assert.equal(yours(answered)[0]!.to, open.to);
+      assert.notEqual(seen(answered).view.you.answer?.to, open.to);
+    }
+  }
+  assert.ok(found);
+});
+
+// Made by the version from before Table Talk had screens: one game, saved during an evening, at the next day, and on the last night.
+const BEFORE_SCREENS = JSON.parse(readFileSync(new URL('before-table-talk.json', import.meta.url), 'utf8')) as { end: string; saves: Record<string, Save> };
+/** What was covered and lost, whom everyone suspected each night, and the votes. */
+const summary = ({ history, seats }: Trip) => {
+  const digits = (picks: (number | null)[] | null) => picks?.map((who) => who ?? '-').join('') ?? '';
+  return [...history.map(({ covered, lost, suspects }) => `${covered}-${lost} ${digits(suspects)}`), digits(seats.map(({ vote }) => vote))].join(', ');
+};
+
+test('a game saved before Table Talk had screens goes on without that night\'s talk', () => {
+  assert.deepEqual(Object.keys(BEFORE_SCREENS.saves), ['headline', 'before-suspect', 'suspect', 'energy', 'last', 'verdict']);
+  for (const [name, save] of Object.entries(BEFORE_SCREENS.saves)) {
     let game = unpack(JSON.stringify(save)).game!;
-    assert.deepEqual([game.at, game.trip], [at, save.game!.trip]);
-    assert.deepEqual(seen(game).view.said, []);
+    assert.deepEqual([game.at, game.trip], [save.game!.at, save.game!.trip], name);
+    const { day, phase } = game.trip;
+    const talked: number[] = [];
     while (game.at !== 'again') {
-      if (game.at === 'energy') game = choosePace(game, PACES[7 % 3]![game.trip.day - 1]!);
+      if (game.at === 'talk') talked.push(game.trip.day);
+      if (game.at === 'suspect' && game.trip.day === day && phase === 'night') assert.equal(back(seen(game)), 'headline', name);
+      if (game.at === 'energy') game = choosePace(game, GOAL);
       game = next(game, 0, { skip: game.pick === null });
     }
-    assert.equal(summary(game.trip), BEFORE_TALK.games['7'], at);
+    // A night that had already begun stays quiet. Every later one has its talk.
+    assert.deepEqual(talked, [1, 2, 3, 4, 5].filter((one) => one > day || (one === day && phase === 'day')), name);
+    if (name === 'last' || name === 'verdict') assert.equal(summary(game.trip), BEFORE_SCREENS.end, name);
   }
+});
+
+// A save from before the rules of Table Talk carries its own numbers.
+const BEFORE_TALK = JSON.parse(readFileSync(new URL('before-talk.json', import.meta.url), 'utf8')) as { saves: Record<string, Save> };
+
+test('a game saved before Table Talk\'s rules opens where it was and ends', () => {
+  for (const [name, save] of Object.entries(BEFORE_TALK.saves)) {
+    let game = unpack(JSON.stringify(save)).game!;
+    assert.deepEqual([game.at, game.trip], [name, save.game!.trip]);
+    while (game.at !== 'again') {
+      if (game.at === 'energy') game = choosePace(game, GOAL);
+      game = next(game, 0, { skip: game.pick === null });
+    }
+  }
+});
+
+test('a first game has no Table Talk', () => {
+  let game = firstGame(LENA, 1, 99);
+  const steps: Step[] = [];
+  while (game.at !== 'again') {
+    steps.push(game.at);
+    if (game.at === 'energy') game = choosePace(game, GOAL);
+    game = next(game, 0, { skip: game.pick === null });
+  }
+  assert.ok(!steps.includes('talk'), steps.join(' '));
+  assert.deepEqual(game.trip.said, []);
 });
 
 // Made by the version from before your vote decided: one game on its last four pages, where you vote for the mole and the group names somebody else.

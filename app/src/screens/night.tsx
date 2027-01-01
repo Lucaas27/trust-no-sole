@@ -76,7 +76,7 @@ export function Finished({ game: { view } }: { game: Seen }) {
               <Display size={tokens.size.h2InCover} center accessibilityRole="header">Errand done</Display>
               <Body center>{errandTask(you.errand.errand)}</Body>
               <Heading3 style={{ paddingTop: 9 }}>Your reward</Heading3>
-              <Body>{errandReward({ free: you.free, last: phase === 'night' && day === balance.days - 1 })}</Body>
+              <Body>{errandReward({ free: you.free, last: phase !== 'day' && day === balance.days - 1 })}</Body>
             </>
           )}
         </StayCover>
