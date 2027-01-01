@@ -1,11 +1,11 @@
 import { prints } from '@trust-no-sole/art';
 import { costOf, EASY, EXTRA } from '@trust-no-sole/engine';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, Platform, View } from 'react-native';
 import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
 
 import { Lacing } from '@/clips/lacing';
-import { missing, mostFollows, type Seen } from '@/game/flow';
+import { missing, mostFollows, UNCHOSEN, type Seen } from '@/game/flow';
 import { useNext, useShow } from '@/game/show';
 import { game as store } from '@/game/store';
 import { tokens, useColours, useLayout } from '@/theme';
@@ -22,7 +22,7 @@ import { useNotes, YourNotes } from '@/ui/your-notes';
 import { useHolding, useOneOpen } from '@/use-holding';
 import { lessons, shows } from '@/words/first-game';
 import { roadNow } from '@/words/road';
-import { besideSoles, dayTitle, energyBox, energyLine, ERRAND_REWARD, FASTER_USES, kmFor, MOLE_MUST, moveSpoken, notEnough, nowSpying, PACES, paceSpoken, soleSpoken, SPY_FINDS, spyingShort, uses, YOU_ADD, YOU_STAY } from '@/words/words';
+import { besideSoles, dayTitle, energyBox, energyLine, ERRAND_REWARD, HOW_FAR, kmFor, MOLE_MUST, moveSpoken, notEnough, nowSpying, PACES, paceSpoken, soleSpoken, SPY_ON, spyingShort, STOP_AT_ALL, uses, YOU_ADD, YOU_STAY, youGoSlow } from '@/words/words';
 
 const MOVES = ['stay', 'slip'] as const;
 type Move = (typeof MOVES)[number];
@@ -51,10 +51,12 @@ function Soles({ game: { view, pace }, short }: { game: Seen; short: boolean }) 
   const { balance, day, you: { energy, free } } = view;
   const now = energy ?? 0;
   const all = balance.energy ?? 0;
-  const cost = costOf(pace, free);
+  const chosen = pace !== UNCHOSEN;
+  // With no soles left there's no pace to speak of.
+  const cost = chosen && view.you.energy ? costOf(pace, free) : null;
   // Day 1 of a first game has nothing to warn about, and no spying to name yet.
   const warns = shows(view).spying;
-  const warning = !warns ? null : short ? notEnough(now) : energyBox(now, day, pace, balance, free);
+  const warning = !warns ? null : short ? notEnough(now) : chosen ? energyBox(now, day, pace, balance, free) : null;
   // Android reads it out by itself. An iPhone has to be told, after it has read the card you tapped.
   const told = useRef(warning);
   useEffect(() => {
@@ -63,17 +65,12 @@ function Soles({ game: { view, pace }, short }: { game: Seen; short: boolean }) 
     if (warning && Platform.OS === 'ios') tell(warning);
   }, [warning]);
   const height = stacked ? 50 : close ? 36 : 40;
-  const usual = (
-    <>
-      <Body weight={800} line={1.3}>{energyLine(now, day, balance)}</Body>
-      {now > 0 && <Small line={1.3}>{FASTER_USES}</Small>}
-    </>
-  );
+  const usual = <Body weight={800} line={1.3}>{energyLine(now, day, balance)}</Body>;
   const warned = (words: string) => <Body weight={600} size={tokens.size.small} line={1.25}>{words}</Body>;
   return (
     <View style={{ flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'flex-start' : 'center', gap: stacked ? 8 : 12 }}>
       <View accessible accessibilityRole="image" accessibilityLabel={soleSpoken(now, all, cost)} style={{ flexDirection: 'row', gap: close ? 3 : 5 }}>
-        {Array.from({ length: all }, (_, i) => <Sole key={i} height={height} colour={i < now - cost ? c.t : i < now ? c.line : c.soft} />)}
+        {Array.from({ length: all }, (_, i) => <Sole key={i} height={height} colour={i < now - (cost ?? 0) ? c.t : i < now ? c.line : c.soft} />)}
       </View>
       <View style={stacked ? { width: '100%' } : { flex: 1 }}>
         {/* Everything a pace can put here today, side by side and unseen, each as wide as the room. So it's as tall as the tallest, and nothing below ever moves. */}
@@ -86,19 +83,31 @@ function Soles({ game: { view, pace }, short }: { game: Seen; short: boolean }) 
   );
 }
 
-/** The three paces. Their distances follow what you'll do. */
-function Paces({ game: { view, pace }, move, onChoose }: { game: Seen; move: Move; onChoose: (pace: number) => void }) {
+/** How far a pace goes beside the fastest. A screen reader can't hear it, and says the card's km. */
+function Distance({ share, wide }: { share: number; wide: boolean }) {
+  const c = useColours();
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: wide ? '100%' : '80%', height: 12, borderRadius: 6, backgroundColor: c.soft, marginVertical: 5 }}>
+      <View testID="distance" style={{ width: `${share}%`, height: 12, borderRadius: 6, backgroundColor: c.plan }} />
+      <View style={{ position: 'absolute', left: 0, top: 0, width: 12, height: 12, borderRadius: 6, backgroundColor: c.t }} />
+    </View>
+  );
+}
+
+/** The three paces. They stay the same whatever you choose below them. */
+function Paces({ game: { view, pace }, onChoose }: { game: Seen; onChoose: (pace: number) => void }) {
   const c = useColours();
   const { body, close, stacked } = useLayout();
   const { balance, players, you } = view;
   const { spying } = shows(view);
+  const furthest = kmFor(balance, players.length, EXTRA, 'stay');
   return (
     <View accessibilityRole="radiogroup" style={{ flexDirection: stacked ? 'column' : 'row', gap: stacked ? tokens.space.list : tokens.space.pair }}>
       {PACES.map((one) => {
         const on = one.pace === pace;
         // Your errand's reward makes the next Fast day cheaper. It stays on its card until it's used.
         const reward = you.free && one.pace === EXTRA;
-        const km = kmFor(balance, players.length, one.pace, move);
+        const distance = <Distance share={Math.round((100 * kmFor(balance, players.length, one.pace, 'stay')) / furthest)} wide={stacked} />;
         const used = uses(costOf(one.pace, you.free));
         const tag = reward && <View style={[{ backgroundColor: c.on, borderRadius: 14, paddingHorizontal: 8, paddingVertical: 1 }, !stacked && { position: 'absolute', top: close ? -13.5 : -12, alignSelf: 'center' }]}><Body weight={700} size={stacked ? 13 : 12 / body} line={1.3} colour={c.ont} numberOfLines={1}>{ERRAND_REWARD}</Body></View>;
         return (
@@ -107,24 +116,22 @@ function Paces({ game: { view, pace }, move, onChoose }: { game: Seen; move: Mov
             onPress={() => onChoose(one.pace)}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
-            accessibilityLabel={paceSpoken(one.pace, balance, players.length, { move, reward: you.free, spies: spying })}
+            accessibilityLabel={paceSpoken(one.pace, balance, players.length, { reward: you.free, spies: spying })}
             style={[{ borderRadius: tokens.radius.card, backgroundColor: c.card, borderWidth: 3, borderColor: on ? c.t : c.card }, stacked ? { paddingVertical: 7, paddingHorizontal: 11 } : { flex: 1, alignItems: 'center', paddingTop: close ? 3 : 6, paddingBottom: close ? 4 : 7 }]}>
             {stacked ? (
               <>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8 }}>
                   <Body weight={800} size={17} line={1.3} style={{ minWidth: 62 * body }}>{one.name}</Body>
-                  <Body size={15} line={1.3}>{YOU_ADD}</Body>
-                  <Km km={km} size={20} line={1.25} />
                   {tag}
                 </View>
+                {distance}
                 <Body weight={600} size={15} line={1.3}>{spying ? `${used}. ${spyingShort(one.pace)}` : used}</Body>
               </>
             ) : (
               <>
                 {tag}
                 <Body weight={800} size={17} line={1.25} center>{one.name}</Body>
-                <Body size={13} line={1.15} center>{YOU_ADD}</Body>
-                <Km km={km} size={close ? 18 : 20} line={1.2} />
+                {distance}
                 <Body weight={700} size={14} line={1.3} center>{used}</Body>
                 {spying && <Body size={13} line={1.3} center>{spyingShort(one.pace)}</Body>}
               </>
@@ -179,18 +186,40 @@ export function Day({ game }: { game: Seen }) {
   const [tying, setTying] = useState(false);
   // The pace that was tapped costs too much. The chosen one stays.
   const [short, setShort] = useState(false);
-  const { page, ask, answered, group: asking } = useAsking();
+  const { page, reveal, ask, answered, group: asking } = useAsking();
   const { view, turn, pace } = game;
   const { balance, day, players, seat, you } = view;
   const parts = shows(view);
   const lesson = lessons(view);
   // On a Slow day everyone stays, and on day 1 of a first game.
   const slow = pace === EASY;
-  const choosing = parts.spying && !slow;
+  const chosen = pace !== UNCHOSEN;
+  // With no soles left there's only Slow, and nothing to choose.
+  const out = !you.energy;
+  const choosing = parts.spying && chosen && !slow;
   const slip = turn.move === 'slip';
-  const stays = parts.saying ? `${YOU_STAY.bold} ${YOU_STAY.text}` : YOU_STAY.bold;
-  // A first game's own line has said what spying is for. Only its last day adds the other half.
-  const under = parts.rest ? SPY_FINDS : parts.vote ? MOLE_MUST : null;
+  const bold = you.energy ? YOU_STAY.bold : youGoSlow(kmFor(balance, players.length, EASY, 'stay'));
+  const stays = parts.saying || !you.energy ? `${bold} ${YOU_STAY.text}` : bold;
+  // Each question comes once the one before it is answered.
+  const whom = SPY_ON[pace === EXTRA ? 1 : 0];
+  const says = choosing && parts.saying && turn.move !== null && (!slip || turn.follow.length > 0);
+  const doView = useRef<ComponentRef<typeof View>>(null);
+  const whoView = useRef<ComponentRef<typeof View>>(null);
+  const sayView = useRef<ComponentRef<typeof View>>(null);
+  const open = [choosing, choosing && slip, says] as const;
+  const wasOpen = useRef<readonly boolean[]>(open);
+  // A new one is read out, and scrolled to if it's out of sight. The cards above it stay still.
+  useEffect(() => {
+    const i = open.findIndex((one, at) => one && !wasOpen.current[at]);
+    wasOpen.current = open;
+    if (i < 0) return;
+    tell([STOP_AT_ALL.ask, whom, "What you'll tell everyone"][i]!);
+    const view = [doView, whoView, sayView][i]!.current;
+    if (view) reveal(view);
+    // Only when a question opens or shuts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, open);
+  const whole = !out && !chosen ? false : !choosing || missing(turn) === null;
   const change = (to: Parameters<typeof store.turn>[0]) => {
     answered();
     store.turn(to);
@@ -210,6 +239,7 @@ export function Day({ game }: { game: Seen }) {
     // Your role lies where the choices are, so it goes first.
     role.close();
     notes.close();
+    if (!chosen) return ask('far');
     if (!choosing) return next();
     const what = missing(turn);
     if (what) return ask(what);
@@ -229,47 +259,69 @@ export function Day({ game }: { game: Seen }) {
         buttons={
           <>
             {parts.notes && <YourNotes game={game} holding={notes} short={close} />}
-            <Button label="Done" short={tight} onPress={done} />
+            <Button label="Done" pale={!whole} short={tight} onPress={done} />
           </>
         }>
         <TopBar title={dayTitle(day, balance)} help="energy" />
         <Content gap={close ? 8.5 : undefined}>
-          <RoadBar road={roadNow(view)} rome={balance.rome} plan={shut ? 0 : kmFor(balance, players.length, pace, move)} />
+          <RoadBar road={roadNow(view)} rome={balance.rome} plan={shut || !chosen ? 0 : kmFor(balance, players.length, pace, move)} />
           {parts.rest && <StayCover label="Your role" holding={role} short={close}><RolePanel /></StayCover>}
           {!shut && (
             <>
               <Tip lesson={lesson.pace} />
-              <Soles game={game} short={short} />
-              <Paces game={game} move={move} onChoose={choosePace} />
-              <Tip lesson={lesson.spying} />
+              {out ? (
+                <Soles game={game} short={short} />
+              ) : (
+                <Group title={<Heading3>{HOW_FAR}</Heading3>} {...group('far')}>
+                  <Soles game={game} short={short} />
+                  <Paces game={game} onChoose={choosePace} />
+                  {slow && (
+                    <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 9 }}>
+                      <Body weight={600}>{YOU_ADD}</Body>
+                      <Km km={kmFor(balance, players.length, pace, 'stay')} size={20} line={1.25} />
+                    </View>
+                  )}
+                </Group>
+              )}
             </>
           )}
           {!shut && choosing && (
             <>
-              {/* A tap on what's already on changes nothing. */}
-              <Group title={<Heading3>{"What you'll do"}</Heading3>} {...group('do')}>
-                <Moves chosen={turn.move} pace={pace} view={view} spied={turn.follow.map((seat) => players[seat]!.name)} onChoose={(to) => to !== turn.move && change({ move: to })} />
-              </Group>
-              {slip && under && <Small>{under}</Small>}
+              <View ref={doView} collapsable={false} style={{ gap }}>
+                <Tip lesson={lesson.spying} />
+                {/* A tap on what's already on changes nothing. */}
+                <Group title={<Heading3>{STOP_AT_ALL.ask}</Heading3>} {...group('do')}>
+                  <Small>{STOP_AT_ALL.why}</Small>
+                  <Moves chosen={turn.move} pace={pace} view={view} spied={turn.follow.map((seat) => players[seat]!.name)} onChoose={(to) => to !== turn.move && change({ move: to })} />
+                </Group>
+              </View>
               {slip && (
-                <Group {...group('who')}>
-                  <Picker choices={others(players, seat)} chosen={turn.follow} max={mostFollows(pace)} onChoose={(follow) => change({ follow })} />
-                </Group>
+                <View ref={whoView} collapsable={false} style={{ gap }}>
+                  {!parts.rest && parts.vote && <Small>{MOLE_MUST}</Small>}
+                  <Group title={<Heading3>{whom}</Heading3>} {...group('who')}>
+                    {/* Room for the antennas. */}
+                    <View style={{ paddingTop: 6 }}>
+                      <Picker choices={others(players, seat)} chosen={turn.follow} max={mostFollows(pace)} onChoose={(follow) => change({ follow })} />
+                    </View>
+                  </Group>
+                </View>
               )}
-              <Tip lesson={lesson.saying} />
-              {parts.saying && (
-                <Group title={<Heading3>{"What you'll tell everyone"}</Heading3>} {...group('say')}>
-                  <Pair short={close} options={['I kept going', 'I stopped']} chosen={turn.alibi && MOVES.indexOf(turn.alibi)} onChoose={(i) => MOVES[i] !== turn.alibi && change({ alibi: MOVES[i] })} />
-                </Group>
+              {says && (
+                <View ref={sayView} collapsable={false} style={{ gap }}>
+                  <Tip lesson={lesson.saying} />
+                  <Group title={<Heading3>{"What you'll tell everyone"}</Heading3>} {...group('say')}>
+                    <Pair short={close} options={['I kept going', 'I stopped']} chosen={turn.alibi && MOVES.indexOf(turn.alibi)} onChoose={(i) => MOVES[i] !== turn.alibi && change({ alibi: MOVES[i] })} />
+                  </Group>
+                </View>
               )}
             </>
           )}
-          {!shut && parts.spying && slow && (
+          {!shut && slow && (parts.spying || out) && (
             <>
-              {/* A first game's line stays when you go Slow. */}
-              <Tip lesson={lesson.saying} />
+              {/* A first game's line stays when you go Slow. There's nothing to tap. */}
+              <Tip lesson={lesson.saying && { ...lesson.saying, text: lesson.saying.text.replace(" Tap what you'll say.", '') }} />
               <View accessible accessibilityLabel={stays} style={{ backgroundColor: c.soft, borderRadius: tokens.radius.card, paddingVertical: 11, paddingHorizontal: 16 }}>
-                <Body weight={600}><Body weight={800}>{YOU_STAY.bold}</Body>{parts.saying && ` ${YOU_STAY.text}`}</Body>
+                <Body weight={600}><Body weight={800}>{bold}</Body>{(parts.saying || out) && ` ${YOU_STAY.text}`}</Body>
               </View>
             </>
           )}

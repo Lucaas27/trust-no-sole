@@ -3,8 +3,8 @@
 // The app's tests share this, and are in several files: each restart loads React Native again and the last copy stays in memory, until the file ends.
 // Import it first: it puts the pretend phone in place.
 import type * as Library from 'expo-router/testing-library';
-import { EASY } from '@trust-no-sole/engine';
-import { chooseTurn, newGame, next, type Game, type Step } from './game/flow';
+import { EASY, EXTRA, GOAL, viewFor } from '@trust-no-sole/engine';
+import { choosePace, chooseTurn, newGame, next, UNCHOSEN, type Game, type Step } from './game/flow';
 import { pack } from './game/save';
 import { TRICKS, trickSpoken } from './words/tricks';
 import { TABS } from './words/your-notes';
@@ -87,7 +87,9 @@ export const saved = () => (JSON.parse(mockDisk.get(KEY)!) as { game: Game | nul
 export const put = (game: Game | null, tricks = true) => mockDisk.set(KEY, pack({ version: 1, player: PLAYER, game, tricks }));
 
 /** A day with everything chosen, so that Done ends it. */
-export const stayed = (game: Game) => chooseTurn(game, { move: 'stay', alibi: 'stay' });
+export const stayed = (game: Game) => chooseTurn(paced(game), { move: 'stay', alibi: 'stay' });
+/** The same day with a pace chosen: Fast where a reward makes it cheap, or else Steady. A pace already chosen stays. */
+export const paced = (game: Game) => (game.pace === UNCHOSEN ? choosePace(game, viewFor(game.trip, 0).you.free ? EXTRA : GOAL) : game);
 /** A game that has reached a step, played by its main button. */
 export function gameAt(step: Step, day = 1, start = newGame(PLAYER, 11, 5)): Game {
   let game: Game = { ...start, turned: true };
@@ -126,13 +128,18 @@ export async function playScreen() {
       return press('Continue');
     case 'energy':
       if (trip.day === 2) await press(/^Slow/, 'radio');
+      else if (saved()!.pace === UNCHOSEN) {
+        await press(/^Done$/);
+        lib.screen.getByText('Choose how far you go.');
+        await press(viewFor(trip, 0).you.free ? /^Fast/ : /^Steady/, 'radio');
+      }
       // Nothing to choose then. Without soles it opens on Slow by itself.
       if (saved()!.pace === EASY) return press('Done');
       await press(/^Done$/);
       lib.screen.getByText("Choose what you'll do.");
       await press(/^Stop to spy/, 'radio');
       await press(/^Done$/);
-      lib.screen.getByText('Pick one player to spy on.');
+      lib.screen.getByText('Pick a player to spy on.');
       await press(new RegExp(`^${trip.players[2]!.name}, bot`));
       await press(/^Done$/);
       lib.screen.getByText("Choose what you'll tell everyone.");

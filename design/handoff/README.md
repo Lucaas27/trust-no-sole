@@ -137,10 +137,10 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Cover, stay** | `hold(…, {stay: 1})` | Open, it replaces the button and hides the turn below it. Has a Hide button |
 | **Four rows** | `bag(mole, chosen, left)` | An innocent's are plain text under "What the mole can do", with nothing to tap. The mole's are buttons. Selected: 3-point outline inside. Never any other difference |
 | **Choice pair, big** | `.seg.big` | Quick games only. Each button has the choice, what it is ("With the group", "Spy on 1 player") and its distance in the display font. At stacked sizes they sit one above the other |
-| **Pace card** | `.pace` | On one line the pace, one distance (if you keep going) in the display font, and the cost on the right. The distances line up under each other. Below, "No spying", "Spy on 1 player" or "Spy on up to 2 players". "Errand reward" goes under the cost |
+| **Pace card** | `.pace` | The pace, a bar as long as its distance is to the others', the soles it uses, and "No spying", "Spy on 1 player" or "Spy on up to 2 players". No distance is written on it. "Errand reward" goes under the cost. None is chosen for you |
 | **Someone you spied on** | `clue` | Inside *your days*: a face, "Magda stopped", and what it means |
 | **Tip** | `.tip` | Radius 18, padding 12 by 16. White by day, lilac with ink text by night |
-| **Soles box** | `.warn` | The same box in `soft`, only when a different pace helps. Its space is kept without it, so nothing moves. Read out politely when it appears or changes |
+| **Soles words** | `.el` | Beside the seven soles. A sentence from the table under **Soles** takes the place of the usual words. Room for the longest is kept, so nothing moves. Read out politely when it changes |
 | **Switch** | `.sw` | 54 by 32 in a 44-high area. Off `mut`, on `on` |
 | **Goal lace** | `lace(p)` | Hidden, shown. Below the lace, two lines: "**Your goal: 4,340 steps**" with "45% there" or "Reached" on the right, and "**Extra mile: 7,130**" with "Optional, counts double" or "Reached, counts double". Nine eyelets: the bow at the sixth is the goal, the ninth is the extra mile. Walking trips only |
 | **Soles** | `energy(left, days, chosen)` | Seven soles: left after this choice `t`, used by this choice `line`, already spent `soft` |
@@ -385,27 +385,30 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 
 **In a quick game** the turn isn't a page of its own. It's part of the day's page, below.
 
-**A quick game's day** (`energy`, `dayslip`, `dayslow`, `daylow`; approved 1 January 2027) is one page: the pace, what you'll do, then what you'll tell everyone. Until then it was two, *Choose a pace* and *Your turn*. The title is "Day 3 of 5", or "Last day", and the button always says **Done**. Done sends everything together.
+**A quick game's day** (`energy`, `turnfar`, `dayslip`, `dayslow`, `daylow`, `daynone`; approved 1 January 2027) is one page that asks one question at a time. The title is "Day 3 of 5", or "Last day", and the button always says **Done**. Done is pale until the day is complete, but can still be pressed. It sends everything together.
 
 From top to bottom:
 
 1. The bar, with your own piece, as under **The road to Rome bar**.
 2. *Your role*.
-3. The seven soles, with "**6 soles for 4 days.** Going faster uses more." beside them. On the last day it's "**3 soles for today.**", and with none "**No soles left.**" A sentence from the table under **Soles** takes the place of these words. Room for the longest is always kept, so nothing moves.
-4. The three paces: the name, "You add", the km, "Uses 1 sole", and "No spying", "Spy on 1" or "Spy on up to 2". The km follow what you'll do: 40, 80 and 160, or 40, 60 and 120 once you stop.
-5. *What you'll do*: "Keep going", "You add **80 km**", and "Stop to spy", "Spy, and add **60 km**".
-6. After *Stop to spy*: "You'll find out if they stopped too.", and the faces. One pick at *Steady*, two at *Fast*.
-7. *What you'll tell everyone*.
+3. *How far will you go today?*: the seven soles, with "**Make 6 soles last 4 days.**" beside them. On the last day it's "**3 soles for today.**", and with none "**You have no soles left.**"
+4. The three paces, as under **Pace card**. None is chosen when the day opens, also when only one costs nothing. At *Slow* only, "You add **40 km**" goes under them.
+5. Once a pace is chosen, *Will you stop to spy?*, with "Stop, and see if someone stopped too.", then "Keep going", "You add **80 km**", and "Stop to spy", "Spy, and add **60 km**".
+6. After *Stop to spy*: *Who will you spy on?*, and the faces. "Spy on one or two players" at *Fast*, and one at *Steady*.
+7. After *Keep going*, or a pick: *What you'll tell everyone*.
+
+A question that opens is read out, and the page scrolls to it if it's out of sight. The cards above it don't move. With reduced motion the scroll jumps.
 
 - **On *Slow*** 5 to 7 give way to a box: "**On a Slow day there's no time to stop.** Everyone is told that you kept going." What was chosen comes back with another pace. The alibi is "I kept going" (**G15**).
+- **With no soles left** there are no cards and nothing to ask. The box says "**Today you go Slow and add 40 km.**", and *Done* is ready.
 - From *Fast* to *Steady* the first pick stays and the second goes (**G20**). Going up again doesn't bring it back. A screen reader hears "Now spying on Bramble only."
 - **A group nobody has answered** has `card` options with a 2.5 edge in `t`. Once one is chosen, the group looks as it always did.
-- **Done with something missing stays on the page** (`turnask`, `turnwho`, `turnsay`) and asks for one thing at a time, in page order: "Choose what you'll do.", "Pick one player to spy on.", "Choose what you'll tell everyone." It closes *Your role* and *Your notes* first, and scrolls to what's missing. The group gets the frame and the message of G3, at every text size.
+- **Done pressed too early stays on the page** (`turnfar`, `turnask`, `turnwho`, `turnsay`) and asks for one thing at a time, in page order: "Choose how far you go.", "Choose what you'll do.", "Pick a player to spy on.", "Choose what you'll tell everyone." It closes *Your role* and *Your notes* first, and scrolls to what's missing. The group gets the frame and the message of G3, at every text size.
 - **The page is the same for every role,** also for a screen reader. While *Your role* is open, the choices and your piece of the bar aren't on the page.
-- Every tap is saved, also when you go Home or close the app. A game saved on either of the two old pages opens here with its choices. **A game saved when the app still chose for you** opens with *Keep going* cleared, because it may never have been chosen. *Stop to spy* and its players stay, and what you'll say is cleared.
+- Every tap is saved, also when you go Home or close the app. A game saved on either of the two old pages opens here with its choices, and one saved with a pace chosen keeps it. **A game saved when the app still chose for you** opens with *Keep going* cleared, because it may never have been chosen. *Stop to spy* and its players stay, and what you'll say is cleared.
 - ***Your notes* sits just above *Done*,** from day 1. Opening one green view shuts the other, and *Done* shuts both before the laces start. A walking trip's *Your turn* doesn't have it yet. Ask before Milestone 5.
 - **Under 880 points high everything is a little closer together:** gaps of 8.5, green buttons of 46, soles of 36. Under 700, *Done* is 48. While you're spying it fits an iPhone of 390 by 844. A phone of 375 by 667 or 360 by 780 may scroll, and the page is cut where there's more.
-- With large text the paces go one under the other: "Slow  You add 40 km", then "Uses 0 soles. No spying".
+- With large text the paces go one under the other.
 
 **A free extra mile, in walking trips only,** is a switch *inside* the role panel, as in `panel5`, never outside it as in Stage 1 `a23` (**G21**). Off at first. Nothing outside changes. Turning it off removes the second pick. **A quick game has no switch** (approved 30 December 2026): the next Fast day simply uses 1 sole, once, as below.
 
@@ -450,16 +453,16 @@ The words beside them are above, under **A quick game's day** (soles instead of 
 
 | Case | Sentence |
 |---|---|
-| More left than the later days can use, and *Fast* can be paid for | "You have soles to spare, so you can go Fast.", or "a sole" with 1 left |
-| The same, but only *Steady* can be paid for | "You have a sole to spare, so you can go Steady." |
-| `r < d`, on *Steady* or *Fast* | "You'll only have enough soles to spy on 1 of the next 2 days." |
-| `r = 0`, one day after today | "You won't have enough soles to spy tomorrow." |
-| `r = 0`, more days after today | "You won't have enough soles to spy on any of the next 2 days." |
+| More left than the later days can use, and *Fast* can be paid for | "Soles to spare. You can go Fast.", or "A sole to spare." with 1 left |
+| The same, but only *Steady* can be paid for | "A sole to spare. You can go Steady." |
+| `r < d`, on *Steady* or *Fast* | "After this, only 1 more day of spying." |
+| `r = 0`, one day after today | "After this, no spying tomorrow." |
+| `r = 0`, more days after today | "After this, no spying for 2 days." |
 | Enough. Soles to spare on *Fast*. Too few on *Slow*. No soles | None |
 
 - *Slow* adds "You can't sabotage on a Slow day.", also when there's nothing else to say. Only the mole sees it.
 - A pace you can't afford stays visible and looks the same. Tapping it doesn't select it, and the sentence is "You only have 1 sole left.", or "You have no soles left.", until you choose again. The seven soles are the sneaker's print for everybody.
-- **The cards say what the pace is worth** (approved 30 December 2026). Each has one distance. It comes from the rules, never typed in. A screen reader hears a card as one sentence: "Steady, adds 80 kilometres, uses 1 sole. Spy on 1 player.", or "Fast, adds 160 kilometres, uses 1 sole, errand reward. Spy on up to 2 players." Both distances are under *What you'll do*.
+- **The cards show what the pace is worth as a bar** (approved 1 January 2027), in proportion: the distances come from the rules, never typed in. A bar can't be heard, so a screen reader hears each card with its km, as one sentence: "Steady, adds 80 kilometres, uses 1 sole. Spy on 1 player.", or "Fast, adds 160 kilometres, uses 1 sole, errand reward. Spy on up to 2 players." The km you'd add are written under *Will you stop to spy?*.
 - The back arrow goes Home. **A quick game is saved after every tap,** and Home then says Continue (**G22**).
 
 **Player picker for a vote or suspicion** starts on your last pick, if there is one. You're never in the list.
@@ -721,9 +724,9 @@ Approved on 1 January 2027. It replaces Stage 1 `a4` to `a20`, and the rule abou
 
 | Day | Where | The line |
 |---|---|---|
-| 1 | `firstpace`, between the bar and the soles | **The six of you need 1,800 km to reach Rome.** Choose how many you'll add today. |
-| 2 | `firstturn2`, under the paces | **The mole has to stop to cause trouble.** Spy on a player to find out if they stopped too. |
-| 3 | `firstturn3`, above *What you'll tell everyone* | **Tonight everyone says if they stopped or kept going.** Anyone can lie, even you. |
+| 1 | `firstpace`, between the bar and the soles | **Choose how far you go today.** Going faster uses soles, and 7 have to last all 5 days. |
+| 2 | `firstturn2`, above *Will you stop to spy?* | **Spying helps you find the mole.** But stopping takes time, so you travel less. Tap one. |
+| 3 | `firstturn3`, above *What you'll tell everyone* | **Tonight everyone says if they stopped or kept going.** Anyone can lie, even you. Tap what you'll say. |
 | 4 | `firstnews4`, under the orange box | **One of the 3 who stopped did it.** Anyone who kept going isn't the mole. |
 | 5 | `firstverdict`, in place of the line under the title | **Your vote decides.** Name the mole and you win, even if you don't reach Rome. |
 

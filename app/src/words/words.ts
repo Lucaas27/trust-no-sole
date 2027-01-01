@@ -141,22 +141,20 @@ export function paceWorth(pace: number, balance: Balance, players: number) {
 }
 
 /** Beside the soles: how many days they have to last, today included. */
-export const energyLine = (energy: number, day: number, balance: Balance) => (energy ? `${soles(energy)} for ${day < balance.days ? plural(balance.days - day + 1, 'day') : 'today'}.` : 'No soles left.');
-/** After it, unless none are left. */
-export const FASTER_USES = 'Going faster uses more.';
-/** The seven soles, for a screen reader. */
-export const soleSpoken = (energy: number, all: number, cost: number) => `${energy} of ${all} soles left. This pace uses ${cost}.`;
+export const energyLine = (energy: number, day: number, balance: Balance) => (!energy ? notEnough(0) : day < balance.days ? `Make ${soles(energy)} last ${plural(balance.days - day + 1, 'day')}.` : `${soles(energy)} for today.`);
+/** The seven soles, for a screen reader. `cost` is null before a pace is chosen. */
+export const soleSpoken = (energy: number, all: number, cost: number | null) => `${energy} of ${all} soles left.${cost === null ? '' : ` This pace uses ${cost}.`}`;
 /** What takes the place of those words, or null. It only says what a different pace can change. */
 export function energyBox(energy: number, day: number, pace: number, balance: Balance, reward = false): string | null {
   const { left, daysAfter, easyDays, wasted } = energyAfter(balance, energy, day, pace, reward)!;
   if (wasted) {
     const fastest = costOf(EXTRA, reward) <= energy ? EXTRA : GOAL;
-    return pace < fastest ? `You have ${energy === 1 ? 'a sole' : 'soles'} to spare, so you can go ${paceName(fastest)}.` : null;
+    return pace < fastest ? `${energy === 1 ? 'A sole' : 'Soles'} to spare. You can go ${paceName(fastest)}.` : null;
   }
   // Nothing is slower than Slow.
   if (!easyDays || pace === EASY) return null;
-  if (left) return `You'll only have enough soles to spy on ${left} of the next ${daysAfter} days.`;
-  return daysAfter === 1 ? "You won't have enough soles to spy tomorrow." : `You won't have enough soles to spy on any of the next ${daysAfter} days.`;
+  if (left) return `After this, only ${left} more ${left === 1 ? 'day' : 'days'} of spying.`;
+  return daysAfter === 1 ? 'After this, no spying tomorrow.' : `After this, no spying for ${daysAfter} days.`;
 }
 export const notEnough = (energy: number) => (energy ? `You only have ${soles(energy)} left.` : 'You have no soles left.');
 /** Everything a tap on a pace can put beside the soles today. Room is kept for the longest, so nothing moves when they change. */
@@ -164,9 +162,15 @@ export const besideSoles = (energy: number, day: number, balance: Balance, rewar
   ...PACES.flatMap(({ pace }) => (costOf(pace, reward) <= energy ? energyBox(energy, day, pace, balance, reward) ?? [] : notEnough(energy))),
 ];
 
-/** Above the faces. */
-export const SPY_FINDS = "You'll find out if they stopped too.";
-/** In its place on the last day of a first game. */
+/** The day's first question. */
+export const HOW_FAR = 'How far will you go today?';
+/** The second, and what stopping does. */
+export const STOP_AT_ALL = { ask: 'Will you stop to spy?', why: 'Stop, and see if someone stopped too.' };
+/** The third: at Steady, then at Fast. */
+export const SPY_ON = ['Who will you spy on?', 'Spy on one or two players'] as const;
+/** With no soles left. */
+export const youGoSlow = (km: number) => `Today you go Slow and add ${km} km.`;
+/** Above the faces on the last day of a first game. */
 export const MOLE_MUST = 'The mole must stop to blow up the bridge.';
 /** On a Slow day, in place of what there is to choose. */
 export const YOU_STAY = { bold: "On a Slow day there's no time to stop.", text: 'Everyone is told that you kept going.' };
@@ -178,8 +182,8 @@ export const planSpoken = (km: number) => `You plan to add ${km} kilometres toda
 export const moveSpoken = (move: Move, pace: number, balance: Balance, players: number, names: string[] = []) =>
   `${move === 'stay' ? 'Keep going' : names.length ? `Stop to spy on ${list(names)}` : 'Stop to spy'}, ${adds(balance, players, pace, move)}.`;
 
-/** What a page's main button is waiting for: the first three on a day's page, then Sole Suspect and the Verdict, then Name and shoe. */
-export const ASKS = { do: "Choose what you'll do.", who: 'Pick one player to spy on.', say: "Choose what you'll tell everyone.", pick: 'Pick one player.', name: 'Enter your name.', talk: 'Pick what to say.' } as const;
+/** What a page's main button is waiting for: the first four on a day's page, then Sole Suspect and the Verdict, then Name and shoe. */
+export const ASKS = { far: 'Choose how far you go.', do: "Choose what you'll do.", who: 'Pick a player to spy on.', say: "Choose what you'll tell everyone.", pick: 'Pick one player.', name: 'Enter your name.', talk: 'Pick what to say.' } as const;
 
 /* ---------- the Headline ---------- */
 
