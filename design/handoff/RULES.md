@@ -1,6 +1,6 @@
 # The design against GAMEPLAY.md
 
-*Made from rules.json by make.mjs. 71 rules: 57 fit, 0 conflict, 12 gaps, 2 have nothing to see. Checked by AI, by reading.*
+*Made from rules.json by make.mjs. 72 rules: 58 fit, 0 conflict, 12 gaps, 2 have nothing to see. Checked by AI, by reading.*
 
 ## Five conflicts, settled
 
@@ -70,6 +70,7 @@ Reported, not redrawn.
 | 9 | Last day locks an hour early, then an hour to talk and vote | Fits |  |
 | 9 | The Last Headline hides the distance, and fog hides the map | Fits | The Headline clip counts a distance up, so the build notes remove it on the last night |
 | 9 | Everyone votes. You can't vote for yourself. A tie names nobody | Fits | Said on the screen |
+| 9 | Alone and innocent, only your vote counts | Fits | Said on the screen |
 | 9 | No vote: your last suspect counts | Gap | No screen says so. A quick game always asks for a vote. To design before Milestone 6 |
 | 9 | Last stretch, then the unmasking, then the replay | Fits | One clip, then a page |
 | 9 | Four possible results | Gap | Two were drawn. All are worded in the build notes, some of them new |

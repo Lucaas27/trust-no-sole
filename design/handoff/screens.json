@@ -574,6 +574,27 @@
    "stage1": []
   },
   {
+   "id": "verdict1",
+   "name": "The Verdict, when your vote decides",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "unmask1",
+   "name": "It was Magda, and only your vote counted",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "replay1",
+   "name": "What really happened, with only your vote",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
    "id": "shoeask",
    "name": "Name and shoe, no name yet",
    "usual": "day",

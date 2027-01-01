@@ -423,6 +423,8 @@ test("the page that gives out the errand opens only the errand", async () => {
 function finishedGame(name = PLAYER.name): Game {
   const game = structuredClone(gameAt('replay', 5, newGame({ ...PLAYER, name }, 11, 5)));
   const { trip } = game;
+  // From before your vote decided, so that everyone's votes are in it.
+  delete trip.balance.oneVote;
   const mole = trip.mole;
   const [a, b, c, d] = trip.players.map((_, seat) => seat).filter((seat) => seat && seat !== mole) as [number, number, number, number];
   type Deed = (typeof trip.history)[0]['deeds'][0];

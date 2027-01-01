@@ -54,7 +54,9 @@ test('a whole game is played by tapping only your own choices', () => {
   tap({ type: 'vote', seat: 0, who: 1 });
   tap({ type: 'done', seat: 0 });
   const { ending } = viewFor(trip, 0);
-  assert.equal(ending!.votes.filter((who) => who !== null).length, 6);
+  // The bots voted too. You're innocent and alone, so only yours counts.
+  assert.ok(trip.seats.every(({ vote }) => vote !== null));
+  assert.deepEqual(ending!.votes, [1, null, null, null, null, null]);
   assert.equal(ending!.replay.length, 5);
 });
 

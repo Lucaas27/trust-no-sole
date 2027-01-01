@@ -1,3 +1,4 @@
+import { oneVoteDecides } from '@trust-no-sole/engine';
 import { useLocalSearchParams } from 'expo-router';
 
 import { isNight } from '@/game/flow';
@@ -11,5 +12,5 @@ export default function HowToRoute() {
   const { game } = useSaved();
   const playing = from === 'game' && game !== null;
   const night = playing && isNight(game.at);
-  return <NightContext value={night}><StatusBar night={night} /><HowTo topic={topic} playing={playing} /></NightContext>;
+  return <NightContext value={night}><StatusBar night={night} /><HowTo topic={topic} playing={playing} mostVotes={playing && !oneVoteDecides(game.view)} /></NightContext>;
 }

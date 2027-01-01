@@ -14,7 +14,7 @@ import { OTHERS_MAY_NOT } from './what-you-know.ts';
 import { TRICKS } from './tricks.ts';
 import { AFTER_THE_VOTE, closerToday, lostWords, mapNow, roadNow, type Road } from './road.ts';
 import { A_TRICK, CANT_BE, EVERYONE, NO_DAYS, SPY_ONE_DAY, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
-import { alibiGroups, ASKS, askNew, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, FASTER_WEARS, KEEPS_OLD, LONGEST_BOX, NEXT_MILE, notEnough, soleSpoken, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, PACE_LESS, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, uses, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, thousands, type Said } from './words.ts';
+import { alibiGroups, ASKS, askNew, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, FASTER_WEARS, KEEPS_OLD, LONGEST_BOX, NEXT_MILE, notEnough, soleSpoken, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, BEFORE_ONE_VOTE, verdictAbout, votesTitle, yourVote, PACE_LESS, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, uses, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, thousands, type Said } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 /** A made-up game in the design: what the Headlines said, and what only you know. */
@@ -427,6 +427,27 @@ test('nothing a player reads says "follow", or "spy" as a person outside the exp
   assert.doesNotMatch(app.replaceAll(TRICKS.intro, '').replaceAll(TRICKS.heads[1]!, ''), /\b(a|the) spy\b|\bspies\b(?! on)/i);
 });
 
+test('when your vote decides: the Verdict, the unmasking and the replay say what the design says', () => {
+  const players = ['Lena', 'Sam', 'Bramble', 'Pip', 'Otto', 'Magda'].map((name, seat) => ({ name, shoe: 'rufus', bot: seat > 0 })) as Player[];
+  const mine = { oneVote: true, votes: [5, null, null, null, null, null], counts: [0, 0, 0, 0, 0, 1], mole: 5, named: 5, spare: -10, result: 'named' } as unknown as Ending;
+  for (const id of ['verdict1', 'verdictask']) assert.ok(screen(id).includes(`Who is the mole? ${verdictAbout({ balance: quick, players })} It could still be anyone.`), id);
+  // With a friend, or in a game from before, the most votes decide.
+  const { oneVote: _, ...before } = quick;
+  for (const view of [{ balance: quick, players: players.map((one, seat) => ({ ...one, bot: seat > 1 })) }, { balance: before, players }]) assert.ok(screen('verdict').includes(`Who is the mole? ${verdictAbout(view)} It could still be anyone.`));
+  const letters = (text: string) => text.replace(/\s+/g, '');
+  assert.ok(letters(screen('unmask1')).includes(letters(['It was Magda', flat(yourVote(mine, players)!.said), ...endingWords(mine, players, 0), 'See what'].join(''))));
+  const [vote, ...more] = replayVotes(mine, players, 0);
+  assert.equal(more.length, 0);
+  assert.ok(letters(screen('replay1')).endsWith(letters(`${votesTitle(mine)}${flat(vote!.said)}Continue`)));
+  assert.equal(yourVote({ counts: [0, 0, 0, 0, 0, 0] }, players), null);
+});
+
+test('How to play from a game where the most votes decide puts back exactly the lines that changed', () => {
+  const { topics } = JSON.parse(readFileSync(new URL('how-to-play.json', import.meta.url), 'utf8')) as { topics: { blocks: { p?: string; ul?: string[] }[] }[] };
+  const lines = topics.flatMap(({ blocks }) => blocks.flatMap(({ p, ul }) => [...(p ? [p] : []), ...(ul ?? [])]));
+  for (const line of Object.keys(BEFORE_ONE_VOTE)) assert.equal(lines.filter((one) => one === line).length, 1, line);
+});
+
 test('the ending says so when the group named you', () => {
   const players = [{ name: 'Lena' }, { name: 'Pip' }, { name: 'Otto' }] as unknown as Player[];
   const about = (result: Ending['result'], named: number | null, spare: number) => endingWords({ result, named, spare } as Ending, players, 0)[1];
@@ -451,14 +472,14 @@ test('every ending of a hundred games has words, and none says undefined', () =>
   const results = new Set<string>();
   for (let seed = 1; seed <= 100; seed++) {
     let game = newGame({ name: 'Lena', shoe: 'rufus' }, seed, 1);
-    while (game.at !== 'again') game = next(game.at === 'turn' ? chooseTurn(game, { move: 'stay', alibi: 'stay' }) : game, 0, { skip: game.pick === null });
+    while (game.at !== 'again') game = next(game.at === 'turn' ? chooseTurn(game, { move: 'stay', alibi: 'stay' }) : game.at === 'verdict' ? { ...game, pick: 1 + (seed % 5) } : game, 0, { skip: game.pick === null });
     const { ending, players } = viewFor(game.trip, 0);
     results.add(ending!.result);
     const text = endingWords(ending!, players, 0);
     for (const line of text) assert.match(line, /^[A-Z].*\.$|^(A perfect win|You win|The mole wins)$/);
     assert.doesNotMatch(text.join(), /undefined|NaN|null|--/);
   }
-  assert.ok(results.size >= 3, [...results].join());
+  assert.equal(results.size, 4, [...results].join());
 });
 
 const flat = (said: Said) => said.map(({ text }) => text).join('');
@@ -521,12 +542,13 @@ test('What really happened is true: every sentence of thousands of simulated gam
       }
       saw(`${lines.length} lines`);
     });
-    // The votes: everyone who voted, once, and the mole is marked.
+    // The votes: everyone who voted, once, and the mole is marked. Alone and innocent, only yours.
+    const counted = trip.seats.map(({ vote }, seat) => (mole === you || seat === you ? vote : null));
     const votes = replayVotes(view.ending!, players, you);
     const count = votes.reduce((sum, { seat }) => sum + view.ending!.counts[seat]!, 0);
-    assert.equal(count, trip.seats.filter(({ vote }) => vote !== null).length);
+    assert.equal(count, counted.filter((vote) => vote !== null).length);
     for (const { seat, said } of votes) {
-      const voters = trip.seats.flatMap(({ vote }, from) => (vote === seat ? [who(from)] : []));
+      const voters = counted.flatMap((vote, from) => (vote === seat ? [who(from)] : []));
       assert.equal(flat(said), `${names(voters)} voted for ${who(seat)}${seat === mole ? ', the mole' : ''}`.replace(/^you/, 'You'));
       assert.deepEqual(said.filter(({ bold }) => bold), [{ text: who(seat), bold: true }]);
     }

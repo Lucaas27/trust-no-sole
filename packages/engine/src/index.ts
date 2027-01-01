@@ -4,6 +4,6 @@ export type { Certain, Reason, Sighting } from './certain.ts';
 export { apply, newTrip, RuleError, settle } from './rules.ts';
 export type { NewTrip } from './rules.ts';
 export type * from './types.ts';
-export { stampFor, viewFor } from './view.ts';
+export { oneVoteDecides, stampFor, viewFor } from './view.ts';
 export { openTalk, play, quickGame } from './quick.ts';
 export type { Role } from './quick.ts';

@@ -6,7 +6,7 @@ import { EASY, EXTRA, GOAL, quickGame, type Trip } from '@trust-no-sole/engine';
 
 import { back, canResume, choosePace, chooseTurn, isNight, missing, newGame, next as nextStep, seen, type Game, type Step } from './flow.ts';
 import { couldBeMole } from '../../../packages/engine/src/suspicion.ts';
-import { newDay } from '../words/words.ts';
+import { endingWords, newDay, replayVotes, verdictAbout, votesTitle, yourVote } from '../words/words.ts';
 import { mapNow, roadNow } from '../words/road.ts';
 import { EMPTY, pack, unpack, type Save } from './save.ts';
 
@@ -502,5 +502,54 @@ test('a game saved before Table Talk opens where it was and ends the same', () =
       game = next(game, 0, { skip: game.pick === null });
     }
     assert.equal(summary(game.trip), BEFORE_TALK.games['7'], at);
+  }
+});
+
+// Made by the version from before your vote decided: one game on its last four pages, where you vote for the mole and the group names somebody else.
+const BEFORE_ONE_VOTE = JSON.parse(readFileSync(new URL('before-one-vote.json', import.meta.url), 'utf8')) as { votes: number[]; named: number; spare: number; result: string; saves: Record<string, Save> };
+const said = (parts: { text: string }[]) => parts.map(({ text }) => text).join('');
+
+test("a game saved before your vote decided keeps everyone's votes, its words and its result, before the vote and after", () => {
+  const { saves, ...end } = BEFORE_ONE_VOTE;
+  assert.deepEqual(Object.keys(saves), ['last', 'verdict', 'unmask', 'replay']);
+  for (const [at, save] of Object.entries(saves)) {
+    let game = unpack(JSON.stringify(save)).game!;
+    assert.deepEqual([game.at, game.trip], [at, save.game!.trip]);
+    assert.equal(verdictAbout(seen(game).view), 'Whoever gets the most votes is named. A tie names nobody.');
+    while (game.at !== 'again') game = next({ ...game, pick: end.votes[0]! }, 0);
+    const { ending, players } = seen(game).view;
+    const { votes, named, spare, result } = ending!;
+    assert.deepEqual({ votes, named, spare, result }, end, at);
+    assert.deepEqual([ending!.oneVote, votesTitle(ending!)], [false, 'Who voted for whom']);
+    assert.equal(votes[0], ending!.mole);
+    assert.equal(endingWords(ending!, players, 0).join(' '), `The mole wins You were ${-spare} km short, and you blamed ${players[named!]!.name}.`);
+    assert.equal(replayVotes(ending!, players, 0).length, 3);
+  }
+});
+
+test('the same last day in a new game: your vote alone wins it or loses it, and only yours is shown', () => {
+  const { saves, spare } = BEFORE_ONE_VOTE;
+  const old = unpack(JSON.stringify(saves.verdict)).game!;
+  const { mole, players, balance } = old.trip;
+  const today = { ...old, trip: { ...old.trip, balance: { ...balance, oneVote: start().trip.balance.oneVote! } } };
+  assert.equal(verdictAbout(seen(today).view), "Your vote decides. Name the mole and you win, even if you don't reach Rome.");
+  for (const pick of [1, 2, 3, 4, 5]) {
+    const { ending } = seen(next({ ...today, pick }, 0)).view;
+    const name = players[pick]!.name;
+    const right = pick === mole;
+    assert.deepEqual([ending!.named, ending!.result, votesTitle(ending!)], [pick, right ? 'named' : 'mole', 'Your vote']);
+    assert.equal(endingWords(ending!, players, 0).join(' '), right ? "You win You didn't reach Rome, but you named the mole." : `The mole wins You were ${-spare} km short, and you blamed ${name}.`);
+    assert.equal(said(yourVote(ending!, players)!.said), `You voted for ${name}`);
+    assert.deepEqual(replayVotes(ending!, players, 0).map((one) => [one.seat, said(one.said)]), [[pick, `You voted for ${name}${right ? ', the mole' : ''}`]]);
+  }
+});
+
+test('in Rome your vote decides only between a win and a perfect win', () => {
+  let game = start();
+  while (game.at !== 'verdict') game = next(game, 0, { skip: true });
+  const near = { ...game, trip: { ...game.trip, balance: { ...game.trip.balance, rome: 100 } } };
+  for (const pick of [1, 2, 3, 4, 5]) {
+    const { ending, players } = seen(next({ ...near, pick }, 0)).view;
+    assert.equal(endingWords(ending!, players, 0).join(' '), pick === game.trip.mole ? 'A perfect win You reached Rome and named the mole.' : 'You win You reached Rome, though you blamed the wrong player.');
   }
 });

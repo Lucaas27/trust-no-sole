@@ -11,6 +11,7 @@ import { Content, Page } from '@/ui/page';
 import { Body, Display, Heading3, Small } from '@/ui/text';
 import { Tricks } from '@/ui/tricks';
 import words from '@/words/how-to-play.json';
+import { BEFORE_ONE_VOTE } from '@/words/words';
 
 type Block = { p?: string; h?: string; ul?: string[]; ol?: string[]; kv?: string[][]; tricks?: boolean };
 const WALKERS: ShoeId[] = ['rufus', 'bramble', 'pip', 'otto', 'juno', 'magda'];
@@ -59,8 +60,11 @@ const Blocks = ({ blocks }: { blocks: Block[] }) =>
     return <Rich key={i}>{block.p!}</Rich>;
   });
 
-/** The same page for everyone: nothing on it depends on your role or your choices. */
-export function HowTo({ topic, playing }: { topic?: string; playing: boolean }) {
+const before = (text: string) => BEFORE_ONE_VOTE[text] ?? text;
+const asBefore = (blocks: Block[]): Block[] => blocks.map((block) => ({ ...block, ...(block.p && { p: before(block.p) }), ...(block.ul && { ul: block.ul.map(before) }) }));
+
+/** The same page for everyone: nothing on it depends on your role or your choices. `mostVotes`: it was opened from a game saved when everyone's vote counted. */
+export function HowTo({ topic, playing, mostVotes }: { topic?: string; playing: boolean; mostVotes: boolean }) {
   const c = useColours();
   const { width, side, stacked } = useLayout();
   const [open, setOpen] = useState<string[]>(topic ? [topic] : []);
@@ -95,7 +99,7 @@ export function HowTo({ topic, playing }: { topic?: string; playing: boolean }) 
                   <Body weight={700} size={stacked ? 16 : 17} line={1.2} style={{ flex: 1 }}>{name}</Body>
                   <View style={{ width: 22, alignItems: 'center', transform: [{ rotate: on ? '90deg' : '0deg' }] }}><Svg width={11} height={16} viewBox="0 0 15 22"><Path d="M4 3L11 11L4 19" fill="none" stroke={c.t} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></Svg></View>
                 </Tap>
-                {on && <View style={{ gap: 10, paddingTop: 2, paddingBottom: 18 }}><Blocks blocks={blocks as Block[]} /></View>}
+                {on && <View style={{ gap: 10, paddingTop: 2, paddingBottom: 18 }}><Blocks blocks={mostVotes ? asBefore(blocks) : (blocks as Block[])} /></View>}
               </View>
             );
           })}
