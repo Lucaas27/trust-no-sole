@@ -114,21 +114,24 @@ export const PACES = [
   { pace: EXTRA, name: 'Fast' },
 ] as const;
 const paceName = (pace: number) => PACES.find((one) => one.pace === pace)!.name;
-export const PACE_LEAD = "Everyone's km are added together.";
-/** After it, in bold. */
-export const PACE_LESS = 'You add less if you spy on the next page.';
-/** What slipping away gives you at this pace, on its card and on Your turn. */
-export const spying = (pace: number) => (pace === EASY ? 'No spying' : `Spy on ${pace === EXTRA ? 'up to 2 players' : '1 player'}`);
+/** Above the distance on a pace's card, and before it on Stay. Slip away has the other one. */
+export const [YOU_ADD, SPY_AND_ADD] = ['You add', 'Spy, and add'];
+/** What slipping away gives you at this pace, on its card. */
+export const spyingShort = (pace: number) => (pace === EASY ? 'No spying' : `Spy on ${pace === EXTRA ? 'up to 2' : '1'}`);
+/** The same for a screen reader. */
+export const spying = (pace: number) => (pace === EASY ? spyingShort(pace) : `${spyingShort(pace)} ${pace === EXTRA ? 'players' : 'player'}`);
 export const ERRAND_REWARD = 'Errand reward';
-/** What a choice gives the group, for a screen reader. On the screen it's "+80 km". */
-const adds = (balance: Balance, players: number, pace: number, move: Move) => `adds ${kmAdded(balance, players, pace, move)} kilometres`;
+/** The km you'd add. Everyone stays on a Slow day, whatever was chosen before. */
+export const kmFor = (balance: Balance, players: number, pace: number, move: Move) => kmAdded(balance, players, pace, pace === EASY ? 'stay' : move);
+/** What a choice gives the group, for a screen reader. On the screen it's "You add 80 km". */
+const adds = (balance: Balance, players: number, pace: number, move: Move) => `adds ${kmFor(balance, players, pace, move)} kilometres`;
 /** What you choose a pace with. The rules and saved games call it energy. */
 const soles = (count: number) => `${count} ${count === 1 ? 'sole' : 'soles'}`;
 /** What a pace costs, on its card. */
 export const uses = (cost: number) => `Uses ${soles(cost)}`;
-/** A card on Choose a pace, for a screen reader. `reward` is an errand's, ready to use. `spies` is false before a first game teaches spying. */
-export const paceSpoken = (pace: number, balance: Balance, players: number, reward = false, spies = true) =>
-  `${paceName(pace)}, ${adds(balance, players, pace, 'stay')}, uses ${soles(costOf(pace, reward))}${reward && pace === EXTRA ? `, ${ERRAND_REWARD.toLowerCase()}` : ''}.${spies ? ` ${spying(pace)}.` : ''}`;
+/** A pace's card, for a screen reader. Its distance follows what you'll do. `reward` is an errand's, ready to use. `spies` is false before a first game teaches spying. */
+export const paceSpoken = (pace: number, balance: Balance, players: number, { move = 'stay', reward = false, spies = true }: { move?: Move; reward?: boolean; spies?: boolean } = {}) =>
+  `${paceName(pace)}, ${adds(balance, players, pace, move)}, uses ${soles(costOf(pace, reward))}${reward && pace === EXTRA ? `, ${ERRAND_REWARD.toLowerCase()}` : ''}.${spies ? ` ${spying(pace)}.` : ''}`;
 /** In How to play. */
 export function paceWorth(pace: number, balance: Balance, players: number) {
   const [stay, slip] = [kmAdded(balance, players, pace, 'stay'), kmAdded(balance, players, pace, 'slip')];
@@ -136,13 +139,13 @@ export function paceWorth(pace: number, balance: Balance, players: number) {
   return `You move the group ${stay} km, or ${slip} if you spy on ${pace === EXTRA ? 'two players' : 'someone'}`;
 }
 
-/** Above the paces. The bar at the top says how many days it has to last. */
-export const energyLine = (energy: number) => `${energy ? soles(energy) : 'No soles'} left.`;
+/** Beside the soles: how many days they have to last, today included. */
+export const energyLine = (energy: number, day: number, balance: Balance) => (energy ? `${soles(energy)} for ${day < balance.days ? plural(balance.days - day + 1, 'day') : 'today'}.` : 'No soles left.');
 /** After it, unless none are left. */
-export const FASTER_WEARS = 'Going faster wears out soles.';
+export const FASTER_USES = 'Going faster uses more.';
 /** The seven soles, for a screen reader. */
 export const soleSpoken = (energy: number, all: number, cost: number) => `${energy} of ${all} soles left. This pace uses ${cost}.`;
-/** The box under the paces, or null. It only says what a different pace can change. */
+/** What takes the place of those words, or null. It only says what a different pace can change. */
 export function energyBox(energy: number, day: number, pace: number, balance: Balance, reward = false): string | null {
   const { left, daysAfter, easyDays, wasted } = energyAfter(balance, energy, day, pace, reward)!;
   if (wasted) {
@@ -154,17 +157,26 @@ export function energyBox(energy: number, day: number, pace: number, balance: Ba
   if (left) return `You'll only have enough soles to spy on ${left} of the next ${daysAfter} days.`;
   return daysAfter === 1 ? "You won't have enough soles to spy tomorrow." : `You won't have enough soles to spy on any of the next ${daysAfter} days.`;
 }
-/** The longest the box can say. Its space is kept, so nothing moves when it comes and goes. */
-export const LONGEST_BOX = "You won't have enough soles to spy on any of the next 3 days.";
 export const notEnough = (energy: number) => (energy ? `You only have ${soles(energy)} left.` : 'You have no soles left.');
+/** Everything a tap on a pace can put beside the soles today. Room is kept for the longest, so nothing moves when they change. */
+export const besideSoles = (energy: number, day: number, balance: Balance, reward = false) => [
+  ...PACES.flatMap(({ pace }) => (costOf(pace, reward) <= energy ? energyBox(energy, day, pace, balance, reward) ?? [] : notEnough(energy))),
+];
 
-/** Under Slip away, on Your turn. The buttons above say the rest. */
+/** Above the faces. */
 export const SPY_FINDS = "You'll find out if they slipped away too.";
+/** In its place on the last day of a first game. */
 export const MOLE_MUST = 'The mole must slip away to blow up the bridge.';
-/** The two big buttons on Your turn, for a screen reader. */
+/** On a Slow day, in place of what there is to choose. */
+export const YOU_STAY = { bold: 'You stay with the group.', text: 'Everyone is told that you stayed.' };
+/** Going down a pace takes the second player away, further down the page than the tap. Only for a screen reader. */
+export const nowSpying = (name: string) => `Now spying on ${name} only.`;
+/** After the bar's own words, for a screen reader. */
+export const planSpoken = (km: number) => `You plan to add ${km} kilometres today.`;
+/** Stay and Slip away, for a screen reader. */
 export const moveSpoken = (move: Move, pace: number, balance: Balance, players: number) => `${move === 'stay' ? 'Stay with the group' : `Slip away. ${spying(pace)}`}, ${adds(balance, players, pace, move)}.`;
 
-/** What a page's main button is waiting for: the first three on Your turn, then Sole Suspect and the Verdict, then Name and shoe. */
+/** What a page's main button is waiting for: the first three on a day's page, then Sole Suspect and the Verdict, then Name and shoe. */
 export const ASKS = { do: "Choose what you'll do.", who: 'Pick one player to spy on.', say: "Choose what you'll tell everyone.", pick: 'Pick one player.', name: 'Enter your name.' } as const;
 
 /* ---------- the Headline ---------- */

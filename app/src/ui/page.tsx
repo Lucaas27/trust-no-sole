@@ -11,8 +11,8 @@ export const FootReach = createContext<(up: number) => void>(() => {});
 /** The page fades out under the top of the buttons, over this height. */
 export const FOOT_FADE = 14;
 
-/** What scrolls, with the buttons at the bottom. `scrollButtons` lets the buttons scroll too. `bar` stays at the top. `onRoom` runs when the space for it changes. `shrinks` is for a page inside a KeyboardAvoidingView. `spills` lets something move out over the buttons. `foot` is the buttons with the space around them. */
-export function Page({ bar, children, buttons, foot: under, scrollButtons, scroller, onRoom, shrinks, spills }: { bar?: ReactNode; children: ReactNode; buttons?: ReactNode; foot?: Ref<ComponentRef<typeof View>>; scrollButtons?: boolean; scroller?: Ref<ComponentRef<typeof ScrollView>>; onRoom?: () => void; shrinks?: boolean; spills?: boolean }) {
+/** What scrolls, with the buttons at the bottom. `scrollButtons` lets the buttons scroll too. `bar` stays at the top. `onRoom` runs when the space for it changes. `shrinks` is for a page inside a KeyboardAvoidingView. `spills` lets something move out over the buttons. `foot` is the buttons with the space around them. `close` puts the buttons closer together. */
+export function Page({ bar, children, buttons, foot: under, scrollButtons, scroller, onRoom, shrinks, spills, close }: { bar?: ReactNode; children: ReactNode; buttons?: ReactNode; foot?: Ref<ComponentRef<typeof View>>; scrollButtons?: boolean; scroller?: Ref<ComponentRef<typeof ScrollView>>; onRoom?: () => void; shrinks?: boolean; spills?: boolean; close?: boolean }) {
   const c = useColours();
   const { insets, side, small, stacked } = useLayout();
   const [up, setUp] = useState(0);
@@ -20,7 +20,7 @@ export function Page({ bar, children, buttons, foot: under, scrollButtons, scrol
   const map = useMap();
   const loose = stacked || scrollButtons || buttons === undefined;
   const foot = buttons === undefined ? <View style={{ height: Math.max(insets.bottom, 28) }} /> : (
-    <View ref={under} style={{ paddingHorizontal: side, paddingTop: loose ? 22 : FOOT_FADE, paddingBottom: Math.max(insets.bottom, 12), gap: small ? 7 : tokens.space.list, marginTop: loose ? 'auto' : undefined, backgroundImage: loose ? undefined : `linear-gradient(to bottom, ${c.bg}00, ${c.bg} ${FOOT_FADE}px)` }}>
+    <View ref={under} style={{ paddingHorizontal: side, paddingTop: loose ? 22 : FOOT_FADE, paddingBottom: Math.max(insets.bottom, 12), gap: small || close ? 7 : tokens.space.list, marginTop: loose ? 'auto' : undefined, backgroundImage: loose ? undefined : `linear-gradient(to bottom, ${c.bg}00, ${c.bg} ${FOOT_FADE}px)` }}>
       {buttons}
     </View>
   );

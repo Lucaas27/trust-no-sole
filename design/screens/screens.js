@@ -79,20 +79,21 @@ const barCloud = wide => {
 };
 // How far is left, on most pages of a game. It shows only what a Headline told everyone, so it's the same for every role, and it never moves while someone tries a pace.
 // All of it is a button that opens the map. The folded map at its end says so, in the text's colour, and everything else stops before it.
+// plan: the km you'd add today, only on the day's own page. It goes on from the bar, as long as the distance, and stops at Rome.
 // lost and of: what the mole took today, only on that day's Headline. fog: the last day, from its Headline until the vote is over, with this morning's place.
 const ROME = 1800, th = n => String(n).replace(/\B(?=(\d{3})+$)/g, ','), toRome = left => left ? `${th(left)} km left to Rome` : 'You\'re in Rome', toGo = n => `${n} day${n > 1 ? 's' : ''} to go`;
-const roadBar = ({ left, lost = 0, of, off = 1, fog, words = toRome(left), right = '', w = 332 }) => {
+const roadBar = ({ left, lost = 0, of, off = 1, fog, plan = 0, words = toRome(left), right = '', w = 332 }) => {
   const H = 16, L = w - 32, y = 7, mid = y + H / 2, at = km => Math.max(H, (ROME - km) / ROME * L), x = lost && left ? Math.min(at(left), L - 26) : at(left), pill = (b, f) => `<rect y="${y}" width="${f1(b)}" height="${H}" rx="${H / 2}" fill="${f}"/>`;
   // In fog the bar ends under the cloud's first bump, so that nothing shows between the bumps.
   const cloud = fog && left ? Math.min(x + 3, L - 46) : 0, end = cloud ? cloud + 12 : L;
-  let o = pill(end, 'var(--soft)');
+  let you = 0, o = pill(end, 'var(--soft)');
   if (lost && left) { const e = Math.max(Math.min(L, at(left - lost)), x + 26), z = [[0, 0], [-3.5, .28], [2.5, .52], [-3, .78], [0, 1]], edge = (X, r) => (r ? [...z].reverse() : z).map(([a, b]) => `${f1(X + a)} ${f1(y + b * H)}`).join('L');
     o += P(`M${H / 2} ${y}L${edge(x)}L${H / 2} ${y + H}A${H / 2} ${H / 2} 0 0 1 ${H / 2} ${y}Z`, 'var(--on)') + `<g class="off"${off ? ` transform="translate(3 7) rotate(5 ${f1((x + e) / 2)} ${mid})"` : ''}>${P(`M${edge(x + (off ? 4 : 1.5), 1)}L${f1(e - H / 2)} ${y}A${H / 2} ${H / 2} 0 0 1 ${f1(e - H / 2)} ${y + H}Z`, 'var(--orange)')}</g>`;
-  } else o += pill(left ? Math.min(x, L - 3, end) : L, 'var(--on)');
+  } else { const e = left ? Math.min(x, L - 3, end) : L, to = left <= plan ? L : Math.min(L, e + plan / ROME * L); if (plan && left) { o += pill(to, 'var(--plan)'); you = Math.min((e + to) / 2, w - 14); } o += pill(e, 'var(--on)'); }
   if (cloud) o += `<g class="fog" transform="translate(${f1(cloud)} ${y})" fill="var(--fog)">${barCloud(L + 2 - cloud)}</g>`;
   // The lost distance stands over the broken piece, as far as the words on the left leave room.
   const mr = lost ? Math.max(0, Math.min(w - (th(left).length * 9 + 118) - 164, w - (ROME - left + lost / 2) / ROME * L - 75)) : 0;
-  return `<button class="road" data-to="${left ? fog ? 'barmapfog' : 'barmap' : 'barmaprome'}"><div class="rw1"><b>${words}</b>${lost ? `<span class="lost" style="margin-right:${f1(mr)}px">${th(lost)} of ${th(of)} km lost</span>` : `<span>${right}</span>`}</div><svg viewBox="0 0 ${w} 28" aria-hidden="true">${o}<g class="sign" transform="translate(${f1(w - 22.8)} ${mid - 12}) scale(1)"><path d="M2.500 5.500L9 2.500L15 5.500L21.500 2.500V18.500L15 21.500L9 18.500L2.500 21.500ZM9 2.500V18.500M15 5.500V21.500" fill="none" stroke="var(--t)" stroke-width="2.700" stroke-linejoin="round" stroke-linecap="round"/></g></svg></button>`;
+  return `<button class="road"${plan ? ` data-km="${left}" data-right="${right}"` : ''} data-to="${left ? fog ? 'barmapfog' : 'barmap' : 'barmaprome'}"><div class="rw1"><b>${words}</b>${lost ? `<span class="lost" style="margin-right:${f1(mr)}px">${th(lost)} of ${th(of)} km lost</span>` : `<span>${right}</span>`}</div><svg viewBox="0 0 ${w} 28" aria-hidden="true">${o}<g class="sign" transform="translate(${f1(w - 22.8)} ${mid - 12}) scale(1)"><path d="M2.500 5.500L9 2.500L15 5.500L21.500 2.500V18.500L15 21.500L9 18.500L2.500 21.500ZM9 2.500V18.500M15 5.500V21.500" fill="none" stroke="var(--t)" stroke-width="2.700" stroke-linejoin="round" stroke-linecap="round"/></g></svg>${you ? `<b class="you1" style="left:${f1(you / w * 100)}%">You</b>` : ''}</button>`;
 };
 // The last day, from its Headline until the vote is over. The same whether or not the mole struck, and whatever the distance was.
 const lastRoad = left => roadBar(left ? { left, fog: 1, words: `${th(left)} km left this morning`, right: 'Today: after the vote' } : { left });
@@ -186,19 +187,18 @@ const RULE = 'Your turn counts once you reach your goal. If you don\'t, you stay
 const KM = (players, goals) => `${players === 7 ? 'about ' : ''}${Math.round(480 / players * goals)} km`;
 const GOALS = { steps: 'step goal', pushes: 'push goal', minutes: 'active minutes goal' };
 const ways = ({ players = 6, move = 'steps' } = {}) => ({ stay: `Walk with the group. Reach your ${GOALS[move]} to move it ${KM(players, 1)}.`, slip: `Spy on one player. Reach your ${GOALS[move]} to move the group ${KM(players, .75)}.`, two: `Reach the extra mile to spy on your second pick too, and move the group ${KM(players, 1.5)}.` });
-// In a quick game the buttons have the distances, so only Slip away has a line, and it says what they can't.
+// A quick game's page says this above the faces. The first game's last day says the other half in its place.
 const SPY_FINDS = 'You\'ll find out if they slipped away too.', MOLE_MUST = 'The mole must slip away to blow up the bridge.';
-// The two choices with their distances, in a quick game. The same numbers as on the pace that was chosen.
-const moves = o => o.pace ? `<div class="seg big" data-one>${[['Stay', 'With the group', o.pace], ['Slip away', `Spy on ${o.pace === 2 ? 'up to 2 players' : '1 player'}`, o.pace * .75]].map(([l, x, k], i) => `<button aria-pressed="${!o.none && i === (o.slip ? 1 : 0)}"><span class="l">${l}</span><small>${x}</small><em>+${KM(6, k)}</em></button>`).join('')}</div>` : seg('Stay', 'Slip away', o.slip ? 1 : 0);
-// "notes": in a quick game, Your notes has the errands' clock. "none": nothing chosen yet. "unsaid": what you'll say isn't.
+// The two choices with their distances, in a quick game. The same numbers as on the card of that pace. With `sel` -1 nothing is chosen yet.
+const moves = (pace, sel = -1) => `<div class="seg big" data-one>${[['Stay', 'You add'], ['Slip away', 'Spy, and add']].map(([l, x], i) => `<button aria-pressed="${i === sel}"><span class="l">${l}</span><span class="x">${x} <b>${CARDS[pace][i + 1]}</b></span></button>`).join('')}</div>`;
 // "ask": the main button was pressed too early. What's missing gets a frame, with the message inside it: under the title, or above the faces.
 const ASKS = { do: 'Choose what you\'ll do.', who: 'Pick one player to spy on.', say: 'Choose what you\'ll tell everyone.', pick: 'Pick one player.', name: 'Enter your name.' };
 const mark = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="var(--t)"/><path d="M12 6V12.800M12 17.800v.01" fill="none" stroke="var(--soft)" stroke-width="3.500" stroke-linecap="round"/></svg>';
 const asks = (k, title, x) => `<div class="ask"><div class="hd">${title}<p class="miss">${mark}<span>${ASKS[k]}</span></p></div>${x}</div>`;
-const group = (o, k, title, x) => o.ask === k ? asks(k, title, x) : title + x;
-const turn = (o = {}) => `${nav('Your turn', 'day', '', o.pace ? 'energy' : '')}<div class="in">${o.pace ? roadBar({ left: 870, right: toGo(3) }) : ''}<div class="tip">${o.rule || RULE}</div>${hold('Your role', 'Hold, or tap twice', (o.pace ? x => x : onFoot)(roleSec(o.mole, o.notes ? '' : errand.replace('2 days', '3 days'), o.sel, o.left, !o.slip)), { stay: 1, open: o.open, tr: o.notes ? 0 : DAYS(3) })}<div class="turnpart in" style="padding:0">${group(o, 'do', `<h3>What you'll do</h3>`, `<div class="moves">${moves(o)}</div>`)}${o.pace ? '' : `<p class="sub stln"${o.slip ? ' hidden' : ''}>${ways(o).stay}</p>`}<div class="slip"${o.slip ? '' : ' hidden'}>${o.pace ? '' : `<p class="sub" style="margin-bottom:4px">${ways(o).slip}</p>`}<p class="sub" style="margin-bottom:12px">${o.pace ? `${SPY_FINDS} ` : ''}${MOLE_MUST}</p>${group(o, 'who', '', pick(o.list || LENA, o.follow || [], { max: o.pace === 1 ? 1 : 2 }))}${o.pace ? '' : `<p class="sub order" style="margin-top:8px" aria-live="polite">${ways(o).two}</p>`}</div>${group(o, 'say', `<h3>What you'll tell everyone</h3>`, seg('I stayed', 'I slipped away', o.none || o.unsaid ? -1 : o.say ? 1 : 0))}</div></div>${ft(o.notes || '', B('Save plan', 'tie'))}`;
-// A quick game's Your turn.
-const BOTSQ = ['Otto', 'Duchess', 'Magda', 'Juno', 'Bramble'], quickTurn = o => turn({ pace: 1, list: BOTSQ, notes: yourNotes(GAME1, 2, '', { tr: DAYS(2) }), ...o }).replace(`<div class="tip">${RULE}</div>`, '').replace('Save plan', 'Done').replace('data-to="day"', 'data-to="energy"');
+const group = (ask, k, title, x) => ask === k ? asks(k, title, x) : title + x;
+// A walking trip's. A quick game has one page for the whole day, further down.
+const turn = (o = {}) => `${nav('Your turn', 'day', '', '')}<div class="in"><div class="tip">${o.rule || RULE}</div>${hold('Your role', 'Hold, or tap twice', onFoot(roleSec(o.mole, errand.replace('2 days', '3 days'), o.sel, o.left, !o.slip)), { stay: 1, open: o.open, tr: DAYS(3) })}<div class="turnpart in" style="padding:0"><h3>What you'll do</h3><div class="moves">${seg('Stay', 'Slip away', o.slip ? 1 : 0)}</div><p class="sub stln"${o.slip ? ' hidden' : ''}>${ways(o).stay}</p><div class="slip"${o.slip ? '' : ' hidden'}><p class="sub" style="margin-bottom:4px">${ways(o).slip}</p><p class="sub" style="margin-bottom:12px">${MOLE_MUST}</p>${pick(o.list || LENA, o.follow || [], { max: 2 })}<p class="sub order" style="margin-top:8px" aria-live="polite">${ways(o).two}</p></div><h3>What you'll tell everyone</h3>${seg('I stayed', 'I slipped away', o.say ? 1 : 0)}</div></div>${ft(B('Save plan', 'tie'))}`;
+const BOTSQ = ['Otto', 'Duchess', 'Magda', 'Juno', 'Bramble'];
 
 const say = (n, t, rx = '', o = {}) => `<div class="msg1${o.me ? ' me' : ''}${o.ask ? ' ask' : ''}">${pt(n)}<div class="bb"><b>${o.me ? 'You' : n}</b>${bt(n)}<p>${t}</p>${rx ? `<div class="rx" role="img" aria-label="${rx.split('|').map(q => q.split(':')).map(q => `${q[0]}: ${q[1]}`).join(', ')}">${rx.split('|').map(q => { const [w, m] = q.split(':'); return pt(w, 's40', m); }).join('')}</div>` : ''}</div></div>`;
 const votes = list => { const m = Math.max(...list.map(q => q[1])); return `<div class="vb">${list.map(q => `<div>${pt(q[0])}<span class="nm">${q[0]}${vb(q[0])}</span><span class="bar" style="--w:${q[1] / m}"></span><strong aria-label="${q[1]} votes">${q[1]}</strong></div>`).join('')}</div>`; };
@@ -209,15 +209,22 @@ const people = (l, c = 3, dim = []) => `<div class="pp" style="--c:${c}">${l.map
 const plain = (t, x, foot, art = '') => `<div class="in mid ctr">${art}<h1>${t}</h1>${x}</div>${ft(...foot)}`;
 // What each pace is worth, in How to play.
 const PACE = [['Slow', `You move the group ${KM(6, .5)}. You can't spy on anyone`], ['Steady', `You move the group ${KM(6, 1)}, or ${KM(6, .75).replace(' km', '')} if you spy on someone`], ['Fast', `You move the group ${KM(6, 2)}, or ${KM(6, 1.5).replace(' km', '')} if you spy on two players`]];
-// The cards on Choose a pace: the distance if you stay, and the spying. Slipping away moves the group less, as the line above says.
-const CARDS = [['Slow', `+${KM(6, .5)}`, 'No spying'], ['Steady', `+${KM(6, 1)}`, 'Spy on 1 player'], ['Fast', `+${KM(6, 2)}`, 'Spy on up to 2 players']];
-const LEAD = 'Everyone\'s km are added together.', LESS = 'You add less if you spy on the next page.';
-// "rw": your errand's reward is ready, so a Fast day costs 1. The page opens on it.
-// The seven soles are what the rules and the code call energy.
-const soles = n => `${n} sole${n === 1 ? '' : 's'}`, uses = n => `Uses ${soles(n)}`, solesLeft = n => n ? `${soles(n)} left. <span>Going faster wears out soles.</span>` : 'No soles left.';
+/* ---------- a day on one page, approved on 1 January 2027 ---------- */
+// The cards: what you add if you stay, what you add if you slip away, and the spying.
+const CARDS = [['Slow', KM(6, .5), KM(6, .5), 'No spying'], ['Steady', KM(6, 1), KM(6, .75), 'Spy on 1'], ['Fast', KM(6, 2), KM(6, 1.5), 'Spy on up to 2']];
+// On a Slow day there's nothing to choose.
+const STAYS = ['You stay with the group.', 'Everyone is told that you stayed.'];
+// The seven soles are what the rules and the code call energy. `days` are the ones after today.
+const soles = n => `${n} sole${n === 1 ? '' : 's'}`, uses = n => `Uses ${soles(n)}`, solesLeft = (n, days) => n ? `<b>${soles(n)} for ${days ? plural(days + 1, 'day') : 'today'}.</b> <span>Going faster uses more.</span>` : '<b>No soles left.</b>';
+// "rw": your errand's reward is ready, so a Fast day costs 1.
 const costs = rw => [0, 1, rw ? 1 : 2];
-const energy = (left, days, sel, { mole, rw, open, km = 870 } = {}) => `<div class="in paces" data-energy="${left},${days}"${mole ? ' data-mole' : ''}${rw ? ' data-reward' : ''}>${roadBar({ left: km, right: days ? toGo(days + 1) : '' })}${hold('Your role', 'Hold, or tap twice', roleSec(mole), { stay: 1, open })}<div class="pips" role="img"></div><p class="status el"></p><p class="lead">${LEAD} <b>${LESS}</b></p><div class="stack" data-one>${CARDS.map(([name, stay, what], i) => `<button class="pace" data-c="${i}" aria-pressed="${name === sel}"><span class="h"><b>${name}</b><span class="k">${stay}</span><i>${uses(costs(rw)[i])}</i></span><span class="s"><span>${what}</span>${rw && i === 2 ? '<small>Errand reward</small>' : ''}</span></button>`).join('')}</div><p class="warn" aria-live="polite"></p></div>`;
-const pacing = (title, tr, left, days, sel, o = {}) => `${nav(title, 'home', '', 'energy')}${energy(left, days, sel, o)}${ft(yourNotes(GAME1, 2, tr && (o.rw ? ER.done : ER.open), { tr }), B('Continue', 'turn'))}`;
+// The pace, then what you'll do, then what you'll tell everyone. "move" and "say": 0 stays, 1 slips away, -1 isn't chosen yet. "ask": Done was pressed too early.
+// "first": the day of a first game. What it hasn't taught yet isn't there. "tips": its lines, by place.
+const energy = (left, days, sel, { mole, rw, open, km = 870, move = -1, follow = [], say = -1, ask, list = BOTSQ, first = 0, tips = {} } = {}) => {
+  const at = CARDS.findIndex(([name]) => name === sel), slip = move === 1, line = first ? first === 5 ? MOLE_MUST : '' : SPY_FINDS, tip = k => tips[k] ? `<div class="tip">${tips[k]}</div>` : '', hide = on => on ? '' : ' hidden';
+  return `<div class="in paces" data-energy="${left},${days}"${mole ? ' data-mole' : ''}${rw ? ' data-reward' : ''}>${roadBar({ left: km, right: days ? toGo(days + 1) : '', plan: parseInt(CARDS[at][slip ? 2 : 1]) })}${first ? '' : hold('Your role', 'Hold, or tap twice', roleSec(mole), { stay: 1, open })}${tip('top')}<div class="left"><div class="pips" role="img"></div><p class="el" aria-live="polite"></p></div><div class="three" data-one>${CARDS.map(([name, stay, less, what], i) => `<button class="pace" data-c="${i}" aria-pressed="${i === at}">${rw && i === 2 ? '<small>Errand reward</small>' : ''}<b>${name}</b><span class="a">You add</span><span class="k">${slip ? less : stay}</span><i>${uses(costs(rw)[i])}</i>${first === 1 ? '' : `<span class="s">${what}</span>`}</button>`).join('')}</div>${first === 1 ? '' : `<div class="choose"${hide(at)}>${tip('do')}<div class="part">${group(ask, 'do', '<h3>What you\'ll do</h3>', `<div class="moves">${moves(at || 1, move)}</div>`)}</div><div class="slip"${hide(slip)}>${line ? `<p class="sub">${line}</p>` : ''}${group(ask, 'who', '', pick(list, follow, { max: at === 2 ? 2 : 1 }))}</div>${first === 2 ? '' : `${tip('say')}<div class="part tell">${group(ask, 'say', '<h3>What you\'ll tell everyone</h3>', seg('I stayed', 'I slipped away', say))}</div>`}</div><p class="stays"${hide(!at)}><b>${STAYS[0]}</b>${first === 2 ? '' : ` ${STAYS[1]}`}</p>`}</div>`;
+};
+const pacing = (title, tr, left, days, sel, o = {}) => `${nav(title, 'home', '', 'energy')}${energy(left, days, sel, o)}${ft(yourNotes(GAME1, 2, tr && (o.rw ? ER.done : ER.open), { tr }), B('Done', 'tie'))}`;
 // Your errand is done. The page itself says only that there is news.
 const finished = (day, reward, open) => `${navHome(day)}<div class="in mid"><div class="you" aria-hidden="true">${shoe('rufus', 'neutral')}</div><h1>You have<br>private news</h1><p>Check nobody is looking.</p>${hold('Only for you', 'Hold, or tap twice', `${pt('Lena', 'big', 'laughing')}<h2 style="text-align:center">Errand done</h2><p style="text-align:center">${LIE}</p><h3 style="margin-top:9px">Your reward</h3><p>${reward}</p>`, { stay: 1, open })}</div>${ft(B('Continue', 'suspect'))}`;
 
@@ -307,8 +314,7 @@ const FIRST_SAW = [[2, 'Juno slipped away'], [3, 'Pip stayed'], [4, 'Magda slipp
 const FIRST_KNOW = { 4: ['Only two players could be the mole.', 'Nobody lied on day 4, so Juno, Bramble and Pip really stayed, while the mole slipped away.'], 5: ['Only one player could be the mole.', 'Nobody else fits the numbers and what you saw. You can work out who.'] };
 // Once only one player is left, what you saw says no more about who could be the mole.
 const firstNotes = (day, open) => { const k = FIRST_KNOW[day]; return hold('Your notes', 'Hold, or tap twice', `${k ? `<div style="border-bottom:2px solid #D9C9F8;padding-bottom:9px"><b style="font-size:1.0625em">${k[0]}</b><p>${k[1]}</p></div>` : ''}<h3 style="color:var(--mine)">What you saw</h3>${FIRST_SAW.filter(([d]) => d <= day).map(([d, x]) => `<div style="display:flex;gap:10px"><span>Day ${d}</span><p>${day === 5 && d === 4 ? x.replace('. Could be the mole', '') : x}</p></div>`).join('')}`, { open }); };
-const firstPace = (title, left, days, km, sel, { tip, day }) => { let h = energy(left, days, sel, { km }).replace(/<div class="hold stay.*?(?=<div class="pips")/s, tip ? `<div class="tip">${tip}</div>` : ''); if (day === 1) h = h.replace(` <b>${LESS}</b>`, '').replace(/<span class="s">.*?<\/span><\/span>(?=<\/button>)/gs, ''); return `${nav(title, 'home', '', 'energy')}${h}${ft(B('Continue', day === 1 ? 'first' : 'firstturn2'))}`; };
-const firstTurn = (day, who) => { const fast = day === 5, [left, days] = { 2: [1160, 4], 3: [720, 3], 5: [300, 1] }[day]; return `${nav('Your turn', 'energy', '', 'energy')}<div class="in">${roadBar({ left, right: toGo(days) })}${day === 2 ? `<div class="tip">${NEW_IDEA.spying}</div>` : ''}<h3>What you'll do</h3><div class="moves">${moves({ pace: fast ? 2 : 1, slip: 1 })}</div>${fast ? `<p class="sub">${MOLE_MUST}</p>` : ''}${pick(FIRST6.slice(1), who, { max: fast ? 2 : 1 })}${day === 3 ? `<div class="tip">${NEW_IDEA.saying}</div>` : ''}${day === 2 ? '' : `<h3>What you'll tell everyone</h3>${seg('I stayed', 'I slipped away', 1)}`}</div>${ft(...(day === 2 ? [] : [firstNotes(day - 1)]), B('Done', 'headline'))}`; };
+const firstDay = (day, sel, o = {}) => { const [left, days, km] = { 1: [7, 4, 1800], 2: [5, 3, 1160], 3: [4, 2, 720], 5: [2, 0, 300] }[day]; return `${nav(day === 5 ? 'Last day' : `Day ${day} of 5`, 'home', '', 'energy')}${energy(left, days, sel, { km, first: day, list: FIRST6.slice(1), tips: { 1: { top: NEW_IDEA.pace }, 2: { do: NEW_IDEA.spying }, 3: { say: NEW_IDEA.saying } }[day], ...o })}${ft(...(day < 3 ? [] : [firstNotes(day - 1)]), B('Done', 'headline'))}`; };
 const firstNews = (n, day, { open, slow } = {}) => { const o = { ...FIRST_DAYS[day], ...(slow && { cov: 400, left: 320, s: 2, away: ['Bramble'] }) }, tip = day === 4 ? NEW_IDEA.sabotage : slow ? NEW_IDEA.people : ''; return `<div class="tight" style="display:contents"><div class="pic">${bridgeScene({ night: n, blown: !!o.lost })}${Q('headline')}${homeB}<div class="cap" role="heading" aria-level="1">The Headline, day ${day}</div></div><div class="in hl${o.lost ? ' hit' : ''}"><div class="km kmr"><b>${o.cov - (o.lost || 0)} km</b> <span>closer today</span></div>${roadBar({ left: o.left, lost: o.lost, of: o.cov })}${o.s ? facts(o.s, o.l) : ''}${o.lost ? '<div class="boom"><b>The mole blew up the bridge</b></div>' : ''}${tip ? `<div class="tip">${tip}</div>` : ''}${o.away ? said(all(FIRST6, o.away)) : ''}</div>${ft(...(day > 1 ? [firstNotes(day, open)] : []), B('Continue', 'newday'))}</div>`; };
 const firstVerdict = open => `${nav('The Verdict', 'last', '', 'vote')}<div class="in">${lastRoad(300)}</div><div class="in mid"><h1>Who is the mole?</h1><div class="tip">${NEW_IDEA.vote}</div>${hintBox(['It isn\'t Juno, Bramble or Pip.', 'Nobody lied on day 4, so they really stayed, while the mole slipped away.'])}${pick(FIRST6.slice(1), ['Otto'], { c: 3 })}</div>${ft(firstNotes(5, open), B('Cast my vote', 'unmask1'))}`;
 
@@ -384,12 +390,14 @@ S('off', 'Setting off', 'start', 'night', 'e11 e10', n => `<div class="mp">${rom
 S('howday', 'How a day works', 'start', 'night', 'e13', () => `${nav('How a day works', 'role')}<div class="in mid">${[['Walk', 'Reach your goal and you get a turn. Go the extra mile and it counts double.', 'otto', 'neutral'], ['Take your turn', `Stay to move the group ${KM(6, 1)}, or slip away to spy on one player and move it ${KM(6, .75)}. Then choose what to tell everyone.`, 'juno', 'smug'], ['Read the Headline', 'At 9:00 pm you all learn how many slipped away, how many lied, and whether the mole struck.', 'magda', 'shocked']].map(q => card(`<span class="pt s60"><span>${face(q[2], q[3])}</span></span><div><b style="font-size:1.125em">${q[0]}</b><p>${q[1]}</p></div>`, 'row')).join('')}</div>${ft(B('Continue', 'day'))}`, '9:01'),
 
 S('rolepick', 'Choose a role', 'quick', 'day', 'b1 c8', () => `${nav('Quick game', 'home')}<div class="in mid"><h1>Which role?</h1>${opts([['Innocent', 'Reach Rome or name the mole'], ['Mole', 'Stop them, and don\'t get named'], ['Surprise me', 'One chance in six of being the mole']], 1)}</div>${ft(B('Start', 'energy'))}`, '6:40'),
-S('energy', 'Choose a pace', 'quick', 'day', 'b4 i11', () => `${pacing('Day 3 of 5', DAYS(2), 5, 2, 'Fast')}`, '6:41'),
-S('energyr', 'Choose a pace, with the errand\'s reward', 'quick', 'day', '', () => pacing('Day 3 of 5', DONE, 3, 2, 'Fast', { rw: 1 }), '6:42'),
-S('turnopen', 'Your turn, nothing chosen yet', 'quick', 'day', '', () => quickTurn({ none: 1 }), '6:43'),
-S('turnask', 'Your turn, Done pressed too early', 'quick', 'day', '', () => quickTurn({ none: 1, ask: 'do' }), '6:43'),
-S('turnwho', 'Your turn, nobody picked', 'quick', 'day', '', () => quickTurn({ slip: 1, unsaid: 1, ask: 'who' }), '6:43'),
-S('turnsay', 'Your turn, nothing said yet', 'quick', 'day', '', () => quickTurn({ slip: 1, follow: ['Magda'], unsaid: 1, ask: 'say' }), '6:43'),
+S('energy', 'A day, nothing chosen yet', 'quick', 'day', 'b4 i11', () => pacing('Day 3 of 5', DAYS(2), 5, 2, 'Steady'), '6:41'),
+S('dayslip', 'A day, spying on two', 'quick', 'day', '', () => pacing('Day 3 of 5', DAYS(2), 5, 2, 'Fast', { move: 1, follow: ['Magda', 'Juno'], say: 0 }), '6:42'),
+S('dayslow', 'A Slow day', 'quick', 'day', '', () => pacing('Day 3 of 5', DAYS(2), 5, 2, 'Slow'), '6:42'),
+S('daylow', 'A day, too few soles for later', 'quick', 'day', '', () => pacing('Day 3 of 5', DAYS(2), 3, 2, 'Fast', { move: 0, say: 0 }), '6:42'),
+S('energyr', 'A day, with the errand\'s reward', 'quick', 'day', '', () => pacing('Day 3 of 5', DONE, 3, 2, 'Fast', { rw: 1, move: 0, say: 0 }), '6:42'),
+S('turnask', 'A day, Done pressed too early', 'quick', 'day', '', () => pacing('Day 3 of 5', DAYS(2), 5, 2, 'Steady', { ask: 'do' }), '6:43'),
+S('turnwho', 'A day, nobody picked', 'quick', 'day', '', () => pacing('Day 3 of 5', DAYS(2), 5, 2, 'Steady', { move: 1, ask: 'who' }), '6:43'),
+S('turnsay', 'A day, nothing said yet', 'quick', 'day', '', () => pacing('Day 3 of 5', DAYS(2), 5, 2, 'Steady', { move: 1, follow: ['Magda'], ask: 'say' }), '6:43'),
 S('suspectask', 'Sole Suspect, nobody picked', 'quick', 'night', '', () => suspectPage(1), '9:02'),
 S('verdictask', 'The Verdict, nobody picked', 'quick', 'night', '', () => verdictPage(1, 1), '8:40'),
 S('verdict1', 'The Verdict, when your vote decides', 'quick', 'night', '', () => verdictPage(0, 1), '8:40'),
@@ -413,17 +421,17 @@ S('barmaprome', 'The map, in Rome', 'quick', 'night', '', n => barMap(n, 'Day 4 
 S('barmapend', 'The map, after the vote', 'quick', 'night', '', n => barMap(n, 'Last day', 10, '1,530 km lost to the mole', { under: 'short of Rome', to: 'replay' }), '9:04'),
 S('mybag', 'Your bag', 'quick', 'day', 'b3', () => `${nav('Your bag', 'rolepick')}<div class="in mid">${[['Sabotage', '3 uses', 'Destroy most of today\'s distance, or all of it if you went Fast. One a day.'], ['False Trail', '1 use', 'Anyone spying on a player you choose sees them slip away.'], ['Cover Story', '1 use', 'Anyone spying on you sees you stay.']].map(q => card(`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b style="font-size:1.125em">${q[0]}</b><b>${q[1]}</b></div><p>${q[2]}</p>`)).join('')}<p class="sub">You have to slip away to use these. A trick only works with a sabotage, one at a time.</p></div>${ft(B('Continue', 'newday1'))}`, '6:40'),
 // The guided first game: one new thing a day. Otto is the mole here, and the app deals the parts by chance.
-S('firstpace', 'First game, day 1: choose a pace', 'quick', 'day', 'a4', () => firstPace('Day 1 of 5', 7, 4, 1800, 'Fast', { tip: NEW_IDEA.pace, day: 1 }), '6:41'),
+S('firstpace', 'First game, day 1: your pace', 'quick', 'day', 'a4', () => firstDay(1, 'Fast'), '6:41'),
 S('first', 'First game, day 1: the Headline', 'quick', 'night', 'a5', n => firstNews(n, 1), '9:00'),
-S('firstpace2', 'First game, day 2: choose a pace', 'quick', 'day', 'a7', () => firstPace('Day 2 of 5', 5, 3, 1160, 'Steady', { day: 2 }), '6:43'),
-S('firstturn2', 'First game, day 2: your turn', 'quick', 'day', 'a7', () => firstTurn(2, ['Juno']), '6:44'),
+S('firstpace2', 'First game, day 2: nothing chosen yet', 'quick', 'day', 'a7', () => firstDay(2, 'Steady'), '6:43'),
+S('firstturn2', 'First game, day 2: spying', 'quick', 'day', 'a7', () => firstDay(2, 'Steady', { move: 1, follow: ['Juno'] }), '6:44'),
 S('firstnews2', 'First game, day 2: the Headline, notes open', 'quick', 'night', 'a8', n => firstNews(n, 2, { open: 1 }), '9:00'),
-S('firstturn3', 'First game, day 3: your turn', 'quick', 'day', 'a10', () => firstTurn(3, ['Pip']), '6:46'),
+S('firstturn3', 'First game, day 3: what you say', 'quick', 'day', 'a10', () => firstDay(3, 'Steady', { move: 1, follow: ['Pip'], say: 1 }), '6:46'),
 S('firstnews3', 'First game, day 3: the Headline', 'quick', 'night', 'a11', n => firstNews(n, 3), '9:00'),
 S('firstslow3', 'First game, day 3: the Headline after a Slow day', 'quick', 'night', 'a11', n => firstNews(n, 3, { slow: 1 }), '9:00'),
 S('firstnews4', 'First game, day 4: the Headline', 'quick', 'night', 'a22', n => firstNews(n, 4), '9:00'),
 S('firstnotes4', 'First game, day 4: what it proves', 'quick', 'night', 'a9', n => firstNews(n, 4, { open: 1 }), '9:00'),
-S('firstturn5', 'First game, last day: your turn', 'quick', 'day', 'a23', () => firstTurn(5, ['Otto', 'Magda']), '6:49'),
+S('firstturn5', 'First game, last day', 'quick', 'day', 'a23', () => firstDay(5, 'Fast', { move: 1, follow: ['Otto', 'Magda'], say: 1 }), '6:49'),
 S('firstverdict', 'First game: the Verdict', 'quick', 'night', 'a16', () => firstVerdict(), '9:01'),
 S('firsthome', 'First game: Home, while it\'s on', 'quick', 'day', '', n => homeAt(n, 2, 1, 'First game, day 2 of 5'), '6:45'),
 S('firstagain', 'First game: the last page', 'quick', 'night', 'a20', () => `<div class="in mid"><h1>When are we playing again?</h1><p>${NEXT_TIME}</p>${people(FIRST6)}</div>${ft(B('Play again', 'rolepick'), B('Done', 'home2', 'txt'))}`, '9:05'),
@@ -480,7 +488,7 @@ function mount(root, go) {
     const pk = b.closest('.pick'); if (pk) { const max = +pk.dataset.max; let on = [...pk.querySelectorAll('[data-n]')].sort((x, y) => (x.dataset.n > y.dataset.n) - (x.dataset.n < y.dataset.n)); on = on.includes(b) ? on.filter(x => x !== b) : max === 1 ? [b] : [...on.slice(0, max - 1), b]; pk.querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed', on.includes(x)); x.ariaLabel = x.ariaLabel.replace(/, pick \d/, '') + (max > 1 && on.includes(x) ? `, pick ${on.indexOf(x) + 1}` : ''); on.includes(x) ? x.dataset.n = max > 1 ? on.indexOf(x) + 1 : '✓' : delete x.dataset.n; }); return; }
     if (b.matches('.tq')) { const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); b.closest('.topic').querySelector('.ta').hidden = !o; return; }
     if (b.matches('.sw')) return b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true');
-    const one = b.closest('[data-one]'); if (one && b.hasAttribute('aria-pressed')) { one.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (b.closest('.moves')) { const s = b.closest('.turnpart')?.querySelector('.slip'); if (s) { s.hidden = b === b.parentNode.firstElementChild; const t = s.parentNode.querySelector('.stln'); if (t) t.hidden = !s.hidden; } } if (b.matches('.pace')) paint(b.closest('[data-energy]')); const m = b.closest('.scr')?.querySelector('[data-mb]'), sl = b.closest('.scr')?.querySelector('.slip'); if (m) m.querySelector('.sub').textContent = bagLine([...m.querySelectorAll('.opt')].findIndex(x => x.getAttribute('aria-pressed') === 'true'), sl ? sl.hidden : true); return; }
+    const one = b.closest('[data-one]'); if (one && b.hasAttribute('aria-pressed')) { one.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (b.closest('.moves')) { const s = b.closest('.turnpart')?.querySelector('.slip'); if (s) { s.hidden = b === b.parentNode.firstElementChild; const t = s.parentNode.querySelector('.stln'); if (t) t.hidden = !s.hidden; } } const day = b.closest('[data-energy]'); if (day) { if (b.closest('.moves')) day.querySelectorAll('.tell [aria-pressed]').forEach(x => x.setAttribute('aria-pressed', false)); return paint(day); } const m = b.closest('.scr')?.querySelector('[data-mb]'), sl = b.closest('.scr')?.querySelector('.slip'); if (m) m.querySelector('.sub').textContent = bagLine([...m.querySelectorAll('.opt')].findIndex(x => x.getAttribute('aria-pressed') === 'true'), sl ? sl.hidden : true); return; }
     if (b.dataset.to) go?.(b.dataset.to, b);
   });
   root.querySelectorAll('[data-energy]').forEach(paint);
@@ -490,14 +498,19 @@ function mount(root, go) {
 const placeSaw = el => el.querySelectorAll('.saw').forEach(b => { const n = b.previousElementSibling.children.length, W = b.clientWidth, rows = []; if (!W) return; let h = 0; b.querySelectorAll('i').forEach(i => i.remove());
   b.querySelectorAll('span').forEach(s => { const c = (+s.dataset.k + .5) * W / n, w = s.offsetWidth, x = Math.max(0, Math.min(W - w, c - w / 2)); let r = 0; while (rows[r]?.some(([a, z]) => x < z + 8 && x + w > a - 8)) r++; (rows[r] ||= []).push([x, x + w]); const y = 5 + r * 28 + (b.dataset.long == null ? 0 : 13), i = document.createElement('i'); s.style.left = `${x}px`; s.style.top = `${y}px`; i.style.cssText = `left:${c}px;top:${y - 5}px`; b.append(i); h = y + 25; }); b.style.height = `${h}px`; });
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
-// The cost, and what it leaves, before you commit.
+// What the chosen pace and move change on a day's page: the soles, the words beside them, the distances, the bar, and what there is to choose.
 function paint(el) {
-  const [left, days] = el.dataset.energy.split(',').map(Number), b = el.querySelector('[aria-pressed=true]'), at = +b.dataset.c, rw = el.hasAttribute('data-reward'), c = costs(rw)[at], r = left - c, pips = el.querySelector('.pips');
+  const [left, days] = el.dataset.energy.split(',').map(Number), at = +el.querySelector('.pace[aria-pressed=true]').dataset.c, slip = !!el.querySelector('.moves button:last-child[aria-pressed=true]'), rw = el.hasAttribute('data-reward'), c = costs(rw)[at], r = left - c, pips = el.querySelector('.pips');
   pips.innerHTML = Array.from({ length: 7 }, (_, i) => i < r ? sole1(1) : i < left ? print('rufus', { sole: 'var(--line)', tread: 'var(--bg)' }) : sole1(0)).join(''); pips.setAttribute('aria-label', `${left} of 7 soles left. This pace uses ${c}.`);
-  el.querySelector('.el').innerHTML = solesLeft(left);
-  el.querySelector('.warn').innerHTML = paceNote(left, days, at, el.hasAttribute('data-mole'), rw);
+  el.querySelector('.el').innerHTML = paceNote(left, days, at, el.hasAttribute('data-mole'), rw) || solesLeft(left, days);
+  el.querySelectorAll('.pace .k').forEach((k, i) => { k.textContent = CARDS[i][slip ? 2 : 1]; });
+  const road = el.querySelector('.road'); road.outerHTML = roadBar({ left: +road.dataset.km, right: road.dataset.right, plan: parseInt(CARDS[at][slip ? 2 : 1]) });
+  const choose = el.querySelector('.choose'); if (!choose) return;
+  choose.hidden = !at; el.querySelector('.stays').hidden = !!at; choose.querySelector('.slip').hidden = !slip; if (!at) return;
+  choose.querySelectorAll('.moves .x b').forEach((b, i) => { b.textContent = CARDS[at][i + 1]; });
+  const faces = choose.querySelector('.pick'); faces.dataset.max = at; faces.querySelectorAll('[data-n]').forEach(f => { const drop = at === 1 && f.dataset.n === '2'; f.setAttribute('aria-pressed', !drop); drop ? delete f.dataset.n : f.dataset.n = at === 1 ? '✓' : f.dataset.n === '2' ? 2 : 1; });
 }
-// The box under the paces, only when a different pace helps. Without one it's empty, and hidden. r is what's left after this choice, d the days after today.
+// What takes the place of the words beside the soles, only when a different pace helps. Without it they're back. r is what's left after this choice, d the days after today.
 // With an errand's reward, the next Fast day costs 1, so the later days can use 1 less if it still waits.
 function paceNote(left, d, at, mole, rw) {
   const c = costs(rw), r = left - c[at], most = 2 * d - (rw && at < 2 && d ? 1 : 0), top = c[2] <= left ? 2 : 1;

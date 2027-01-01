@@ -12,7 +12,7 @@ function firstAt(step: Step, day = 1, slow: readonly number[] = []): Game {
   while (game.at !== step || game.trip.day < day) {
     if (game.at === 'again') throw new Error(`No ${step} on day ${day}`);
     if (game.at === 'energy' && slow.includes(game.trip.day)) game = choosePace(game, SLOW);
-    if (game.at === 'turn') game = chooseTurn(chooseTurn(game, { move: 'slip' }), { follow: [2], alibi: 'slip' });
+    if (game.at === 'energy' && game.trip.day > 1) game = chooseTurn(chooseTurn(game, { move: 'slip' }), { follow: [2], alibi: 'slip' });
     if (game.at === 'verdict') game = { ...game, pick: 1 };
     game = next(game, 0);
   }
@@ -40,7 +40,7 @@ const COMES_IN: [day: number, what: RegExp][] = [
   [4, /abotage|blew up|blow up|bridge|could be the mole|Could be|Can't be/],
   [5, /must slip away to|[Vv]ote/],
 ];
-const PAGES: readonly Step[] = ['map', 'energy', 'turn', 'headline', 'last', 'verdict'];
+const PAGES: readonly Step[] = ['map', 'energy', 'headline', 'last', 'verdict'];
 function nothingEarly({ at, trip: { day } }: Game) {
   const page = all();
   expect(page).not.toMatch(SECOND_GAME);
@@ -80,7 +80,7 @@ test('someone new plays the first game: nothing is on a page before its day, shu
       nothingEarly(now);
       const notes = lib.screen.queryAllByRole('button', { name: /^Your notes/ });
       const { day } = now.trip;
-      expect([now.at, day, notes.length]).toEqual([now.at, day, ['energy', 'turn', 'headline', 'last', 'verdict'].includes(now.at) && (day > 2 || (day === 2 && now.at === 'headline')) ? 1 : 0]);
+      expect([now.at, day, notes.length]).toEqual([now.at, day, ['energy', 'headline', 'last', 'verdict'].includes(now.at) && (day > 2 || (day === 2 && now.at === 'headline')) ? 1 : 0]);
       if (notes.length) {
         await doubleTap(/^Your notes/);
         lib.screen.getByText('What you saw');
@@ -92,18 +92,21 @@ test('someone new plays the first game: nothing is on a page before its day, shu
         await doubleTap(/^Your role/);
       }
       if (now.at === 'energy' && slow.includes(day)) await press(/^Slow/, 'radio');
-      if (now.at === 'turn') {
+      const spies = now.at === 'energy' && day > 1 && !slow.includes(day);
+      if (spies) {
         await press(/^Slip away\. /, 'radio');
         await press(new RegExp(`^${now.trip.players[2]!.name}, bot`));
         if (day > 2) await press('I slipped away', 'radio');
         nothingEarly(now);
       }
       if (now.at === 'verdict') await press(new RegExp(`^${now.trip.players[1]!.name}, bot`));
-      await press(now.at === 'turn' ? 'Done' : now.at === 'last' ? 'Vote now' : now.at === 'verdict' ? 'Cast my vote' : 'Continue');
-      if (now.at === 'turn') await skipClip();
+      await press(now.at === 'energy' ? 'Done' : now.at === 'last' ? 'Vote now' : now.at === 'verdict' ? 'Cast my vote' : 'Continue');
+      // Only a day with something chosen ends in the laces.
+      if (now.at === 'energy') expect(path()).toBe(spies ? '/game/energy' : `/game/${saved()!.at}`);
+      if (spies) await skipClip();
     }
     expect(steps.filter((at) => ['tricks', 'errand', 'finished', 'suspect', 'morning'].includes(at))).toEqual([]);
-    expect(steps.filter((at) => at === 'turn')).toHaveLength(slow.length ? 2 : 4);
+    expect(steps.filter((at) => at === 'energy')).toHaveLength(5);
   }
   // The second game still shows the page about the tricks.
   expect((JSON.parse(mockDisk.get(KEY)!) as { tricks: boolean }).tricks).toBe(false);
@@ -112,24 +115,27 @@ test('someone new plays the first game: nothing is on a page before its day, shu
   expect(saved()!.trip.parts).toBeUndefined();
 });
 
-test('Choose a pace: day 1 opens on Fast and only has distances, and day 2 adds spying', async () => {
+test('the paces: day 1 opens on Fast and only has distances, and day 2 adds spying', async () => {
   await open(firstAt('energy', 1));
   lib.screen.getByLabelText("New: your pace. You have 7 soles for all five days, so you can't go Fast every day.");
   expect(button('Fast, adds 160 kilometres, uses 2 soles.', 'radio').props.accessibilityState).toEqual({ checked: true });
-  expect(lib.screen.queryByTestId('energy-room', { includeHiddenElements: true })).toBeNull();
+  expect(all()).not.toMatch(/You stay with the group/);
   await press('Slow, adds 40 kilometres, uses 0 soles.', 'radio');
   expect(saved()!.pace).toBe(SLOW);
+  expect(all()).not.toMatch(/You stay with the group|soles to spare/);
   await open(firstAt('energy', 2));
-  expect(all()).not.toMatch(/New:/);
   expect(button('Steady, adds 80 kilometres, uses 1 sole. Spy on 1 player.', 'radio').props.accessibilityState).toEqual({ checked: true });
-  lib.screen.getByText('You add less if you spy on the next page.');
+  // Saying isn't taught yet, so Slow doesn't mention it.
+  await press(/^Slow/, 'radio');
+  expect(all()).toMatch(/You stay with the group\./);
+  expect(all()).not.toMatch(/told/);
 });
 
-test('Your turn: day 2 only asks what you do, and day 3 also what you say', async () => {
+test('the choices: day 2 only asks what you do, and day 3 also what you say', async () => {
   const spying = 'New: spying. The mole has to slip away to cause trouble. Spy on a player to find out if they slipped away.';
   const saying = 'New: what you say. Tonight everyone says if they stayed or slipped away. Anyone can lie, even you.';
   const first = (game: Game) => game.trip.players[2]!.name;
-  await open(firstAt('turn', 2));
+  await open(firstAt('energy', 2));
   lib.screen.getByLabelText(spying);
   await press('Done');
   lib.screen.getByText("Choose what you'll do.");
@@ -141,7 +147,7 @@ test('Your turn: day 2 only asks what you do, and day 3 also what you say', asyn
   await skipClip();
   expect(saved()!.at).toBe('headline');
 
-  await open(firstAt('turn', 3));
+  await open(firstAt('energy', 3));
   expect(lib.screen.queryByLabelText(spying)).toBeNull();
   lib.screen.getByLabelText(saying);
   await press(/^Stay/, 'radio');
@@ -149,19 +155,19 @@ test('Your turn: day 2 only asks what you do, and day 3 also what you say', asyn
   lib.screen.getByText("Choose what you'll tell everyone.");
 
   // Going Slow on day 2 puts both lines on the page, each above its own question.
-  await open(firstAt('turn', 3, [2]));
+  await open(firstAt('energy', 3, [2]));
   const page = words();
   const at = [spying, "What you'll do", saying, "What you'll tell everyone"].map((one) => page.indexOf(one));
   expect(at).toEqual([...at].sort((a, b) => a - b));
   expect(at[0]).toBeGreaterThan(-1);
 
-  await open(firstAt('turn', 4));
+  await open(firstAt('energy', 4));
   expect(all()).not.toMatch(/New:/);
 });
 
 test('the mole must slip away: only on day 5, and alone', async () => {
   for (const day of [2, 3, 4, 5]) {
-    await open(chooseTurn(firstAt('turn', day), { move: 'slip' }));
+    await open(chooseTurn(firstAt('energy', day), { move: 'slip' }));
     expect(all()).not.toMatch(/You'll find out if they slipped away too/);
     expect(lib.screen.queryAllByText('The mole must slip away to blow up the bridge.')).toHaveLength(day === 5 ? 1 : 0);
   }
@@ -198,7 +204,7 @@ test('the Verdict teaches the vote once, in place of its usual line', async () =
 
 test('Your notes: what you saw each day, and what it proves from day 4, also in large text and for a screen reader', async () => {
   for (const fontScale of [1, 1.6]) {
-    for (const [step, day] of [['headline', 2], ['energy', 3], ['turn', 3], ['headline', 3], ['headline', 4], ['energy', 5], ['last', 5], ['verdict', 5]] as const) {
+    for (const [step, day] of [['headline', 2], ['energy', 3], ['headline', 3], ['headline', 4], ['energy', 5], ['last', 5], ['verdict', 5]] as const) {
       const game = firstAt(step, day);
       await open(game, fontScale);
       const shut = words();
@@ -214,7 +220,7 @@ test('Your notes: what you saw each day, and what it proves from day 4, also in 
 });
 
 test('an ordinary game has none of it', async () => {
-  for (const [step, day] of [['energy', 1], ['turn', 1], ['turn', 3], ['headline', 1], ['headline', 2], ['verdict', 5]] as const) {
+  for (const [step, day] of [['energy', 1], ['energy', 3], ['headline', 1], ['headline', 2], ['verdict', 5]] as const) {
     await open(gameAt(step, day));
     expect(all()).not.toMatch(/New:/);
     lib.screen.getByRole('button', { name: /^Your notes/ });
@@ -222,7 +228,7 @@ test('an ordinary game has none of it', async () => {
 });
 
 test('with everything shut, the pages of a first game are the same whoever the mole is', async () => {
-  for (const [step, day] of [['role', 1], ['energy', 1], ['turn', 2], ['turn', 3], ['headline', 2], ['headline', 3], ['energy', 5]] as const) {
+  for (const [step, day] of [['role', 1], ['energy', 1], ['energy', 2], ['energy', 3], ['headline', 2], ['headline', 3], ['energy', 5]] as const) {
     const pages = new Set<string>();
     for (const mole of [1, 2, 3]) {
       const game = structuredClone(firstAt(step, day));

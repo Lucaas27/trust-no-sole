@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
-import { arrivedAt, barEnd, barFrame, barLayers, barTall, kmCounted, leftCounted, type DayMoved } from './rome-bar.ts';
+import { arrivedAt, barEnd, planEnd, barFrame, barLayers, barTall, kmCounted, leftCounted, type DayMoved } from './rome-bar.ts';
 
 const size = { w: 350, high: 16, rome: 1800 };
-const COLOURS = { on: 'on', soft: 'soft', fog: 'fog', orange: 'orange', sign: 'sign' };
+const COLOURS = { on: 'on', plan: 'plan', soft: 'soft', fog: 'fog', orange: 'orange', sign: 'sign' };
 const seconds = Array.from({ length: 901 }, (_, i) => i / 100);
 /** A bump's circle, from its path: whole, or cut off at the base. */
 const bump = (d: string) => {
@@ -169,4 +169,21 @@ test('it is the bar of the approved design', () => {
   const sign = barLayers({ ...size, left: 520 }, COLOURS).find(({ id }) => id === 'sign')!;
   same([sign.x, sign.y, sign.w / sign.drawing!.box[2]], [Number(x), Number(y), Number(scale)], 'sign');
   assert.equal(sign.drawing!.shapes[0]!.d, d);
+});
+
+test('your part goes on from the bar as far as your km, just as thick, and stops in Rome', () => {
+  const far = (left: number, plan: number, more = {}) => planEnd(left, plan, { ...size, ...more }) - barEnd(left, { ...size, ...more });
+  for (const plan of [40, 60, 80, 120, 160]) for (const left of [1800, 1180, 720, 280]) assert.ok(Math.abs(far(left, plan) - (plan / 1800) * 318) < 0.01, `${plan} of ${left}`);
+  assert.equal(planEnd(100, 160, size), 318);
+  assert.equal(planEnd(20, 40, size), 318);
+  for (const more of [{}, { high: 21.6 }]) {
+    const layers = barLayers({ ...size, ...more, left: 1180, plan: 60 }, COLOURS);
+    assert.deepEqual(layers.map(({ id }) => id), ['track', 'plan', 'window', 'sign']);
+    const [track, plan] = layers;
+    assert.deepEqual([plan!.x, plan!.y, plan!.h, plan!.round, plan!.colour], [track!.x, track!.y, track!.h, true, 'plan']);
+    assert.equal(plan!.w, planEnd(1180, 60, { ...size, ...more }));
+  }
+  // Nowhere else, and not once the group is there.
+  assert.deepEqual(ids(1180), ['track', 'window', 'sign']);
+  assert.deepEqual(ids(0, { plan: 60 }), ['track', 'window', 'sign']);
 });

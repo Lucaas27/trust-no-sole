@@ -15,8 +15,8 @@ export function firstGames(days: readonly Day[], seed = 3): Game[] {
   const games = [game];
   while (game.at !== 'verdict') {
     const { pace, spy = [], lie } = days[game.trip.day - 1]!;
-    if (game.at === 'energy') game = choosePace(game, pace);
-    if (game.at === 'turn') {
+    if (game.at === 'energy') {
+      game = choosePace(game, pace);
       const move = spy.length ? 'slip' : 'stay';
       game = chooseTurn(game, { move });
       game = chooseTurn(game, { follow: spy.map((part) => game.trip.parts![part]!), ...(game.trip.day > 2 && { alibi: lie ? (move === 'slip' ? 'stay' : 'slip') : move }) });
@@ -47,13 +47,13 @@ test('one line teaches each day, in the approved words, and an ordinary game has
   const games = firstGames(drawn);
   const said = (step: Step, day: number) => lessons(at(games, step, day).view);
   assert.equal(line(said('energy', 1).pace), "New: your pace. You have 7 soles for all five days, so you can't go Fast every day.");
-  assert.equal(line(said('turn', 2).spying), 'New: spying. The mole has to slip away to cause trouble. Spy on a player to find out if they slipped away.');
-  assert.equal(line(said('turn', 3).saying), 'New: what you say. Tonight everyone says if they stayed or slipped away. Anyone can lie, even you.');
+  assert.equal(line(said('energy', 2).spying), 'New: spying. The mole has to slip away to cause trouble. Spy on a player to find out if they slipped away.');
+  assert.equal(line(said('energy', 3).saying), 'New: what you say. Tonight everyone says if they stayed or slipped away. Anyone can lie, even you.');
   assert.equal(line(said('headline', 4).news), "New: sabotage. One of the 3 who slipped away did it. Anyone who stayed isn't the mole.");
   assert.equal(line(said('verdict', 5).vote), "New: your vote. Your vote decides. Name the mole and you win, even if you don't reach Rome.");
-  const counts = games.filter(({ at: step }) => ['energy', 'turn', 'headline', 'last', 'verdict'].includes(step)).map((one) => {
+  const counts = games.filter(({ at: step }) => ['energy', 'headline', 'last', 'verdict'].includes(step)).map((one) => {
     const all = lessons(seen(one).view);
-    const here = one.at === 'energy' ? [all.pace] : one.at === 'turn' ? [all.spying, all.saying] : one.at === 'verdict' ? [all.vote] : [all.news];
+    const here = one.at === 'energy' ? [all.pace, all.spying, all.saying] : one.at === 'verdict' ? [all.vote] : [all.news];
     return here.filter(Boolean).length;
   });
   assert.equal(counts.reduce((a, b) => a + b), 5);
@@ -66,10 +66,10 @@ test('the number after the sabotage is 2 if you stayed', () => {
   assert.match(line(lessons(at(games, 'headline', 4).view).news)!, /^New: sabotage\. One of the 2 who slipped away did it\./);
 });
 
-test('going Slow moves the lessons: spying waits for the next Your turn, and lying goes to the Headline', () => {
+test('going Slow moves the lessons: spying waits for the next faster day, and lying goes to the Headline', () => {
   const slow = (...days: number[]) => firstGames(drawn.map((one, i) => (days.includes(i + 1) ? { pace: EASY } : one)));
   const turn = (games: Game[], day: number) => {
-    const { spying, saying } = lessons(at(games, 'turn', day).view);
+    const { spying, saying } = lessons(at(games, 'energy', day).view);
     return [!!spying, !!saying];
   };
   const people = 'New: what people say. Anyone can lie. The Headline counts the lies, but not who told them.';

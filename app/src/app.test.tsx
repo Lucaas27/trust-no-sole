@@ -54,25 +54,21 @@ test('choices that are not finished survive closing the app', async () => {
   put(gameAt('energy', 2));
   await launch();
   await press(/^Fast/, 'radio');
-  await press('Continue');
   await press(/^Slip away\. /, 'radio');
   const [, , first, second] = saved()!.trip.players;
   await press(new RegExp(`^${first!.name}, bot`));
   await press(new RegExp(`^${second!.name}, bot`));
   await press('I stayed', 'radio');
   await launch();
-  expect(path()).toBe('/game/turn');
+  expect(path()).toBe('/game/energy');
   button(`${first!.name}, bot, pick 1`);
   button(`${second!.name}, bot, pick 2`);
   expect(button('I stayed', 'radio').props.accessibilityState).toEqual({ checked: true });
 
-  // The arrow goes back to the pace, and a smaller one drops the second pick.
-  await press('Back');
-  expect(path()).toBe('/game/energy');
-  expect(saved()!.at).toBe('energy');
+  // A slower pace drops the second pick, and only that.
   await press(/^Steady/, 'radio');
-  await press('Continue');
-  expect(saved()!.turn.follow).toEqual([2]);
+  expect(saved()!.turn).toMatchObject({ move: 'slip', follow: [2], alibi: 'stay' });
+  button(`${first!.name}, bot`);
 });
 
 test('Home says Continue during a game, and goes back to it', async () => {
@@ -100,7 +96,7 @@ test('How to play goes back to the same page, with its choices', async () => {
   }
 });
 
-test('Your role opens at the top of Choose a pace, without the errand, and shuts when you hide it, leave the page or leave the app', async () => {
+test('Your role opens at the top of a day, without the errand, and shuts when you hide it, leave the page or leave the app', async () => {
   for (const fontScale of [1, 1.6]) {
     put(gameAt('energy', 3));
     await launch('/', undefined, fontScale);
@@ -199,7 +195,7 @@ test('the question mark opens the topic for its page', async () => {
 });
 
 test('a cover holds nothing until it opens, and shuts when you leave the page or the app', async () => {
-  put(gameAt('turn', 2));
+  put(gameAt('energy', 2));
   await launch();
   noSecrets();
   await doubleTap(/^Your role\. Hold/);
@@ -221,7 +217,7 @@ test('a cover holds nothing until it opens, and shuts when you leave the page or
 });
 
 test('with every cover shut, the mole sees the same pages as everyone else', async () => {
-  for (const [step, day] of [['role', 1], ['energy', 1], ['turn', 1], ['turn', 3], ['headline', 2], ['tricks', 2], ['suspect', 2], ['morning', 3], ['errand', 1]] as const) {
+  for (const [step, day] of [['role', 1], ['energy', 1], ['energy', 3], ['headline', 2], ['tricks', 2], ['suspect', 2], ['morning', 3], ['errand', 1]] as const) {
     const pages: string[] = [];
     for (const role of ['innocent', 'mole'] as const) {
       // The same days for both, so that only the secret differs.
@@ -242,7 +238,7 @@ function scroller(text: RegExp) {
   return { inside: words(up!.toJSON() as Tree), beside: up!.parent!.children.length - 1 };
 }
 test('the clock on the green buttons is the same whatever your errand is, and whether or not it can still be done', async () => {
-  for (const [step, day, left] of [['energy', 2, '3 days left'], ['turn', 3, '2 days left'], ['headline', 3, '1 day left'], ['suspect', 1, '3 days left'], ['morning', 4, '1 day left'], ['headline', 4, 'Time is up'], ['last', 5, 'Time is up'], ['verdict', 5, 'Time is up']] as const) {
+  for (const [step, day, left] of [['energy', 2, '3 days left'], ['energy', 3, '2 days left'], ['headline', 3, '1 day left'], ['suspect', 1, '3 days left'], ['morning', 4, '1 day left'], ['headline', 4, 'Time is up'], ['last', 5, 'Time is up'], ['verdict', 5, 'Time is up']] as const) {
     const pages = new Set<string>();
     for (const errand of [1, 3, 4, 5, 6, 7, 8]) {
       put(withErrand(gameAt(step, day), errand));
@@ -256,12 +252,12 @@ test('the clock on the green buttons is the same whatever your errand is, and wh
 });
 
 test('before the page that gives out the errands, no button mentions them', async () => {
-  for (const step of ['energy', 'turn', 'headline', 'errand'] as const) {
+  for (const step of ['energy', 'headline', 'errand'] as const) {
     put(gameAt(step));
     await launch();
     expect(words().join('\n')).not.toMatch(/Errands?\b.*(left|Done|up)|days? left/);
   }
-  for (const step of ['energy', 'turn', 'headline'] as const) {
+  for (const step of ['energy', 'headline'] as const) {
     put(gameAt(step));
     await launch();
     await doubleTap(/^Your notes/);
@@ -270,7 +266,7 @@ test('before the page that gives out the errands, no button mentions them', asyn
 });
 
 test('your errand and how far along it is are inside Your notes, on every page that has it and in every tab', async () => {
-  for (const [step, day] of [['energy', 2], ['turn', 2], ['headline', 2], ['suspect', 2], ['morning', 3], ['last', 5], ['verdict', 5]] as const) {
+  for (const [step, day] of [['energy', 2], ['headline', 2], ['suspect', 2], ['morning', 3], ['last', 5], ['verdict', 5]] as const) {
     for (const fontScale of [1, 1.6]) {
       put(withErrand(gameAt(step, day), 7));
       await launch('/', undefined, fontScale);
@@ -318,7 +314,7 @@ test('spying on the same person twice: day 1 was before the errand, and Your not
   expect(pages.size).toBe(1);
 });
 
-test('a finished errand: its page, then Done on the buttons, and the reward on Choose a pace until it is used', async () => {
+test('a finished errand: its page, then Done on the buttons, and the reward on its card until it is used', async () => {
   put(withErrand(gameAt('headline', 2), 1, { errandDone: 2 }));
   await launch();
   // The Headline gives nothing away outside its cover.
@@ -345,8 +341,7 @@ test('a finished errand: its page, then Done on the buttons, and the reward on C
   lib.screen.getByText('Errand reward');
   const { energy } = saved()!.trip.seats[0]!;
   lib.screen.getByLabelText(`${energy} of 7 soles left. This pace uses 1.`);
-  expect(lib.screen.getAllByText('Uses 1 sole')).toHaveLength(2);
-  await press('Continue');
+  expect(lib.screen.getAllByText(/^Uses 1 sole\. Spy on/)).toHaveLength(2);
   // No switch, on any page.
   await doubleTap(/^Your role\. Hold/);
   expect(lib.screen.queryAllByRole('switch')).toHaveLength(0);
@@ -364,7 +359,7 @@ test('a finished errand: its page, then Done on the buttons, and the reward on C
 test('with 1 sole left, the reward still buys a Fast day', async () => {
   put(withErrand(gameAt('energy', 5), 1, { errandDone: 4, energy: 1 }, { cheered: true, pace: 20 }));
   await launch();
-  expect(words().join(' ').replace(/ +/g, ' ')).toContain('1 sole left. Going faster wears out soles.');
+  expect(words().join(' ').replace(/ +/g, ' ')).toContain('1 sole for today. Going faster uses more.');
   await press(/^Steady/, 'radio');
   await press(/^Fast, adds 160 kilometres, uses 1 sole, errand reward/, 'radio');
   expect(saved()!.pace).toBe(20);
@@ -382,13 +377,14 @@ test('an errand settled in the morning gets its page after Who the group suspect
   expect(path()).toBe('/game/map');
   await press('Continue');
   expect(path()).toBe('/game/energy');
-  lib.screen.getByText('Done');
+  // On Your notes, and the main button.
+  expect(lib.screen.getAllByText('Done')).toHaveLength(2);
 });
 
 /** Plays from this step up to the start of the next clip. */
 const CLIPS = [
-  { name: 'the lacing', from: () => stayed(gameAt('turn', 2)), start: 'Done', path: '/game/turn', then: '/game/headline' },
-  { name: 'the Last Headline', from: () => stayed(gameAt('turn', 5)), start: 'Done', path: '/game/turn', then: '/game/last' },
+  { name: 'the lacing', from: () => stayed(gameAt('energy', 2)), start: 'Done', path: '/game/energy', then: '/game/headline' },
+  { name: 'the Last Headline', from: () => stayed(gameAt('energy', 5)), start: 'Done', path: '/game/energy', then: '/game/last' },
   { name: 'the unmasking', from: () => gameAt('verdict'), start: 'Cast my vote', path: '/game/unmask', then: '/game/unmask' },
 ] as const;
 

@@ -6,23 +6,6 @@ import { quickGame } from '@trust-no-sole/engine';
 import { newGame, next, type Game, type Step } from './game/flow';
 import { TABS } from './words/your-notes';
 
-test('a pace card has one distance, the one for staying on Your turn', async () => {
-  put(gameAt('energy', 2));
-  await launch();
-  button('Steady, adds 80 kilometres, uses 1 sole. Spy on 1 player.', 'radio');
-  expect(words().filter((text) => /^\+?\d+ km$/.test(text))).toEqual(['+40 km', '+80 km', '+160 km']);
-  expect(words().filter((text) => /^Uses/.test(text))).toEqual(['Uses 0 soles', 'Uses 1 sole', 'Uses 2 soles']);
-  await press('Fast, adds 160 kilometres, uses 2 soles. Spy on up to 2 players.', 'radio');
-  await press('Continue');
-  button('Stay with the group, adds 160 kilometres.', 'radio');
-  // The buttons say the distances and how many you can spy on, so the text doesn't.
-  lib.screen.getByText('Spy on up to 2 players');
-  expect(words().join('\n')).not.toMatch(/Travel with the group|You move|must slip away|find out/);
-  await press('Slip away. Spy on up to 2 players, adds 120 kilometres.', 'radio');
-  lib.screen.getByText("You'll find out if they slipped away too. The mole must slip away to blow up the bridge.");
-  expect(words().join('\n')).not.toMatch(/Pick 1|You move/);
-});
-
 test('Name and shoe changes the next game and never the one you are in, from Home and from a link', async () => {
   for (const url of ['/', '/shoe']) {
     const game = gameAt('energy', 3);
@@ -96,9 +79,8 @@ test('what the mole can do is only something to read, and an old guess shows now
   mockDisk.set(KEY, JSON.stringify(saves.turn));
   await launch();
   if (path() === '/') await press(/^Continue/);
-  for (const at of ['turn', 'energy']) {
-    if (at === 'energy') await press('Back');
-    expect(path()).toBe(`/game/${at}`);
+  {
+    expect(path()).toBe('/game/energy');
     noSecrets();
     await doubleTap(/^Your role\. Hold/);
     lib.screen.getByText('What the mole can do');
@@ -141,13 +123,13 @@ test('the mole is not on show under the unmasking, until the clip gets there', a
 });
 
 test('leaving the app ends a clip in silence, and it goes on only once you are back', async () => {
-  put(stayed(gameAt('turn', 2)));
+  put(stayed(gameAt('energy', 2)));
   await launch();
   await press('Done');
   expect(playing()).toBeDefined();
   mockFelt.length = 0;
   await phone('inactive');
-  expect(path()).toBe('/game/turn');
+  expect(path()).toBe('/game/energy');
   await phone('active');
   expect(path()).toBe('/game/headline');
   // The Headline's own clip starts now that somebody is looking, and leaving ends that one too.
@@ -161,7 +143,7 @@ test('leaving the app ends a clip in silence, and it goes on only once you are b
 test('the laces lie over Your notes, which would show through their words', async () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { StyleSheet } = require('react-native') as typeof import('react-native');
-  put(stayed(gameAt('turn', 2)));
+  put(stayed(gameAt('energy', 2)));
   await launch();
   await press('Done');
   type Node = { props?: { style?: object; accessibilityViewIsModal?: boolean }; children?: (Node | string)[] | null };
@@ -174,7 +156,7 @@ test('the laces lie over Your notes, which would show through their words', asyn
 });
 
 test('the choices are off the page before the laces move', async () => {
-  put(gameAt('turn', 2));
+  put(gameAt('energy', 2));
   await launch();
   await press(/^Slip away\. /, 'radio');
   await press(new RegExp(`^${saved()!.trip.players[2]!.name}, bot`));
@@ -236,7 +218,7 @@ test('day 1 opens at the start, with everyone, the same for the mole, and nothin
 });
 
 test('a game saved on day 1 before that page existed opens where it was, and goes on', async () => {
-  for (const [step, then] of [['role', 'map'], ['energy', 'turn']] as const) {
+  for (const [step, then] of [['role', 'map'], ['map', 'energy']] as const) {
     put(gameAt(step));
     await launch();
     await skipClip();
@@ -244,9 +226,9 @@ test('a game saved on day 1 before that page existed opens where it was, and goe
     await press('Continue');
     expect(path()).toBe(`/game/${then}`);
   }
-  put(stayed(gameAt('turn')));
+  put(stayed(gameAt('energy')));
   await launch();
-  expect(path()).toBe('/game/turn');
+  expect(path()).toBe('/game/energy');
   await press('Done');
   await skipClip();
   await skipClip();
@@ -315,18 +297,18 @@ const mapSays = () => ['Close'].concat(lib.screen.getAllByRole('header').map((on
 
 test('a tap on the bar opens the map over the page, and the cross brings the same page back, with its choices', async () => {
   for (const fontScale of [1, 1.6]) {
-    put(gameAt('turn', 3));
+    put(gameAt('energy', 3));
     await launch('/', undefined, fontScale);
     await press(/^Slip away/, 'radio');
     await press('I slipped away', 'radio');
     const before = JSON.stringify(lib.screen.toJSON());
     expect(bar().props.accessibilityHint).toBe('Opens the map');
     await lib.fireEvent.press(bar());
-    expect(path()).toBe('/game/turn');
+    expect(path()).toBe('/game/energy');
     expect(mapSays()).toEqual(['Close', 'Day 3 of 5']);
     lib.screen.getByLabelText(/^[\d,]+ kilometres left to Rome$/);
     expect(onPage(/^Next town: /)).toBe(true);
-    expect(onPage('Continue')).toBe(false);
+    expect(onPage('Done')).toBe(false);
     // Nothing under it can be reached.
     expect(lib.screen.queryByRole('button', { name: 'Done' })).toBeNull();
     noSecrets();
@@ -404,7 +386,7 @@ test("the Headline's map waits for its clip, and then shows where the group is t
   expect([onPage('Day 2 of 5'), onPage('1,280 km'), onPage('Next town: Lyon')]).toEqual([true, true, true]);
   await shutMap();
   // While the clip plays there's only its Skip.
-  put(stayed(gameAt('turn', 2)));
+  put(stayed(gameAt('energy', 2)));
   await launch();
   await press('Done');
   await skipClip();
@@ -480,7 +462,7 @@ test('there is no way Home while a clip plays, nor before the shoe has been turn
   button('Continue');
   expect(house()).toHaveLength(1);
 
-  for (const [from, start] of [[stayed(gameAt('turn', 2)), 'Done'], [{ ...gameAt('verdict'), pick: 2 }, 'Cast my vote']] as const) {
+  for (const [from, start] of [[stayed(gameAt('energy', 2)), 'Done'], [{ ...gameAt('verdict'), pick: 2 }, 'Cast my vote']] as const) {
     put(from);
     await launch();
     await press(start);
@@ -499,7 +481,7 @@ test('there is no way Home while a clip plays, nor before the shoe has been turn
 });
 
 test('Home asks before a new game ends the one you are in, and Cancel changes nothing', async () => {
-  for (const [at, day] of [['energy', 'on day 3'], ['turn', 'on day 1'], ['last', 'on the last day'], ['replay', 'on the last day']] as const) {
+  for (const [at, day] of [['energy', 'on day 3'], ['role', 'on day 1'], ['last', 'on the last day'], ['replay', 'on the last day']] as const) {
     put(at === 'energy' ? gameAt('energy', 3) : gameAt(at));
     await launch('/shoe');
     await press('Back');

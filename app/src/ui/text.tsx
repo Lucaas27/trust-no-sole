@@ -42,8 +42,8 @@ export function Lie({ plain }: { plain?: boolean }) {
   return <View style={{ backgroundColor: c.on, borderRadius: 8, paddingHorizontal: 6 }}><Body size={12} line={1.3} weight={800} colour={c.ont}>Lie</Body></View>;
 }
 
-/** What a choice adds, on a card or a button. Display text hardly grows, so at large text sizes this keeps up with the words around it. */
-export function Km({ km, line, colour }: { km: number; line: number; colour?: string }) {
+/** What a pace adds, on its card. Display text hardly grows, so at large text sizes this keeps up with the words around it. */
+export function Km({ km, size, line }: { km: number; size: number; line: number }) {
   const { body, display } = useLayout();
-  return <Display size={Math.max(20, (17 * body) / display)} line={line} colour={colour}>{`+${km} km`}</Display>;
+  return <Display size={Math.max(size, (17 * body) / display)} line={line}>{`${km} km`}</Display>;
 }

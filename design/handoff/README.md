@@ -385,7 +385,7 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 **In a quick game** the same screen changes like this:
 - The pace is already known: one pick at *Steady*, two at *Fast*, and no line under the picker. The rule at the top about reaching your goal is left out, and so is "Miss your goal and nothing is used up." in the mole's panel. **"This only works if you slip away." still appears there** while *Stay* is set and a sabotage is chosen. Otherwise that line is empty but keeps its height, one line, so the rows below don't move. Tapping a row with nothing left puts "None left" there, as in a walking trip.
 - The button says **Done**. The title stays *Your turn*.
-- **A group nobody has answered** (`turnopen`; approved 31 December 2026) has `card` options with a 2.5 edge in `t`. Once one is chosen, the group looks as it always did.
+- **A group nobody has answered** (`energy`; approved 31 December 2026) has `card` options with a 2.5 edge in `t`. Once one is chosen, the group looks as it always did.
 - **Done with something missing stays on the page** (`turnask`, `turnwho`, `turnsay`) and asks for one thing at a time, in page order: "Choose what you'll do.", "Pick one player to spy on.", "Choose what you'll tell everyone." It closes *Your role* and *Your notes* first.
   - The missing group gets the frame and the message of G3, at every text size.
   - The page never says or shows anything that depends on your role.

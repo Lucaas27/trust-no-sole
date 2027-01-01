@@ -97,7 +97,7 @@ export const OPEN_EDGE = 2.5;
 export const openLook = (c: Colours) => ({ backgroundColor: c.card, borderWidth: OPEN_EDGE, borderColor: c.t });
 
 /** Two choices. The chosen one has a tick as well as a colour. With nothing chosen yet, both are white with an edge. */
-export function Pair({ options, chosen, onChoose }: { options: readonly [string, string]; chosen: number | null; onChoose: (i: number) => void }) {
+export function Pair({ options, chosen, short, onChoose }: { options: readonly [string, string]; chosen: number | null; short?: boolean; onChoose: (i: number) => void }) {
   const c = useColours();
   const { stacked, body } = useLayout();
   const edge = chosen === null ? OPEN_EDGE : 0;
@@ -111,7 +111,7 @@ export function Pair({ options, chosen, onChoose }: { options: readonly [string,
             onPress={() => onChoose(i)}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
-            style={[{ flex: stacked ? undefined : 1, minHeight: tokens.height.pair, borderRadius: tokens.radius.pair, backgroundColor: on ? c.on : c.soft, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 * body, paddingHorizontal: 10 - edge, paddingVertical: 4 - edge }, edge > 0 && openLook(c)]}>
+            style={[{ flex: stacked ? undefined : 1, minHeight: short ? tokens.height.dock : tokens.height.pair, borderRadius: tokens.radius.pair, backgroundColor: on ? c.on : c.soft, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 * body, paddingHorizontal: 10 - edge, paddingVertical: 4 - edge }, edge > 0 && openLook(c)]}>
             {on && <Tick size={body} />}
             <Body weight={700} colour={on ? c.ont : c.t} style={{ flexShrink: 1 }}>{label}</Body>
           </Tap>

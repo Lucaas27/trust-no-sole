@@ -15,21 +15,20 @@ import { OTHERS_MAY_NOT } from './what-you-know.ts';
 import { TRICKS } from './tricks.ts';
 import { AFTER_THE_VOTE, closerToday, lostWords, mapNow, roadNow, type Road } from './road.ts';
 import { A_TRICK, CANT_BE, EVERYONE, GROUP_SUSPECTS, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, SPY_ONE_DAY, suspectsSoFar, TABS, THE_MOST, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
-import { alibiGroups, ASKS, askFirst, askNew, FIRST_ROW, NEXT_TIME, SKIP_FIRST, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, FASTER_WEARS, KEEPS_OLD, LONGEST_BOX, NEXT_MILE, notEnough, soleSpoken, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, BEFORE_ONE_VOTE, verdictAbout, votesTitle, yourVote, PACE_LESS, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, uses, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, thousands, type Said } from './words.ts';
+import { alibiGroups, ASKS, askFirst, askNew, FIRST_ROW, NEXT_TIME, SKIP_FIRST, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, endingWords, besideSoles, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, FASTER_USES, KEEPS_OLD, kmFor, nowSpying, planSpoken, SPY_AND_ADD, spyingShort, YOU_ADD, YOU_STAY, NEXT_MILE, notEnough, soleSpoken, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, BEFORE_ONE_VOTE, verdictAbout, votesTitle, yourVote, paceSpoken, PACES, paceWorth, replayDay, replayVotes, suspectYou, toRome, uses, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, thousands, type Said } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 /** A made-up game in the design: what the Headlines said, and what only you know. */
 type Sample = { names: string[]; sus: number[][]; hint: Record<number, [string, string, number[]?]>; days: { day: number; sabotage: number; slippedAway: number; lied: number; away: number[]; did: Move; me: number; all: number | null; spied: number; saw: [number, Move][] }[] };
-const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, solesLeft, uses, PACE, CARDS, LEAD, LESS, MOLE_MUST, whoDid, yourNotes, erLines, molesTricks, GAME1, GAME2, GAME3, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, suspectsTab, SPY_FINDS, SPY_ONE_DAY, NEW_IDEA, SCREENS })`, {}) as {
+const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, solesLeft, uses, PACE, CARDS, STAYS, MOLE_MUST, whoDid, yourNotes, erLines, molesTricks, GAME1, GAME2, GAME3, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, suspectsTab, SPY_FINDS, SPY_ONE_DAY, NEW_IDEA, SCREENS })`, {}) as {
   paceNote: (left: number, days: number, pace: number, mole?: boolean, reward?: boolean) => string;
   er: (what: string, bold: string, rest: string) => string;
   howTo: (o: { rules: number; open: 'all' }) => string;
-  solesLeft: (left: number) => string;
+  solesLeft: (left: number, days: number) => string;
   uses: (soles: number) => string;
   PACE: [string, string][];
-  CARDS: [string, string, string][];
-  LEAD: string;
-  LESS: string;
+  CARDS: [string, string, string, string][];
+  STAYS: [string, string];
   MOLE_MUST: string;
   whoDid: (slippedAway: number) => string;
   yourNotes: (game: Sample, days: number, errands: string, o?: { more?: boolean }) => string;
@@ -50,14 +49,15 @@ const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'ch
 const plain = (html: string) => html.replace(/<[^>]+>/g, ' ').replaceAll('&nbsp;', ' ').replace(/\s+/g, ' ').trim();
 const { quick } = balances;
 
-test('the paces: their cards, their one distance, and what a screen reader says', () => {
-  assert.deepEqual(PACES.map(({ pace, name }) => [name, `+${kmAdded(quick, 6, pace, 'stay')} km`, spying(pace)]), Array.from(D.CARDS, (card) => Array.from(card)));
-  assert.deepEqual([PACE_LEAD, PACE_LESS], [D.LEAD, D.LESS]);
+test('the paces: their cards, a distance for each move, and what a screen reader says', () => {
+  assert.deepEqual(PACES.map(({ pace, name }) => [name, ...(['stay', 'slip'] as const).map((move) => `${kmFor(quick, 6, pace, move)} km`), spyingShort(pace)]), Array.from(D.CARDS, (card) => Array.from(card)));
   assert.equal(paceSpoken(EASY, quick, 6), 'Slow, adds 40 kilometres, uses 0 soles. No spying.');
   assert.equal(paceSpoken(GOAL, quick, 6), 'Steady, adds 80 kilometres, uses 1 sole. Spy on 1 player.');
   assert.equal(paceSpoken(EXTRA, quick, 6), 'Fast, adds 160 kilometres, uses 2 soles. Spy on up to 2 players.');
-  assert.equal(paceSpoken(EXTRA, quick, 6, true), 'Fast, adds 160 kilometres, uses 1 sole, errand reward. Spy on up to 2 players.');
-  assert.equal(paceSpoken(GOAL, quick, 6, true), paceSpoken(GOAL, quick, 6));
+  assert.equal(paceSpoken(EXTRA, quick, 6, { reward: true }), 'Fast, adds 160 kilometres, uses 1 sole, errand reward. Spy on up to 2 players.');
+  assert.equal(paceSpoken(GOAL, quick, 6, { reward: true }), paceSpoken(GOAL, quick, 6));
+  // They follow what you'll do.
+  assert.deepEqual(PACES.map(({ pace }) => paceSpoken(pace, quick, 6, { move: 'slip' })), ['Slow, adds 40 kilometres, uses 0 soles. No spying.', 'Steady, adds 60 kilometres, uses 1 sole. Spy on 1 player.', 'Fast, adds 120 kilometres, uses 2 soles. Spy on up to 2 players.']);
   // Spying does move the group less than the card shows, as the line above the cards says.
   for (const pace of [GOAL, EXTRA]) assert.equal(kmAdded(quick, 6, pace, 'slip') * 4, kmAdded(quick, 6, pace, 'stay') * 3);
   assert.deepEqual(PACES.map(({ pace, name }) => [name, paceWorth(pace, quick, 6)]), Array.from(D.PACE, ([name, worth]) => [name, worth]));
@@ -74,7 +74,7 @@ function later(energy: number, days: number, reward: boolean): { turns: number; 
   return { turns: Math.max(...ways.map((one) => one.turns)), used: Math.max(...ways.map((one) => one.used)) };
 }
 
-test('the box under the paces is true, and only there when a different pace helps, for every day, energy, pace and reward', () => {
+test('the sentence beside the soles is true, and only there when a different pace helps, for every day, energy, pace and reward', () => {
   const seen = new Set<string>();
   for (const reward of [false, true])
     for (let day = 1; day <= 5; day++)
@@ -125,11 +125,11 @@ test('the box under the paces is true, and only there when a different pace help
   assert.equal(energyBox(0, 3, EASY, quick), null);
 });
 
-test('the line above the paces', () => {
-  assert.deepEqual([7, 2, 1, 0].map(energyLine), ['7 soles left.', '2 soles left.', '1 sole left.', 'No soles left.']);
+test('the words beside the soles', () => {
+  assert.deepEqual(([[7, 1], [6, 2], [1, 4], [3, 5], [1, 5], [0, 3]] as const).map(([energy, day]) => energyLine(energy, day, quick)), ['7 soles for 5 days.', '6 soles for 4 days.', '1 sole for 2 days.', '3 soles for today.', '1 sole for today.', 'No soles left.']);
   // With none left, there's nothing to wear out.
-  for (let left = 0; left <= 7; left++) assert.equal(plain(D.solesLeft(left)), [energyLine(left), ...(left ? [FASTER_WEARS] : [])].join(' '));
-  assert.equal(FASTER_WEARS, 'Going faster wears out soles.');
+  for (let left = 0; left <= 7; left++) for (let day = 1; day <= 5; day++) assert.equal(plain(D.solesLeft(left, 5 - day)), [energyLine(left, day, quick), ...(left ? [FASTER_USES] : [])].join(' '));
+  assert.equal(FASTER_USES, 'Going faster uses more.');
   assert.equal(soleSpoken(7, 7, 1), '7 of 7 soles left. This pace uses 1.');
   assert.equal(soleSpoken(0, 7, 0), '0 of 7 soles left. This pace uses 0.');
 });
@@ -140,10 +140,23 @@ test('what a pace uses, and a pace you have too few soles for', () => {
   assert.deepEqual([1, 0].map(notEnough), ['You only have 1 sole left.', 'You have no soles left.']);
 });
 
-test('the space kept for the box fits the longest thing it can say', () => {
-  const all = [1, 2, 3, 4, 5].flatMap((day) => [0, 1, 2, 3, 4, 5, 6, 7].flatMap((energy) => PACES.flatMap(({ pace }) => [false, true].map((reward) => (energyAfter(quick, energy, day, pace, reward) ? energyBox(energy, day, pace, quick, reward) ?? '' : '')))));
-  const reached = all.filter((text) => !text.includes('next 4 days'));
-  assert.ok(reached.every((text) => text.length <= LONGEST_BOX.length), LONGEST_BOX);
+test('room is kept for everything a tap can put beside the soles, as far as a real game can go', () => {
+  // Every number of soles a day can begin with, with and without a reward.
+  const could = new Set<string>();
+  const go = (day: number, energy: number, reward: boolean) => {
+    for (const text of besideSoles(energy, day, quick, reward)) could.add(text);
+    if (day === 5) return;
+    for (const { pace } of PACES) {
+      const left = energy - costOf(pace, reward);
+      if (left < 0) continue;
+      const box = energyBox(energy, day, pace, quick, reward);
+      if (box) assert.ok(besideSoles(energy, day, quick, reward).includes(box));
+      for (const earned of [reward && pace !== EXTRA, day > 0]) go(day + 1, left, earned);
+    }
+  };
+  go(1, 7, false);
+  assert.ok(![...could].some((text) => /next [34] days/.test(text)), [...could].join('\n'));
+  assert.equal([...could].sort((a, b) => b.length - a.length)[0], "You'll only have enough soles to spy on 1 of the next 2 days.");
 });
 
 test('no screen of the design, and no words of the app, say energy', () => {
@@ -153,12 +166,16 @@ test('no screen of the design, and no words of the app, say energy', () => {
   assert.doesNotMatch(JSON.stringify([card, topics.map(({ title, blocks }) => [title, blocks])]), /energy/i);
 });
 
-test('Your turn: the buttons have the distances, and the text under Slip away only says what they can\'t', () => {
+test('what you\'ll do: the buttons have the distances, and the page says the rest', () => {
   assert.equal(moveSpoken('stay', GOAL, quick, 6), 'Stay with the group, adds 80 kilometres.');
   assert.equal(moveSpoken('slip', GOAL, quick, 6), 'Slip away. Spy on 1 player, adds 60 kilometres.');
   assert.equal(moveSpoken('slip', EXTRA, quick, 6), 'Slip away. Spy on up to 2 players, adds 120 kilometres.');
   assert.equal(SPY_FINDS, "You'll find out if they slipped away too.");
   assert.deepEqual([SPY_FINDS, MOLE_MUST], [D.SPY_FINDS, D.MOLE_MUST]);
+  assert.ok(screen('dayslip').includes(`What you'll do Stay ${YOU_ADD} 160 km Slip away ${SPY_AND_ADD} 120 km ${SPY_FINDS} `));
+  assert.deepEqual([YOU_STAY.bold, YOU_STAY.text], Array.from(D.STAYS));
+  assert.equal(planSpoken(60), 'You plan to add 60 kilometres today.');
+  assert.equal(nowSpying('Bramble'), 'Now spying on Bramble only.');
 });
 
 test('what a page asks for is what the design says, once, inside the frame around what is missing', () => {
@@ -408,7 +425,7 @@ test('the errand is in the approved words on every screen that shows it', () => 
   // Your role no longer has it.
   assert.doesNotMatch(screen('panel').split('What the mole can do')[0]!, /errand/i);
   assert.ok(screen('errand').includes('Finish yours by day 4 and your next Fast day uses 1 sole instead of 2. Nobody else sees it.'));
-  assert.ok(screen('energyr').includes('Fast +160 km Uses 1 sole Spy on up to 2 players Errand reward'));
+  assert.ok(screen('energyr').includes('Errand reward Fast You add 160 km Uses 1 sole Spy on up to 2'));
   // The task itself says "spy on".
   assert.equal(errandTask(5), 'Spy on the same person twice.');
   assert.equal(errandTask(7), 'Have someone spy on you on a day you stayed.');
@@ -503,7 +520,7 @@ test('every ending of a hundred games has words, and none says undefined', () =>
   const results = new Set<string>();
   for (let seed = 1; seed <= 100; seed++) {
     let game = newGame({ name: 'Lena', shoe: 'rufus' }, seed, 1);
-    while (game.at !== 'again') game = next(game.at === 'turn' ? chooseTurn(game, { move: 'stay', alibi: 'stay' }) : game.at === 'verdict' ? { ...game, pick: 1 + (seed % 5) } : game, 0, { skip: game.pick === null });
+    while (game.at !== 'again') game = next(game.at === 'energy' ? chooseTurn(game, { move: 'stay', alibi: 'stay' }) : game.at === 'verdict' ? { ...game, pick: 1 + (seed % 5) } : game, 0, { skip: game.pick === null });
     const { ending, players } = viewFor(game.trip, 0);
     results.add(ending!.result);
     const text = endingWords(ending!, players, 0);
@@ -618,7 +635,7 @@ test('the first game: its new lines and its notes say what the design says', () 
       const { day, parts } = game.trip;
       views.set(`${game.at} ${day}`, seen(game).view);
       if (game.at === 'energy' && day > 1) game = choosePace(game, slow.includes(day) ? EASY : day === 5 ? EXTRA : GOAL);
-      if (game.at === 'turn') game = chooseTurn(chooseTurn(game, { move: 'slip' }), { follow: spied[day - 1]!.map((part) => parts![part]!), ...(day > 2 && { alibi: 'slip' }) });
+      if (game.at === 'energy' && day > 1) game = chooseTurn(chooseTurn(game, { move: 'slip' }), { follow: spied[day - 1]!.map((part) => parts![part]!), ...(day > 2 && { alibi: 'slip' }) });
       game = next({ ...game, pick: 1 }, 0);
     }
     return (at: string) => views.get(at)!;
@@ -626,7 +643,7 @@ test('the first game: its new lines and its notes say what the design says', () 
   const view = play();
   const says = (at: string, place: keyof Lessons, from = view) => { const { bold, text } = lessons(from(at))[place]!; return `${bold} ${text}`; };
   const { pace, spying: spies, saying, people, sabotage, vote } = D.NEW_IDEA;
-  assert.deepEqual([says('energy 1', 'pace'), says('turn 2', 'spying'), says('turn 3', 'saying'), says('headline 3', 'news', play([3])), says('headline 4', 'news'), says('verdict 5', 'vote')], [pace, spies, saying, people, sabotage, vote].map(plain));
+  assert.deepEqual([says('energy 1', 'pace'), says('energy 2', 'spying'), says('energy 3', 'saying'), says('headline 3', 'news', play([3])), says('headline 4', 'news'), says('verdict 5', 'vote')], [pace, spies, saying, people, sabotage, vote].map(plain));
 
   const page = (id: string) => plain(D.SCREENS.find((one) => one.id === id)!.html(true));
   const notes = (at: string) => {

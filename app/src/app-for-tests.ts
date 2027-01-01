@@ -3,6 +3,7 @@
 // The app's tests share this, and are in several files: each restart loads React Native again and the last copy stays in memory, until the file ends.
 // Import it first: it puts the pretend phone in place.
 import type * as Library from 'expo-router/testing-library';
+import { EASY } from '@trust-no-sole/engine';
 import { chooseTurn, newGame, next, type Game, type Step } from './game/flow';
 import { pack } from './game/save';
 import { TRICKS, trickSpoken } from './words/tricks';
@@ -82,14 +83,14 @@ export const saved = () => (JSON.parse(mockDisk.get(KEY)!) as { game: Game | nul
 /** `tricks`: this phone has already shown the page about the mole's tricks. */
 export const put = (game: Game | null, tricks = true) => mockDisk.set(KEY, pack({ version: 1, player: PLAYER, game, tricks }));
 
-/** Your turn with everything chosen, so that Done ends the day. */
+/** A day with everything chosen, so that Done ends it. */
 export const stayed = (game: Game) => chooseTurn(game, { move: 'stay', alibi: 'stay' });
 /** A game that has reached a step, played by its main button. */
 export function gameAt(step: Step, day = 1, start = newGame(PLAYER, 11, 5)): Game {
   let game: Game = { ...start, turned: true };
   while (game.at !== step || game.trip.day < day) {
     if (game.at === 'again') throw new Error(`No ${step} on day ${day}`);
-    game = next(game.at === 'turn' ? stayed(game) : game, 0, { skip: game.pick === null });
+    game = next(game.at === 'energy' ? stayed(game) : game, 0, { skip: game.pick === null });
   }
   return game;
 }
@@ -122,8 +123,8 @@ export async function playScreen() {
       return press('Continue');
     case 'energy':
       if (trip.day === 2) await press(/^Slow/, 'radio');
-      return press('Continue');
-    case 'turn':
+      // Nothing to choose then. Without soles it opens on Slow by itself.
+      if (saved()!.pace === EASY) return press('Done');
       await press(/^Done$/);
       lib.screen.getByText("Choose what you'll do.");
       await press(/^Slip away\. /, 'radio');
@@ -183,4 +184,5 @@ export const style = (one: { props: object }) => {
   return StyleSheet.flatten((one.props as { style?: object }).style) as { minHeight?: number };
 };
 
-export const checked = () => lib.screen.getAllByRole('radio').map((one) => (one.props.accessibilityState as { checked: boolean }).checked);
+/** What you'll do and what you'll say: Stay, Slip away, I stayed, I slipped away. The paces are left out, because one is always on. */
+export const checked = () => lib.screen.queryAllByRole('radio').filter((one) => !/^(Slow|Steady|Fast),/.test(String(one.props.accessibilityLabel))).map((one) => (one.props.accessibilityState as { checked: boolean }).checked);

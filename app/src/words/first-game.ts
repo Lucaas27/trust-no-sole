@@ -8,7 +8,7 @@ import { verdictAbout } from './words.ts';
 
 /** What a page may show. */
 export type Parts = {
-  /** Spying on the pace cards, Your turn, and how many slipped away. */
+  /** Spying on the pace cards, what you'll do, and how many slipped away. */
   spying: boolean;
   /** What you'll tell everyone, how many lied, and who said what. */
   saying: boolean;
@@ -29,17 +29,17 @@ export function shows({ firstGame, day, days }: View): Parts {
 /** The line that teaches the day's new thing. */
 export type Lesson = { bold: string; text: string };
 const lesson = (what: string, text: string): Lesson => ({ bold: `New: ${what}.`, text });
-/** The place of each line: Choose a pace, the two on Your turn, the Headline and the Verdict. */
+/** The place of each line: the first three on a day's page, then the Headline and the Verdict. */
 export type Lessons = Record<'pace' | 'spying' | 'saying' | 'news' | 'vote', Lesson | null>;
 
-/** A Slow day skips Your turn. Its distance is the only one that small. */
+/** A Slow day has nothing to choose but the pace. Its distance is the only one that small. */
 const wasSlow = ({ you, balance, players }: View, day: number) => you.days.find((one) => one.day === day)!.km === kmAdded(balance, players.length, EASY, 'stay');
 
 export function lessons(view: View): Lessons {
   const { firstGame, day, days } = view;
   if (!firstGame) return { pace: null, spying: null, saying: null, news: null, vote: null };
   const today = days.find((one) => one.day === day);
-  /** No Your turn yet before today. */
+  /** Every day before today was Slow. */
   const unseen = days.every((one) => one.day < 2 || one.day === day || wasSlow(view, one.day));
   const news = () => {
     if (!today) return null;

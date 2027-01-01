@@ -70,7 +70,8 @@ export function Picker({ choices, chosen, onChoose, max = 1, columns: wide }: { 
                 </View>
               )}
             </View>
-            <Body weight={on ? 800 : 600} size={tokens.size.pickerName} center>{one.name}</Body>
+            {/* It may use the gap beside it. The longest name in bold is wider than its face on a narrow phone. */}
+            <Body weight={on ? 800 : 600} size={tokens.size.pickerName} center style={{ marginHorizontal: -6 }}>{one.name}</Body>
           </Tap>
         );
       })}

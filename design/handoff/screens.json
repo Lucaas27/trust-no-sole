@@ -529,7 +529,7 @@
   },
   {
    "id": "energy",
-   "name": "Choose a pace",
+   "name": "A day, nothing chosen yet",
    "usual": "day",
    "milestone": 2,
    "stage1": [
@@ -538,36 +538,50 @@
    ]
   },
   {
-   "id": "energyr",
-   "name": "Choose a pace, with the errand's reward",
+   "id": "dayslip",
+   "name": "A day, spying on two",
    "usual": "day",
    "milestone": 2,
    "stage1": []
   },
   {
-   "id": "turnopen",
-   "name": "Your turn, nothing chosen yet",
+   "id": "dayslow",
+   "name": "A Slow day",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "daylow",
+   "name": "A day, too few soles for later",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "energyr",
+   "name": "A day, with the errand's reward",
    "usual": "day",
    "milestone": 2,
    "stage1": []
   },
   {
    "id": "turnask",
-   "name": "Your turn, Done pressed too early",
+   "name": "A day, Done pressed too early",
    "usual": "day",
    "milestone": 2,
    "stage1": []
   },
   {
    "id": "turnwho",
-   "name": "Your turn, nobody picked",
+   "name": "A day, nobody picked",
    "usual": "day",
    "milestone": 2,
    "stage1": []
   },
   {
    "id": "turnsay",
-   "name": "Your turn, nothing said yet",
+   "name": "A day, nothing said yet",
    "usual": "day",
    "milestone": 2,
    "stage1": []
@@ -732,7 +746,7 @@
   },
   {
    "id": "firstpace",
-   "name": "First game, day 1: choose a pace",
+   "name": "First game, day 1: your pace",
    "usual": "day",
    "milestone": 2,
    "stage1": [
@@ -750,7 +764,7 @@
   },
   {
    "id": "firstpace2",
-   "name": "First game, day 2: choose a pace",
+   "name": "First game, day 2: nothing chosen yet",
    "usual": "day",
    "milestone": 2,
    "stage1": [
@@ -759,7 +773,7 @@
   },
   {
    "id": "firstturn2",
-   "name": "First game, day 2: your turn",
+   "name": "First game, day 2: spying",
    "usual": "day",
    "milestone": 2,
    "stage1": [
@@ -777,7 +791,7 @@
   },
   {
    "id": "firstturn3",
-   "name": "First game, day 3: your turn",
+   "name": "First game, day 3: what you say",
    "usual": "day",
    "milestone": 2,
    "stage1": [
@@ -822,7 +836,7 @@
   },
   {
    "id": "firstturn5",
-   "name": "First game, last day: your turn",
+   "name": "First game, last day",
    "usual": "day",
    "milestone": 2,
    "stage1": [

@@ -27,7 +27,7 @@ const frames = () => parts((props) => (style({ props }) as { borderWidth?: numbe
 const ASKING = [
   ['suspect', 'Save', 'Pick one player.'],
   ['verdict', 'Cast my vote', 'Pick one player.'],
-  ['turn', 'Done', "Choose what you'll do."],
+  ['energy', 'Done', "Choose what you'll do."],
   ['shoe', 'Continue', 'Enter your name.'],
 ] as const;
 async function open(where: (typeof ASKING)[number][0], fontScale = 1, calm?: 'isScreenReaderEnabled', mole = false) {
@@ -162,12 +162,12 @@ test("an iPhone's screen reader hears the message and then goes to the framed pa
   }
 });
 
-test('on Your turn each message follows its heading, or comes right before the faces, and nothing is said above Done', async () => {
+test('on a day each message follows its heading, or comes right before the faces, and nothing is said above Done', async () => {
   for (const fontScale of [1, 1.6])
     for (const [game, message, before] of [
-      [gameAt('turn', 2), "Choose what you'll do.", "What you'll do"],
-      [chooseTurn(gameAt('turn', 2), { move: 'stay' }), "Choose what you'll tell everyone.", "What you'll tell everyone"],
-      [chooseTurn(gameAt('turn', 2), { move: 'slip' }), 'Pick one player to spy on.', "You'll find out if they slipped away too. The mole must slip away to blow up the bridge."],
+      [gameAt('energy', 2), "Choose what you'll do.", "What you'll do"],
+      [chooseTurn(gameAt('energy', 2), { move: 'stay' }), "Choose what you'll tell everyone.", "What you'll tell everyone"],
+      [chooseTurn(gameAt('energy', 2), { move: 'slip' }), 'Pick one player to spy on.', "You'll find out if they slipped away too."],
     ] as const) {
       put(game);
       await launch('/', undefined, fontScale);
