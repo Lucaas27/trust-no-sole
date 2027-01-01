@@ -386,7 +386,7 @@ Bots know that a False Trail or Cover Story may be in play, so no single sightin
 
 The same rules, with each day lasting about two to three minutes.
 
-**Movement becomes soles.** You have **7 soles for five days**, and going faster wears out more of them. *(Provisional)* They were called energy until 31 December 2026, and still are in the code and in saved games. So does each bot, and it spends all 7, spread to suit its personality. The steady-pace rule doesn't apply here.
+**Movement becomes soles.** You have **7 soles for five days**, and going faster wears out more of them. *(Provisional)* So does each bot, and it spends all 7, spread to suit its personality. Soles were called energy until 31 December 2026, and still are in the code and in saved games. The steady-pace rule doesn't apply here.
 
 | Pace | Soles | Counts as |
 |---|---|---|
