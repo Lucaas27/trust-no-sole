@@ -5,17 +5,10 @@ import { KEY, OLD_NAMES, PLAYER, type Tree, button, doubleTap, gameAt, headline,
 import { newGame, type Game, type Step } from './game/flow';
 import { TABS } from './words/your-notes';
 
-test('someone new plays a whole game, from the first opening to the replay and Home', async () => {
+test('a whole ordinary game, from Home to the replay and Home again', async () => {
+  put(null, false);
   await launch();
-  lib.screen.getByText(/One of you is the mole\./);
-  await press('Play');
-  expect(path()).toBe('/shoe');
-  await press('Continue');
-  lib.screen.getByText('Enter your name.');
-  await press(/^Otto/);
-  await lib.fireEvent.changeText(lib.screen.getByLabelText('Your name'), 'Lena ');
-  await press('Continue');
-  expect(saved()!.trip.players[0]).toEqual({ name: 'Lena', shoe: 'otto', bot: false });
+  await press(/^Quick game/);
 
   const steps: Step[] = [];
   while (saved()!.at !== 'again') {

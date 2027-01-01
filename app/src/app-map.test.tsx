@@ -189,9 +189,9 @@ test('the role reveal looks and feels the same for the mole, until the shoe is t
     everyoneIs(role);
     mockFelt.length = 0;
     mockDisk.clear();
-    await launch('/shoe');
-    await lib.fireEvent.changeText(lib.screen.getByLabelText('Your name'), 'Lena');
-    await press('Continue');
+    put(null);
+    await launch();
+    await press(/^Quick game/);
     expect(saved()!.trip.mole === 0).toBe(role === 'mole');
     expect(path()).toBe('/game/role');
     expect(playing()).toBeDefined();

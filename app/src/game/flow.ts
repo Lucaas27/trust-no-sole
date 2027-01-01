@@ -1,6 +1,6 @@
 // A quick game from one screen to the next. The rules decide what happened, and this decides which screen comes after it.
 // Nothing here draws, saves or picks by chance, so a whole game can be played in a test.
-import { EASY, EXTRA, GOAL, play, quickGame, viewFor, type Action, type Seat, type ShoeId, type Trip, type Turn, type View } from '@trust-no-sole/engine';
+import { EASY, EXTRA, firstGame as scripted, GOAL, play, quickGame, viewFor, type Action, type Seat, type ShoeId, type Trip, type Turn, type View } from '@trust-no-sole/engine';
 
 export type Player = { name: string; shoe: ShoeId };
 /** Your turn as far as you've chosen it. The rules only ever get a whole one. */
@@ -90,6 +90,10 @@ export function newGame(player: Player, seed: number, light: number): Game {
   return { ...fresh(quickGame({ seed, light, ...player, role: 'innocent' })), at: 'role', turned: false, told: false, cheered: false, asks: true };
 }
 
+/** The first game, which teaches one new thing a day. It opens on Fast, and only on day 1. */
+export const firstGame = (player: Player, seed: number, light: number): Game => ({ ...fresh(scripted({ seed, light, ...player })), pace: EXTRA, at: 'role', turned: false, told: false, cheered: false, asks: true });
+const isFirst = ({ parts }: Trip) => parts !== undefined;
+
 /** How many players a turn can follow. */
 export const mostFollows = (pace: number) => (pace === EXTRA ? 2 : 1);
 
@@ -102,7 +106,9 @@ export function chooseTurn(game: Game, change: Partial<Turn>): Game {
   const { move } = game.turn;
   // Someone who changes their mind says it again. The old words could be a lie nobody meant.
   const switched = move !== null && change.move !== undefined && change.move !== move;
-  return { ...game, turn: fit({ ...game.turn, ...(switched && { alibi: null }), ...change }, game.pace) };
+  const turn = fit({ ...game.turn, ...(switched && { alibi: null }), ...change }, game.pace);
+  // Until the first game teaches that anyone can lie, on day 3, the app tells the truth for you.
+  return { ...game, turn: isFirst(game.trip) && game.trip.day < 3 ? { ...turn, alibi: turn.move } : turn };
 }
 
 const fit = (turn: Choices, pace: number): Choices => ({ ...turn, follow: turn.move === 'slip' ? turn.follow.slice(0, mostFollows(pace)) : [] });
@@ -120,8 +126,11 @@ export function next(game: Game, now: number, { skip = false, knows = true } = {
   const act = (trip: Trip, ...actions: Action[]) => actions.reduce((one, action) => play(one, action, now), trip);
   const done: Action = { type: 'done', seat: YOU };
   const finished = game.trip.seats[YOU]!.errandDone !== null && !game.cheered;
+  const first = isFirst(game.trip);
+  /** The night of a first game has nothing to do, so the next day opens at once. */
+  const morning = (): Game => ({ ...game, ...fresh(act(game.trip, done)), at: 'map' });
   // The errand comes first on day 1, because one of them starts with that night's suspect.
-  const evening = () => go(game.trip.day === 1 ? 'errand' : finished ? 'finished' : 'suspect');
+  const evening = () => first ? morning() : go(game.trip.day === 1 ? 'errand' : finished ? 'finished' : 'suspect');
   const afterHeadline = () => (game.trip.phase === 'vote' ? go('verdict') : justArrived(game) ? go('early') : evening());
   const endDay = (trip: Trip): Game => {
     const evening = act(trip, done);
@@ -136,7 +145,8 @@ export function next(game: Game, now: number, { skip = false, knows = true } = {
       return go('map');
     case 'energy': {
       const trip = act(game.trip, { type: 'pace', seat: YOU, tenths: game.pace });
-      return game.pace === EASY ? endDay(trip) : { ...go('turn'), trip };
+      // A first game has no turn on day 1: everyone stays.
+      return game.pace === EASY || (first && trip.day === 1) ? endDay(trip) : { ...go('turn'), trip };
     }
     case 'turn':
       if (!isWhole(game.turn)) return game;
@@ -144,7 +154,8 @@ export function next(game: Game, now: number, { skip = false, knows = true } = {
     // The first Headline with a sabotage explains the tricks, to everyone alike. It never looks at whether one was used.
     case 'headline':
     case 'last':
-      return !knows && viewFor(game.trip, YOU).days.at(-1)!.sabotage !== 'none' ? go('tricks') : afterHeadline();
+      // A first game has no tricks to explain.
+      return !first && !knows && viewFor(game.trip, YOU).days.at(-1)!.sabotage !== 'none' ? go('tricks') : afterHeadline();
     case 'tricks':
       return afterHeadline();
     case 'early':

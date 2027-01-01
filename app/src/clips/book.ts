@@ -23,7 +23,17 @@ const HEADLINE = { struck: whole('headline', 'sabotage'), quiet: whole('headline
 const UNMASK = { rome: whole('unmask', 'Rome reached'), short: whole('unmask', 'fell short') };
 
 export const slipClip = whole('slip', 'always');
-export const headlineClip = ({ sabotage }: Pick<PublicDay, 'sabotage'>) => (sabotage === 'none' ? HEADLINE.quiet : HEADLINE.struck);
+/** The first game leaves out what it hasn't taught yet, and then nothing lands on the page at that moment either. */
+type Shown = { spying: boolean; saying: boolean; sabotage: boolean };
+const LANDS = { slipped: 3.7, lied: 4.3, noSabotage: 5.8, faces: 7 };
+const without = (clip: Clip, { spying, saying, sabotage }: Shown): Clip => ({
+  ...clip,
+  cues: clip.cues.filter(({ at }) => (spying || at !== LANDS.slipped) && (saying || (at !== LANDS.lied && at < LANDS.faces)) && (sabotage || at !== LANDS.noSabotage)),
+});
+export function headlineClip({ sabotage }: Pick<PublicDay, 'sabotage'>, shown?: Shown): Clip {
+  const clip = sabotage === 'none' ? HEADLINE.quiet : HEADLINE.struck;
+  return !shown || (shown.spying && shown.saying && shown.sabotage) ? clip : without(clip, shown);
+}
 export const unmaskClip = ({ spare }: Pick<Ending, 'spare'>) => (spare >= 0 ? UNMASK.rome : UNMASK.short);
 
 /* ---------- the role reveal, which waits for a finger ---------- */

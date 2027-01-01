@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import { EASY, EXTRA, GOAL, quickGame, type Trip } from '@trust-no-sole/engine';
 
-import { back, canResume, choosePace, chooseTurn, isNight, missing, newGame, next as nextStep, seen, type Game, type Step } from './flow.ts';
+import { back, canResume, choosePace, chooseTurn, firstGame, isNight, missing, newGame, next as nextStep, seen, type Game, type Step } from './flow.ts';
 import { couldBeMole } from '../../../packages/engine/src/suspicion.ts';
 import { endingWords, newDay, replayVotes, verdictAbout, votesTitle, yourVote } from '../words/words.ts';
 import { mapNow, roadNow } from '../words/road.ts';
@@ -551,5 +551,62 @@ test('in Rome your vote decides only between a win and a perfect win', () => {
   for (const pick of [1, 2, 3, 4, 5]) {
     const { ending, players } = seen(next({ ...near, pick }, 0)).view;
     assert.equal(endingWords(ending!, players, 0).join(' '), pick === game.trip.mole ? 'A perfect win You reached Rome and named the mole.' : 'You win You reached Rome, though you blamed the wrong player.');
+  }
+});
+
+test('the first game goes straight from page to page, without errands, tricks, suspects or a morning page', () => {
+  const play = (paces: number[], knows = false) => {
+    let game = firstGame(LENA, 5, 99);
+    const steps: Step[] = [];
+    while (game.at !== 'again') {
+      steps.push(game.at);
+      // Saving and opening it again changes nothing.
+      assert.deepEqual(unpack(pack({ version: 1, player: LENA, game, tricks: knows })).game, game);
+      assert.equal(canResume(game), true);
+      assert.equal(seen(game).tracker, null);
+      if (game.at === 'energy') {
+        // It opens on Fast the first day, and on Steady after that.
+        assert.equal(game.pace, game.trip.day === 1 ? EXTRA : game.trip.seats[0]!.energy ? GOAL : EASY);
+        game = choosePace(game, paces[game.trip.day - 1]!);
+      }
+      if (game.at === 'turn') game = chooseTurn(game, { move: 'stay', ...(game.trip.day > 2 && { alibi: 'stay' }) });
+      if (game.at === 'verdict') game = { ...game, pick: 1 };
+      game = nextStep(game, 0, { knows });
+    }
+    return steps;
+  };
+  const day = ['map', 'energy', 'turn', 'headline'];
+  const end = ['map', 'energy', 'turn', 'last', 'verdict', 'unmask', 'replay'];
+  for (const knows of [true, false]) assert.deepEqual(play([EXTRA, GOAL, GOAL, GOAL, GOAL], knows), ['role', 'map', 'energy', 'headline', ...day, ...day, ...day, ...end]);
+  // A Slow day has no turn there either.
+  assert.deepEqual(play([EASY, EASY, EASY, GOAL, EASY]), ['role', 'map', 'energy', 'headline', 'map', 'energy', 'headline', 'map', 'energy', 'headline', ...day, 'map', 'energy', 'last', 'verdict', 'unmask', 'replay']);
+});
+
+test('on day 2 of the first game the app tells the truth for you, also when you change your mind', () => {
+  let game = firstGame(LENA, 5, 99);
+  while (game.at !== 'turn') game = nextStep(game, 0);
+  assert.equal(game.trip.day, 2);
+  assert.equal(missing(game.turn), 'do');
+  game = chooseTurn(game, { move: 'stay' });
+  assert.deepEqual([missing(game.turn), game.turn.alibi], [null, 'stay']);
+  game = chooseTurn(game, { move: 'slip' });
+  assert.equal(missing(game.turn), 'who');
+  game = chooseTurn(game, { follow: [3] });
+  assert.deepEqual([missing(game.turn), game.turn.alibi], [null, 'slip']);
+  game = nextStep(game, 0);
+  const today = seen(game).view.days.at(-1)!;
+  assert.deepEqual([today.alibis[0], today.lied, today.slippedAway], ['slip', 0, 2]);
+  // From day 3 you choose it yourself.
+  while (game.at !== 'turn') game = nextStep(game, 0);
+  assert.equal(missing(chooseTurn(game, { move: 'stay' }).turn), 'say');
+});
+
+test('on day 1 of the first game everyone stays, whatever your pace', () => {
+  for (const pace of [EASY, GOAL, EXTRA]) {
+    let game = firstGame(LENA, 5, 99);
+    while (game.at !== 'energy') game = nextStep(game, 0);
+    game = nextStep(choosePace(game, pace), 0);
+    const { view } = seen(game);
+    assert.deepEqual([game.at, view.days[0]!.slippedAway, view.days[0]!.lied, view.you.days[0]!.km], ['headline', 0, 0, pace * 8]);
   }
 });

@@ -14,8 +14,10 @@ import { Content, Page } from '@/ui/page';
 import { RoadBar } from '@/ui/road';
 import { RolePanel } from '@/ui/role-panel';
 import { Body, Km, Small } from '@/ui/text';
+import { Tip } from '@/ui/tip';
 import { useNotes, YourNotes } from '@/ui/your-notes';
 import { useHolding, useOneOpen } from '@/use-holding';
+import { lessons, shows } from '@/words/first-game';
 import { roadNow } from '@/words/road';
 import { dayTitle, energyBox, energyLine, ERRAND_REWARD, FASTER_WEARS, LONGEST_BOX, notEnough, PACE_LESS, PACE_LEAD, PACES, paceSpoken, soleSpoken, spying, uses } from '@/words/words';
 
@@ -45,6 +47,7 @@ export function Energy({ game }: { game: Seen }) {
   // The pace that was tapped but costs too much. The chosen one stays.
   const [short, setShort] = useState(false);
   const { balance, day, players } = view;
+  const parts = shows(view);
   const energy = view.you.energy ?? 0;
   const all = balance.energy ?? 0;
   // Your errand's reward makes the next Fast day cheaper. It stays on its card until it's used.
@@ -64,21 +67,22 @@ export function Energy({ game }: { game: Seen }) {
     <Page
       buttons={
         <>
-          <YourNotes game={game} holding={notes} short={tight} />
+          {parts.notes && <YourNotes game={game} holding={notes} short={tight} />}
           <Button label="Continue" onPress={() => next()} />
         </>
       }>
       <TopBar title={dayTitle(day, balance)} help="energy" />
       <Content gap={tight ? 9 : undefined}>
         <RoadBar road={roadNow(view)} rome={balance.rome} />
-        <StayCover label="Your role" holding={role} short={tight}><RolePanel /></StayCover>
+        {parts.rest && <StayCover label="Your role" holding={role} short={tight}><RolePanel /></StayCover>}
+        <Tip lesson={lessons(view).pace} />
         {!role.open && (
           <>
             <View accessible accessibilityRole="image" accessibilityLabel={soleSpoken(energy, all, cost(pace))} style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', maxWidth: tight ? 200 : 267 }}>
               {Array.from({ length: all }, (_, i) => <Sole key={i} height={tight ? 40 : 58} colour={i < left ? c.t : i < energy ? c.line : c.soft} />)}
             </View>
             <Body weight={800} size={17}>{energyLine(energy)}{energy > 0 && <Small>{` ${FASTER_WEARS}`}</Small>}</Body>
-            <Small>{PACE_LEAD} <Body size={tokens.size.small} weight={800}>{PACE_LESS}</Body></Small>
+            <Small>{PACE_LEAD}{parts.spying && <> <Body size={tokens.size.small} weight={800}>{PACE_LESS}</Body></>}</Small>
             <View accessibilityRole="radiogroup" style={{ gap: tight ? 6 : tokens.space.list }}>
               {PACES.map((one) => {
                 const on = one.pace === pace;
@@ -92,7 +96,7 @@ export function Energy({ game }: { game: Seen }) {
                     }}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: on }}
-                    accessibilityLabel={paceSpoken(one.pace, balance, players.length, reward)}
+                    accessibilityLabel={paceSpoken(one.pace, balance, players.length, reward, parts.spying)}
                     style={{ borderRadius: tokens.radius.card, backgroundColor: c.card, borderWidth: 3, borderColor: on ? c.t : c.card, gap: 3, paddingTop: tight ? 4 : 7, paddingBottom: tight ? 5 : 8, paddingHorizontal: tight ? 10 : 11 }}>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8 }}>
                       {/* The distances line up under each other. */}
@@ -100,19 +104,23 @@ export function Energy({ game }: { game: Seen }) {
                       <View style={{ flexGrow: 1 }}><Km km={kmAdded(balance, players.length, one.pace, 'stay')} line={1.25} /></View>
                       <Body weight={800} style={{ marginLeft: 'auto' }}>{uses(cost(one.pace))}</Body>
                     </View>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 8, rowGap: 2 }}>
-                      <Body size={15} line={1.3}>{spying(one.pace)}</Body>
-                      {reward && one.pace === EXTRA && <View style={{ marginLeft: 'auto', backgroundColor: c.on, borderRadius: 14, paddingHorizontal: 8, paddingVertical: 1 }}><Body weight={700} size={13} line={1.3} colour={c.ont}>{ERRAND_REWARD}</Body></View>}
-                    </View>
+                    {parts.spying && (
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 8, rowGap: 2 }}>
+                        <Body size={15} line={1.3}>{spying(one.pace)}</Body>
+                        {reward && one.pace === EXTRA && <View style={{ marginLeft: 'auto', backgroundColor: c.on, borderRadius: 14, paddingHorizontal: 8, paddingVertical: 1 }}><Body weight={700} size={13} line={1.3} colour={c.ont}>{ERRAND_REWARD}</Body></View>}
+                      </View>
+                    )}
                   </Tap>
                 );
               })}
             </View>
-            {/* The space stays when the box goes, so the cards and buttons never move. */}
-            <View accessibilityLiveRegion="polite">
-              <View testID="energy-room" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[boxLook, { opacity: 0 }]}><Body weight={600}>{LONGEST_BOX}</Body></View>
-              {box && <View testID="energy-box" accessible style={{ ...boxLook, position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: c.soft }}><Body weight={600}>{box}</Body></View>}
-            </View>
+            {/* The space stays when the box goes, so the cards and buttons never move. Day 1 of a first game has nothing to warn about, and no spying to name yet. */}
+            {parts.spying && (
+              <View accessibilityLiveRegion="polite">
+                <View testID="energy-room" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[boxLook, { opacity: 0 }]}><Body weight={600}>{LONGEST_BOX}</Body></View>
+                {box && <View testID="energy-box" accessible style={{ ...boxLook, position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: c.soft }}><Body weight={600}>{box}</Body></View>}
+              </View>
+            )}
           </>
         )}
       </Content>

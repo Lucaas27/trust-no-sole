@@ -120,9 +120,9 @@ const adds = (balance: Balance, players: number, pace: number, move: Move) => `a
 const soles = (count: number) => `${count} ${count === 1 ? 'sole' : 'soles'}`;
 /** What a pace costs, on its card. */
 export const uses = (cost: number) => `Uses ${soles(cost)}`;
-/** A card on Choose a pace, for a screen reader. `reward` is an errand's, ready to use. */
-export const paceSpoken = (pace: number, balance: Balance, players: number, reward = false) =>
-  `${paceName(pace)}, ${adds(balance, players, pace, 'stay')}, uses ${soles(costOf(pace, reward))}${reward && pace === EXTRA ? `, ${ERRAND_REWARD.toLowerCase()}` : ''}. ${spying(pace)}.`;
+/** A card on Choose a pace, for a screen reader. `reward` is an errand's, ready to use. `spies` is false before a first game teaches spying. */
+export const paceSpoken = (pace: number, balance: Balance, players: number, reward = false, spies = true) =>
+  `${paceName(pace)}, ${adds(balance, players, pace, 'stay')}, uses ${soles(costOf(pace, reward))}${reward && pace === EXTRA ? `, ${ERRAND_REWARD.toLowerCase()}` : ''}.${spies ? ` ${spying(pace)}.` : ''}`;
 /** In How to play. */
 export function paceWorth(pace: number, balance: Balance, players: number) {
   const [stay, slip] = [kmAdded(balance, players, pace, 'stay'), kmAdded(balance, players, pace, 'slip')];

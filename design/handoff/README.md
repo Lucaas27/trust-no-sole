@@ -252,7 +252,7 @@ A screen reader hears them in one go: "130 kilometres closer today. 610 kilometr
 
 Two Headlines have no clip of their own in Stage 4 (**G9**):
 - **The Last Headline.** Same clip, same length, same cues. At 2.5 "Did you make it?" fades in over 0.2 s where the distance would be. **Today's distance may not appear or be read out,** and nothing on the bar moves: it stays at this morning's place, in fog, the same whether or not the mole struck. The counts still appear. The sabotage box doesn't mention the loss, because the bar already says "Today: after the vote". On a quiet day the plain card says only "No sabotage today", with the quiet sound.
-- **The first Headline of a first game.** The quiet version without "lied" and its thud at 4.3. At 5.8 "1,200 km left to Rome" fades in. The guided game is set up so that nobody lies and nothing is sabotaged on day 1.
+- **The Headlines of a first game,** days 1 to 4. The same clip and length, but what isn't taught yet doesn't come in, and its sound and vibration go with it. Day 1 has only the distance: nothing at 3.7, 4.3 or 5.8, and no faces. Day 2 adds the slam at 3.7. Day 3 adds 4.3 and the faces, and still has no box at 5.8. Day 4 is the sabotage clip, whole. The new line of the day comes in at 6.95, with what everyone said. Words that have nothing to make room for stay where they are.
 
 **Slipping away, in order.** Your choices vanish at the first frame · 0.36 two green halves close · 0.75 laces cross · 0.95 your shoe looks left, right, and ducks · 2.5 the eyelet shuts · 2.7 a bow · 2.85 "Your plan is tied up. Nobody can see it. You can still change it." In a quick game leave out the last sentence, because saving ends the day (**G10**).
 
@@ -300,7 +300,7 @@ Two Headlines have no clip of their own in Stage 4 (**G9**):
 - **The role reveal is silent unless you turn its sound on.** The other three follow *Sound and vibration* in Settings, which starts on.
 - **There are no sounds outside the four clips.** No tap sounds.
 - Vibration uses the phone's own styles. The same names on Android are lengths: light 12 ms, medium 22, heavy 40, soft 8, rigid 16. Outside the clips there is one: *light* when a cover opens (**G13**), whatever is inside.
-- **Cue lists are fixed.** `role` and `slip` have one list each. `headline` has two, chosen by whether there was a sabotage. The first Headline of a first game uses the quiet one without the thud at 4.3. `unmask` has two, chosen by whether Rome was reached. The code that plays them must not be given a role, a plan or a name.
+- **Cue lists are fixed.** `role` and `slip` have one list each. `headline` has two, chosen by whether there was a sabotage. On days 1 to 3 of a first game the app leaves out the cues of what isn't on the page yet, as in section 9. `unmask` has two, chosen by whether Rome was reached. The code that plays them must not be given a role, a plan or a name.
 - `role.wav` can't be used as it is, because the clip waits for a finger in the middle. See ASSETS.md.
 
 ## 11. Privacy
@@ -363,7 +363,6 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 - **"Walk" and "steps" mean only real life. In the game, you "travel"** (approved 30 December 2026). The names Quick game and walking trip stay.
 - **A quick game's paces are *Slow*, *Steady* and *Fast*** (approved 30 December 2026), because nobody counts steps there. They were Easy, Goal and Extra mile. Walking trips will use the same names from Milestone 5. Until their screens are designed again, they keep the old ones.
 - **Waiting for the project owner under that rule.** Nobody has approved new words for these, so they still say "walk" for travelling in the game. Don't change them without a yes:
-  - The guided first game, Stage 1 `a4`: "How far will you walk today?" and "Just walk today."
   - A walking trip's *Stay*: "Walk with the group. Reach your step goal to move it 80 km.", in all its forms.
   - The invitation, `invite`: "Walk to Rome together over five days."
 - **Stage 1 pages keep their old words** as a record. Where they differ from `screens.js`, `screens.js` wins.
@@ -400,7 +399,7 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 
 **A free extra mile, in walking trips only,** is a switch *inside* the role panel, as in `panel5`, never outside it as in Stage 1 `a23` (**G21**). Off at first. Nothing outside changes. Turning it off removes the second pick. **A quick game has no switch** (approved 30 December 2026): the next Fast day simply uses 1 sole, once, as below.
 
-**Errands.** GAMEPLAY.md lists them. At the bottom of *Your notes*, two lines: "**Your errand:** Slip away and say you stayed." and how far along it is. The page (`errand`) that introduces it (Stage 1 `e16`, or `a10` in a first game) comes right after day 1's Headline, before the first Sole Suspect, so that errand 4 can always be done (changed on 30 December 2026). Its title is *Your errand*, and its green button is *Only for you*. That opens only the errand and how far along it is, without the reward, which the page already says (approved 30 December 2026). *Your errand* is only in *Your notes* since 31 December 2026, and no longer in *Your role*. Before that page has been shown, it isn't there.
+**Errands.** GAMEPLAY.md lists them. At the bottom of *Your notes*, two lines: "**Your errand:** Slip away and say you stayed." and how far along it is. The page (`errand`) that introduces it (Stage 1 `e16`) comes right after day 1's Headline, before the first Sole Suspect, so that errand 4 can always be done (changed on 30 December 2026). Its title is *Your errand*, and its green button is *Only for you*. That opens only the errand and how far along it is, without the reward, which the page already says (approved 30 December 2026). *Your errand* is only in *Your notes* since 31 December 2026, and no longer in *Your role*. Before that page has been shown, it isn't there.
 
 **The clock on the buttons** (approved 30 December 2026). *Your notes* says at its end how long the errands have left, on every page that has it. *Your role* never does.
 - "Errands", "2 days left", for everyone, whatever their errand is. It counts Headlines, so an errand that can only finish in a morning shows the same.
@@ -433,7 +432,7 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 
 **The reward in a quick game** (`energyr`). Choose a pace opens on *Fast*, which says "Errand reward" and "Uses 1 sole" until it's used. It works with exactly 1 sole left, and it's used by itself. While it waits, the later days can use 1 sole less, so the box says that there are soles to spare one earlier.
 
-**Soles** (`energy`, the name the code and saved games keep; sums in `paint()`). `r` is what's left after this choice, `d` the days after today. Opens on *Steady*, on *Fast* while an errand's reward is ready, on *Slow* with no soles, and on *Fast* on the first day of a first game.
+**Soles** (`energy`, the name the code and saved games keep; sums in `paint()`). `r` is what's left after this choice, `d` the days after today. Opens on *Steady*, on *Fast* while an errand's reward is ready, on *Slow* with no soles, and on *Fast* on day 1 of a first game.
 
 The line above says "**3 soles left.** Going faster wears out soles.", or only "**No soles left.**" (soles instead of energy, approved 31 December 2026; the count is there instead of **G16**). Each card says what it uses: "Uses 1 sole", "Uses 2 soles". The bar at the top says how many days are still to come.
 
@@ -682,7 +681,7 @@ It says nothing else about the old game: not who the mole was, and not how it wa
 
 Screen ids from `screens.json`. Words that differ in a quick game are in Stage 1, flows `a` and `b`.
 
-1. **First game ever:** until Milestone 4, `welcome` → `shoe` → role reveal → `role` → an ordinary game. **From Milestone 4, the guided first game:** the same start, then the guided five days in Stage 1 `a4` to `a20`. You're innocent. One new idea a day. **The bots follow the script, you don't have to** (**G25**): your choices are real, the distances are worked out, and a sentence about what you did appears only if you did it. If you pick Otto's or Juno's shoe, Stan or Duchess takes that part, name and all.
+1. **First game ever:** `welcome` → `shoe` → role reveal → `role` → the guided first game, in *The first game* below.
 2. **After that:** `home2` (`home` later) → `rolepick` → role reveal → `role` → `mybag`, only if you're the mole → day 1.
 3. **Days 1 to 4:** `newday1` on day 1, after `role` or `mybag` → `energy`, with Your notes and Your role → `turn` (not after Slow) → lacing clip → Headline clip → `headline` → `tricks`, once on each phone, after the first sabotage → `errand` on day 1, or `finished` if your errand just finished → `suspect` → `talk` (Milestone 3) → `suspects`, a plain page → `finished` if the morning finished your errand → next day, which opens with `newday`, or `newdaystay` if the group didn't move, or `newdayrome` in Rome.
 4. **Day 5:** `newdayfog`, or `newdayrome` in Rome → `energy` → `turn` → Last Headline clip → `last`, with Your notes → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
@@ -693,6 +692,36 @@ Screen ids from `screens.json`. Words that differ in a quick game are in Stage 1
 Playing alone and innocent, `verdict1`, `unmask1` and `replay1` take the place of `verdict`, `unmask` and `replay`. `votes` ("4 of 6 have voted") is skipped, because bots vote at once.
 
 **Milestone 1's sample screens** should be `day`, `turn`, `headline` and `role`, each by day and by night. Between them they use the type, nearly every component, a landscape, a cover and the characters.
+
+### The first game
+
+Approved on 1 January 2027. It replaces Stage 1 `a4` to `a20`, and the rule about picking Otto's or Juno's shoe (**G25**): the script's five parts are dealt to the five bots by chance. GAMEPLAY.md, section 12, has the script. You're always innocent, and your choices are real.
+
+**One new thing a day, and one line that teaches it.** The line is a tip, as in section 5, with "New: …" in bold. It comes in this order:
+
+| Day | Where | The line |
+|---|---|---|
+| 1 | `firstpace`, between the bar and the soles | **New: your pace.** You have 7 soles for all five days, so you can't go Fast every day. |
+| 2 | `firstturn2`, above *What you'll do* | **New: spying.** The mole has to slip away to cause trouble. Spy on a player to find out if they slipped away. |
+| 3 | `firstturn3`, above *What you'll tell everyone* | **New: what you say.** Tonight everyone says if they stayed or slipped away. Anyone can lie, even you. |
+| 4 | `firstnews4`, under the orange box | **New: sabotage.** One of the 3 who slipped away did it. Anyone who stayed isn't the mole. |
+| 5 | `firstverdict`, in place of the line under the title | **New: your vote.** Your vote decides. Name the mole and you win, even if you don't reach Rome. |
+
+The number on day 4 is 2 if you stayed. **Going Slow skips *Your turn*.** Then day 2's line waits for the next time you get there, even if that puts two lines on the page. Day 3's goes on the Headline instead (`firstslow3`): "**New: what people say.** Anyone can lie. The Headline counts the lies, but not who told them."
+
+**What isn't taught yet is absent, never grey,** and a screen reader doesn't find it either:
+
+| Comes in | What |
+|---|---|
+| Day 2 | Spying on the pace cards, "You add less if you spy on the next page.", the box about soles, *Your turn*, and how many slipped away. From that Headline on, *Your notes* |
+| Day 3 | *What you'll tell everyone*, how many lied, and who said what. On day 2 the app tells the truth for you |
+| Day 4 | The sabotage box, with only "The mole blew up the bridge", because the new line says the rest. Days 1 to 3 have no "No sabotage today" |
+| Day 5 | "The mole must slip away to blow up the bridge." under *Slip away*, alone. The Last Headline is the ordinary one |
+| Second game | Errands, tricks, *Sole Suspect*, *Who the group suspects*, the button for *Your role*, and the tabs in *Your notes* |
+
+**The order of the pages:** role reveal → `role` → `newday1` → `firstpace` → Headline clip → `first` → `newday` → `firstpace2` → `firstturn2` → lacing clip → Headline clip → `firstnews2` → the same for days 3 and 4 → `newdayfog` → `energy` → `firstturn5` → Last Headline clip → `last` → `firstverdict` → the unmasking, `replay` and `again`, as ever. There is nothing to do at night, so the next morning's map follows each Headline. The question mark stays, and opens all the rules. The first game never counts as having shown *The mole's tricks*.
+
+***Your notes* in a first game** has no tabs and no table. *What you saw* is the only heading, in green, with a row for each day you spied: "Juno slipped away". From day 4 a box above it says what the numbers and what you saw prove, in the ordinary words (`firstnotes4`, `firstnotes5`). Nothing can be a trick, so it never says "or a trick" or "really". Someone you saw stay on a day with a sabotage: "Magda stayed. Can't be the mole". If you haven't spied on anyone: "You didn't spy on anyone. Slip away one day to spy on someone.", and only the first sentence once the last day is over.
 
 ## 14. Moving it to React Native
 
