@@ -41,7 +41,8 @@ test('five days, in the approved order', () => {
   // A Slow day has the same pages.
   const second = steps.indexOf('morning') + 1;
   assert.deepEqual(steps.slice(second, second + 3), ['map', 'energy', 'headline']);
-  assert.deepEqual(steps.slice(-6), ['energy', 'last', 'talk', 'verdict', 'unmask', 'replay']);
+  // A sabotage on the last day adds its page.
+  assert.deepEqual(steps.slice(-7), ['energy', 'last', 'talk', 'verdict', 'loss', 'unmask', 'replay']);
   assert.equal(steps.filter((at) => at === 'headline').length, 4);
 });
 
@@ -654,7 +655,7 @@ test('the first game goes straight from page to page, without errands, tricks, s
     return steps;
   };
   const day = ['map', 'energy', 'headline'];
-  const end = ['map', 'energy', 'last', 'verdict', 'unmask', 'replay'];
+  const end = ['map', 'energy', 'last', 'verdict', 'loss', 'unmask', 'replay'];
   for (const paces of [[EXTRA, GOAL, GOAL, GOAL, GOAL], [EASY, EASY, EASY, GOAL, EASY]]) for (const knows of [true, false]) assert.deepEqual(play(paces, knows), ['role', ...day, ...day, ...day, ...day, ...end]);
 });
 
@@ -730,4 +731,23 @@ test('the first game ends day 1 with only a pace, and days 2 and 3 need what the
   assert.equal(nextStep(chooseTurn(day(2), { move: 'stay' }), 0).at, 'headline');
   assert.equal(nextStep(chooseTurn(day(3), { move: 'stay' }), 0).at, 'energy');
   assert.equal(nextStep(chooseTurn(day(3), { move: 'stay', alibi: 'slip' }), 0).at, 'headline');
+});
+
+test('the last day has a page for what the mole took, only after a sabotage that day', () => {
+  const { games } = walk(1, [GOAL, EASY, GOAL, GOAL, GOAL]);
+  const atVerdict = games.find((game) => game.at === 'verdict')!;
+  for (const [strike, pages] of [
+    [{ strength: 'half', row: 'sabotage', trail: null }, ['loss', 'unmask', 'replay']],
+    [{ strength: 'all', row: 'sabotage', trail: null }, ['loss', 'unmask', 'replay']],
+    [null, ['unmask', 'replay']],
+  ] as const) {
+    let game = structuredClone(atVerdict);
+    Object.assign(game.trip.history.at(-1)!, { covered: 800, lost: strike ? (strike.strength === 'all' ? 800 : 400) : 0, strike });
+    const seen: Step[] = [];
+    while (game.at !== 'replay') {
+      game = next(game, 0, { skip: game.pick === null });
+      seen.push(game.at);
+    }
+    assert.deepEqual(seen, pages);
+  }
 });
