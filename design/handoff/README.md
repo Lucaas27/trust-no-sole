@@ -584,7 +584,7 @@ The words beside them are above, under **A quick game's day** (soles instead of 
 
 | From | Opens at |
 |---|---|
-| A quick game's day | *Quick game: soles and your turn* |
+| A quick game's day | *Quick game: your day and your soles* |
 | The Headline, the Last Headline | *Reading the Headline* |
 | Sole Suspect, The Verdict | *Suspects and the vote* |
 | The main screen, Your role | The top, with nothing open |
