@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 // A whole game, the green covers and the errands.
-import { KEY, OLD_NAMES, PLAYER, type Tree, button, doubleTap, gameAt, headline, launch, lib, mockDisk, noSecrets, path, phone, playScreen, playing, press, put, saved, skipClip, stayed, tab, withErrand, words } from './app-for-tests';
+import { castVote, KEY, OLD_NAMES, PLAYER, type Tree, button, doubleTap, gameAt, headline, launch, lib, mockDisk, noSecrets, path, phone, playScreen, playing, press, put, saved, skipClip, stayed, tab, withErrand, words } from './app-for-tests';
 
 import { newGame, type Game, type Step } from './game/flow';
 import { TABS } from './words/your-notes';
@@ -389,14 +389,13 @@ test('an errand settled in the morning gets its page after Who the group suspect
 const CLIPS = [
   { name: 'the lacing', from: () => stayed(gameAt('energy', 2)), start: 'Done', path: '/game/energy', then: '/game/headline' },
   { name: 'the Last Headline', from: () => stayed(gameAt('energy', 5)), start: 'Done', path: '/game/energy', then: '/game/last' },
-  { name: 'the unmasking', from: () => gameAt('verdict'), start: 'Cast my vote', path: '/game/unmask', then: '/game/unmask' },
+  { name: 'the unmasking', from: () => gameAt('loss'), start: 'Continue', path: '/game/unmask', then: '/game/unmask' },
 ] as const;
 
 test('a clip plays once, over a game that is already saved, and closing the app during it loses nothing', async () => {
   for (const clip of CLIPS) {
     put(clip.from());
     await launch();
-    if (clip.start === 'Cast my vote') await press(new RegExp(`^${saved()!.trip.players[2]!.name}, bot`));
     await press(clip.start);
     expect(playing()).toBeDefined();
     expect(path()).toBe(clip.path);
@@ -460,7 +459,7 @@ test('after a sabotage the Headline says how many it could be, with the true num
 /** From the Verdict to the end, by voting for this seat. */
 async function voteFor(seat: number) {
   await press(new RegExp(`^${saved()!.trip.players[seat]!.name}, bot`));
-  await press('Cast my vote');
+  await castVote();
   await skipClip();
   expect(path()).toBe('/game/unmask');
 }
@@ -513,7 +512,7 @@ test('a game saved before your vote decided keeps its Verdict, its bars, its rep
   lib.screen.getByText("If there's a tie, nobody is named.");
   lib.screen.getByText(/^On day 5 everyone votes, the mole too\./);
   await press('Back to the game');
-  await press('Cast my vote');
+  await castVote();
   await skipClip();
   unmasked();
   await open('unmask');

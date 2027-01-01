@@ -545,9 +545,16 @@ The words beside them are above, under **A quick game's day** (soles instead of 
 | The mole chose a sabotage but kept going | "Your plan: no sabotage", then "You kept going, so the sabotage didn't happen and wasn't used up." With a trick: "You kept going, so the sabotage and False Trail didn't happen and weren't used up." (or "Cover Story"). It takes the place of the row above. If the goal was missed too, show the ordinary cancelled result instead. Quick games show it as well |
 | Your Cover Story was used | "Your Cover Story was on, so they saw you keep going." Only on a day someone spied on you |
 
+**What the mole took on the last day** (approved 1 January 2027). A page of its own between the Verdict and the unmasking clip, only after a sabotage that day, in every game, the first one too. Without one, *Cast my vote* leads straight to the clip. Nothing before it says what was taken, and no later page adds a note about it.
+
+- **The picture:** the night with the bridge blown, as tall as on the Headline, with the round Home button and "The last day" as its title. The vote is cast, so there is no arrow back.
+- **The orange box,** tilted: "The mole took" and "610 km", or "All 820 km". It doesn't say who.
+- **Under it:** "Only 210 of today's 820 km count.", or "None of today's 820 km counts.", and the day's distance as a broken bar, with the piece the mole took in orange. A screen reader hears the sentences, not the bar.
+- **The button:** *Continue*, which starts the clip.
+
 **What really happened** (`replay`, `dayCard()`, approved 30 December 2026) is a card for each day, in every case.
 
-- **After a sabotage** the top of the card is orange, with ink text: the day, "All 640 km lost" or "240 of 320 km lost", and "Magda blew up the bridge". The distances are the ones that day's Headline said. The last day's are said here for the first time.
+- **After a sabotage** the top of the card is orange, with ink text: the day, "All 640 km lost" or "240 of 320 km lost", and "Magda blew up the bridge". The distances are the ones that day's Headline said. The last day had no Headline for them: its were said after the vote, on the page for *What the mole took on the last day*.
 - **After a trick,** under a line: "**False Trail:** made it look as if Pip stopped. It fooled Bramble." or "**Cover Story:** made it look as if Magda kept going. It fooled nobody." The mole is never fooled. A False Trail with nobody picked isn't used, so it isn't shown.
 - **With no sabotage** the top is plain: the day and "No sabotage".
 - **Then a line for everyone who stopped or lied,** in the order of travellers, with their face: "**Otto** spied on **you**", or "**Stan** kept going". Under it, only for a lie, a "Lie" label and what they said: "Said they kept going". Nobody else is listed.
@@ -611,7 +618,7 @@ It says nothing else about the old game: not who the mole was, and not how it wa
 | Page | Where |
 |---|---|
 | Your role, Your errand, Your errand is done, Who the group suspects, What really happened | In the top bar, in the arrow's place. On the first *Your role* it comes together with *Continue* |
-| Both Headlines, the unmasking | Round, at the top left of the picture. On the unmasking it's in that page's card colour, #FF9A4F |
+| Both Headlines, the unmasking, What the mole took on the last day | Round, at the top left of the picture. On the unmasking it's in that page's card colour, #FF9A4F |
 | The map that opens a day, Rome early | Round, at the bottom left, 14 above *Continue*, clear of every town |
 | Welcome, When are we playing again? | None. *Done* goes Home |
 
@@ -704,7 +711,7 @@ Screen ids from `screens.json`. Words that differ in a quick game are in Stage 1
 1. **First game ever:** `welcome` → `shoe` → role reveal → `role` → the guided first game, in *The first game* below.
 2. **After that:** `home2` (`home` later) → `rolepick` → role reveal → `role` → `mybag`, only if you're the mole → day 1.
 3. **Days 1 to 4:** `newday1` on day 1, after `role` or `mybag` → `energy`, with Your notes and Your role → `turn` (not after Slow) → lacing clip → Headline clip → `headline` → `tricks`, once on each phone, after the first sabotage → `errand` on day 1, or `finished` if your errand just finished → `suspect` → `talk` (Milestone 3) → `suspects`, a plain page → `finished` if the morning finished your errand → next day, which opens with `newday`, or `newdaystay` if the group didn't move, or `newdayrome` in Rome.
-4. **Day 5:** `newdayfog`, or `newdayrome` in Rome → `energy` → `turn` → Last Headline clip → `last`, with Your notes → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
+4. **Day 5:** `newdayfog`, or `newdayrome` in Rome → `energy` → `turn` → Last Headline clip → `last`, with Your notes → `verdict` → what the mole took on the last day, only after a sabotage that day → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
    With Table Talk it's `last` → `talk`, the last night → `verdict`. The Verdict's arrow goes back to `talk`.
 5. **How to play:** `howto` opens from Home and from the question mark on any of these screens that has one, and goes back to the same place.
 6. **Reaching Rome early:** `early` comes after that night's Headline.
@@ -739,7 +746,7 @@ The number on day 4 is 2 if you kept going. **Each line is always on its own day
 | Day 5 | "The mole must stop to blow up the bridge." under *Stop to spy*, alone. The Last Headline is the ordinary one |
 | Second game | Errands, tricks, *Sole Suspect*, *Who the group suspects*, the button for *Your role*, and the tabs in *Your notes* |
 
-**The order of the pages:** role reveal → `role` → `newday1` → `firstpace` → Headline clip → `first` → `newday` → `firstpace2`, then `firstturn2` once you stop → lacing clip → Headline clip → `firstnews2` → the same for days 3 and 4 → `newdayfog` → `firstturn5` → Last Headline clip → `last` → `firstverdict` → the unmasking, `replay` and `again`, as ever. There is nothing to do at night, so the next morning's map follows each Headline. The question mark stays, and opens all the rules. The first game never counts as having shown *The mole's tricks*.
+**The order of the pages:** role reveal → `role` → `newday1` → `firstpace` → Headline clip → `first` → `newday` → `firstpace2`, then `firstturn2` once you stop → lacing clip → Headline clip → `firstnews2` → the same for days 3 and 4 → `newdayfog` → `firstturn5` → Last Headline clip → `last` → `firstverdict` → what the mole took, if they sabotaged → the unmasking, `replay` and `again`, as ever. There is nothing to do at night, so the next morning's map follows each Headline. The question mark stays, and opens all the rules. The first game never counts as having shown *The mole's tricks*.
 
 ***Your notes* in a first game** has no tabs and no table. *What you saw* is the only heading, in green, with a row for each day you spied: "Juno stopped". From day 4 a box above it says what the numbers and what you saw prove, in the ordinary words (`firstnotes4`, `firstnotes5`). Nothing can be a trick, so it never says "or a trick" or "really". Someone you saw keep going on a day with a sabotage: "Magda kept going. Can't be the mole". If you haven't spied on anyone: "You haven't spied on anyone. Stop one day to spy on someone.", and only the first sentence once the last day is over.
 

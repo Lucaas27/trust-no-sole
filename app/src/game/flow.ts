@@ -6,7 +6,7 @@ export type Player = { name: string; shoe: ShoeId };
 /** What you'll do and say today, as far as you've chosen it. The rules only ever get a whole one. */
 export type Choices = Omit<Turn, 'move' | 'alibi'> & { move: Turn['move'] | null; alibi: Turn['alibi'] | null };
 /** `energy` is the day's page: the pace, what you'll do and what you'll say. Saved games know it by that name. */
-export type Step = 'role' | 'energy' | 'headline' | 'tricks' | 'early' | 'talk' | 'suspect' | 'errand' | 'finished' | 'morning' | 'map' | 'last' | 'verdict' | 'unmask' | 'replay' | 'again';
+export type Step = 'role' | 'energy' | 'headline' | 'tricks' | 'early' | 'talk' | 'suspect' | 'errand' | 'finished' | 'morning' | 'map' | 'last' | 'verdict' | 'loss' | 'unmask' | 'replay' | 'again';
 
 /** Everything about the game being played. Screens never get this: `trip` holds the mole. They get `seen`. */
 export type Game = {
@@ -51,7 +51,7 @@ const PHASE: Record<Step, View['phase'][]> = {
   role: ['day'], energy: ['day'], morning: ['day'], map: ['day'],
   headline: NIGHT, tricks: [...NIGHT, 'vote'], early: NIGHT, errand: [...NIGHT, 'day'], finished: [...NIGHT, 'day'], talk: ['talk'], suspect: NIGHT,
   last: ['vote', 'talk'], verdict: ['vote', 'talk'],
-  unmask: ['over'], replay: ['over'], again: ['over'],
+  loss: ['over'], unmask: ['over'], replay: ['over'], again: ['over'],
 };
 
 /** It's day from the map until Done. Night runs from the Headline until the next map. */
@@ -203,8 +203,11 @@ export function next(game: Game, now: number, { skip = false, knows = true } = {
       return go('energy');
     case 'verdict': {
       const trip = act(picked(game.trip), ...(pick === null ? [] : [{ type: 'vote', seat: YOU, who: pick } as const]), done);
-      return { ...game, trip, at: 'unmask' };
+      // What the mole took today is told now, on a page of its own.
+      return { ...game, trip, at: viewFor(trip, YOU).days.at(-1)!.sabotage === 'none' ? 'unmask' : 'loss' };
     }
+    case 'loss':
+      return go('unmask');
     case 'unmask':
       return go('replay');
     case 'replay':

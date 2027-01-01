@@ -183,3 +183,24 @@ export function barLayers(options: BarOptions, { on, plan: yours, soft, fog: clo
   layers.push({ id: 'sign', x: w - size * 0.95, y: TOP + round - size / 2, w: size, h: size, drawing: { box: [0, 0, 24, 24], shapes: [{ d: SIGN, stroke: sign, width: 2.7, cap: 'round', join: 'round' }] } });
   return layers;
 }
+
+/** The torn edge of the last day's bar. */
+const RIP = [[0, 0], [-5, 0.28], [4, 0.52], [-4, 0.78], [0, 1]] as const;
+/** The last day's distance after the vote: what counts, and the piece the mole took, dropped and tilted beside it. */
+export function dayBar(lost: number, of: number, { on, orange }: { on: string; orange: string }): Drawing {
+  const [w, high, y] = [332, 30, 8];
+  const round = high / 2;
+  const x = Math.round(((of - lost) / of) * w);
+  const torn = (from: number, corners: readonly (readonly [number, number])[]) => corners.map(([a, b]) => `${n(from + a)} ${n(y + b * high)}`).join('L');
+  const [cos, sin] = [Math.cos((2.5 * Math.PI) / 180), Math.sin((2.5 * Math.PI) / 180)];
+  const [cx, cy] = [(x + w) / 2, y + round];
+  const whole = `M${round} ${y}H${w - round}A${round} ${round} 0 0 1 ${w - round} ${y + high}H${round}A${round} ${round} 0 0 1 ${round} ${y}Z`;
+  return {
+    // Room at the sides and below, for the corners of the dropped piece.
+    box: [-4, 0, w + 8, 56],
+    shapes: x === 0 ? [{ d: whole, fill: orange }] : [
+      { d: `M${round} ${y}L${torn(x, RIP)}L${round} ${y + high}A${round} ${round} 0 0 1 ${round} ${y}Z`, fill: on },
+      { d: `M${torn(x + 6, RIP.toReversed())}L${w - round} ${y}A${round} ${round} 0 0 1 ${w - round} ${y + high}Z`, fill: orange, matrix: [cos, sin, -sin, cos, cx - cos * cx + sin * cy + 2, cy - sin * cx - cos * cy + 6] },
+    ],
+  };
+}
