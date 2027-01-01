@@ -1,7 +1,7 @@
 import { balances } from './balance.ts';
 import { decide } from './bots.ts';
 import { type Offer, offers } from './chat.ts';
-import { scripted } from './first-game.ts';
+import { scripted, tutorialErrands } from './first-game.ts';
 import { mix, type Random, randomFrom } from './random.ts';
 import { apply, newTrip, settle } from './rules.ts';
 import type { Action, Line, Player, Seat, ShoeId, Trip } from './types.ts';
@@ -44,12 +44,17 @@ export function quickGame({ seed, light, name, shoe, role }: You & { seed: numbe
   });
 }
 
-/** Your first game: you're innocent, and the bots follow a script. Its five parts are dealt by chance, so the mole can be any of them. */
-export function firstGame({ seed, light, ...you }: You & { seed: number; light: number }): Trip {
+/**
+ * Your first game: you're innocent, and the bots follow a script. Its five parts are dealt by chance, so the mole can be any of them.
+ * `tutorial` deals the same game with secret errands and Sole Suspects.
+ */
+export function firstGame({ seed, light, tutorial, ...you }: You & { seed: number; light: number; tutorial?: boolean }): Trip {
   const random = randomFrom(mix(seed, 3));
   const players = cast(random, you, 6);
   const parts = random.shuffle([1, 2, 3, 4, 5]);
-  return newTrip({ seed, light, balance: balances.first, schedule: null, players, mole: parts[0]!, parts });
+  const game = { seed, light, schedule: null, players, mole: parts[0]!, parts };
+  if (!tutorial) return newTrip({ ...game, balance: balances.first });
+  return newTrip({ ...game, balance: { ...balances.first, errandsBy: balances.quick.errandsBy }, errands: tutorialErrands(random) });
 }
 
 /** What the bot in this seat does next: from the script in a first game, or else from its own view and its own luck. */
