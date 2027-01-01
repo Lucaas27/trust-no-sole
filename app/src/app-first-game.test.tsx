@@ -43,6 +43,7 @@ const COMES_IN: [day: number, what: RegExp][] = [
 const PAGES: readonly Step[] = ['map', 'energy', 'headline', 'last', 'verdict'];
 function nothingEarly({ at, trip: { day } }: Game) {
   const page = all();
+  expect(page).not.toMatch(/New:/);
   expect(page).not.toMatch(SECOND_GAME);
   expect(lib.screen.queryAllByRole('tab')).toHaveLength(0);
   if (at !== 'role') expect(page).not.toMatch(/Your role/);
@@ -117,7 +118,9 @@ test('someone new plays the first game: nothing is on a page before its day, shu
 
 test('the paces: day 1 opens on Fast and only has distances, and day 2 adds spying', async () => {
   await open(firstAt('energy', 1));
-  lib.screen.getByLabelText("New: your pace. You have 7 soles for all five days, so you can't go Fast every day.");
+  const line = "The six of you need 1,800 km to reach Rome. Choose how many you'll add today.";
+  lib.screen.getByLabelText(line);
+  expect(words().indexOf(line)).toBeLessThan(words().indexOf('7 soles for 5 days.'));
   expect(button('Fast, adds 160 kilometres, uses 2 soles.', 'radio').props.accessibilityState).toEqual({ checked: true });
   expect(all()).not.toMatch(/You stay with the group/);
   await press('Slow, adds 40 kilometres, uses 0 soles.', 'radio');
@@ -132,8 +135,8 @@ test('the paces: day 1 opens on Fast and only has distances, and day 2 adds spyi
 });
 
 test('the choices: day 2 only asks what you do, and day 3 also what you say', async () => {
-  const spying = 'New: spying. The mole has to slip away to cause trouble. Spy on a player to find out if they slipped away.';
-  const saying = 'New: what you say. Tonight everyone says if they stayed or slipped away. Anyone can lie, even you.';
+  const spying = 'The mole has to slip away to cause trouble. Spy on a player to find out if they slipped away.';
+  const saying = 'Tonight everyone says if they stayed or slipped away. Anyone can lie, even you.';
   const first = (game: Game) => game.trip.players[2]!.name;
   await open(firstAt('energy', 2));
   lib.screen.getByLabelText(spying);
@@ -154,15 +157,29 @@ test('the choices: day 2 only asks what you do, and day 3 also what you say', as
   await press('Done');
   lib.screen.getByText("Choose what you'll tell everyone.");
 
-  // Going Slow on day 2 puts both lines on the page, each above its own question.
+  // Going Slow on day 2 leaves its line on day 2.
   await open(firstAt('energy', 3, [2]));
-  const page = words();
-  const at = [spying, "What you'll do", saying, "What you'll tell everyone"].map((one) => page.indexOf(one));
-  expect(at).toEqual([...at].sort((a, b) => a - b));
-  expect(at[0]).toBeGreaterThan(-1);
+  expect(lib.screen.queryByLabelText(spying)).toBeNull();
 
   await open(firstAt('energy', 4));
-  expect(all()).not.toMatch(/New:/);
+  expect(all()).not.toMatch(/cause trouble|Tonight everyone/);
+});
+
+test('the lines of days 2 and 3 each have their place, and stay when you go Slow', async () => {
+  const order = (...texts: string[]) => {
+    const at = texts.map((one) => words().indexOf(one));
+    expect(at[0]).toBeGreaterThan(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+  };
+  const [spying, saying] = [/^The mole has to slip away to cause trouble\./, /^Tonight everyone says if they stayed/].map((start) => () => words().find((one) => start.test(one))!);
+  await open(firstAt('energy', 2), 1);
+  order('Spy on up to 2', spying!(), "What you'll do");
+  await press(/^Slow/, 'radio');
+  order('Spy on up to 2', spying!(), 'You stay with the group.');
+  await open(firstAt('energy', 3), 1);
+  order("What you'll do", saying!(), "What you'll tell everyone");
+  await press(/^Slow/, 'radio');
+  order('Spy on up to 2', saying!(), 'You stay with the group. Everyone is told that you stayed.');
 });
 
 test('the mole must slip away: only on day 5, and alone', async () => {
@@ -176,28 +193,28 @@ test('the mole must slip away: only on day 5, and alone', async () => {
 test('the Headline says a little more each day', async () => {
   const counts = () => words().filter((one) => one === 'slipped away' || one === 'lied');
   await open(firstAt('headline', 1));
-  expect([counts(), /New:|No sabotage|say they/.test(all())]).toEqual([[], false]);
+  expect([counts(), /One of the|No sabotage|say they/.test(all())]).toEqual([[], false]);
   await open(firstAt('headline', 2));
-  expect([counts(), /New:|No sabotage|say they/.test(all())]).toEqual([['slipped away'], false]);
+  expect([counts(), /One of the|No sabotage|say they/.test(all())]).toEqual([['slipped away'], false]);
   await open(firstAt('headline', 3));
   expect(counts()).toEqual(['slipped away', 'lied']);
   expect(all()).toMatch(/say they stayed/);
-  expect(all()).not.toMatch(/New:|No sabotage/);
+  expect(all()).not.toMatch(/Anyone who stayed|No sabotage/);
   await open(firstAt('headline', 3, [3]));
-  lib.screen.getByLabelText('New: what people say. Anyone can lie. The Headline counts the lies, but not who told them.');
+  expect(all()).not.toMatch(/Anyone can lie/);
   await open(firstAt('headline', 4));
   lib.screen.getByText('The mole blew up the bridge');
-  lib.screen.getByLabelText("New: sabotage. One of the 3 who slipped away did it. Anyone who stayed isn't the mole.");
+  lib.screen.getByLabelText("One of the 3 who slipped away did it. Anyone who stayed isn't the mole.");
   expect(all()).not.toMatch(/who slipped away did it$/m);
   // The last Headline is the ordinary one.
   await open(firstAt('last', 5));
   lib.screen.getByText(/^One of the \d who slipped away did it$/);
-  expect(all()).not.toMatch(/New:/);
+  expect(all()).not.toMatch(/Anyone who stayed isn't the mole/);
 });
 
 test('the Verdict teaches the vote once, in place of its usual line', async () => {
   await open(firstAt('verdict', 5));
-  lib.screen.getByLabelText("New: your vote. Your vote decides. Name the mole and you win, even if you don't reach Rome.");
+  lib.screen.getByLabelText("Your vote decides. Name the mole and you win, even if you don't reach Rome.");
   expect(all().match(/even if you don't reach Rome/g)).toHaveLength(2); // once to see and once to hear
   lib.screen.getByText(/Your notes add what only you know\./);
 });
@@ -222,7 +239,7 @@ test('Your notes: what you saw each day, and what it proves from day 4, also in 
 test('an ordinary game has none of it', async () => {
   for (const [step, day] of [['energy', 1], ['energy', 3], ['headline', 1], ['headline', 2], ['verdict', 5]] as const) {
     await open(gameAt(step, day));
-    expect(all()).not.toMatch(/New:/);
+    expect(all()).not.toMatch(/The six of you|cause trouble|Tonight everyone|Anyone who stayed/);
     lib.screen.getByRole('button', { name: /^Your notes/ });
   }
 });

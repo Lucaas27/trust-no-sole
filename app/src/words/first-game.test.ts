@@ -46,11 +46,11 @@ test('each part comes in on its day, and an ordinary game has them all from day 
 test('one line teaches each day, in the approved words, and an ordinary game has none', () => {
   const games = firstGames(drawn);
   const said = (step: Step, day: number) => lessons(at(games, step, day).view);
-  assert.equal(line(said('energy', 1).pace), "New: your pace. You have 7 soles for all five days, so you can't go Fast every day.");
-  assert.equal(line(said('energy', 2).spying), 'New: spying. The mole has to slip away to cause trouble. Spy on a player to find out if they slipped away.');
-  assert.equal(line(said('energy', 3).saying), 'New: what you say. Tonight everyone says if they stayed or slipped away. Anyone can lie, even you.');
-  assert.equal(line(said('headline', 4).news), "New: sabotage. One of the 3 who slipped away did it. Anyone who stayed isn't the mole.");
-  assert.equal(line(said('verdict', 5).vote), "New: your vote. Your vote decides. Name the mole and you win, even if you don't reach Rome.");
+  assert.equal(line(said('energy', 1).pace), "The six of you need 1,800 km to reach Rome. Choose how many you'll add today.");
+  assert.equal(line(said('energy', 2).spying), 'The mole has to slip away to cause trouble. Spy on a player to find out if they slipped away.');
+  assert.equal(line(said('energy', 3).saying), 'Tonight everyone says if they stayed or slipped away. Anyone can lie, even you.');
+  assert.equal(line(said('headline', 4).news), "One of the 3 who slipped away did it. Anyone who stayed isn't the mole.");
+  assert.equal(line(said('verdict', 5).vote), "Your vote decides. Name the mole and you win, even if you don't reach Rome.");
   const counts = games.filter(({ at: step }) => ['energy', 'headline', 'last', 'verdict'].includes(step)).map((one) => {
     const all = lessons(seen(one).view);
     const here = one.at === 'energy' ? [all.pace, all.spying, all.saying] : one.at === 'verdict' ? [all.vote] : [all.news];
@@ -63,26 +63,25 @@ test('one line teaches each day, in the approved words, and an ordinary game has
 
 test('the number after the sabotage is 2 if you stayed', () => {
   const games = firstGames([{ pace: EXTRA }, { pace: GOAL }, { pace: GOAL }, { pace: GOAL }, { pace: EXTRA }]);
-  assert.match(line(lessons(at(games, 'headline', 4).view).news)!, /^New: sabotage\. One of the 2 who slipped away did it\./);
+  assert.match(line(lessons(at(games, 'headline', 4).view).news)!, /^One of the 2 who slipped away did it\./);
 });
 
-test('going Slow moves the lessons: spying waits for the next faster day, and lying goes to the Headline', () => {
-  const slow = (...days: number[]) => firstGames(drawn.map((one, i) => (days.includes(i + 1) ? { pace: EASY } : one)));
-  const turn = (games: Game[], day: number) => {
-    const { spying, saying } = lessons(at(games, 'energy', day).view);
-    return [!!spying, !!saying];
-  };
-  const people = 'New: what people say. Anyone can lie. The Headline counts the lies, but not who told them.';
-  const second = slow(2);
-  assert.deepEqual([turn(second, 3), turn(second, 4)], [[true, true], [false, false]]);
-  assert.equal(lessons(at(second, 'headline', 3).view).news, null);
-  const third = slow(3);
-  assert.equal(line(lessons(at(third, 'headline', 3).view).news), people);
-  assert.deepEqual([turn(third, 2), turn(third, 4)], [[true, false], [false, false]]);
-  const both = slow(2, 3);
-  assert.equal(line(lessons(at(both, 'headline', 3).view).news), people);
-  assert.deepEqual([turn(both, 4), turn(both, 5)], [[true, false], [false, false]]);
-  assert.deepEqual(turn(slow(2, 3, 4), 5), [true, false]);
+test('going Slow moves nothing: each line is there on its own day, once', () => {
+  const lines = (games: Game[]) => [1, 2, 3, 4, 5].map((day) => {
+    const on = (step: Step) => lessons(at(games, step, day).view);
+    const { pace, spying, saying } = on('energy');
+    return [pace, spying, saying, on(day === 5 ? 'last' : 'headline').news].map(Boolean);
+  });
+  const usual = [[true, false, false, false], [false, true, false, false], [false, false, true, false], [false, false, false, true], [false, false, false, false]];
+  for (const slow of [[], [2], [3], [2, 3], [2, 3, 4]]) assert.deepEqual(lines(firstGames(drawn.map((one, i) => (slow.includes(i + 1) ? { pace: EASY } : one)))), usual);
+});
+
+test('a line never starts with a label: its own first sentence is the bold one', () => {
+  for (const game of firstGames(drawn)) for (const one of Object.values(lessons(seen(game).view))) if (one) {
+    assert.doesNotMatch(one.bold, /New|:/);
+    assert.match(one.bold, /^[A-Z].*\.$/);
+    assert.match(one.text, /^[A-Z].*\.$/);
+  }
 });
 
 const notes = (games: Game[], step: Step, day: number) => {

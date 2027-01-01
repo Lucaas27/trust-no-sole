@@ -1,10 +1,11 @@
 // The first game teaches one new thing a day. A part that hasn't been taught yet isn't on the page at all, not even in grey.
 // Everything here follows from the game itself, so closing the app on any page changes nothing. An ordinary game shows everything and teaches nothing.
-import { EASY, kmAdded, type View } from '@trust-no-sole/engine';
+import type { View } from '@trust-no-sole/engine';
 
+import { NUMBERS } from './hint.ts';
 import { whatYouKnow } from './what-you-know.ts';
 import { SPY_ONE_DAY } from './your-notes.ts';
-import { verdictAbout } from './words.ts';
+import { thousands, verdictAbout } from './words.ts';
 
 /** What a page may show. */
 export type Parts = {
@@ -26,32 +27,24 @@ export function shows({ firstGame, day, days }: View): Parts {
   return { spying: from(2), saying: from(3), sabotage: from(4), vote: from(5), rest: !firstGame, notes: !firstGame || days.length > 1 };
 }
 
-/** The line that teaches the day's new thing. */
+/** The line that teaches the day's new thing. Its own first sentence is in bold. */
 export type Lesson = { bold: string; text: string };
-const lesson = (what: string, text: string): Lesson => ({ bold: `New: ${what}.`, text });
 /** The place of each line: the first three on a day's page, then the Headline and the Verdict. */
 export type Lessons = Record<'pace' | 'spying' | 'saying' | 'news' | 'vote', Lesson | null>;
 
-/** A Slow day has nothing to choose but the pace. Its distance is the only one that small. */
-const wasSlow = ({ you, balance, players }: View, day: number) => you.days.find((one) => one.day === day)!.km === kmAdded(balance, players.length, EASY, 'stay');
-
 export function lessons(view: View): Lessons {
-  const { firstGame, day, days } = view;
+  const { firstGame, day, days, players, balance } = view;
   if (!firstGame) return { pace: null, spying: null, saying: null, news: null, vote: null };
   const today = days.find((one) => one.day === day);
-  /** Every day before today was Slow. */
-  const unseen = days.every((one) => one.day < 2 || one.day === day || wasSlow(view, one.day));
-  const news = () => {
-    if (!today) return null;
-    if (day === 4) return lesson('sabotage', `One of the ${today.slippedAway} who slipped away did it. Anyone who stayed isn't the mole.`);
-    return day === 3 && wasSlow(view, day) ? lesson('what people say', 'Anyone can lie. The Headline counts the lies, but not who told them.') : null;
-  };
+  const [decides, win] = verdictAbout(view).split(/(?<=\.) /);
+  // Always on its own day, whatever you choose.
+  const on = (when: number, bold: string, text: string) => (day === when ? { bold, text } : null);
   return {
-    pace: day === 1 ? lesson('your pace', "You have 7 soles for all five days, so you can't go Fast every day.") : null,
-    spying: day > 1 && unseen ? lesson('spying', 'The mole has to slip away to cause trouble. Spy on a player to find out if they slipped away.') : null,
-    saying: day === 3 ? lesson('what you say', 'Tonight everyone says if they stayed or slipped away. Anyone can lie, even you.') : null,
-    news: news(),
-    vote: day === view.balance.days ? lesson('your vote', verdictAbout(view)) : null,
+    pace: on(1, `The ${NUMBERS[players.length]} of you need ${thousands(balance.rome)} km to reach Rome.`, "Choose how many you'll add today."),
+    spying: on(2, 'The mole has to slip away to cause trouble.', 'Spy on a player to find out if they slipped away.'),
+    saying: on(3, 'Tonight everyone says if they stayed or slipped away.', 'Anyone can lie, even you.'),
+    news: today ? on(4, `One of the ${today.slippedAway} who slipped away did it.`, "Anyone who stayed isn't the mole.") : null,
+    vote: on(balance.days, decides!, win!),
   };
 }
 

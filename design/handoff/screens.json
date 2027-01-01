@@ -799,17 +799,17 @@
    ]
   },
   {
-   "id": "firstnews3",
-   "name": "First game, day 3: the Headline",
-   "usual": "night",
+   "id": "firstslow3",
+   "name": "First game, day 3: going Slow",
+   "usual": "day",
    "milestone": 2,
    "stage1": [
-    "a11 Day 3: you're the liar"
+    "a10 Day 3: your errand"
    ]
   },
   {
-   "id": "firstslow3",
-   "name": "First game, day 3: the Headline after a Slow day",
+   "id": "firstnews3",
+   "name": "First game, day 3: the Headline",
    "usual": "night",
    "milestone": 2,
    "stage1": [
