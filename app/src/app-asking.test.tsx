@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 // What a page does when its main button is pressed too early: the frame, the message, and what a screen reader gets.
-import { KEY, type Tree, button, checked, doubleTap, gameAt, launch, lib, mockDisk, noSecrets, path, press, put, saved, style, words } from './app-for-tests';
+import { KEY, type Tree, button, checked, doubleTap, gameAt, launch, lib, mockDisk, noSecrets, path, press, put, saved, style, words, paced } from './app-for-tests';
 
 import { tokens } from './theme';
 import { chooseTurn } from './game/flow';
@@ -35,7 +35,8 @@ async function open(where: (typeof ASKING)[number][0], fontScale = 1, calm?: 'is
     mockDisk.clear();
     return launch('/shoe', calm, fontScale);
   }
-  const game = structuredClone(gameAt(where, where === 'verdict' ? 5 : 2));
+  const reached = gameAt(where, where === 'verdict' ? 5 : 2);
+  const game = structuredClone(where === 'energy' ? paced(reached) : reached);
   if (mole) game.trip.mole = 0;
   put(game);
   return launch('/', calm, fontScale);
@@ -116,7 +117,7 @@ test('on Name and shoe the message is between "Your name" and the field, and the
   for (const playing of [false, true])
     for (const fontScale of [1, 1.6]) {
       if (playing) {
-        put(gameAt('energy', 3));
+        put(paced(gameAt('energy', 3)));
         await launch('/shoe', undefined, fontScale);
         await lib.fireEvent.changeText(lib.screen.getByLabelText('Your name'), '');
       } else await open('shoe', fontScale);
@@ -165,9 +166,9 @@ test("an iPhone's screen reader hears the message and then goes to the framed pa
 test('on a day each message follows its heading, or comes right before the faces, and nothing is said above Done', async () => {
   for (const fontScale of [1, 1.6])
     for (const [game, message, before] of [
-      [gameAt('energy', 2), "Choose what you'll do.", "What you'll do"],
-      [chooseTurn(gameAt('energy', 2), { move: 'stay' }), "Choose what you'll tell everyone.", "What you'll tell everyone"],
-      [chooseTurn(gameAt('energy', 2), { move: 'slip' }), 'Pick one player to spy on.', "You'll find out if they slipped away too."],
+      [paced(gameAt('energy', 2)), "Choose what you'll do.", 'Will you stop to spy?'],
+      [chooseTurn(paced(gameAt('energy', 2)), { move: 'stay' }), "Choose what you'll tell everyone.", "What you'll tell everyone"],
+      [chooseTurn(paced(gameAt('energy', 2)), { move: 'slip' }), 'Pick a player to spy on.', 'Who will you spy on?'],
     ] as const) {
       put(game);
       await launch('/', undefined, fontScale);
@@ -177,7 +178,7 @@ test('on a day each message follows its heading, or comes right before the faces
       expect(now[at - 1]).toBe(before);
       expect(at).toBeLessThan(now.findLastIndex((one) => /^Your notes/.test(one)));
       expect(button('Done')).toBeTruthy();
-      expect(checked()).toHaveLength(4);
+      expect(checked()).toHaveLength(before === "What you'll tell everyone" ? 4 : 2);
     }
 });
 

@@ -10,7 +10,7 @@
 
 A social deduction game played through everyday physical activity.
 
-A group travels to Rome together over five days. Everyday movement carries them there. One of them is secretly the mole. Each night a single message says how many people slipped away and how many lied, and everyone wonders who.
+A group travels to Rome together over five days. Everyday movement carries them there. One of them is secretly the mole. Each night a single message says how many people stopped and how many lied, and everyone wonders who.
 
 **The test of success:** somebody finishes their first game and immediately asks, "When are we playing again?"
 
@@ -68,7 +68,7 @@ All four are **Approved**. Solo is a core part of the product, not a practice mo
 | Feature | Status |
 |---|---|
 | Rome journey, personal goals, extra mile | Approved |
-| Stay or slip away, alibis, spying on someone | Approved |
+| Keep going or stop, alibis, spying on someone | Approved |
 | Nightly Headline, Verdict, unmasking, replay | Approved |
 | Three sabotages and two tricks | Approved. Strength is provisional |
 | Secret errands | Approved. The list is provisional |

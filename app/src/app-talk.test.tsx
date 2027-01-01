@@ -48,7 +48,7 @@ test('Say something: a face, a whole sentence, then Say it, and it is saved at o
   expect(shows('Pick what to say.')).toBe(true);
   expect(mine()).toHaveLength(0);
   await press('Day 1');
-  await press(`I spied on ${names[2]} on day 1. ${names[2]} slipped away.`, 'radio');
+  await press(`I spied on ${names[2]} on day 1. ${names[2]} stopped too.`, 'radio');
   await press('Say it');
   expect(mine()[0]!.line).toEqual({ type: 'claim', who: 2, day: 1, saw: 'slip' });
   expect(shows('Table Talk')).toBe(true);
@@ -88,7 +88,7 @@ test("asked who you spied on, you pick a face and what you saw", async () => {
   await press('I spied on…');
   await press(new RegExp(`^${names[2]}, bot`));
   expect(lib.screen.getAllByRole('radio')).toHaveLength(2);
-  await press(`I spied on ${names[2]} today. ${names[2]} stayed.`, 'radio');
+  await press(`I spied on ${names[2]} today. ${names[2]} kept going.`, 'radio');
   await press('Say it');
   expect(mine()[0]).toMatchObject({ to: expect.any(Number), line: { type: 'claim', who: 2, day, saw: 'stay' } });
   expect(offers("I'd rather not say.")).toBe(false);
@@ -129,8 +129,8 @@ test("the last Headline has one button, and it isn't Vote now", async () => {
 test('Your notes keeps what anyone says they saw', async () => {
   const names = await open(talkAt(2, [from(1, { type: 'claim', who: 2, day: 2, saw: 'stay' }), from(2, { type: 'claim', who: 0, day: 1, saw: 'slip' })]));
   await lib.fireEvent(button(/^Your notes/), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
-  expect(page()).toContain(`Said they saw ${names[2]} stay`);
-  expect(page()).toContain('Said they saw you slip away');
+  expect(page()).toContain(`Said they saw ${names[2]} keep going`);
+  expect(page()).toContain('Said they saw you stop');
 });
 
 test("What really happened marks a false claim with Lie", async () => {
@@ -140,7 +140,7 @@ test("What really happened marks a false claim with Lie", async () => {
   game.trip.said = [{ night: 2, ...from(1, { type: 'claim', who: 2, day: 2, saw }) }];
   put(game);
   await launch('/game/replay');
-  expect(page()).toContain(`Said they saw ${game.trip.players[2]!.name} ${saw === 'slip' ? 'slip away' : 'stay'}`);
+  expect(page()).toContain(`Said they saw ${game.trip.players[2]!.name} ${saw === 'slip' ? 'stop' : 'stay'}`);
 });
 
 test("your own false claim says \"you\"", async () => {
@@ -149,7 +149,7 @@ test("your own false claim says \"you\"", async () => {
   game.trip.said = [{ night: 2, ...from(0, { type: 'claim', who: 2, day: 2, saw }) }];
   put(game);
   await launch('/game/replay');
-  expect(page()).toContain(`Said you saw ${game.trip.players[2]!.name} ${saw === 'slip' ? 'slip away' : 'stay'}`);
+  expect(page()).toContain(`Said you saw ${game.trip.players[2]!.name} ${saw === 'slip' ? 'stop' : 'stay'}`);
 });
 
 test('nothing on Table Talk gives a role away', async () => {

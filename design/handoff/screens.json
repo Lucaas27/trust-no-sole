@@ -242,7 +242,7 @@
   },
   {
    "id": "notesseen",
-   "name": "Your notes, Otto seen to slip away twice",
+   "name": "Your notes, Otto seen to stop twice",
    "usual": "night",
    "milestone": 2,
    "stage1": []
@@ -568,6 +568,20 @@
   {
    "id": "turnask",
    "name": "A day, Done pressed too early",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "turnfar",
+   "name": "A day, Done pressed with no pace",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "daynone",
+   "name": "A day, no soles left",
    "usual": "day",
    "milestone": 2,
    "stage1": []

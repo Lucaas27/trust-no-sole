@@ -2,20 +2,19 @@
 // Everything here follows from the game itself, so closing the app on any page changes nothing. An ordinary game shows everything and teaches nothing.
 import type { View } from '@trust-no-sole/engine';
 
-import { NUMBERS } from './hint.ts';
 import { whatYouKnow } from './what-you-know.ts';
 import { SPY_ONE_DAY } from './your-notes.ts';
-import { thousands, verdictAbout } from './words.ts';
+import { verdictAbout, whoDid } from './words.ts';
 
 /** What a page may show. */
 export type Parts = {
-  /** Spying on the pace cards, what you'll do, and how many slipped away. */
+  /** Spying on the pace cards, what you'll do, and how many stopped. */
   spying: boolean;
   /** What you'll tell everyone, how many lied, and who said what. */
   saying: boolean;
   /** Whether there was a sabotage. */
   sabotage: boolean;
-  /** The last day's hint that the mole must slip away. */
+  /** The last day's hint that the mole must stop. */
   vote: boolean;
   /** Your role's button. Errands, tricks and suspects don't exist in a first game's rules, so their pages never come. */
   rest: boolean;
@@ -33,17 +32,17 @@ export type Lesson = { bold: string; text: string };
 export type Lessons = Record<'pace' | 'spying' | 'saying' | 'news' | 'vote', Lesson | null>;
 
 export function lessons(view: View): Lessons {
-  const { firstGame, day, days, players, balance } = view;
+  const { firstGame, day, days, balance } = view;
   if (!firstGame) return { pace: null, spying: null, saying: null, news: null, vote: null };
   const today = days.find((one) => one.day === day);
   const [decides, win] = verdictAbout(view).split(/(?<=\.) /);
   // Always on its own day, whatever you choose.
   const on = (when: number, bold: string, text: string) => (day === when ? { bold, text } : null);
   return {
-    pace: on(1, `The ${NUMBERS[players.length]} of you need ${thousands(balance.rome)} km to reach Rome.`, "Choose how many you'll add today."),
-    spying: on(2, 'The mole has to slip away to cause trouble.', 'Spy on a player to find out if they slipped away.'),
-    saying: on(3, 'Tonight everyone says if they stayed or slipped away.', 'Anyone can lie, even you.'),
-    news: today ? on(4, `One of the ${today.slippedAway} who slipped away did it.`, "Anyone who stayed isn't the mole.") : null,
+    pace: on(1, 'Choose how far you go today.', `Going faster uses soles, and ${balance.energy} have to last all ${balance.days} days.`),
+    spying: on(2, 'Spying helps you find the mole.', 'But stopping takes time, so you travel less. Tap one.'),
+    saying: on(3, 'Tonight everyone says if they stopped or kept going.', "Anyone can lie, even you. Tap what you'll say."),
+    news: today ? on(4, `${whoDid(today.slippedAway)}.`, "Anyone who kept going isn't the mole.") : null,
     vote: on(balance.days, decides!, win!),
   };
 }

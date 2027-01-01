@@ -15,10 +15,10 @@ export const list = (all: readonly (string | number)[], word = 'and') => (all.le
 /** "day 3", "days 3 and 5" */
 export const daysOf = (days: readonly number[]) => `day${days.length > 1 ? 's' : ''} ${list(days)}`;
 
-type Proof = { day: number; /** They really stayed. */ out: Seat[]; why: 'none' | 'count' | 'all'; said: number; slipped: number };
+type Proof = { day: number; /** They really kept going. */ out: Seat[]; why: 'none' | 'count' | 'all'; said: number; slipped: number };
 /**
- * Who really stayed on a day with a sabotage. Everyone who lied either hid that they slipped away or made it up, and the two numbers say how many did each.
- * If nobody hid it, everyone who said they stayed did. If everyone who said they slipped away made it up, they stayed.
+ * Who really kept going on a day with a sabotage. Everyone who lied either hid that they stopped or made it up, and the two numbers say how many did each.
+ * If nobody hid it, everyone who said they kept going did. If everyone who said they stopped made it up, they kept going.
  */
 function prove({ day, alibis, slippedAway, lied }: HintDay): Proof {
   const who = (move: 'stay' | 'slip') => alibis.flatMap((alibi, seat) => (alibi === move ? [seat] : []));
@@ -30,12 +30,12 @@ function prove({ day, alibis, slippedAway, lied }: HintDay): Proof {
   return { ...counts, out: madeUp && madeUp === said.length ? said : [], why: 'all' };
 }
 
-/** The sentence for one day. `who` is what it calls those who really stayed. */
+/** The sentence for one day. `who` is what it calls those who really kept going. */
 export function provenBy({ day, why, said, slipped }: Pick<Proof, 'day' | 'why' | 'said' | 'slipped'>, who: string) {
-  const so = `${who} really stayed, while the mole slipped away.`;
+  const so = `${who} really kept going, while the mole stopped.`;
   if (why === 'none') return `Nobody lied on day ${day}, so ${so}`;
-  if (why === 'count') return `On day ${day}, ${NUMBERS[said]} said they slipped away but only ${NUMBERS[slipped]} did. Nobody else lied, so ${so}`;
-  return `The numbers for day ${day} only fit if everyone who said they slipped away lied. So ${so}`;
+  if (why === 'count') return `On day ${day}, ${NUMBERS[said]} said they stopped but only ${NUMBERS[slipped]} did. Nobody else lied, so ${so}`;
+  return `The numbers for day ${day} only fit if everyone who said they stopped lied. So ${so}`;
 }
 
 /** The fewest days that rule all of them out, the latest ones if there's a choice. */
@@ -59,21 +59,21 @@ export function hint(days: readonly HintDay[], names: readonly string[], you: Se
     const left = names.length - ruledOut.length;
     const use = fewest(struck, ruledOut).map(({ day }) => day);
     const when = use.length === 2 ? `both day ${use[0]} and day ${use[1]}` : use.length > 2 ? `all of ${daysOf(use)}` : daysOf(use);
-    return { kind: left === 1 ? 'one' : 'two', out: [], use, bold: `Only ${NUMBERS[left]} player${left > 1 ? 's' : ''} could be the mole.`, text: `Nobody else could have slipped away on ${when}.` };
+    return { kind: left === 1 ? 'one' : 'two', out: [], use, bold: `Only ${NUMBERS[left]} player${left > 1 ? 's' : ''} could be the mole.`, text: `Nobody else could have stopped on ${when}.` };
   }
   if (out.length) {
     const proofs = fewest(struck, out);
     const use = proofs.map(({ day }) => day);
     const text =
       proofs.length > 1
-        ? `${proofs.every((one) => one.why === 'none') ? `Nobody lied on ${daysOf(use)}, so` : `The numbers for ${daysOf(use)} show that`} each of them really stayed on a day the mole slipped away.`
+        ? `${proofs.every((one) => one.why === 'none') ? `Nobody lied on ${daysOf(use)}, so` : `The numbers for ${daysOf(use)} show that`} each of them really kept going on a day the mole stopped.`
         : provenBy(proofs[0]!, out.length > 1 ? 'they' : names[out[0]!]!);
     return { kind: 'out', out, use, bold: `It isn't ${list(out.map((seat) => names[seat]!), 'or')}.`, text };
   }
   const { day } = struck.at(-1)!;
   // Everybody can work out that you're innocent, and nothing about the others.
   const others = ruledOut.length > 0;
-  return { kind: 'open', out: [], use: [day], bold: `It could still be ${others ? 'any of the others' : 'anyone'}.`, text: `The mole slipped away on day ${day}, but the numbers don't rule out anyone${others ? ' else' : ''}.` };
+  return { kind: 'open', out: [], use: [day], bold: `It could still be ${others ? 'any of the others' : 'anyone'}.`, text: `The mole stopped on day ${day}, but the numbers don't rule out anyone${others ? ' else' : ''}.` };
 }
 
 /** After it, once there's been a sabotage. The same for every role, whatever they saw. */

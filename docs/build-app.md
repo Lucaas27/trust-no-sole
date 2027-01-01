@@ -22,7 +22,7 @@ Then the road to Rome bar, approved on 31 December 2026. One slim bar says how f
 
 Then four changes to the quick game, approved on 31 December 2026. The map opens from the bar on any page that has it. Day 1 opens on the map, with everyone at the start and "Reach Rome together". Choose a pace, Your turn and *Your notes* say what you add to the group's km. A small mark says whether what you saw matches what they said. That was pull request 21, merged as `2c64185`.
 
-Then three changes, approved on 31 December 2026. Pisa and Rome stand on land on the map. *Your notes* works out what your own days and what you saw make certain. Three rules are new: slipping away keeps three quarters of your distance, a sabotage destroys three quarters of the day, and Rome is 1,800 km away. A saved game keeps the rules it started with. That was pull request 22, merged as `74b102a`.
+Then three changes, approved on 31 December 2026. Pisa and Rome stand on land on the map. *Your notes* works out what your own days and what you saw make certain. Three rules are new: stopping keeps three quarters of your distance, a sabotage destroys three quarters of the day, and Rome is 1,800 km away. A saved game keeps the rules it started with. That was pull request 22, merged as `74b102a`.
 
 Then two more, approved on the same day. Your turn opens with nothing chosen, and *Done* says what's missing. Every page has a way Home, and Home can start a new game while one is running, after asking. That was pull request 23, merged as `a091d76`.
 
@@ -32,7 +32,7 @@ Then soles instead of energy, approved on 31 December 2026. A quick game gives y
 
 Then your vote decides, approved on 1 January 2027. Playing alone and innocent, only your vote names the mole, and the unmasking and *What really happened* show only yours. A game that was already running keeps the group's vote. No number of the game changed. In 12,000 simulated games each, the group wins 35% if you guess, 60% if you go by what you saw and 65% if you weigh up everything, instead of 47 to 49%. Whether to change a number waits for the project owner. That was pull request 26, merged as `440d7f8`.
 
-Then a Suspects tab and a fairer hint in *Your notes*, approved on 1 January 2027. *Suspects* keeps every night's totals. Someone you saw slip away on a day with a sabotage, while they said they stayed, is no longer cleared by a day you saw them stay. A game in progress shows both at once. That was pull request 27, merged as `891eebe`.
+Then a Suspects tab and a fairer hint in *Your notes*, approved on 1 January 2027. *Suspects* keeps every night's totals. Someone you saw stop on a day with a sabotage, while they said they kept going, is no longer cleared by a day you saw them keep going. A game in progress shows both at once. That was pull request 27, merged as `891eebe`.
 
 Then a first game that teaches one new idea a day, over five scripted days, approved on 1 January 2027. It was planned for Milestone 4, and came before Table Talk's screens. The rules are in pull request 28, merged as `d921a59`: the script, and a game without tricks or errands. The pages are in pull request 29, merged as `ed9b0e7`: each day shows only what has been taught, with one line for the new thing, and a phone with no name and shoe yet starts with this game. The rest is in pull request 30, merged as `243b4ea`: *Skip the first game* on *Your shoe*, a row in *How to play* to play it again, "First game" on Home, and a line on its last page about what comes next. Ordinary games play and look exactly as before.
 
@@ -41,6 +41,8 @@ Then a whole day on one page, approved on 1 January 2027. The pace, what you'll 
 Then Table Talk's screens, as approved on 30 December 2026, with the Last Headline's one button, "Talk before you vote". Every night of an ordinary quick game has them. The first game has none. That was pull request 33, merged as `c4d4e25`.
 
 **Change in progress:** what the mole took on the last day gets a page of its own, between the vote and the unmasking, approved on 1 January 2027. It shows only after a sabotage that day, in every game.
+
+**Then:** "keep going" and "stop" in place of "stay" and "slip away" everywhere, and a new day page that asks one question at a time, with a distance bar on each pace card instead of km. Approved on 1 January 2027, in two pull requests. Screen tests pass; it hasn't been looked at on a simulator or phone yet.
 
 **Next:** playing as the mole, where the Verdict needs its line for both roles, and Home's lines.
 

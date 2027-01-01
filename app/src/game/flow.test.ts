@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import { EASY, EXTRA, GOAL, quickGame, type Trip } from '@trust-no-sole/engine';
 
-import { back, canResume, choosePace, chooseTurn, firstGame, isNight, missing, newGame, next as nextStep, say, seen, type Game, type Step } from './flow.ts';
+import { back, canResume, choosePace, chooseTurn, firstGame, isNight, missing, newGame, next as nextStep, say, seen, UNCHOSEN, type Game, type Step } from './flow.ts';
 import { endingWords, newDay, replayVotes, verdictAbout, votesTitle, yourVote } from '../words/words.ts';
 import { mapNow, roadNow } from '../words/road.ts';
 import { EMPTY, pack, unpack, type Save } from './save.ts';
@@ -13,7 +13,10 @@ const LENA = { name: 'Lena', shoe: 'rufus' } as const;
 const start = (seed = 1) => newGame(LENA, seed, 99);
 /** Most of these games aren't about the turn. In those, whoever chose nothing stays and says so. */
 const answered = (game: Game) => {
-  if (game.at !== 'energy' || game.pace === EASY || !missing(game.turn)) return game;
+  if (game.at !== 'energy') return game;
+  // And whoever chose no pace takes Fast where a reward makes it cheap, or else Steady.
+  if (game.pace === UNCHOSEN) game = choosePace(game, seen(game).view.you.free ? EXTRA : GOAL);
+  if (game.pace === EASY || !missing(game.turn)) return game;
   const move = game.turn.follow.length ? 'slip' : 'stay';
   return chooseTurn(game, { move, alibi: move });
 };
@@ -113,7 +116,7 @@ test('what is missing is said one thing at a time, in the order of the page', ()
 });
 
 test('a day never ends with something missing', () => {
-  const turn = evening('energy');
+  const turn = choosePace(evening('energy'), GOAL);
   for (const change of [{}, { alibi: 'stay' }, { move: 'stay' }, { move: 'slip' }, { move: 'slip', alibi: 'slip' }, { move: 'slip', follow: [2] }] as const) {
     const game = chooseTurn(turn, change);
     assert.equal(nextStep(game, 0), game, JSON.stringify(change));
@@ -121,7 +124,7 @@ test('a day never ends with something missing', () => {
   assert.equal(nextStep(chooseTurn(turn, { move: 'slip', alibi: 'stay', follow: [2] }), 0).at, 'headline');
 });
 
-test('switching between Stay and Slip away clears what you will say, and nothing else does', () => {
+test('switching between Keep going and Stop to spy clears what you will say, and nothing else does', () => {
   const turn = evening('energy');
   // Chosen first, before what you'll do: both were deliberate.
   const said = chooseTurn(turn, { alibi: 'stay' });
@@ -135,7 +138,7 @@ test('switching between Stay and Slip away clears what you will say, and nothing
   assert.equal(chooseTurn(chooseTurn(stay, { alibi: 'stay' }), { move: 'slip' }).turn.alibi, null);
 });
 
-test('a Slow day counts as stayed and said so, whatever was chosen before', () => {
+test('a Slow day counts as kept going and said so, whatever was chosen before', () => {
   const slip = chooseTurn(evening('energy'), { move: 'slip', alibi: 'slip', follow: [2] });
   for (const turn of [slip.turn, start().turn]) {
     const game = nextStep(choosePace({ ...slip, turn }, EASY), 0);
@@ -148,7 +151,7 @@ test('a Slow day counts as stayed and said so, whatever was chosen before', () =
 // Real saves, made by the version that filled your turn in by itself: one game, on every page.
 const FILLED_IN = JSON.parse(readFileSync(new URL('before-choosing.json', import.meta.url), 'utf8')) as Record<string, Save>;
 
-test('a game saved before nothing was filled in: Stay clears both, and Slip away keeps the players and clears what you said', () => {
+test('a game saved before nothing was filled in: Keep going clears both, and Stop to spy keeps the players and clears what you said', () => {
   const open = (name: string) => unpack(JSON.stringify(FILLED_IN[name])).game!;
   for (const name of ['turn, stay', 'turn, stay and a lie', 'energy']) assert.deepEqual(open(name).turn, NOTHING, name);
   for (const name of ['turn, slip away', 'energy, back from slip away']) assert.deepEqual(open(name).turn, { ...NOTHING, move: 'slip', follow: [2] }, name);
@@ -309,15 +312,23 @@ test('the green buttons say Done only after that page, and Time is up from the d
   assert.deepEqual([...said].sort(), ['done', 'null', 'open', 'up']);
 });
 
-test('Choose a pace opens on Extra mile while the reward is ready, and on Goal once it is used', () => {
-  let ready = 0;
-  for (const games of played())
+test('a day opens with no pace chosen, unless there are no soles left for anything but Slow', () => {
+  let none = 0;
+  // Nobody runs out on Steady, so one game here hurries for three days.
+  for (const games of [...played(), walk(1, [EXTRA, EXTRA, EXTRA, GOAL, EASY]).games])
     for (const game of games.filter(({ at }) => at === 'energy')) {
-      const { energy, free } = seen(game).view.you;
-      assert.equal(game.pace, !energy ? EASY : free ? EXTRA : GOAL);
-      if (free) ready++;
+      const { energy } = seen(game).view.you;
+      assert.equal(game.pace, energy ? UNCHOSEN : EASY);
+      if (!energy) none++;
     }
-  assert.ok(ready > 0);
+  assert.ok(none > 0);
+});
+
+test('Done does nothing before a pace is chosen, and choosing one keeps what was answered', () => {
+  const day = { ...start(), at: 'energy' as const, pace: UNCHOSEN };
+  assert.equal(nextStep(day, 0), day);
+  const game = choosePace(day, GOAL);
+  assert.equal(nextStep(chooseTurn(game, { move: 'stay', alibi: 'stay' }), 0).at, 'headline');
 });
 
 const TRIPS = JSON.parse(readFileSync(new URL('../../../packages/engine/data/old-saves.json', import.meta.url), 'utf8')) as Record<string, Trip>;
@@ -644,8 +655,7 @@ test('the first game goes straight from page to page, without errands, tricks, s
       assert.equal(canResume(game), true);
       assert.equal(seen(game).tracker, null);
       if (game.at === 'energy') {
-        // It opens on Fast the first day, and on Steady after that.
-        assert.equal(game.pace, game.trip.day === 1 ? EXTRA : game.trip.seats[0]!.energy ? GOAL : EASY);
+        assert.equal(game.pace, game.trip.seats[0]!.energy ? UNCHOSEN : EASY);
         game = choosePace(game, paces[game.trip.day - 1]!);
         if (game.trip.day > 1) game = chooseTurn(game, { move: 'stay', ...(game.trip.day > 2 && { alibi: 'stay' }) });
       }
@@ -661,7 +671,8 @@ test('the first game goes straight from page to page, without errands, tricks, s
 
 test('on day 2 of the first game the app tells the truth for you, also when you change your mind', () => {
   let game = firstGame(LENA, 5, 99);
-  while (game.at !== 'energy' || game.trip.day < 2) game = nextStep(game, 0);
+  while (game.at !== 'energy' || game.trip.day < 2) game = next(game, 0);
+  game = choosePace(game, GOAL);
   assert.equal(missing(game.turn), 'do');
   game = chooseTurn(game, { move: 'stay' });
   assert.deepEqual([missing(game.turn), game.turn.alibi], [null, 'stay']);
@@ -674,10 +685,10 @@ test('on day 2 of the first game the app tells the truth for you, also when you 
   assert.deepEqual([today.alibis[0], today.lied, today.slippedAway], ['slip', 0, 2]);
   // From day 3 you choose it yourself.
   while (game.at !== 'energy') game = nextStep(game, 0);
-  assert.equal(missing(chooseTurn(game, { move: 'stay' }).turn), 'say');
+  assert.equal(missing(chooseTurn(choosePace(game, GOAL), { move: 'stay' }).turn), 'say');
 });
 
-test('on day 1 of the first game everyone stays, whatever your pace', () => {
+test('on day 1 of the first game everyone keeps going, whatever your pace', () => {
   for (const pace of [EASY, GOAL, EXTRA]) {
     let game = firstGame(LENA, 5, 99);
     while (game.at !== 'energy') game = nextStep(game, 0);
@@ -724,7 +735,7 @@ test('the first game ends day 1 with only a pace, and days 2 and 3 need what the
   const day = (n: number) => {
     let game = firstGame(LENA, 3, 9);
     while (game.at !== 'energy' || game.trip.day < n) game = next(game, 0);
-    return game;
+    return choosePace(game, GOAL);
   };
   assert.equal(nextStep(day(1), 0).at, 'headline');
   assert.equal(nextStep(day(2), 0).at, 'energy');

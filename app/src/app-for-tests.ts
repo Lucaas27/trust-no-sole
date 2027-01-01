@@ -3,8 +3,8 @@
 // The app's tests share this, and are in several files: each restart loads React Native again and the last copy stays in memory, until the file ends.
 // Import it first: it puts the pretend phone in place.
 import type * as Library from 'expo-router/testing-library';
-import { EASY } from '@trust-no-sole/engine';
-import { chooseTurn, newGame, next, type Game, type Step } from './game/flow';
+import { EASY, EXTRA, GOAL, viewFor } from '@trust-no-sole/engine';
+import { choosePace, chooseTurn, newGame, next, UNCHOSEN, type Game, type Step } from './game/flow';
 import { pack } from './game/save';
 import { TRICKS, trickSpoken } from './words/tricks';
 import { TABS } from './words/your-notes';
@@ -33,7 +33,7 @@ export const KEY = 'trust-no-sole';
 export const PLAYER = { name: 'Lena', shoe: 'rufus' } as const;
 
 /** What only you may see, and only inside an open cover. */
-export const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /will show here each morning|The most that night|^Nobody picked a suspect/m, /You added|group's/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /The others may not know this/, /before you got this errand/, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|Fast day that uses only 1 sole|no soles left, so/, /next Fast day uses 1 sole instead of 2\.$/m];
+export const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Stop to spy one day/, /\bYou (did|stopped|kept going|didn't spy|haven't spied)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /will show here each morning|The most that night|^Nobody picked a suspect/m, /You added|group's/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /The others may not know this/, /before you got this errand/, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|Fast day that uses only 1 sole|no soles left, so/, /next Fast day uses 1 sole instead of 2\.$/m];
 
 /** What the paces were called before they became Slow, Steady and Fast. */
 export const OLD_NAMES = /extra mile|\b(Goal|Easy)\b/i;
@@ -87,7 +87,9 @@ export const saved = () => (JSON.parse(mockDisk.get(KEY)!) as { game: Game | nul
 export const put = (game: Game | null, tricks = true) => mockDisk.set(KEY, pack({ version: 1, player: PLAYER, game, tricks }));
 
 /** A day with everything chosen, so that Done ends it. */
-export const stayed = (game: Game) => chooseTurn(game, { move: 'stay', alibi: 'stay' });
+export const stayed = (game: Game) => chooseTurn(paced(game), { move: 'stay', alibi: 'stay' });
+/** The same day with a pace chosen: Fast where a reward makes it cheap, or else Steady. A pace already chosen stays. */
+export const paced = (game: Game) => (game.pace === UNCHOSEN ? choosePace(game, viewFor(game.trip, 0).you.free ? EXTRA : GOAL) : game);
 /** A game that has reached a step, played by its main button. */
 export function gameAt(step: Step, day = 1, start = newGame(PLAYER, 11, 5)): Game {
   let game: Game = { ...start, turned: true };
@@ -131,17 +133,22 @@ export async function playScreen() {
       return press('Continue');
     case 'energy':
       if (trip.day === 2) await press(/^Slow/, 'radio');
+      else if (saved()!.pace === UNCHOSEN) {
+        await press(/^Done$/);
+        lib.screen.getByText('Choose how far you go.');
+        await press(viewFor(trip, 0).you.free ? /^Fast/ : /^Steady/, 'radio');
+      }
       // Nothing to choose then. Without soles it opens on Slow by itself.
       if (saved()!.pace === EASY) return press('Done');
       await press(/^Done$/);
       lib.screen.getByText("Choose what you'll do.");
-      await press(/^Slip away\. /, 'radio');
+      await press(/^Stop to spy/, 'radio');
       await press(/^Done$/);
-      lib.screen.getByText('Pick one player to spy on.');
+      lib.screen.getByText('Pick a player to spy on.');
       await press(new RegExp(`^${trip.players[2]!.name}, bot`));
       await press(/^Done$/);
       lib.screen.getByText("Choose what you'll tell everyone.");
-      await press('I slipped away', 'radio');
+      await press('I stopped', 'radio');
       await press('Done');
       // The laces close, and then the Headline comes.
       return skipClip();
@@ -195,5 +202,5 @@ export const style = (one: { props: object }) => {
   return StyleSheet.flatten((one.props as { style?: object }).style) as { minHeight?: number };
 };
 
-/** What you'll do and what you'll say: Stay, Slip away, I stayed, I slipped away. The paces are left out, because one is always on. */
+/** What you'll do and what you'll say: Keep going, Stop to spy, I kept going, I stopped. The paces are left out, because one is always on. */
 export const checked = () => lib.screen.queryAllByRole('radio').filter((one) => !/^(Slow|Steady|Fast),/.test(String(one.props.accessibilityLabel))).map((one) => (one.props.accessibilityState as { checked: boolean }).checked);

@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 // The paces, the clips, the maps and the way Home.
-import { castVote, KEY, PLAYER, button, daysShown, doubleTap, everyoneIs, gameAt, headline, launch, lib, mockDisk, mockFelt, mockLuck, noSecrets, path, phone, playing, press, put, saved, skipClip, stayed, words } from './app-for-tests';
+import { castVote, KEY, PLAYER, button, daysShown, doubleTap, everyoneIs, gameAt, headline, launch, lib, mockDisk, mockFelt, mockLuck, noSecrets, path, phone, playing, press, put, saved, skipClip, stayed, words, paced } from './app-for-tests';
 
 import { quickGame } from '@trust-no-sole/engine';
 import { newGame, next, type Game, type Step } from './game/flow';
@@ -8,7 +8,7 @@ import { TABS } from './words/your-notes';
 
 test('Name and shoe changes the next game and never the one you are in, from Home and from a link', async () => {
   for (const url of ['/', '/shoe']) {
-    const game = gameAt('energy', 3);
+    const game = paced(gameAt('energy', 3));
     put(game);
     await launch(url);
     const openPage = async () => {
@@ -55,7 +55,7 @@ test('Name and shoe changes the next game and never the one you are in, from Hom
 
 test('Your shoe says that a game in progress keeps the old name and shoe, and only then', async () => {
   const line = 'Your current game keeps your old name and shoe.';
-  put(gameAt('energy', 3));
+  put(paced(gameAt('energy', 3)));
   await launch('/shoe');
   lib.screen.getByText('Save');
   // A screen reader reaches it too.
@@ -85,7 +85,7 @@ test('what the mole can do is only something to read, and an old guess shows now
     await doubleTap(/^Your role\. Hold/);
     lib.screen.getByText('What the mole can do');
     // A screen reader hears each row in one go, as text.
-    for (const row of ['No sabotage. The mole does nothing today', 'Sabotage, 3 uses. Blows up the bridge. The group loses most of the day\'s distance, or all of it if the mole went Fast', 'Sabotage + False Trail, 1 use. Someone else looks as if they slipped away', 'Sabotage + Cover Story, 1 use. The mole looks as if they stayed']) {
+    for (const row of ['No sabotage. The mole does nothing today', 'Sabotage, 3 uses. Blows up the bridge. The group loses most of the day\'s distance, or all of it if the mole went Fast', 'Sabotage + False Trail, 1 use. Someone else looks as if they stopped', 'Sabotage + Cover Story, 1 use. The mole looks as if they kept going']) {
       const { props } = lib.screen.getByLabelText(row);
       expect([props.accessibilityRole, props.accessibilityState, props.onClick, props.onResponderGrant]).toEqual([undefined, undefined, undefined, undefined]);
     }
@@ -123,7 +123,7 @@ test('the mole is not on show under the unmasking, until the clip gets there', a
 });
 
 test('leaving the app ends a clip in silence, and it goes on only once you are back', async () => {
-  put(stayed(gameAt('energy', 2)));
+  put(stayed(paced(gameAt('energy', 2))));
   await launch();
   await press('Done');
   expect(playing()).toBeDefined();
@@ -143,7 +143,7 @@ test('leaving the app ends a clip in silence, and it goes on only once you are b
 test('the laces lie over Your notes, which would show through their words', async () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { StyleSheet } = require('react-native') as typeof import('react-native');
-  put(stayed(gameAt('energy', 2)));
+  put(stayed(paced(gameAt('energy', 2))));
   await launch();
   await press('Done');
   type Node = { props?: { style?: object; accessibilityViewIsModal?: boolean }; children?: (Node | string)[] | null };
@@ -156,13 +156,13 @@ test('the laces lie over Your notes, which would show through their words', asyn
 });
 
 test('the choices are off the page before the laces move', async () => {
-  put(gameAt('energy', 2));
+  put(paced(gameAt('energy', 2)));
   await launch();
-  await press(/^Slip away\. /, 'radio');
+  await press(/^Stop to spy/, 'radio');
   await press(new RegExp(`^${saved()!.trip.players[2]!.name}, bot`));
-  await press('I stayed', 'radio');
+  await press('I kept going', 'radio');
   await press('Done');
-  expect(words().join('\n')).not.toMatch(/I stayed|Slip away|, bot/);
+  expect(words().join('\n')).not.toMatch(/I kept going|Stop to spy|, bot/);
 });
 
 test('the role reveal looks and feels the same for the mole, until the shoe is turned over', async () => {
@@ -226,7 +226,7 @@ test('a game saved on day 1 before that page existed opens where it was, and goe
     await press('Continue');
     expect(path()).toBe(`/game/${then}`);
   }
-  put(stayed(gameAt('energy')));
+  put(stayed(paced(gameAt('energy'))));
   await launch();
   expect(path()).toBe('/game/energy');
   await press('Done');
@@ -297,10 +297,11 @@ const mapSays = () => ['Close'].concat(lib.screen.getAllByRole('header').map((on
 
 test('a tap on the bar opens the map over the page, and the cross brings the same page back, with its choices', async () => {
   for (const fontScale of [1, 1.6]) {
-    put(gameAt('energy', 3));
+    put(paced(gameAt('energy', 3)));
     await launch('/', undefined, fontScale);
-    await press(/^Slip away/, 'radio');
-    await press('I slipped away', 'radio');
+    await press(/^Stop to spy/, 'radio');
+    await press(new RegExp(`^${saved()!.trip.players[2]!.name}, bot`));
+    await press('I stopped', 'radio');
     const before = JSON.stringify(lib.screen.toJSON());
     expect(bar().props.accessibilityHint).toBe('Opens the map');
     await lib.fireEvent.press(bar());
@@ -337,7 +338,7 @@ test("with an open green panel, one tap on the bar shuts it and opens the map, a
 });
 
 test('the page stays scrolled while the map is over it: an iPhone counts a tap near the top as "scroll up"', async () => {
-  put(gameAt('energy', 2));
+  put(paced(gameAt('energy', 2)));
   await launch();
   const scrollsUp = () => JSON.stringify(lib.screen.toJSON()).match(/"scrollsToTop":(true|false)/g);
   expect(scrollsUp()).toEqual(['"scrollsToTop":true']);
@@ -348,7 +349,7 @@ test('the page stays scrolled while the map is over it: an iPhone counts a tap n
 });
 
 test("Android's back closes only the map, the swipe back waits, and leaving the app keeps it open", async () => {
-  put(gameAt('energy', 2));
+  put(paced(gameAt('energy', 2)));
   await launch();
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { BackHandler } = require('react-native') as typeof import('react-native');
@@ -370,7 +371,7 @@ test("Android's back closes only the map, the swipe back waits, and leaving the 
 
 test('with Reduce Motion or a screen reader on, the map comes and goes at once', async () => {
   for (const calm of ['isReduceMotionEnabled', 'isScreenReaderEnabled'] as const) {
-    put(gameAt('energy', 2));
+    put(paced(gameAt('energy', 2)));
     await launch('/', calm);
     await lib.fireEvent.press(bar());
     expect(mapOpen()).toBe(true);
@@ -386,7 +387,7 @@ test("the Headline's map waits for its clip, and then shows where the group is t
   expect([onPage('Day 2 of 5'), onPage('1,280 km'), onPage('Next town: Lyon')]).toEqual([true, true, true]);
   await shutMap();
   // While the clip plays there's only its Skip.
-  put(stayed(gameAt('energy', 2)));
+  put(stayed(paced(gameAt('energy', 2))));
   await launch();
   await press('Done');
   await skipClip();
@@ -462,7 +463,7 @@ test('there is no way Home while a clip plays, nor before the shoe has been turn
   button('Continue');
   expect(house()).toHaveLength(1);
 
-  for (const [from, start] of [[stayed(gameAt('energy', 2)), 'Done'], [gameAt('loss'), 'Continue']] as const) {
+  for (const [from, start] of [[stayed(paced(gameAt('energy', 2))), 'Done'], [gameAt('loss'), 'Continue']] as const) {
     put(from);
     await launch();
     await press(start);
@@ -482,7 +483,7 @@ test('there is no way Home while a clip plays, nor before the shoe has been turn
 
 test('Home asks before a new game ends the one you are in, and Cancel changes nothing', async () => {
   for (const [at, day] of [['energy', 'on day 3'], ['role', 'on day 1'], ['last', 'on the last day'], ['replay', 'on the last day']] as const) {
-    put(at === 'energy' ? gameAt('energy', 3) : gameAt(at));
+    put(at === 'energy' ? paced(gameAt('energy', 3)) : gameAt(at));
     await launch('/shoe');
     await press('Back');
     // eslint-disable-next-line @typescript-eslint/no-require-imports
