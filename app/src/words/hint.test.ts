@@ -1,4 +1,4 @@
-// Tries every hint against every set of players who could have slipped away, over many simulated games. The hint must never be wrong, and never say who is left.
+// Tries every hint against every set of players who could have stopped, over many simulated games. The hint must never be wrong, and never say who is left.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
@@ -15,7 +15,7 @@ const bits = (n: number) => {
 };
 const has = (mask: number, i: number) => ((mask >> i) & 1) === 1;
 
-/** Every set of players who could have slipped away that day, by trying them all. */
+/** Every set of players who could have stopped that day, by trying them all. */
 function worlds(day: HintDay) {
   const said = day.alibis.reduce((mask, alibi, i) => mask | (Number(alibi === 'slip') << i), 0);
   const fits: number[] = [];
@@ -44,8 +44,8 @@ function prove(days: readonly HintDay[], { kind, out, use, bold, text }: Hint, n
   if (kind === 'out') {
     must(bits(possible & others) === n - 1 - out.length && out.every((i) => i !== you && !has(possible, i)), 'who is ruled out');
     must(bits(possible & others) >= 2, 'names the last one or two left');
-    must(out.every((i) => use.some((day) => never(day, i))), 'they really stayed on a day the mole slipped away');
-    if (use.length === 1) must(out.every((i) => never(use[0]!, i)), 'they really stayed that day');
+    must(out.every((i) => use.some((day) => never(day, i))), 'they really kept going on a day the mole stopped');
+    if (use.length === 1) must(out.every((i) => never(use[0]!, i)), 'they really kept going that day');
     const day = on(use[0]!);
     if (text.startsWith('Nobody lied')) must(use.every((one) => on(one).lied === 0), 'nobody lied');
     if (text.includes('Nobody else lied')) must(day.lied > 0 && day.lied === bits(day.said) - day.slippedAway && day.fits.every((m) => (m & ~day.said) === 0), 'nobody else lied');
@@ -107,7 +107,7 @@ test('the hint is never wrong for groups of 4 to 8 on made-up days either', () =
 });
 
 const NAMES = ['Lena', 'Otto', 'Duchess', 'Juno', 'Bramble', 'Magda'];
-/** `slips` are those who said they slipped away. */
+/** `slips` are those who said they stopped. */
 const day = (n: number, slippedAway: number, lied: number, slips: number[], sabotage: PublicDay['sabotage'] = 'half'): HintDay => ({ day: n, sabotage, slippedAway, lied, alibis: NAMES.map((_, seat) => (slips.includes(seat) ? 'slip' : 'stay')) });
 const said = (...days: HintDay[]) => {
   const { bold, text } = hint(days, NAMES, 0, days.length === 5);
@@ -115,13 +115,13 @@ const said = (...days: HintDay[]) => {
 };
 
 test('the approved words', () => {
-  assert.equal(said(day(3, 4, 0, [0, 1, 3, 5])), "It isn't Duchess or Bramble. Nobody lied on day 3, so they really stayed, while the mole slipped away.");
-  assert.equal(said(day(3, 2, 1, [0, 3, 5])), "It isn't Otto, Duchess or Bramble. On day 3, three said they slipped away but only two did. Nobody else lied, so they really stayed, while the mole slipped away.");
-  assert.equal(said(day(3, 2, 3, [3])), "It isn't Juno. The numbers for day 3 only fit if everyone who said they slipped away lied. So Juno really stayed, while the mole slipped away.");
-  assert.equal(said(day(3, 5, 0, [0, 1, 3, 4, 5]), day(5, 5, 0, [0, 2, 3, 4, 5])), "It isn't Otto or Duchess. Nobody lied on days 3 and 5, so each of them really stayed on a day the mole slipped away.");
-  assert.equal(said(day(3, 2, 0, [0, 1]), day(5, 2, 0, [0, 2])), 'Only one player could be the mole. Nobody else could have slipped away on both day 3 and day 5.');
-  assert.equal(said(day(3, 3, 1, [1, 3])), "It could still be anyone. The mole slipped away on day 3, but the numbers don't rule out anyone.");
-  assert.equal(said(day(3, 5, 0, [1, 2, 3, 4, 5])), "It could still be any of the others. The mole slipped away on day 3, but the numbers don't rule out anyone else.");
+  assert.equal(said(day(3, 4, 0, [0, 1, 3, 5])), "It isn't Duchess or Bramble. Nobody lied on day 3, so they really kept going, while the mole stopped.");
+  assert.equal(said(day(3, 2, 1, [0, 3, 5])), "It isn't Otto, Duchess or Bramble. On day 3, three said they stopped but only two did. Nobody else lied, so they really kept going, while the mole stopped.");
+  assert.equal(said(day(3, 2, 3, [3])), "It isn't Juno. The numbers for day 3 only fit if everyone who said they stopped lied. So Juno really kept going, while the mole stopped.");
+  assert.equal(said(day(3, 5, 0, [0, 1, 3, 4, 5]), day(5, 5, 0, [0, 2, 3, 4, 5])), "It isn't Otto or Duchess. Nobody lied on days 3 and 5, so each of them really kept going on a day the mole stopped.");
+  assert.equal(said(day(3, 2, 0, [0, 1]), day(5, 2, 0, [0, 2])), 'Only one player could be the mole. Nobody else could have stopped on both day 3 and day 5.');
+  assert.equal(said(day(3, 3, 1, [1, 3])), "It could still be anyone. The mole stopped on day 3, but the numbers don't rule out anyone.");
+  assert.equal(said(day(3, 5, 0, [1, 2, 3, 4, 5])), "It could still be any of the others. The mole stopped on day 3, but the numbers don't rule out anyone else.");
   assert.equal(said(day(1, 1, 1, [], 'none')), "It could be anyone. There's been no sabotage yet.");
   assert.equal(said(...[1, 2, 3, 4, 5].map((n) => day(n, 1, 1, [], 'none'))), 'It could be anyone. There was no sabotage.');
 });

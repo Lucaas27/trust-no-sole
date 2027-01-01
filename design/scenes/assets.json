@@ -33,7 +33,7 @@
   },
   {
    "name": "four clips",
-   "what": "role reveal, Headline, slipping away, unmasking, each with a short version",
+   "what": "role reveal, Headline, stopping, unmasking, each with a short version",
    "files": [
     "design/screens/moments.js",
     "design/screens/moments.css"

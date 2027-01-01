@@ -56,16 +56,16 @@ test('choices that are not finished survive closing the app', async () => {
   put(gameAt('energy', 2));
   await launch();
   await press(/^Fast/, 'radio');
-  await press(/^Slip away\. /, 'radio');
+  await press(/^Stop to spy/, 'radio');
   const [, , first, second] = saved()!.trip.players;
   await press(new RegExp(`^${first!.name}, bot`));
   await press(new RegExp(`^${second!.name}, bot`));
-  await press('I stayed', 'radio');
+  await press('I kept going', 'radio');
   await launch();
   expect(path()).toBe('/game/energy');
   button(`${first!.name}, bot, pick 1`);
   button(`${second!.name}, bot, pick 2`);
-  expect(button('I stayed', 'radio').props.accessibilityState).toEqual({ checked: true });
+  expect(button('I kept going', 'radio').props.accessibilityState).toEqual({ checked: true });
 
   // A slower pace drops the second pick, and only that.
   await press(/^Steady/, 'radio');
@@ -277,7 +277,7 @@ test('your errand and how far along it is are inside Your notes, on every page t
       for (const one of [2, 0, 1] as const) {
         await lib.fireEvent.press(tab(one));
         const page = words().join(' ').replace(/ +/g, ' ');
-        expect(page).toMatch(/Your errand: Have someone spy on you on a day you stayed\./);
+        expect(page).toMatch(/Your errand: Have someone spy on you on a day you keep going\./);
         expect(page).toMatch(day === 5 ? /Not finished\. Time is up\. It costs you nothing\./ : /Not done yet\. \d days? left\./);
       }
       // At ordinary sizes it stays in place while the rest scrolls.
@@ -327,7 +327,7 @@ test('a finished errand: its page, then Done on the buttons, and the reward on i
   lib.screen.getByText('You have private news');
   noSecrets();
   await doubleTap(/^Only for you/);
-  for (const line of ['Errand done', 'Slip away and say you stayed.', 'Your reward', 'Your next Fast day uses 1 sole instead of 2.']) lib.screen.getByText(line);
+  for (const line of ['Errand done', 'Stop to spy, and say you kept going.', 'Your reward', 'Your next Fast day uses 1 sole instead of 2.']) lib.screen.getByText(line);
   await press('Continue');
   expect(path()).toBe('/game/talk');
   await press('Continue');
@@ -350,8 +350,8 @@ test('a finished errand: its page, then Done on the buttons, and the reward on i
   await doubleTap(/^Your role\. Hold/);
   expect(lib.screen.queryAllByRole('switch')).toHaveLength(0);
   await press('Hide');
-  await press(/^Stay/, 'radio');
-  await press('I stayed', 'radio');
+  await press(/^Keep going/, 'radio');
+  await press('I kept going', 'radio');
   await press('Done');
   await skipClip();
   expect(saved()!.trip.seats[0]).toMatchObject({ energy: energy! - 1, freeUsed: true });
@@ -448,12 +448,12 @@ test('after a sabotage the Headline says how many it could be, with the true num
       deeds.forEach((deed, seat) => (deed.move = seat && seat <= slipped ? 'slip' : 'stay'));
       put(game);
       await launch();
-      lib.screen.getByText(slipped === 1 ? 'The only player who slipped away did it' : 'One of the 3 who slipped away did it');
+      lib.screen.getByText(slipped === 1 ? 'The only player who stopped did it' : 'One stopped to do it, the other 2 to spy');
     }
   }
   put(headline({}));
   await launch();
-  expect(words().join('\n')).not.toMatch(/slipped away did it/);
+  expect(words().join('\n')).not.toMatch(/stopped to do it|stopped did it/);
 });
 
 /** From the Verdict to the end, by voting for this seat. */

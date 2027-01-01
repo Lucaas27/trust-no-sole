@@ -215,7 +215,7 @@ function SawLine({ line: { text, trick, end, mark }, why, size, weight, colour }
 
 const QUIET = '#6F5E84';
 /** Staying is the usual thing, so it's quiet. */
-const What = ({ move, size, dim, mark, under }: { move: Move; size: number; dim?: boolean; mark?: Mark | null; /** The mark goes under "Stayed", where days are too narrow for it beside. */ under?: boolean }) => {
+const What = ({ move, size, dim, mark, under }: { move: Move; size: number; dim?: boolean; mark?: Mark | null; /** The mark goes under "Kept going", where days are too narrow for it beside. */ under?: boolean }) => {
   const c = useColours();
   const { body, tight } = useLayout();
   const look = { size, line: 1.15, weight: move === 'slip' && !dim ? 700 : 500, colour: move === 'stay' ? QUIET : dim ? c.mut : c.t, center: true } as const;
@@ -363,7 +363,7 @@ function TableRow({ row: { seat, name, squares }, view, names, beside, fit, dim 
 }
 
 const LINE = 28;
-/** "You saw: slipped away", each under its own day with a small arrow. The square's own words already say it to a screen reader. */
+/** "You saw: stopped", each under its own day with a small arrow. The square's own words already say it to a screen reader. */
 function Clashes({ squares, lower }: { squares: readonly Square[]; lower: boolean }) {
   const c = useColours();
   const { width: screen, body } = useLayout();
@@ -454,7 +454,7 @@ function DaysTable({ days, waits }: { days: readonly Day[]; waits: string | null
       {row('Spied on you', ({ spied }) => <Body size={size} line={1.15} weight={spied ? 700 : 500} colour={spied ? c.t : QUIET}>{spied ? 'Yes' : 'No'}</Body>)}
       {row('You added', ({ km, of }) => <><Body size={size} line={1.15} weight={700}>{`${km} km`}</Body><Body size={size} line={1.15} colour={c.mut}>{`of ${of ?? '?'}`}</Body></>, { height: 34, aloud: ({ added }) => added })}
       <Body size={16} line={1.3} weight={800} accessibilityRole="header" style={{ paddingTop: 8, paddingHorizontal: 5, paddingBottom: 1 }}>{EVERYONE}</Body>
-      {row('Slipped away', ({ slippedAway }) => number(slippedAway), { height: beside ? 24 : 40, aloud: ({ counted }) => counted.slippedAway })}
+      {row('Stopped', ({ slippedAway }) => number(slippedAway), { height: beside ? 24 : 40, aloud: ({ counted }) => counted.slippedAway })}
       {row('Lied', ({ lied }) => number(lied), { height: 24, aloud: ({ counted }) => counted.lied })}
       {/* A screen reader has just heard it, with what you added. */}
       {waits && <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ paddingTop: 5, paddingHorizontal: 5 }}><Body size={14} line={1.3} colour={c.mut}>{waits}</Body></View>}
@@ -478,7 +478,7 @@ function DaysInWords({ days, waits }: { days: readonly Day[]; waits: string | nu
       {fact('Spied on you', spied ? 'Yes' : 'No')}
       {fact('You added', of === null ? `${km} km` : `${km} of ${of} km`, added)}
       {of === null && <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Body line={1.3} colour={c.mut}>{waits}</Body></View>}
-      {fact('Slipped away, counting you', slippedAway)}
+      {fact('Stopped, counting you', slippedAway)}
       {fact('Lied, counting you', lied)}
     </View>
   ));

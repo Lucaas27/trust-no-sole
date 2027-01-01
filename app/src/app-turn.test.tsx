@@ -30,7 +30,7 @@ test('shut, Your notes looks the same whatever you saw, on every page that has i
       shut.push(page);
       await doubleTap(/^Your notes/);
       await lib.fireEvent.press(tab(1));
-      expect(words().join('\n')).toMatch(new RegExp(`${game.trip.players[who]!.name} (stayed|slipped away)`));
+      expect(words().join('\n')).toMatch(new RegExp(`${game.trip.players[who]!.name} (kept going|stopped)`));
       await doubleTap(/^Your notes/);
       noSecrets();
       expect(JSON.stringify(lib.screen.toJSON())).toBe(page);
@@ -39,7 +39,7 @@ test('shut, Your notes looks the same whatever you saw, on every page that has i
   }
 });
 
-/** Nobody lied on day 2 and the bridge blew up, so whoever said they stayed that day did. */
+/** Nobody lied on day 2 and the bridge blew up, so whoever said they kept going that day did. */
 function ruledOut(at: Step = 'suspect', day = 2): Game {
   const game = structuredClone(gameAt(at, day));
   const { deeds } = game.trip.history[1]!;
@@ -63,14 +63,14 @@ test('the hint says who it can\'t be, on Sole Suspect, on the Verdict and in You
     put(game);
     await launch('/', undefined, 1);
     noSecrets();
-    expect(words().join(' ')).toContain(`It isn't ${out.join(' or ')}. Nobody lied on day 2, so they really stayed, while the mole slipped away. Your notes add what only you know.`.replace('. Nobody', '.  Nobody'));
+    expect(words().join(' ')).toContain(`It isn't ${out.join(' or ')}. Nobody lied on day 2, so they really kept going, while the mole stopped. Your notes add what only you know.`.replace('. Nobody', '.  Nobody'));
     await doubleTap(/^Your notes/);
     // What only you know can add to it, and it comes first, as one item.
     lib.screen.getByLabelText(/^(It isn't .* or .*|Only (one|two) players? could be the mole)\. /);
     if (lib.screen.queryByLabelText(/^Only one/)) continue;
     lib.screen.getByRole('header', { name: "Can't be the mole" });
     // What they said waits for a tap.
-    const theirs = new RegExp(`^${out[0]}, day 2, said they stayed\\.$`);
+    const theirs = new RegExp(`^${out[0]}, day 2, said they kept going\\.$`);
     expect(lib.screen.queryByLabelText(theirs)).toBeNull();
     await press('What they said');
     lib.screen.getByLabelText(theirs);
@@ -109,10 +109,10 @@ test('looking at your days keeps your choices, and opening one green view shuts 
   put({ ...gameAt('energy', 4), pace: 20 });
   await launch('/', undefined, 1);
   const { players } = saved()!.trip;
-  await press(/^Slip away\. /, 'radio');
+  await press(/^Stop to spy/, 'radio');
   await press(new RegExp(`^${players[2]!.name}, bot`));
   await press(new RegExp(`^${players[3]!.name}, bot`));
-  await press('I stayed', 'radio');
+  await press('I kept going', 'radio');
   const before = words();
   const disk = mockDisk.get(KEY);
   await doubleTap(/^Your notes/);
@@ -178,7 +178,7 @@ test('a day opens with nothing chosen but the pace, the same for the mole, and D
       await done("Choose what you'll do.");
       // A second Done says it again.
       await done("Choose what you'll do.");
-      await press(/^Slip away\. /, 'radio');
+      await press(/^Stop to spy/, 'radio');
       expect(asked()).toEqual([]);
       expect(checked()).toEqual([false, true, false, false]);
       await done('Pick one player to spy on.');
@@ -186,7 +186,7 @@ test('a day opens with nothing chosen but the pace, the same for the mole, and D
       await done("Choose what you'll tell everyone.");
       expect(saved()!.at).toBe('energy');
       expect(said).toEqual(["Choose what you'll do.", "Choose what you'll do.", 'Pick one player to spy on.', "Choose what you'll tell everyone."]);
-      await press('I stayed', 'radio');
+      await press('I kept going', 'radio');
       expect(checked()).toEqual([false, true, true, false]);
       await press('Done');
       expect(playing()).toBeDefined();
@@ -210,19 +210,19 @@ test('Done with something missing shuts Your role and Your notes first', async (
   }
 });
 
-test('changing between Stay and Slip away asks again what you will say, and a tap on what is already on changes nothing', async () => {
+test('changing between Keep going and Stop to spy asks again what you will say, and a tap on what is already on changes nothing', async () => {
   put(gameAt('energy', 2));
   await launch();
-  await press('I stayed', 'radio');
-  await press(/^Stay/, 'radio');
+  await press('I kept going', 'radio');
+  await press(/^Keep going/, 'radio');
   expect(checked()).toEqual([true, false, true, false]);
-  await press(/^Slip away\. /, 'radio');
+  await press(/^Stop to spy/, 'radio');
   expect(checked()).toEqual([false, true, false, false]);
-  await press('I stayed', 'radio');
+  await press('I kept going', 'radio');
   await press(new RegExp(`^${saved()!.trip.players[2]!.name}, bot`));
   const disk = mockDisk.get(KEY);
-  await press(/^Slip away\. /, 'radio');
-  await press('I stayed', 'radio');
+  await press(/^Stop to spy/, 'radio');
+  await press('I kept going', 'radio');
   expect(mockDisk.get(KEY)).toBe(disk);
   // Looking at every pace keeps them too.
   for (const pace of [/^Slow/, /^Fast/, /^Steady/]) await press(pace, 'radio');
@@ -250,9 +250,9 @@ test('a game saved when a day filled itself in opens every page, and asks once',
     expect(words().join(' ')).not.toMatch(/energy/i);
     if (at !== 'energy') continue;
     expect(words().join(' ').replace(/ +/g, ' ')).toMatch(/\d soles? for (today|\d days)\. Going faster uses more\./);
-    expect(checked()).toEqual([false, name.includes('slip away'), false, false]);
-    await press(/^Stay/, 'radio');
-    await press('I slipped away', 'radio');
+    expect(checked()).toEqual([false, name.includes('slip'), false, false]);
+    await press(/^Keep going/, 'radio');
+    await press('I stopped', 'radio');
     await launch();
     expect(checked()).toEqual([true, false, false, true]);
   }
@@ -335,7 +335,7 @@ test('Suspects has every night so far, from the same totals as the morning page,
 test('the reported game: Otto was caught twice, so a day they seemed to stay never clears them', async () => {
   const game = structuredClone(gameAt('verdict', 5));
   const { history, mole } = game.trip;
-  // Someone else who could be seen to stay, and two more who slipped away.
+  // Someone else who could be seen to stay, and two more who stopped.
   const [other, a, b] = [1, 2, 3, 4, 5].filter((seat) => seat !== mole) as [number, number, number];
   const day = (i: number, slips: number[], lies: number[], follows: [number, 'stay' | 'slip'][], struck = true) => {
     history[i]!.deeds.forEach((deed, seat) => Object.assign(deed, { move: slips.includes(seat) ? 'slip' : 'stay', alibi: slips.includes(seat) === lies.includes(seat) ? 'stay' : 'slip', follows: seat ? [] : follows.map(([who, saw]) => ({ who, saw })) }));
@@ -352,12 +352,12 @@ test('the reported game: Otto was caught twice, so a day they seemed to stay nev
   noSecrets();
   await doubleTap(/^Your notes/);
   const box = lib.screen.getByRole('link', { name: /^It could still be anyone\./ });
-  expect(box.props.accessibilityLabel).toBe(`It could still be anyone. You saw ${name} slip away on days 3 and 5, both with a sabotage, but they said they stayed. On day 4 you saw them stay, or a trick. The others may not know this.`);
+  expect(box.props.accessibilityLabel).toBe(`It could still be anyone. You saw ${name} stop on days 3 and 5, both with a sabotage, but they said they kept going. On day 4 you saw them keep going, or a trick. The others may not know this.`);
   await lib.fireEvent.press(box);
   lib.screen.getByText(TRICKS.intro);
   await press('Back to your notes');
   await lib.fireEvent.press(tab(1));
-  lib.screen.getByText(`${name} stayed, unless it was a trick`);
+  lib.screen.getByText(`${name} kept going, unless it was a trick`);
 });
 
 test('a game saved before Suspects shows its earlier nights at once', async () => {
@@ -374,7 +374,7 @@ test('"a trick" in Your notes opens the explanation there, and Back returns', as
   const game = structuredClone(gameAt('headline', 2));
   const { mole, history } = game.trip;
   const [who, away] = [1, 2, 3].filter((seat) => seat !== mole) as [number, number];
-  // You saw somebody stay. The mole hid that they slipped away, so it could be this one.
+  // You saw somebody stay. The mole hid that they stopped, so it could be this one.
   history[1]!.deeds.forEach((deed, seat) => Object.assign(deed, { move: [0, away, mole].includes(seat) ? 'slip' : 'stay', alibi: [0, away].includes(seat) ? 'slip' : 'stay', follows: seat ? [] : [{ who, saw: 'stay' }] }));
   Object.assign(history[0]!, { strike: null, lost: 0 });
   Object.assign(history[1]!, { strike: { strength: 'half', row: 'sabotage', trail: null }, lost: 100 });
@@ -480,7 +480,7 @@ test('a phone with a save from before this page sees it once too', async () => {
   expect(path()).toBe('/game/tricks');
 });
 
-test('on day 1 only, someone who stayed is told what slipping away is for', async () => {
+test('on day 1 only, someone who kept going is told what stopping is for', async () => {
   for (const [step, day] of [['headline', 1], ['suspect', 1], ['energy', 2], ['headline', 2], ['last', 5]] as const) {
     put(gameAt(step, day));
     await launch();
@@ -498,14 +498,14 @@ test("the page that gives out the errand opens only the errand", async () => {
   const before = words();
   await doubleTap(/^Only for you\. Hold/);
   const inside = words().filter((one) => !before.includes(one));
-  expect(inside.filter((one, i) => inside.indexOf(one) === i).join(' ').replace(/ +/g, ' ')).toMatch(/^Stay and say you slipped away\. Not done yet\. 3 days left\. Hide$/);
+  expect(inside.filter((one, i) => inside.indexOf(one) === i).join(' ').replace(/ +/g, ' ')).toMatch(/^Keep going, and say you stopped\. Not done yet\. 3 days left\. Hide$/);
   expect(lib.screen.getAllByText('Your errand')).toHaveLength(2);
   expect(words().join('\n')).not.toMatch(/You are (innocent|the mole)|What the mole can do|Finish by day 4/);
   await press('Hide');
   expect(words()).toEqual(before);
 });
 
-/** A finished game with everything the replay can say: you lied and stayed, six spied on one day, both tricks, and the group named you. */
+/** A finished game with everything the replay can say: you lied and kept going, six spied on one day, both tricks, and the group named you. */
 function finishedGame(name = PLAYER.name): Game {
   const game = structuredClone(gameAt('replay', 5, newGame({ ...PLAYER, name }, 11, 5)));
   const { trip } = game;
@@ -542,19 +542,19 @@ test('What really happened: a card for each day, with everything said in full an
     if (path() === '/') await press(/^Continue/);
     expect(path()).toBe('/game/replay');
     expect(daysShown()).toEqual(['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5']);
-    for (const line of ['All 640 km lost', '160 of 320 km lost', '600 of 1,200 km lost', 'Everyone stayed. Nobody lied.', 'Who voted for whom']) lib.screen.getByText(line);
+    for (const line of ['All 640 km lost', '160 of 320 km lost', '600 of 1,200 km lost', 'Everyone kept going. Nobody lied.', 'Who voted for whom']) lib.screen.getByText(line);
     expect(lib.screen.getAllByText('No sabotage')).toHaveLength(2);
     expect(lib.screen.getAllByText(`${M} blew up the bridge`)).toHaveLength(3);
-    lib.screen.getByText('False Trail: made it look as if you slipped away. It fooled nobody.');
-    lib.screen.getByText(`Cover Story: made it look as if ${M} stayed. It fooled you.`);
+    lib.screen.getByText('False Trail: made it look as if you stopped. It fooled nobody.');
+    lib.screen.getByText(`Cover Story: made it look as if ${M} kept going. It fooled you.`);
     // A screen reader hears each person's line in one go, the lie included.
     const by = (seat: string) => players.findIndex(({ name }) => name === seat);
-    const spies = [[0, `You spied on ${a} and ${M}. Lie. Said you stayed`], [by(a!), `${a} spied on you`], [by(b!), `${b} spied on ${a} and ${c}. Lie. Said they stayed`], [by(c!), `${c} spied on you and ${d}`], [by(d!), `${d} spied on ${M}`], [mole, `${M} spied on you and ${b}. Lie. Said they stayed`]] as [number, string][];
+    const spies = [[0, `You spied on ${a} and ${M}. Lie. Said you kept going`], [by(a!), `${a} spied on you`], [by(b!), `${b} spied on ${a} and ${c}. Lie. Said they kept going`], [by(c!), `${c} spied on you and ${d}`], [by(d!), `${d} spied on ${M}`], [mole, `${M} spied on you and ${b}. Lie. Said they kept going`]] as [number, string][];
     const heard = words();
     const at = spies.sort(([x], [y]) => x - y).map(([, line]) => heard.indexOf(line));
     expect(at.every((place, i) => place > (at[i - 1] ?? 0))).toBe(true);
-    lib.screen.getByLabelText(`${a} stayed. Lie. Said they slipped away`);
-    lib.screen.getByLabelText('You stayed. Lie. Said you slipped away');
+    lib.screen.getByLabelText(`${a} kept going. Lie. Said they stopped`);
+    lib.screen.getByLabelText('You kept going. Lie. Said you stopped');
     lib.screen.getByLabelText(`You voted for ${M}, the mole`);
     lib.screen.getByLabelText(`${M} voted for ${a}`);
     lib.screen.getByLabelText(new RegExp(`^(\\w+, ){2}\\w+ and \\w+ voted for you$`));
@@ -605,8 +605,8 @@ test('a game saved by an earlier version opens Your notes on its day and on the 
   expect(words().filter((one) => /^You added \d+ of the group's \d+ kilometres\.$/.test(one))).toHaveLength(day - 1);
   await doubleTap(/^Your notes/);
   // Its choices were filled in, so they're asked for again.
-  await press(/^Stay/, 'radio');
-  await press('I stayed', 'radio');
+  await press(/^Keep going/, 'radio');
+  await press('I kept going', 'radio');
   await press('Done');
   // The laces, then the Headline's own clip.
   await skipClip();
@@ -644,7 +644,7 @@ test('the sentence about soles takes the place of their words, comes and goes wi
   expect(box()).toBe(spare);
   await press(/^Steady/, 'radio');
   expect(box()).toBeNull();
-  expect(said).toEqual([spare, 'You stay with the group. Everyone is told that you stayed.'].reverse());
+  expect(said).toEqual([spare, "On a Slow day there's no time to stop. Everyone is told that you kept going."].reverse());
 
   // Too expensive: the same message as before, and the chosen pace stays.
   await open(1, 10);
@@ -654,7 +654,7 @@ test('the sentence about soles takes the place of their words, comes and goes wi
   expect(box()).toBe('You only have 1 sole left.');
   await press(/^Slow/, 'radio');
   expect(box()).toBeNull();
-  expect(said).toEqual(['You only have 1 sole left.', 'You stay with the group. Everyone is told that you stayed.']);
+  expect(said).toEqual(['You only have 1 sole left.', "On a Slow day there's no time to stop. Everyone is told that you kept going."]);
 
   // With no soles at all there's nothing to do about it, until you try.
   await open(0, 5);

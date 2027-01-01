@@ -90,7 +90,7 @@ export function upgrade(game: Game): Game {
     pace = EXTRA;
     turn = { ...turn, free: false };
   }
-  // Nothing says whether these were chosen or filled in. Stay was the first choice, so it may be nobody's. Nobody slips away by accident, but what they'd say was filled in then too.
+  // Nothing says whether these were chosen or filled in. Keep going was the first choice, so it may be nobody's. Nobody stops by accident, but what they'd say was filled in then too.
   if (!game.asks) turn = { ...turn, move: turn.move === 'slip' ? 'slip' : null, alibi: null };
   return { ...game, at: pageOf(game.at), pace, turn, cheered, asks: true };
 }

@@ -121,7 +121,7 @@ test('a day never ends with something missing', () => {
   assert.equal(nextStep(chooseTurn(turn, { move: 'slip', alibi: 'stay', follow: [2] }), 0).at, 'headline');
 });
 
-test('switching between Stay and Slip away clears what you will say, and nothing else does', () => {
+test('switching between Keep going and Stop to spy clears what you will say, and nothing else does', () => {
   const turn = evening('energy');
   // Chosen first, before what you'll do: both were deliberate.
   const said = chooseTurn(turn, { alibi: 'stay' });
@@ -135,7 +135,7 @@ test('switching between Stay and Slip away clears what you will say, and nothing
   assert.equal(chooseTurn(chooseTurn(stay, { alibi: 'stay' }), { move: 'slip' }).turn.alibi, null);
 });
 
-test('a Slow day counts as stayed and said so, whatever was chosen before', () => {
+test('a Slow day counts as kept going and said so, whatever was chosen before', () => {
   const slip = chooseTurn(evening('energy'), { move: 'slip', alibi: 'slip', follow: [2] });
   for (const turn of [slip.turn, start().turn]) {
     const game = nextStep(choosePace({ ...slip, turn }, EASY), 0);
@@ -148,7 +148,7 @@ test('a Slow day counts as stayed and said so, whatever was chosen before', () =
 // Real saves, made by the version that filled your turn in by itself: one game, on every page.
 const FILLED_IN = JSON.parse(readFileSync(new URL('before-choosing.json', import.meta.url), 'utf8')) as Record<string, Save>;
 
-test('a game saved before nothing was filled in: Stay clears both, and Slip away keeps the players and clears what you said', () => {
+test('a game saved before nothing was filled in: Keep going clears both, and Stop to spy keeps the players and clears what you said', () => {
   const open = (name: string) => unpack(JSON.stringify(FILLED_IN[name])).game!;
   for (const name of ['turn, stay', 'turn, stay and a lie', 'energy']) assert.deepEqual(open(name).turn, NOTHING, name);
   for (const name of ['turn, slip away', 'energy, back from slip away']) assert.deepEqual(open(name).turn, { ...NOTHING, move: 'slip', follow: [2] }, name);
@@ -677,7 +677,7 @@ test('on day 2 of the first game the app tells the truth for you, also when you 
   assert.equal(missing(chooseTurn(game, { move: 'stay' }).turn), 'say');
 });
 
-test('on day 1 of the first game everyone stays, whatever your pace', () => {
+test('on day 1 of the first game everyone keeps going, whatever your pace', () => {
   for (const pace of [EASY, GOAL, EXTRA]) {
     let game = firstGame(LENA, 5, 99);
     while (game.at !== 'energy') game = nextStep(game, 0);

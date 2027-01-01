@@ -148,7 +148,7 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
             {shown.spying && (
               <View ref={counts} style={{ marginTop: -3 }}>
                 <Timed id="counts" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 26, rowGap: 2 }}>
-                  <Timed id="slipped"><Count n={today.slippedAway} what="slipped away" /></Timed>
+                  <Timed id="slipped"><Count n={today.slippedAway} what="stopped" /></Timed>
                   {shown.saying && <Timed id="lied"><Count n={today.lied} what="lied" /></Timed>}
                 </Timed>
               </View>

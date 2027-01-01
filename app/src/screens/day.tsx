@@ -22,7 +22,7 @@ import { useNotes, YourNotes } from '@/ui/your-notes';
 import { useHolding, useOneOpen } from '@/use-holding';
 import { lessons, shows } from '@/words/first-game';
 import { roadNow } from '@/words/road';
-import { besideSoles, dayTitle, energyBox, energyLine, ERRAND_REWARD, FASTER_USES, kmFor, MOLE_MUST, moveSpoken, notEnough, nowSpying, PACES, paceSpoken, soleSpoken, SPY_AND_ADD, SPY_FINDS, spyingShort, uses, YOU_ADD, YOU_STAY } from '@/words/words';
+import { besideSoles, dayTitle, energyBox, energyLine, ERRAND_REWARD, FASTER_USES, kmFor, MOLE_MUST, moveSpoken, notEnough, nowSpying, PACES, paceSpoken, soleSpoken, SPY_FINDS, spyingShort, uses, YOU_ADD, YOU_STAY } from '@/words/words';
 
 const MOVES = ['stay', 'slip'] as const;
 type Move = (typeof MOVES)[number];
@@ -136,8 +136,8 @@ function Paces({ game: { view, pace }, move, onChoose }: { game: Seen; move: Mov
   );
 }
 
-/** Stay or slip away, each with its distance: the same numbers as on the pace you chose. With neither chosen yet, both are white with an edge. */
-function Moves({ chosen, pace, view: { balance, players }, onChoose }: { chosen: Move | null; pace: number; view: Seen['view']; onChoose: (move: Move) => void }) {
+/** Keep going or stop, each with its distance: the same numbers as on the pace you chose. With neither chosen yet, both are white with an edge. */
+function Moves({ chosen, pace, spied, view: { balance, players }, onChoose }: { chosen: Move | null; pace: number; /** Who is picked, for a screen reader. */ spied: string[]; view: Seen['view']; onChoose: (move: Move) => void }) {
   const c = useColours();
   const { stacked, body, close } = useLayout();
   const edge = chosen === null ? OPEN_EDGE : 0;
@@ -152,13 +152,13 @@ function Moves({ chosen, pace, view: { balance, players }, onChoose }: { chosen:
             onPress={() => onChoose(move)}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
-            accessibilityLabel={moveSpoken(move, pace, balance, players.length)}
+            accessibilityLabel={moveSpoken(move, pace, balance, players.length, spied)}
             style={[{ flex: stacked ? undefined : 1, minHeight: close ? 52 : 58, borderRadius: 22, backgroundColor: on ? c.on : c.soft, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 - edge, paddingVertical: (stacked ? 10 : 4) - edge }, edge > 0 && openLook(c)]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 * body }}>
               {on && <Tick size={body} />}
-              <Body weight={800} line={1.2} colour={colour}>{move === 'stay' ? 'Stay' : 'Slip away'}</Body>
+              <Body weight={800} line={1.2} colour={colour}>{move === 'stay' ? 'Keep going' : 'Stop to spy'}</Body>
             </View>
-            <Body weight={600} size={15} line={1.25} colour={colour} center>{move === 'stay' ? YOU_ADD : SPY_AND_ADD} <Body weight={800} size={15} line={1.25} colour={colour}>{`${kmFor(balance, players.length, pace, move)}\u00a0km`}</Body></Body>
+            <Body weight={600} size={15} line={1.25} colour={colour} center>{YOU_ADD} <Body weight={800} size={15} line={1.25} colour={colour}>{`${kmFor(balance, players.length, pace, move)}\u00a0km`}</Body></Body>
           </Tap>
         );
       })}
@@ -248,7 +248,7 @@ export function Day({ game }: { game: Seen }) {
             <>
               {/* A tap on what's already on changes nothing. */}
               <Group title={<Heading3>{"What you'll do"}</Heading3>} {...group('do')}>
-                <Moves chosen={turn.move} pace={pace} view={view} onChoose={(to) => to !== turn.move && change({ move: to })} />
+                <Moves chosen={turn.move} pace={pace} view={view} spied={turn.follow.map((seat) => players[seat]!.name)} onChoose={(to) => to !== turn.move && change({ move: to })} />
               </Group>
               {slip && under && <Small>{under}</Small>}
               {slip && (
@@ -259,7 +259,7 @@ export function Day({ game }: { game: Seen }) {
               <Tip lesson={lesson.saying} />
               {parts.saying && (
                 <Group title={<Heading3>{"What you'll tell everyone"}</Heading3>} {...group('say')}>
-                  <Pair short={close} options={['I stayed', 'I slipped away']} chosen={turn.alibi && MOVES.indexOf(turn.alibi)} onChoose={(i) => MOVES[i] !== turn.alibi && change({ alibi: MOVES[i] })} />
+                  <Pair short={close} options={['I kept going', 'I stopped']} chosen={turn.alibi && MOVES.indexOf(turn.alibi)} onChoose={(i) => MOVES[i] !== turn.alibi && change({ alibi: MOVES[i] })} />
                 </Group>
               )}
             </>

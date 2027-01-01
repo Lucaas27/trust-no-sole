@@ -47,9 +47,9 @@ test('one line teaches each day, in the approved words, and an ordinary game has
   const games = firstGames(drawn);
   const said = (step: Step, day: number) => lessons(at(games, step, day).view);
   assert.equal(line(said('energy', 1).pace), "The six of you need 1,800 km to reach Rome. Choose how many you'll add today.");
-  assert.equal(line(said('energy', 2).spying), 'The mole has to slip away to cause trouble. Spy on a player to find out if they slipped away.');
-  assert.equal(line(said('energy', 3).saying), 'Tonight everyone says if they stayed or slipped away. Anyone can lie, even you.');
-  assert.equal(line(said('headline', 4).news), "One of the 3 who slipped away did it. Anyone who stayed isn't the mole.");
+  assert.equal(line(said('energy', 2).spying), 'The mole has to stop to cause trouble. Spy on a player to find out if they stopped too.');
+  assert.equal(line(said('energy', 3).saying), 'Tonight everyone says if they stopped or kept going. Anyone can lie, even you.');
+  assert.equal(line(said('headline', 4).news), "One stopped to do it, the other 2 to spy. Anyone who kept going isn't the mole.");
   assert.equal(line(said('verdict', 5).vote), "Your vote decides. Name the mole and you win, even if you don't reach Rome.");
   const counts = games.filter(({ at: step }) => ['energy', 'headline', 'last', 'verdict'].includes(step)).map((one) => {
     const all = lessons(seen(one).view);
@@ -61,9 +61,9 @@ test('one line teaches each day, in the approved words, and an ordinary game has
   assert.deepEqual(Object.values(ordinary).filter(Boolean), []);
 });
 
-test('the number after the sabotage is 2 if you stayed', () => {
+test('the number after the sabotage is 2 if you kept going', () => {
   const games = firstGames([{ pace: EXTRA }, { pace: GOAL }, { pace: GOAL }, { pace: GOAL }, { pace: EXTRA }]);
-  assert.match(line(lessons(at(games, 'headline', 4).view).news)!, /^One of the 2 who slipped away did it\./);
+  assert.match(line(lessons(at(games, 'headline', 4).view).news)!, /^One stopped to do it, the other to spy\./);
 });
 
 test('going Slow moves nothing: each line is there on its own day, once', () => {
@@ -94,22 +94,22 @@ test('Your notes say what you saw, and from day 4 what it proves', () => {
   const games = firstGames(drawn);
   const second = notes(games, 'headline', 2);
   const { name } = second;
-  assert.deepEqual([second.box, second.saw, second.none], [null, [{ day: 2, lines: [`${name(1)} slipped away`] }], null]);
-  assert.deepEqual(notes(games, 'headline', 3).saw.at(-1), { day: 3, lines: [`${name(4)} stayed`] });
+  assert.deepEqual([second.box, second.saw, second.none], [null, [{ day: 2, lines: [`${name(1)} stopped`] }], null]);
+  assert.deepEqual(notes(games, 'headline', 3).saw.at(-1), { day: 3, lines: [`${name(4)} kept going`] });
   const fourth = notes(games, 'headline', 4);
   assert.equal(fourth.box!.bold, 'Only two players could be the mole.');
-  assert.match(fourth.box!.text, /^Nobody lied on day 4, so \w+, \w+ and \w+ really stayed, while the mole slipped away\.$/);
+  assert.match(fourth.box!.text, /^Nobody lied on day 4, so \w+, \w+ and \w+ really kept going, while the mole stopped\.$/);
   for (const part of [1, 2, 4]) assert.ok(fourth.box!.text.includes(name(part)));
-  assert.deepEqual(fourth.saw.at(-1), { day: 4, lines: [`${name(3)} slipped away. Could be the mole`] });
+  assert.deepEqual(fourth.saw.at(-1), { day: 4, lines: [`${name(3)} stopped. Could be the mole`] });
   const last = notes(games, 'verdict', 5);
   assert.deepEqual(last.box, { bold: 'Only one player could be the mole.', text: 'Nobody else fits the numbers and what you saw. You can work out who.' });
-  assert.deepEqual(new Set(last.saw.at(-1)!.lines), new Set([`${name(0)} slipped away, but said stayed`, `${name(3)} stayed. Can't be the mole`]));
+  assert.deepEqual(new Set(last.saw.at(-1)!.lines), new Set([`${name(0)} stopped, but said kept going`, `${name(3)} kept going. Can't be the mole`]));
 });
 
 test('with nobody spied on, Your notes say so, and only suggest it while there are days left', () => {
   const games = firstGames([{ pace: EXTRA }, { pace: GOAL }, { pace: GOAL }, { pace: GOAL }, { pace: EASY }]);
-  for (const day of [2, 3, 4]) assert.equal(notes(games, 'headline', day).none, "You didn't spy on anyone. Slip away one day to spy on someone.");
-  assert.equal(notes(games, 'last', 5).none, "You didn't spy on anyone.");
+  for (const day of [2, 3, 4]) assert.equal(notes(games, 'headline', day).none, "You haven't spied on anyone. Stop one day to spy on someone.");
+  assert.equal(notes(games, 'last', 5).none, "You haven't spied on anyone.");
   assert.ok(notes(games, 'last', 5).box);
 });
 

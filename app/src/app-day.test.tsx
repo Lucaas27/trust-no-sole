@@ -34,16 +34,16 @@ test('the cards, the buttons and the bar all follow what you choose', async () =
   expect(words().filter((text) => /^Uses/.test(text))).toEqual(['Uses 0 soles', 'Uses 1 sole', 'Uses 2 soles']);
   for (const text of ['No spying', 'Spy on 1', 'Spy on up to 2']) lib.screen.getByText(text);
   expect(bar()).toMatch(/left to Rome\. 4 days to go\. You plan to add 80 kilometres today\.$/);
-  button('Stay with the group, adds 80 kilometres.', 'radio');
-  await press('Slip away. Spy on 1 player, adds 60 kilometres.', 'radio');
+  button('Keep going, adds 80 kilometres.', 'radio');
+  await press('Stop to spy, adds 60 kilometres.', 'radio');
   expect(cards()).toEqual(['40 km', '60 km', '120 km']);
   button('Steady, adds 60 kilometres, uses 1 sole. Spy on 1 player.', 'radio');
   expect(bar()).toMatch(/You plan to add 60 kilometres today\.$/);
-  lib.screen.getByText("You'll find out if they slipped away too.");
-  expect(all()).not.toMatch(/must slip away|next page|added together/);
+  lib.screen.getByText("You'll find out if they stopped too.");
+  expect(all()).not.toMatch(/must stop|next page|added together/);
   await press(/^Fast/, 'radio');
   expect(bar()).toMatch(/You plan to add 120 kilometres today\.$/);
-  button('Slip away. Spy on up to 2 players, adds 120 kilometres.', 'radio');
+  button('Stop to spy, adds 120 kilometres.', 'radio');
   await press(/^Slow/, 'radio');
   expect(bar()).toMatch(/You plan to add 40 kilometres today\.$/);
   expect(lib.screen.getAllByText('You')).toHaveLength(1);
@@ -52,19 +52,19 @@ test('the cards, the buttons and the bar all follow what you choose', async () =
 test('Slow takes the choices away and says what everyone is told, and they come back as they were', async () => {
   put(gameAt('energy', 2));
   await launch('/', undefined, 1);
-  await press(/^Slip away\. /, 'radio');
+  await press(/^Stop to spy/, 'radio');
   await press(face(2));
-  await press('I stayed', 'radio');
+  await press('I kept going', 'radio');
   const before = words();
   const said = listen();
   await press(/^Slow/, 'radio');
   expect(checked()).toEqual([]);
-  expect(all()).not.toMatch(/What you'll|, bot|I stayed|find out/);
-  expect(all()).toMatch(/You stay with the group\. Everyone is told that you stayed\./);
-  expect(said).toContain('You stay with the group. Everyone is told that you stayed.');
+  expect(all()).not.toMatch(/What you'll|, bot|I kept going|find out/);
+  expect(all()).toMatch(/On a Slow day there's no time to stop\. Everyone is told that you kept going\./);
+  expect(said).toContain("On a Slow day there's no time to stop. Everyone is told that you kept going.");
   await press(/^Steady/, 'radio');
   expect(words()).toEqual(before);
-  // It asks for nothing on a Slow day, and everyone is told that you stayed.
+  // It asks for nothing on a Slow day, and everyone is told that you kept going.
   await press(/^Slow/, 'radio');
   await press('Done');
   expect(path()).toBe('/game/headline');
@@ -75,9 +75,9 @@ test('going down from Fast keeps the first player, drops the second, and says so
   for (const [from, by] of [[[2, 3], []], [[2], []], [[3, 1], [/^Slow/]]] as const) {
     put({ ...gameAt('energy', 2), pace: 20 });
     await launch('/', undefined, 1);
-    await press(/^Slip away\. /, 'radio');
+    await press(/^Stop to spy/, 'radio');
     for (const seat of from) await press(face(seat));
-    await press('I stayed', 'radio');
+    await press('I kept going', 'radio');
     for (const pace of by) await press(pace, 'radio');
     const said = listen();
     await press(/^Steady/, 'radio');
@@ -114,7 +114,7 @@ test('the choices and your part of the bar are off the page while Your role is o
     expect(pieces()).toBe(1);
     const gone = () => {
       expect(lib.screen.queryAllByRole('radio')).toEqual([]);
-      expect(all()).not.toMatch(/I stayed|Slip away|, bot|soles? (for|left)|You plan|You add/);
+      expect(all()).not.toMatch(/I kept going|Stop to spy|, bot|soles? (for|left)|You plan|You add/);
       expect(lib.screen.queryByText('You')).toBeNull();
       expect(pieces()).toBe(0);
     };

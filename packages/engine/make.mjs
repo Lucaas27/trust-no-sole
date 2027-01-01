@@ -28,7 +28,7 @@ function example(text) {
     if (!names.includes(name)) throw new Error(`GAMEPLAY.md: nobody is called "${name}"`);
     return names.indexOf(name);
   };
-  const saw = (words) => ({ stayed: 'stay', 'slipped away': 'slip' })[words] ?? must(words, /never/);
+  const saw = (words) => ({ 'kept going': 'stay', stopped: 'slip', 'stopped too': 'slip' })[words] ?? must(words, /never/);
   const levels = movement.map((row) => row['Levels, days 1 to 5'].split(', '));
   const verdict = must(text, /Votes: (.*?)\. Named: \*\*(.*?)\*\*.*Journey: \*\*(.*?)\*\*\. Result: \*\*(.*?)\*\*/);
   const journey = must(verdict[3], /^(\d+) km short$|^Rome reached with (\d+) km to spare$/);
@@ -43,23 +43,23 @@ function example(text) {
     free: levels.map((row) => row.flatMap((level, i) => (level.endsWith('*') ? [i + 1] : []))),
     turns: table(text, 'Turns').map((row) => ({
       day: Number(row.Day),
-      seat: seat(row['Slipped away']),
+      seat: seat(row.Stopped),
       follows: row["Spies on, and what they're told"].split('; ').map((one) => one.split(': ')).map(([who, words]) => ({ who: seat(who), saw: saw(words) })),
-      alibi: saw(must(row.Alibi, /^I (stayed|slipped away)/)[1]),
+      alibi: saw(must(row.Alibi, /^I (kept going|stopped)/)[1]),
       row: /False Trail/.test(row["Mole's action"]) ? 'falseTrail' : /Cover Story/.test(row["Mole's action"]) ? 'coverStory' : row["Mole's action"] === 'Sabotage' ? 'sabotage' : 'nothing',
       trail: /False Trail on /.test(row["Mole's action"]) ? seat(must(row["Mole's action"], /False Trail on (\w+)/)[1]) : null,
     })),
     suspects: [1, 2, 3, 4].map((night) => names.map((name) => seat(picks.find((row) => row.Player === name)[`Night ${night}`]))),
     votes: names.map((name) => seat(picks.find((row) => row.Player === name).Verdict)),
     claims: table(text, 'Table Talk claims').map((row) => {
-      const [, speaker, target, day, about, words] = must(row.Claim, /^(\w+): "I spied on (\w+) on day (\d)\. (\w+) (stayed|slipped away)\."$/);
+      const [, speaker, target, day, about, words] = must(row.Claim, /^(\w+): "I spied on (\w+) on day (\d)\. (\w+) (kept going|stopped too)\."$/);
       if (about !== target) throw new Error('GAMEPLAY.md: a claim about two people');
       return { night: Number(must(row['Said after'], /^Day (\d)$/)[1]), seat: seat(speaker), day: Number(day), who: seat(target), saw: saw(words), stamp: { None: null, FOOLED: 'fooled', LIE: 'lie' }[row.Stamp] };
     }),
     expected: {
       days: table(text, 'Expected results').map((row) => ({
         covered: Number(row.Covered),
-        slippedAway: Number(row['Slipped away']),
+        slippedAway: Number(row.Stopped),
         lied: Number(row.Lied),
         lost: Number(row.Lost),
         left: Number(row['Left to Rome']),

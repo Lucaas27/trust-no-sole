@@ -2,7 +2,7 @@
 
 *Trust nobody. Keep moving.*
 
-A social deduction game for iPhone and Android, played through everyday movement. Four to eight travellers, people and bots, walk to Rome together over five days. One of them is secretly the mole. Every night a Headline says how many slipped away and how many lied, but never who.
+A social deduction game for iPhone and Android, played through everyday movement. Four to eight travellers, people and bots, walk to Rome together over five days. One of them is secretly the mole. Every night a Headline says how many stopped and how many lied, but never who.
 
 **Where it stands:** the rules and the design are approved. A whole quick game against bots can be played on a simulated phone, with nothing to install yet. Progress is in [docs/build-app.md](docs/build-app.md).
 
