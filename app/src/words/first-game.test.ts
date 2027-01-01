@@ -46,9 +46,9 @@ test('each part comes in on its day, and an ordinary game has them all from day 
 test('one line teaches each day, in the approved words, and an ordinary game has none', () => {
   const games = firstGames(drawn);
   const said = (step: Step, day: number) => lessons(at(games, step, day).view);
-  assert.equal(line(said('energy', 1).pace), "The six of you need 1,800 km to reach Rome. Choose how many you'll add today.");
-  assert.equal(line(said('energy', 2).spying), 'The mole has to stop to cause trouble. Spy on a player to find out if they stopped too.');
-  assert.equal(line(said('energy', 3).saying), 'Tonight everyone says if they stopped or kept going. Anyone can lie, even you.');
+  assert.equal(line(said('energy', 1).pace), 'Choose how far you go today. Going faster uses soles, and 7 have to last all 5 days.');
+  assert.equal(line(said('energy', 2).spying), 'Spying helps you find the mole. But stopping takes time, so you travel less. Tap one.');
+  assert.equal(line(said('energy', 3).saying), "Tonight everyone says if they stopped or kept going. Anyone can lie, even you. Tap what you'll say.");
   assert.equal(line(said('headline', 4).news), "One stopped to do it, the other 2 to spy. Anyone who kept going isn't the mole.");
   assert.equal(line(said('verdict', 5).vote), "Your vote decides. Name the mole and you win, even if you don't reach Rome.");
   const counts = games.filter(({ at: step }) => ['energy', 'headline', 'last', 'verdict'].includes(step)).map((one) => {

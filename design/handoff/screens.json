@@ -573,6 +573,20 @@
    "stage1": []
   },
   {
+   "id": "turnfar",
+   "name": "A day, Done pressed with no pace",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "daynone",
+   "name": "A day, no soles left",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
    "id": "turnwho",
    "name": "A day, nobody picked",
    "usual": "day",

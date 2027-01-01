@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 // A whole game, the green covers and the errands.
-import { castVote, KEY, OLD_NAMES, PLAYER, type Tree, button, doubleTap, gameAt, headline, launch, lib, mockDisk, noSecrets, path, phone, playScreen, playing, press, put, saved, skipClip, stayed, tab, withErrand, words } from './app-for-tests';
+import { castVote, KEY, OLD_NAMES, PLAYER, type Tree, button, doubleTap, gameAt, headline, launch, lib, mockDisk, noSecrets, path, phone, playScreen, playing, press, put, saved, skipClip, stayed, tab, withErrand, words, paced } from './app-for-tests';
 
 import { newGame, type Game, type Step } from './game/flow';
 import { TABS } from './words/your-notes';
@@ -53,7 +53,7 @@ test('closing the app anywhere comes back to the same page, with every cover shu
 });
 
 test('choices that are not finished survive closing the app', async () => {
-  put(gameAt('energy', 2));
+  put(paced(gameAt('energy', 2)));
   await launch();
   await press(/^Fast/, 'radio');
   await press(/^Stop to spy/, 'radio');
@@ -74,7 +74,7 @@ test('choices that are not finished survive closing the app', async () => {
 });
 
 test('Home says Continue during a game, and goes back to it', async () => {
-  put(gameAt('energy', 3));
+  put(paced(gameAt('energy', 3)));
   await launch();
   await press('Back');
   expect(path()).toBe('/');
@@ -84,7 +84,7 @@ test('Home says Continue during a game, and goes back to it', async () => {
 });
 
 test('How to play goes back to the same page, with its choices', async () => {
-  put(gameAt('energy', 2));
+  put(paced(gameAt('energy', 2)));
   await launch();
   await press(/^Fast/, 'radio');
   const before = words();
@@ -100,7 +100,7 @@ test('How to play goes back to the same page, with its choices', async () => {
 
 test('Your role opens at the top of a day, without the errand, and shuts when you hide it, leave the page or leave the app', async () => {
   for (const fontScale of [1, 1.6]) {
-    put(gameAt('energy', 3));
+    put(paced(gameAt('energy', 3)));
     await launch('/', undefined, fontScale);
     const shut = words();
     noSecrets();
@@ -132,7 +132,7 @@ test('Your role opens at the top of a day, without the errand, and shuts when yo
 });
 
 test('holding Your notes shows them only for as long as the finger stays, and two taps keep them open for 30 seconds', async () => {
-  put(gameAt('energy', 3));
+  put(paced(gameAt('energy', 3)));
   await launch('/', undefined, 1);
   const touch = (name: string, timestamp: number) => lib.fireEvent(button(/^Your notes/), name, { nativeEvent: { timestamp } });
   await touch('responderGrant', 1000);
@@ -158,7 +158,7 @@ test('holding Your notes shows them only for as long as the finger stays, and tw
 });
 
 test('Your role still shuts after 15 seconds', async () => {
-  put(gameAt('energy', 3));
+  put(paced(gameAt('energy', 3)));
   await launch('/', undefined, 1);
   await doubleTap(/^Your role/);
   await lib.act(async () => jest.advanceTimersByTime(14_000));
@@ -197,7 +197,7 @@ test('the question mark opens the topic for its page', async () => {
 });
 
 test('a cover holds nothing until it opens, and shuts when you leave the page or the app', async () => {
-  put(gameAt('energy', 2));
+  put(paced(gameAt('energy', 2)));
   await launch();
   noSecrets();
   await doubleTap(/^Your role\. Hold/);
@@ -289,7 +289,7 @@ test('your errand and how far along it is are inside Your notes, on every page t
     }
   }
   // Certain, though the clock outside still runs.
-  put(withErrand(gameAt('energy', 4), 3));
+  put(withErrand(paced(gameAt('energy', 4)), 3));
   await launch();
   lib.screen.getByText('1 day left');
   await doubleTap(/^Your notes/);
@@ -300,7 +300,7 @@ test('spying on the same person twice: day 1 was before the errand, and Your not
   const line = /Day 1 was before you got this errand\./;
   const pages = new Set<string>();
   for (const days of [[1, 2], [2]]) {
-    const game = withErrand(gameAt('energy', 3), 5, { energy: 3 });
+    const game = withErrand(paced(gameAt('energy', 3)), 5, { energy: 3 });
     game.trip.history.forEach(({ deeds }, i) => Object.assign(deeds[0]!, days.includes(i + 1) ? { move: 'slip', alibi: 'slip', follows: [1, 2].map((who) => ({ who, saw: deeds[who]!.move })) } : { move: 'stay', alibi: 'stay', follows: [] }));
     put(game);
     await launch();
@@ -341,8 +341,10 @@ test('a finished errand: its page, then Done on the buttons, and the reward on i
   await press('Continue');
   expect(path()).toBe('/game/energy');
   const reward = 'Fast, adds 160 kilometres, uses 1 sole, errand reward. Spy on up to 2 players.';
-  expect(button(reward, 'radio').props.accessibilityState).toEqual({ checked: true });
+  // Cheap or not, it isn't chosen for you.
+  expect(button(reward, 'radio').props.accessibilityState).toEqual({ checked: false });
   lib.screen.getByText('Errand reward');
+  await press(reward, 'radio');
   const { energy } = saved()!.trip.seats[0]!;
   lib.screen.getByLabelText(`${energy} of 7 soles left. This pace uses 1.`);
   expect(lib.screen.getAllByText(/^Uses 1 sole\. Spy on/)).toHaveLength(2);
@@ -361,9 +363,9 @@ test('a finished errand: its page, then Done on the buttons, and the reward on i
 });
 
 test('with 1 sole left, the reward still buys a Fast day', async () => {
-  put(withErrand(gameAt('energy', 5), 1, { errandDone: 4, energy: 1 }, { cheered: true, pace: 20 }));
+  put(withErrand(paced(gameAt('energy', 5)), 1, { errandDone: 4, energy: 1 }, { cheered: true, pace: 20 }));
   await launch();
-  expect(words().join(' ').replace(/ +/g, ' ')).toContain('1 sole for today. Going faster uses more.');
+  expect(words().join(' ').replace(/ +/g, ' ')).toContain('1 sole for today.');
   await press(/^Steady/, 'radio');
   await press(/^Fast, adds 160 kilometres, uses 1 sole, errand reward/, 'radio');
   expect(saved()!.pace).toBe(20);
@@ -387,8 +389,8 @@ test('an errand settled in the morning gets its page after Who the group suspect
 
 /** Plays from this step up to the start of the next clip. */
 const CLIPS = [
-  { name: 'the lacing', from: () => stayed(gameAt('energy', 2)), start: 'Done', path: '/game/energy', then: '/game/headline' },
-  { name: 'the Last Headline', from: () => stayed(gameAt('energy', 5)), start: 'Done', path: '/game/energy', then: '/game/last' },
+  { name: 'the lacing', from: () => stayed(paced(gameAt('energy', 2))), start: 'Done', path: '/game/energy', then: '/game/headline' },
+  { name: 'the Last Headline', from: () => stayed(paced(gameAt('energy', 5))), start: 'Done', path: '/game/energy', then: '/game/last' },
   { name: 'the unmasking', from: () => gameAt('loss'), start: 'Continue', path: '/game/unmask', then: '/game/unmask' },
 ] as const;
 

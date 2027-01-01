@@ -188,11 +188,15 @@ const KM = (players, goals) => `${players === 7 ? 'about ' : ''}${Math.round(480
 const GOALS = { steps: 'step goal', pushes: 'push goal', minutes: 'active minutes goal' };
 const ways = ({ players = 6, move = 'steps' } = {}) => ({ stay: `Walk with the group. Reach your ${GOALS[move]} to move it ${KM(players, 1)}.`, slip: `Spy on one player. Reach your ${GOALS[move]} to move the group ${KM(players, .75)}.`, two: `Reach the extra mile to spy on your second pick too, and move the group ${KM(players, 1.5)}.` });
 // A quick game's page says this above the faces. The first game's last day says the other half in its place.
-const SPY_FINDS = 'You\'ll find out if they stopped too.', MOLE_MUST = 'The mole must stop to blow up the bridge.';
+// The questions of the day's page, one at a time.
+const HOW_FAR = 'How far will you go today?', STOP_AT_ALL = { ask: 'Will you stop to spy?', why: 'Stop, and see if someone stopped too.' }, SPY_ON = ['Who will you spy on?', 'Spy on one or two players'];
+// With Slow there is nothing to choose, and with no soles left there is only Slow.
+const youGoSlow = km => `Today you go Slow and add ${km} km.`;
+const MOLE_MUST = 'The mole must stop to blow up the bridge.';
 // The two choices with their distances, in a quick game. The same numbers as on the card of that pace. With `sel` -1 nothing is chosen yet.
 const moves = (pace, sel = -1) => `<div class="seg big" data-one>${[['Keep going', 'You add'], ['Stop to spy', 'You add']].map(([l, x], i) => `<button aria-pressed="${i === sel}"><span class="l">${l}</span><span class="x">${x} <b>${CARDS[pace][i + 1]}</b></span></button>`).join('')}</div>`;
 // "ask": the main button was pressed too early. What's missing gets a frame, with the message inside it: under the title, or above the faces.
-const ASKS = { do: 'Choose what you\'ll do.', who: 'Pick one player to spy on.', say: 'Choose what you\'ll tell everyone.', pick: 'Pick one player.', name: 'Enter your name.' };
+const ASKS = { do: 'Choose what you\'ll do.', far: 'Choose how far you go.', who: 'Pick a player to spy on.', say: 'Choose what you\'ll tell everyone.', pick: 'Pick one player.', name: 'Enter your name.' };
 const mark = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="var(--t)"/><path d="M12 6V12.800M12 17.800v.01" fill="none" stroke="var(--soft)" stroke-width="3.500" stroke-linecap="round"/></svg>';
 const asks = (k, title, x) => `<div class="ask"><div class="hd">${title}<p class="miss">${mark}<span>${ASKS[k]}</span></p></div>${x}</div>`;
 const group = (ask, k, title, x) => ask === k ? asks(k, title, x) : title + x;
@@ -215,14 +219,21 @@ const CARDS = [['Slow', KM(6, .5), KM(6, .5), 'No spying'], ['Steady', KM(6, 1),
 // On a Slow day there's nothing to choose.
 const STAYS = ['On a Slow day there\'s no time to stop.', 'Everyone is told that you kept going.'];
 // The seven soles are what the rules and the code call energy. `days` are the ones after today.
-const soles = n => `${n} sole${n === 1 ? '' : 's'}`, uses = n => `Uses ${soles(n)}`, solesLeft = (n, days) => n ? `<b>${soles(n)} for ${days ? plural(days + 1, 'day') : 'today'}.</b> <span>Going faster uses more.</span>` : '<b>No soles left.</b>';
+const soles = n => `${n} sole${n === 1 ? '' : 's'}`, uses = n => `Uses ${soles(n)}`, solesLeft = (n, days) => !n ? '<b>You have no soles left.</b>' : `<b>${days ? `Make ${soles(n)} last ${plural(days + 1, 'day')}.` : `${soles(n)} for today.`}</b>`;
 // "rw": your errand's reward is ready, so a Fast day costs 1.
 const costs = rw => [0, 1, rw ? 1 : 2];
-// The pace, then what you'll do, then what you'll tell everyone. "move" and "say": 0 stays, 1 stops, -1 isn't chosen yet. "ask": Done was pressed too early.
+// How far, then whether you stop, then who you spy on, then what you'll tell everyone. Each question comes once the one before it is answered.
+// "sel": the pace, or null when none is chosen. "move" and "say": 0 stays, 1 stops, -1 isn't chosen yet. "ask": Done was pressed too early.
 // "first": the day of a first game. What it hasn't taught yet isn't there. "tips": its lines, by place.
 const energy = (left, days, sel, { mole, rw, open, km = 870, move = -1, follow = [], say = -1, ask, list = BOTSQ, first = 0, tips = {} } = {}) => {
-  const at = CARDS.findIndex(([name]) => name === sel), slip = move === 1, line = first ? first === 5 ? MOLE_MUST : '' : SPY_FINDS, tip = k => tips[k] ? `<div class="tip">${tips[k]}</div>` : '', hide = on => on ? '' : ' hidden';
-  return `<div class="in paces" data-energy="${left},${days}"${mole ? ' data-mole' : ''}${rw ? ' data-reward' : ''}>${roadBar({ left: km, right: days ? toGo(days + 1) : '', plan: parseInt(CARDS[at][slip ? 2 : 1]) })}${first ? '' : hold('Your role', 'Hold, or tap twice', roleSec(mole), { stay: 1, open })}${tip('top')}<div class="left"><div class="pips" role="img"></div><p class="el" aria-live="polite"></p></div><div class="three" data-one>${CARDS.map(([name, stay, less, what], i) => `<button class="pace" data-c="${i}" aria-pressed="${i === at}">${rw && i === 2 ? '<small>Errand reward</small>' : ''}<b>${name}</b><span class="a">You add</span><span class="k">${slip ? less : stay}</span><i>${uses(costs(rw)[i])}</i>${first === 1 ? '' : `<span class="s">${what}</span>`}</button>`).join('')}</div>${tip('under')}${first === 1 ? '' : `<div class="choose"${hide(at)}><div class="part">${group(ask, 'do', '<h3>What you\'ll do</h3>', `<div class="moves">${moves(at || 1, move)}</div>`)}</div><div class="slip"${hide(slip)}>${line ? `<p class="sub">${line}</p>` : ''}${group(ask, 'who', '', pick(list, follow, { max: at === 2 ? 2 : 1 }))}</div>${first === 2 ? '' : `${tip('say')}<div class="part tell">${group(ask, 'say', '<h3>What you\'ll tell everyone</h3>', seg('I kept going', 'I stopped', say))}</div>`}</div><div class="slow"${hide(!at)}>${tip('say')}<p class="stays"><b>${STAYS[0]}</b>${first === 2 ? '' : ` ${STAYS[1]}`}</p></div>`}</div>`;
+  const at = left ? CARDS.findIndex(([name]) => name === sel) : 0, slip = move === 1, done1 = move === 0 || (slip && follow.length > 0), tip = k => tips[k] ? `<div class="tip">${tips[k]}</div>` : '', hide = on => on ? '' : ' hidden';
+  const row = '<div class="left"><div class="pips" role="img"></div><p class="el" aria-live="polite"></p></div>';
+  // The cards show how far each pace goes as a bar, in proportion. The distances in km are on the two choices.
+  const cards = `<div class="three" data-one>${CARDS.map(([name, , , what], i) => `<button class="pace" data-c="${i}" aria-pressed="${i === at}">${rw && i === 2 ? '<small>Errand reward</small>' : ''}<b>${name}</b><span class="dist" style="--w:${25 * 2 ** i}%" aria-hidden="true"></span><i>${uses(costs(rw)[i])}</i>${first === 1 ? '' : `<span class="s">${what}</span>`}</button>`).join('')}</div>`;
+  const far = left ? `<div class="far">${group(ask, 'far', `<h3>${HOW_FAR}</h3>`, `<div class="stack">${row}${cards}<p class="sum"${hide(at === 0)}><span>You add</span> <strong>${CARDS[0][1]}</strong></p></div>`)}</div>` : row;
+  const slow = `<div class="slow"${hide(at === 0)}>${tip('say') && tip('say').replace(' Tap what you\'ll say.', '')}<p class="stays">${left ? `<b>${STAYS[0]}</b>${first === 2 ? '' : ` ${STAYS[1]}`}` : `<b>${youGoSlow(parseInt(CARDS[0][1]))}</b> ${STAYS[1]}`}</p></div>`;
+  const choose = first === 1 || !left ? '' : `<div class="choose"${hide(at > 0)}>${tip('under')}<div class="part">${group(ask, 'do', `<h3>${STOP_AT_ALL.ask}</h3>`, `<p class="sub">${STOP_AT_ALL.why}</p><div class="moves">${moves(at > 0 ? at : 1, move)}</div>`)}</div><div class="slip"${hide(slip)}>${first === 5 ? `<p class="sub">${MOLE_MUST}</p>` : ''}${group(ask, 'who', `<h3 class="whom">${SPY_ON[at === 2 ? 1 : 0]}</h3>`, pick(list, follow, { max: at === 2 ? 2 : 1 }))}</div>${first === 2 ? '' : `<div class="part tell"${hide(done1)}>${tip('say')}${group(ask, 'say', '<h3>What you\'ll tell everyone</h3>', seg('I kept going', 'I stopped', say))}</div>`}</div>`;
+  return `<div class="in paces" data-energy="${left},${days}"${mole ? ' data-mole' : ''}${rw ? ' data-reward' : ''}>${roadBar({ left: km, right: days ? toGo(days + 1) : '', plan: at < 0 ? 0 : parseInt(CARDS[at][at && slip ? 2 : 1]) })}${first ? '' : hold('Your role', 'Hold, or tap twice', roleSec(mole), { stay: 1, open })}${tip('top')}${far}${choose}${first === 1 ? '' : slow}</div>`;
 };
 const pacing = (title, tr, left, days, sel, o = {}) => `${nav(title, 'home', '', 'energy')}${energy(left, days, sel, o)}${ft(yourNotes(GAME1, 2, tr && (o.rw ? ER.done : ER.open), { tr }), B('Done', 'tie'))}`;
 // Your errand is done. The page itself says only that there is news.
@@ -300,9 +311,9 @@ const notesOn = (n, errands, { g = GAME2, ...o }) => `${nav(n === 5 ? 'The Verdi
 // What isn't taught yet isn't on the page. The words the app uses are in app/src/words/first-game.ts.
 // Each line starts with its own first sentence in bold, with no label before it.
 const NEW_IDEA = {
-  pace: '<b>The six of you need 1,800 km to reach Rome.</b> Choose how many you\'ll add today.',
-  spying: '<b>The mole has to stop to cause trouble.</b> Spy on a player to find out if they stopped too.',
-  saying: '<b>Tonight everyone says if they stopped or kept going.</b> Anyone can lie, even you.',
+  pace: '<b>Choose how far you go today.</b> Going faster uses soles, and 7 have to last all 5 days.',
+  spying: '<b>Spying helps you find the mole.</b> But stopping takes time, so you travel less. Tap one.',
+  saying: '<b>Tonight everyone says if they stopped or kept going.</b> Anyone can lie, even you. Tap what you\'ll say.',
   sabotage: '<b>One stopped to do it, the other 2 to spy.</b> Anyone who kept going isn\'t the mole.',
   vote: '<b>Your vote decides.</b> Name the mole and you win, even if you don\'t reach Rome.',
 };
@@ -389,12 +400,14 @@ S('off', 'Setting off', 'start', 'night', 'e11 e10', n => `<div class="mp">${rom
 S('howday', 'How a day works', 'start', 'night', 'e13', () => `${nav('How a day works', 'role')}<div class="in mid">${[['Walk', 'Reach your goal and you get a turn. Go the extra mile and it counts double.', 'otto', 'neutral'], ['Take your turn', `Keep going to move the group ${KM(6, 1)}, or stop to spy on one player and move it ${KM(6, .75)}. Then choose what to tell everyone.`, 'juno', 'smug'], ['Read the Headline', 'At 9:00 pm you all learn how many stopped, how many lied, and whether the mole struck.', 'magda', 'shocked']].map(q => card(`<span class="pt s60"><span>${face(q[2], q[3])}</span></span><div><b style="font-size:1.125em">${q[0]}</b><p>${q[1]}</p></div>`, 'row')).join('')}</div>${ft(B('Continue', 'day'))}`, '9:01'),
 
 S('rolepick', 'Choose a role', 'quick', 'day', 'b1 c8', () => `${nav('Quick game', 'home')}<div class="in mid"><h1>Which role?</h1>${opts([['Innocent', 'Reach Rome or name the mole'], ['Mole', 'Stop them, and don\'t get named'], ['Surprise me', 'One chance in six of being the mole']], 1)}</div>${ft(B('Start', 'energy'))}`, '6:40'),
-S('energy', 'A day, nothing chosen yet', 'quick', 'day', 'b4 i11', () => pacing('Day 3 of 5', DAYS(2), 5, 2, 'Steady'), '6:41'),
+S('energy', 'A day, nothing chosen yet', 'quick', 'day', 'b4 i11', () => pacing('Day 3 of 5', DAYS(2), 5, 2, null), '6:41'),
 S('dayslip', 'A day, spying on two', 'quick', 'day', '', () => pacing('Day 3 of 5', DAYS(2), 5, 2, 'Fast', { move: 1, follow: ['Magda', 'Juno'], say: 0 }), '6:42'),
 S('dayslow', 'A Slow day', 'quick', 'day', '', () => pacing('Day 3 of 5', DAYS(2), 5, 2, 'Slow'), '6:42'),
 S('daylow', 'A day, too few soles for later', 'quick', 'day', '', () => pacing('Day 3 of 5', DAYS(2), 3, 2, 'Fast', { move: 0, say: 0 }), '6:42'),
 S('energyr', 'A day, with the errand\'s reward', 'quick', 'day', '', () => pacing('Day 3 of 5', DONE, 3, 2, 'Fast', { rw: 1, move: 0, say: 0 }), '6:42'),
 S('turnask', 'A day, Done pressed too early', 'quick', 'day', '', () => pacing('Day 3 of 5', DAYS(2), 5, 2, 'Steady', { ask: 'do' }), '6:43'),
+S('turnfar', 'A day, Done pressed with no pace', 'quick', 'day', '', () => pacing('Day 3 of 5', DAYS(2), 5, 2, null, { ask: 'far' }), '6:43'),
+S('daynone', 'A day, no soles left', 'quick', 'day', '', () => pacing('Day 3 of 5', DAYS(2), 0, 2, 'Slow'), '6:43'),
 S('turnwho', 'A day, nobody picked', 'quick', 'day', '', () => pacing('Day 3 of 5', DAYS(2), 5, 2, 'Steady', { move: 1, ask: 'who' }), '6:43'),
 S('turnsay', 'A day, nothing said yet', 'quick', 'day', '', () => pacing('Day 3 of 5', DAYS(2), 5, 2, 'Steady', { move: 1, follow: ['Magda'], ask: 'say' }), '6:43'),
 S('suspectask', 'Sole Suspect, nobody picked', 'quick', 'night', '', () => suspectPage(1), '9:02'),
@@ -420,7 +433,7 @@ S('barmaprome', 'The map, in Rome', 'quick', 'night', '', n => barMap(n, 'Day 4 
 S('barmapend', 'The map, after the vote', 'quick', 'night', '', n => barMap(n, 'Last day', 10, '1,530 km lost to the mole', { under: 'short of Rome', to: 'replay' }), '9:04'),
 S('mybag', 'Your bag', 'quick', 'day', 'b3', () => `${nav('Your bag', 'rolepick')}<div class="in mid">${[['Sabotage', '3 uses', 'Destroy most of today\'s distance, or all of it if you went Fast. One a day.'], ['False Trail', '1 use', 'Anyone spying on a player you choose sees them stop.'], ['Cover Story', '1 use', 'Anyone spying on you sees you keep going.']].map(q => card(`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b style="font-size:1.125em">${q[0]}</b><b>${q[1]}</b></div><p>${q[2]}</p>`)).join('')}<p class="sub">You have to stop to use these. A trick only works with a sabotage, one at a time.</p></div>${ft(B('Continue', 'newday1'))}`, '6:40'),
 // The guided first game: one new thing a day. Otto is the mole here, and the app deals the parts by chance.
-S('firstpace', 'First game, day 1: your pace', 'quick', 'day', 'a4', () => firstDay(1, 'Fast'), '6:41'),
+S('firstpace', 'First game, day 1: your pace', 'quick', 'day', 'a4', () => firstDay(1, null), '6:41'),
 S('first', 'First game, day 1: the Headline', 'quick', 'night', 'a5', n => firstNews(n, 1), '9:00'),
 S('firstpace2', 'First game, day 2: nothing chosen yet', 'quick', 'day', 'a7', () => firstDay(2, 'Steady'), '6:43'),
 S('firstturn2', 'First game, day 2: spying', 'quick', 'day', 'a7', () => firstDay(2, 'Steady', { move: 1, follow: ['Juno'] }), '6:44'),
@@ -484,7 +497,7 @@ function mount(root, go) {
     if (b.matches('[data-more]')) { const on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.closest('.yt').querySelector('.dim').hidden = !on; return placeSaw(b.closest('.yt')); }
     if (b.matches('[data-hide]')) return setHold(b.closest('.hold'), false);
     if (b.matches('[data-goal]')) { const c = b.closest('.goal'), o = c.classList.toggle('open'); b.textContent = o ? 'Hide' : 'Show'; b.setAttribute('aria-expanded', o); const w = b.closest('.scr'), f = w?.querySelector('.ft'); if (o && f && getComputedStyle(f).position === 'sticky') w.scrollTop += Math.max(0, (c.getBoundingClientRect().bottom - f.getBoundingClientRect().top - 6) * (w.offsetHeight / w.getBoundingClientRect().height)); return; }
-    const pk = b.closest('.pick'); if (pk) { const max = +pk.dataset.max; let on = [...pk.querySelectorAll('[data-n]')].sort((x, y) => (x.dataset.n > y.dataset.n) - (x.dataset.n < y.dataset.n)); on = on.includes(b) ? on.filter(x => x !== b) : max === 1 ? [b] : [...on.slice(0, max - 1), b]; pk.querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed', on.includes(x)); x.ariaLabel = x.ariaLabel.replace(/, pick \d/, '') + (max > 1 && on.includes(x) ? `, pick ${on.indexOf(x) + 1}` : ''); on.includes(x) ? x.dataset.n = max > 1 ? on.indexOf(x) + 1 : '✓' : delete x.dataset.n; }); return; }
+    const pk = b.closest('.pick'); if (pk) { const max = +pk.dataset.max; let on = [...pk.querySelectorAll('[data-n]')].sort((x, y) => (x.dataset.n > y.dataset.n) - (x.dataset.n < y.dataset.n)); on = on.includes(b) ? on.filter(x => x !== b) : max === 1 ? [b] : [...on.slice(0, max - 1), b]; pk.querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed', on.includes(x)); x.ariaLabel = x.ariaLabel.replace(/, pick \d/, '') + (max > 1 && on.includes(x) ? `, pick ${on.indexOf(x) + 1}` : ''); on.includes(x) ? x.dataset.n = max > 1 ? on.indexOf(x) + 1 : '✓' : delete x.dataset.n; }); const day = pk.closest('[data-energy]'); if (day) paint(day); return; }
     if (b.matches('.tq')) { const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); b.closest('.topic').querySelector('.ta').hidden = !o; return; }
     if (b.matches('.sw')) return b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true');
     const one = b.closest('[data-one]'); if (one && b.hasAttribute('aria-pressed')) { one.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (b.closest('.moves')) { const s = b.closest('.turnpart')?.querySelector('.slip'); if (s) { s.hidden = b === b.parentNode.firstElementChild; const t = s.parentNode.querySelector('.stln'); if (t) t.hidden = !s.hidden; } } const day = b.closest('[data-energy]'); if (day) { if (b.closest('.moves')) day.querySelectorAll('.tell [aria-pressed]').forEach(x => x.setAttribute('aria-pressed', false)); return paint(day); } const m = b.closest('.scr')?.querySelector('[data-mb]'), sl = b.closest('.scr')?.querySelector('.slip'); if (m) m.querySelector('.sub').textContent = bagLine([...m.querySelectorAll('.opt')].findIndex(x => x.getAttribute('aria-pressed') === 'true'), sl ? sl.hidden : true); return; }
@@ -497,25 +510,31 @@ function mount(root, go) {
 const placeSaw = el => el.querySelectorAll('.saw').forEach(b => { const n = b.previousElementSibling.children.length, W = b.clientWidth, rows = []; if (!W) return; let h = 0; b.querySelectorAll('i').forEach(i => i.remove());
   b.querySelectorAll('span').forEach(s => { const c = (+s.dataset.k + .5) * W / n, w = s.offsetWidth, x = Math.max(0, Math.min(W - w, c - w / 2)); let r = 0; while (rows[r]?.some(([a, z]) => x < z + 8 && x + w > a - 8)) r++; (rows[r] ||= []).push([x, x + w]); const y = 5 + r * 28 + (b.dataset.long == null ? 0 : 13), i = document.createElement('i'); s.style.left = `${x}px`; s.style.top = `${y}px`; i.style.cssText = `left:${c}px;top:${y - 5}px`; b.append(i); h = y + 25; }); b.style.height = `${h}px`; });
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
-// What the chosen pace and move change on a day's page: the soles, the words beside them, the distances, the bar, and what there is to choose.
+// What's chosen on a day's page decides the soles, the words beside them, the bar, which questions are there and whether Done is ready.
 function paint(el) {
-  const [left, days] = el.dataset.energy.split(',').map(Number), at = +el.querySelector('.pace[aria-pressed=true]').dataset.c, slip = !!el.querySelector('.moves button:last-child[aria-pressed=true]'), rw = el.hasAttribute('data-reward'), c = costs(rw)[at], r = left - c, pips = el.querySelector('.pips');
-  pips.innerHTML = Array.from({ length: 7 }, (_, i) => i < r ? sole1(1) : i < left ? print('rufus', { sole: 'var(--line)', tread: 'var(--bg)' }) : sole1(0)).join(''); pips.setAttribute('aria-label', `${left} of 7 soles left. This pace uses ${c}.`);
-  el.querySelector('.el').innerHTML = paceNote(left, days, at, el.hasAttribute('data-mole'), rw) || solesLeft(left, days);
-  el.querySelectorAll('.pace .k').forEach((k, i) => { k.textContent = CARDS[i][slip ? 2 : 1]; });
-  const road = el.querySelector('.road'); road.outerHTML = roadBar({ left: +road.dataset.km, right: road.dataset.right, plan: parseInt(CARDS[at][slip ? 2 : 1]) });
-  const choose = el.querySelector('.choose'); if (!choose) return;
-  choose.hidden = !at; el.querySelector('.slow').hidden = !!at; choose.querySelector('.slip').hidden = !slip; if (!at) return;
-  choose.querySelectorAll('.moves .x b').forEach((b, i) => { b.textContent = CARDS[at][i + 1]; });
-  const faces = choose.querySelector('.pick'); faces.dataset.max = at; faces.querySelectorAll('[data-n]').forEach(f => { const drop = at === 1 && f.dataset.n === '2'; f.setAttribute('aria-pressed', !drop); drop ? delete f.dataset.n : f.dataset.n = at === 1 ? '✓' : f.dataset.n === '2' ? 2 : 1; });
+  const [left, days] = el.dataset.energy.split(',').map(Number), on = el.querySelector('.pace[aria-pressed=true]'), at = !left ? 0 : on ? +on.dataset.c : -1, rw = el.hasAttribute('data-reward'), pips = el.querySelector('.pips');
+  const answers = [...el.querySelectorAll('.moves button')].map(b => b.getAttribute('aria-pressed') === 'true'), slip = !!answers[1], moved = !!(answers[0] || answers[1]);
+  const faces = el.querySelector('.choose .pick');
+  if (faces && at > 0) { faces.dataset.max = at; faces.querySelectorAll('[data-n]').forEach(f => { const drop = at === 1 && f.dataset.n === '2'; f.setAttribute('aria-pressed', !drop); drop ? delete f.dataset.n : f.dataset.n = at === 1 ? '✓' : f.dataset.n === '2' ? 2 : 1; }); }
+  const c = at < 0 ? 0 : costs(rw)[at], done1 = moved && (!slip || !!faces?.querySelector('[data-n]'));
+  pips.innerHTML = Array.from({ length: 7 }, (_, i) => i < left - c ? sole1(1) : i < left ? print('rufus', { sole: 'var(--line)', tread: 'var(--bg)' }) : sole1(0)).join(''); pips.setAttribute('aria-label', `${left} of 7 soles left.${at < 0 ? '' : ` This pace uses ${c}.`}`);
+  el.querySelector('.el').innerHTML = (at < 0 || !left ? '' : paceNote(left, days, at, el.hasAttribute('data-mole'), rw)) || solesLeft(left, days);
+  const road = el.querySelector('.road'); road.outerHTML = roadBar({ left: +road.dataset.km, right: road.dataset.right, plan: at < 0 ? 0 : parseInt(CARDS[at][at && slip ? 2 : 1]) });
+  const show = (sel, is) => { const x = el.querySelector(sel); if (x) x.hidden = !is; };
+  const alone = at === 0 || (at > 0 && !el.querySelector('.choose'));
+  show('.sum', alone); if (alone) { const km = el.querySelector('.sum strong'); if (km) km.textContent = CARDS[at][1]; } show('.slow', at === 0); show('.choose', at > 0); show('.choose .slip', slip); show('.tell', done1);
+  if (at > 0) el.querySelectorAll('.moves .x b').forEach((b, i) => { b.textContent = CARDS[at][i + 1]; });
+  const whom = el.querySelector('.whom'); if (whom) whom.textContent = SPY_ON[at === 2 ? 1 : 0];
+  const said = !el.querySelector('.tell') || !!el.querySelector('.tell [aria-pressed=true]');
+  el.closest('.scr')?.querySelector('.ft .b:last-child')?.classList.toggle('wait', !(at === 0 || at > 0 && (el.querySelector('.choose') ? done1 && said : true)));
 }
 // What takes the place of the words beside the soles, only when a different pace helps. Without it they're back. r is what's left after this choice, d the days after today.
 // With an errand's reward, the next Fast day costs 1, so the later days can use 1 less if it still waits.
 function paceNote(left, d, at, mole, rw) {
   const c = costs(rw), r = left - c[at], most = 2 * d - (rw && at < 2 && d ? 1 : 0), top = c[2] <= left ? 2 : 1;
-  const x = r > most ? (at < top ? `You have ${left === 1 ? 'a sole' : 'soles'} to spare, so you can go ${PACE[top][0]}.` : '')
+  const x = r > most ? (at < top ? `${left === 1 ? 'A sole' : 'Soles'} to spare. You can go ${PACE[top][0]}.` : '')
     : !at || r >= d ? ''
-    : r ? `You'll only have enough soles to spy on ${r} of the next ${d} days.`
-    : d === 1 ? 'You won\'t have enough soles to spy tomorrow.' : `You won't have enough soles to spy on any of the next ${d} days.`;
+    : r ? `After this, only ${r} more day${r > 1 ? 's' : ''} of spying.`
+    : d === 1 ? 'After this, no spying tomorrow.' : `After this, no spying for ${d} days.`;
   return [x, mole && !at ? '<b>You can\'t sabotage on a Slow day.</b>' : ''].filter(Boolean).join(' ');
 }

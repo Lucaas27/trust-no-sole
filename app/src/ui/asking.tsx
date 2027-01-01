@@ -11,7 +11,7 @@ import { FOOT_FADE } from './page';
 import { Body } from './text';
 
 // The main button was pressed too early: what's missing gets a frame with the message inside.
-// Nothing is ever greyed out, because that could give a secret away.
+// A day's Done is pale until its own answers are all there. Nothing else is greyed out, because that could give a secret away.
 
 export type Asked = keyof typeof ASKS;
 
@@ -62,16 +62,17 @@ export function useAsking(field?: RefObject<ComponentRef<typeof TextInput> | nul
   const [asked, setAsked] = useState<{ what: Asked } | null>(null);
   const page = useRef<ComponentRef<typeof ScrollView>>(null);
   const framed = useRef<ComponentRef<typeof View>>(null);
+  /** Scrolls only when `view` is out of sight. */
+  const reveal = (view: ComponentRef<typeof View>) => {
+    const [mine, all, room] = [view, page.current?.getInnerViewRef(), page.current?.getNativeScrollRef()].map((each) => each?.getBoundingClientRect?.());
+    if (!mine || !all || !room) return;
+    const y = scrollFor({ top: mine.top - all.top, bottom: mine.bottom - all.top }, { from: insets.top, to: room.height - (stacked || field ? insets.bottom : FOOT_FADE) }, room.top - all.top);
+    if (y !== null) page.current?.scrollTo({ y, animated: !isCalm() });
+  };
   useEffect(() => {
     if (!asked || !framed.current) return;
     if (field?.current?.isFocused()) page.current?.scrollToEnd();
-    else {
-      const [mine, all, room] = [framed.current, page.current?.getInnerViewRef(), page.current?.getNativeScrollRef()].map((each) => each?.getBoundingClientRect?.());
-      if (mine && all && room) {
-        const y = scrollFor({ top: mine.top - all.top, bottom: mine.bottom - all.top }, { from: insets.top, to: room.height - (stacked || field ? insets.bottom : FOOT_FADE) }, room.top - all.top);
-        if (y !== null) page.current?.scrollTo({ y, animated: !isCalm() });
-      }
-    }
+    else reveal(framed.current);
     // Android reads the message by itself. An iPhone has to be told. Then both go on to what's missing.
     const to = field?.current ?? framed.current;
     const goThere = () => {
@@ -89,6 +90,7 @@ export function useAsking(field?: RefObject<ComponentRef<typeof TextInput> | nul
   }, [asked]);
   return {
     page,
+    reveal,
     ask: (what: Asked) => setAsked({ what }),
     answered: () => setAsked(null),
     /** For the group that asks for this. */

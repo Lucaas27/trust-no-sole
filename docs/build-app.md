@@ -42,6 +42,8 @@ Then Table Talk's screens, as approved on 30 December 2026, with the Last Headli
 
 **Change in progress:** what the mole took on the last day gets a page of its own, between the vote and the unmasking, approved on 1 January 2027. It shows only after a sabotage that day, in every game.
 
+**Then:** "keep going" and "stop" in place of "stay" and "slip away" everywhere, and a new day page that asks one question at a time, with a distance bar on each pace card instead of km. Approved on 1 January 2027, in two pull requests. Screen tests pass; it hasn't been looked at on a simulator or phone yet.
+
 **Next:** playing as the mole, where the Verdict needs its line for both roles, and Home's lines.
 
 **App ID:** `com.trustnosole.app`, for iPhone and Android. Registered with Apple on 30 December 2026, and it doesn't change. HealthKit gets added to it in Milestone 5. **App Store record:** made on 30 December 2026, as "Trust No Sole" in English (UK). **Signing keys for TestFlight** wait for step 8. **Opening splash:** the logo on lilac, approved on 30 December 2026. It's always the day version, because a splash can't know whether it's night in the game. **Before anyone else gets a build:** show the fonts' licences inside the app. **Before anyone gets an Android build:** pass the same two tests on a real Android phone. Until then Android is simulated only, and SVG and Skia both stay.
