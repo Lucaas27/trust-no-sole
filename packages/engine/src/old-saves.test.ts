@@ -67,3 +67,12 @@ test('a first game saved before the tutorial goes on as it was', () => {
     assert.ok(trip.history.every(({ suspects }) => !suspects || suspects.every((who) => who === null)), name);
   }
 });
+
+test('a save from before named picks says who named whom', () => {
+  // Made on night 2: seat 0 named seat 1 the first night, and had just named seat 2.
+  let trip = tap(open('twoPicks'), DONE);
+  // These saves don't say which night a pick was made, so each counts as that night's.
+  assert.deepEqual(viewFor(trip, 0).nights.map((night) => night[0]), [{ whom: 1, tonight: true }, { whom: 2, tonight: true }]);
+  trip = tap(trip, pace(5), DONE, DONE, DONE);
+  assert.deepEqual(viewFor(trip, 0).nights[2]![0], { whom: 2, tonight: false });
+});

@@ -4,11 +4,11 @@ import { test } from 'node:test';
 
 import { botActions } from './quick.ts';
 import { decide } from './bots.ts';
-import { offers } from './chat.ts';
+import { offers, toldSuspicions } from './chat.ts';
 import { costOf, play, quickGame, RuleError, viewFor } from './index.ts';
 import type { ShoeId, Trip } from './index.ts';
 import { GAMES, playThrough } from './random-games.ts';
-import { suspicions } from './suspicion.ts';
+import { couldBeMole, suspicions } from './suspicion.ts';
 
 test('a quick game has you first, five bots in their own shoes, and a role you can choose', () => {
   const moles = new Set<number>();
@@ -154,4 +154,27 @@ test('no clock, no chance, no network and no other libraries in the engine', () 
     assert.doesNotMatch(code, /\bDate\b|Math\.random|\bcrypto\b|\bfetch\b|\bXMLHttpRequest\b|\bWebSocket\b|\bsetTimeout\b|\bIntl\b/, name);
     for (const [, from] of code.matchAll(/(?:from|import\() ?'([^']+)'/g)) assert.match(from!, /^\.{1,2}\//, name);
   }
+});
+
+test('no bot names somebody that what it has told everyone would not point to', () => {
+  let named = 0;
+  for (let seed = 0; seed < 400; seed++) {
+    for (const trip of playThrough(seed, 'bot', { keep: true }).moments) {
+      if (trip.phase !== 'night') continue;
+      for (let seat = 0; seat < trip.players.length; seat++) {
+        const view = viewFor(trip, seat);
+        const pick = decide(view, trip.luck[seat]!).find((action) => action.type === 'suspect');
+        if (!pick) continue;
+        const possible = couldBeMole(view);
+        assert.ok(possible.includes(pick.who), `${seed}: ruled out by what everyone was told`);
+        // Two errands choose the name themselves, and from what everyone knows.
+        const { errand } = view.you;
+        if (errand && errand.doneOn === null && !errand.ended && (errand.errand === 4 || errand.errand === 6)) continue;
+        const told = toldSuspicions(view, trip.luck[seat]!);
+        assert.equal(told[pick.who], Math.max(...possible.map((who) => told[who]!)), `${seed}: day ${trip.day}, seat ${seat} named ${pick.who} for a reason it never told`);
+        named++;
+      }
+    }
+  }
+  assert.ok(named > 2000);
 });

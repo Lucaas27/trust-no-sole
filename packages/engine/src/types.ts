@@ -104,6 +104,8 @@ export type DayRecord = {
   lost: number;
   /** Everyone's Sole Suspect that night. Null until they're counted in the morning, and on the last day. */
   suspects: (Seat | null)[] | null;
+  /** Who picked that night, rather than leaving an earlier pick standing. Missing in nights counted before 1 January 2027, where every pick counts as that night's. */
+  picked?: boolean[];
 };
 
 /** The whole truth, as plain data. Save it as JSON. Screens and bots never get it: they get `viewFor`. */
@@ -130,6 +132,8 @@ export type Trip = {
     turn: Turn | null;
     done: boolean;
     suspect: Seat | null;
+    /** They made their pick tonight. Missing in games saved before 1 January 2027, where it counts as if they did. */
+    picked?: boolean;
     vote: Seat | null;
     errandDone: number | null;
     freeUsed: boolean;
@@ -159,6 +163,9 @@ export type PublicDay = {
   /** How many suspect each player, from the next morning. Null before that. */
   suspected: number[] | null;
 };
+
+/** Whom a player named on a night. `tonight` is false when they made no pick then and an earlier one stood. */
+export type Named = { whom: Seat; tonight: boolean };
 
 /** What only you know about a finished day. */
 export type PrivateDay = {
@@ -237,6 +244,8 @@ export type View = {
   /** At the last Headline that showed it. */
   left: number;
   days: PublicDay[];
+  /** Whom each player suspects, for each night that has been counted, by seat. Null: they have never picked. */
+  nights: (Named | null)[][];
   /** Table Talk so far, the same for everyone. */
   said: Said[];
   you: {

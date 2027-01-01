@@ -331,6 +331,11 @@ test('each night the bots pick their Sole Suspects from the script, whatever you
       assert.ok(trip.history.every(({ suspects }) => !suspects || suspects[YOU] === null));
       assert.equal(trip.history[4]!.suspects, null);
       assert.ok(viewFor(trip, YOU).you.days.every(({ followed }) => !followed));
+      // Who named whom, as the round table shows it: each bot picks that same night, and you never have.
+      assert.deepEqual(
+        viewFor(trip, YOU).nights,
+        SUSPECTS.map((night) => trip.seats.map((_, seat) => (seat === YOU ? null : { whom: trip.parts![night[trip.parts!.indexOf(seat)]!]!, tonight: true }))),
+      );
     }
   }
 });
@@ -388,7 +393,7 @@ test('the tutorial ends from 270 km short to 100 km past Rome, errand and all', 
   assert.deepEqual([Math.min(...spares), Math.max(...spares)], [-270, 100]);
 });
 
-/** Every choice on all five days: 60 million for each bot who can be the mole, over an hour each. So only when asked, with the mole's seat: EVERY_TUTORIAL=1 node --test packages/engine/src/first-game.test.ts */
+/** Every choice on all five days: 60 million for each bot who can be the mole, about 70 minutes for all five side by side on a laptop. So only when asked, with the mole's seat: EVERY_TUTORIAL=1 node --test packages/engine/src/first-game.test.ts */
 const askedTutorial = Number(process.env.EVERY_TUTORIAL);
 test('every way to play the tutorial', { skip: !askedTutorial && 'set EVERY_TUTORIAL to a seat from 1 to 5' }, () => {
   const count: Record<number, number> = {};

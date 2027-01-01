@@ -1,4 +1,5 @@
 import { EASY, energyAfter, EXTRA, GOAL, PACES } from './balance.ts';
+import { toldSuspicions } from './chat.ts';
 import { type Habits, HABITS } from './habits.ts';
 import { mix, type Random, randomFrom } from './random.ts';
 import { couldBeMole, latestTotals, suspect } from './suspicion.ts';
@@ -32,7 +33,8 @@ export function decide(view: View, luck: number): Action[] {
     random,
     others: players.map((_, i) => i).filter((i) => i !== seat),
     secretive: randomFrom(mix(luck, 3)).chance(25),
-    suspicion: suspect(view, habits, randomFrom(mix(luck, 0)), random),
+    // Everybody reads whom it names at night, so that goes by what it has told them. Its day and its vote go by all it knows.
+    suspicion: phase === 'night' ? toldSuspicions(view, luck) : suspect(view, habits, randomFrom(mix(luck, 0)), random),
     errand: you.errand && you.errand.doneOn === null && !you.errand.ended ? you.errand.errand : null,
   };
   const done: Action = { type: 'done', seat };
