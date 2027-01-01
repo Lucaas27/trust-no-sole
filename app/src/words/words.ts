@@ -32,7 +32,7 @@ export const NEXT_TIME = "Next time there's more: secret errands, and a mole wit
 const ERRANDS: Record<ErrandId, string> = {
   1: 'Stop to spy, and say you kept going.',
   2: 'Keep going, and say you stopped.',
-  3: 'Be the top suspect one morning. A tie counts.',
+  3: 'Be the top suspect after one night. A tie counts.',
   4: 'Suspect a different player on each of the first three nights.',
   5: 'Spy on the same person twice.',
   6: 'Suspect the same person as at least two others.',
