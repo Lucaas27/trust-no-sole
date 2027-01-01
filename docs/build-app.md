@@ -75,6 +75,15 @@ Then Table Talk's screens, as approved on 30 December 2026, with the Last Headli
 - Approved artwork and screens don't change without approval.
 - Native libraries are added when a screen needs them, not all at once.
 
+Then the round table, approved on 1 January 2027. The morning after each Sole Suspect, the picks turn over one at a time, so everyone sees who suspects whom, and *Your notes* keeps the names. Bots pick their Sole Suspect by what they told everyone. The rules are pull request 37, and the screens the one after it.
+
+Designed with it, and not built until trips with friends:
+
+- A waiting page that shows who has picked, never what, until the table opens in the morning.
+- *Change my pick*, until then.
+- A player on autopilot is dimmed at the table, and their old pick isn't used.
+- A choice when you start a trip, *Show who picked whom*, On or Off. Off shows only how many, and *Your notes* then keeps totals.
+
 ## Still to design
 
 - How a walking trip's screens get *Your notes*, before Milestone 5.
