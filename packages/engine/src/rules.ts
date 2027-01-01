@@ -52,7 +52,7 @@ export function newTrip({ seed, light, balance, schedule, players, mole, errands
     luck: players.map((_, seat) => mix(seed, 2, seat)),
     day: 1,
     phase: 'day',
-    seats: players.map(() => ({ energy: balance.energy, tenths: null, turn: null, done: false, suspect: null, vote: null, errandDone: null, freeUsed: false })),
+    seats: players.map(() => ({ energy: balance.energy, tenths: null, turn: null, done: false, suspect: null, picked: false, vote: null, errandDone: null, freeUsed: false })),
     bag: balance.bag,
     history: [],
     said: [],
@@ -101,7 +101,7 @@ export function apply(before: Trip, action: Action, now: number): Trip {
     case 'suspect':
       during('night');
       need(isOther(action.who), 'bad-pick');
-      return save({ suspect: action.who });
+      return save({ suspect: action.who, picked: true });
     case 'vote':
       during('vote');
       need(isOther(action.who), 'bad-pick');
@@ -179,7 +179,8 @@ const endTalk = (trip: Trip): Trip => ({ ...trip, phase: evening(trip), seats: t
 
 function endNight(trip: Trip): Trip {
   const suspects = trip.seats.map(({ suspect }) => suspect);
-  const history = trip.history.map((record, i) => (i === trip.day - 1 ? { ...record, suspects } : record));
+  const picked = trip.seats.map((one) => one.picked ?? true);
+  const history = trip.history.map((record, i) => (i === trip.day - 1 ? { ...record, suspects, picked } : record));
   return {
     ...trip,
     phase: 'day',
@@ -188,6 +189,7 @@ function endNight(trip: Trip): Trip {
     seats: trip.seats.map((one, seat) => ({
       ...one,
       done: false,
+      picked: false,
       // The night after the last errand day is too late: those picks are counted after that day's Headline.
       errandDone: one.errandDone ?? (trip.day < trip.balance.errandsBy && errandDoneByNight(trip.errands[seat]!, seat, history) ? trip.day : null),
     })),

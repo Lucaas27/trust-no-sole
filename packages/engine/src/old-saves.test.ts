@@ -58,3 +58,12 @@ test('an old save with 1 energy and an unused free extra mile can go the extra m
   const after = you(tap(open('oneEnergyLeft'), pace(20), DONE));
   assert.deepEqual([after.energy, after.free], [0, false]);
 });
+
+test('a save from before named picks says who named whom', () => {
+  // Made on night 2: seat 0 named seat 1 the first night, and had just named seat 2.
+  let trip = tap(open('twoPicks'), DONE);
+  // These saves don't say which night a pick was made, so each counts as that night's.
+  assert.deepEqual(viewFor(trip, 0).nights.map((night) => night[0]), [{ whom: 1, tonight: true }, { whom: 2, tonight: true }]);
+  trip = tap(trip, pace(5), DONE, DONE, DONE);
+  assert.deepEqual(viewFor(trip, 0).nights[2]![0], { whom: 2, tonight: false });
+});

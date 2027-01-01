@@ -2,7 +2,7 @@ import { GOAL, kmAdded } from './balance.ts';
 import { trackErrand } from './errand.ts';
 import { byNight, countPicks, hasFree, wasFollowed } from './headline.ts';
 import { openLine, statementsLeft, type Table } from './talk.ts';
-import type { Deed, Ending, PrivateDay, PublicDay, ReplayDay, Seat, Trip, View } from './types.ts';
+import type { Deed, Ending, Named, PrivateDay, PublicDay, ReplayDay, Seat, Trip, View } from './types.ts';
 
 const lied = ({ move, alibi }: Deed) => move !== alibi;
 const progress = ({ history }: Trip) => history.reduce((km, day) => km + day.covered - day.lost, 0);
@@ -24,6 +24,7 @@ export function viewFor(trip: Trip, seat: Seat): View {
     phase,
     left: days.reduce((km, { left }) => left ?? km, balance.rome),
     days,
+    nights: namedNights(trip),
     said,
     you: {
       mole: seat === mole,
@@ -65,6 +66,10 @@ function publicDays({ history, balance, phase }: Trip): PublicDay[] {
     };
   });
 }
+
+/** Named from the morning after, when the totals are. */
+const namedNights = ({ history }: Trip) =>
+  history.flatMap(({ suspects, picked }) => (suspects ? [suspects.map((whom, seat): Named | null => (whom === null ? null : { whom, tonight: picked?.[seat] ?? true }))] : []));
 
 function privateDay({ history, mole, seats, errands, balance, players }: Trip, seat: Seat, i: number): PrivateDay {
   const record = history[i]!;
