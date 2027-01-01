@@ -10,7 +10,7 @@ export type HintDay = Pick<PublicDay, 'day' | 'sabotage' | 'slippedAway' | 'lied
  */
 export type Hint = { kind: 'none' | 'open' | 'out' | 'two' | 'one'; out: Seat[]; use: number[]; bold: string; text: string };
 
-const NUMBERS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+export const NUMBERS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
 export const list = (all: readonly (string | number)[], word = 'and') => (all.length < 2 ? `${all[0] ?? ''}` : `${all.slice(0, -1).join(', ')} ${word} ${all.at(-1)}`);
 /** "day 3", "days 3 and 5" */
 export const daysOf = (days: readonly number[]) => `day${days.length > 1 ? 's' : ''} ${list(days)}`;

@@ -241,6 +241,20 @@
    "stage1": []
   },
   {
+   "id": "notesseen",
+   "name": "Your notes, Otto seen to slip away twice",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "notessus",
+   "name": "Your notes, who the group suspects",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
    "id": "notestrick",
    "name": "The mole's tricks, inside Your notes",
    "usual": "night",

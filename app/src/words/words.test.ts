@@ -13,13 +13,13 @@ import { hintFor, NOTES_ADD } from './hint.ts';
 import { OTHERS_MAY_NOT } from './what-you-know.ts';
 import { TRICKS } from './tricks.ts';
 import { AFTER_THE_VOTE, closerToday, lostWords, mapNow, roadNow, type Road } from './road.ts';
-import { A_TRICK, CANT_BE, EVERYONE, NO_DAYS, SPY_ONE_DAY, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
+import { A_TRICK, CANT_BE, EVERYONE, GROUP_SUSPECTS, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, SPY_ONE_DAY, suspectsSoFar, TABS, THE_MOST, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
 import { alibiGroups, ASKS, askNew, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, endingWords, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, FASTER_WEARS, KEEPS_OLD, LONGEST_BOX, NEXT_MILE, notEnough, soleSpoken, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, BEFORE_ONE_VOTE, verdictAbout, votesTitle, yourVote, PACE_LESS, PACE_LEAD, paceSpoken, PACES, paceWorth, replayDay, replayVotes, spying, suspectYou, toRome, uses, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, thousands, type Said } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 /** A made-up game in the design: what the Headlines said, and what only you know. */
-type Sample = { names: string[]; hint: Record<number, [string, string, number[]?]>; days: { day: number; sabotage: number; slippedAway: number; lied: number; away: number[]; did: Move; me: number; all: number | null; spied: number; saw: [number, Move][] }[] };
-const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, solesLeft, uses, PACE, CARDS, LEAD, LESS, MOLE_MUST, whoDid, yourNotes, erLines, molesTricks, GAME1, GAME2, NO_DAYS, SPY_FINDS, SPY_ONE_DAY, SCREENS })`, {}) as {
+type Sample = { names: string[]; sus: number[][]; hint: Record<number, [string, string, number[]?]>; days: { day: number; sabotage: number; slippedAway: number; lied: number; away: number[]; did: Move; me: number; all: number | null; spied: number; saw: [number, Move][] }[] };
+const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, solesLeft, uses, PACE, CARDS, LEAD, LESS, MOLE_MUST, whoDid, yourNotes, erLines, molesTricks, GAME1, GAME2, GAME3, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, suspectsTab, SPY_FINDS, SPY_ONE_DAY, SCREENS })`, {}) as {
   paceNote: (left: number, days: number, pace: number, mole?: boolean, reward?: boolean) => string;
   er: (what: string, bold: string, rest: string) => string;
   howTo: (o: { rules: number; open: 'all' }) => string;
@@ -36,7 +36,11 @@ const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'ch
   molesTricks: () => string;
   GAME1: Sample;
   GAME2: Sample;
+  GAME3: Sample;
   NO_DAYS: string;
+  NO_NIGHTS: string;
+  NOBODY_PICKED: string;
+  suspectsTab: (names: string[], nights: number[][]) => string;
   SPY_FINDS: string;
   SPY_ONE_DAY: string;
   SCREENS: { id: string; html: (night: boolean) => string }[];
@@ -238,8 +242,16 @@ const sample = ({ names, days }: Sample, n: number, mole = false) => ({
 }) as unknown as View;
 const inFull = ({ text, trick, end }: Line) => text + (trick ? A_TRICK : '') + end;
 
-test('Your notes says exactly the approved words, in both tabs', () => {
-  for (const [game, n] of [[D.GAME1, 2], [D.GAME1, 3], [D.GAME1, 5], [D.GAME2, 3], [D.GAME2, 5]] as const) {
+/** Every word on Suspects: the table, then the same by night for large text. */
+function nightsInFull(names: readonly string[], totals: readonly number[][]) {
+  const { nights, rows, key, nobody } = suspectsSoFar({ seat: 0, players: Array.from(names, (name) => ({ name })), days: Array.from(totals, (one, i) => ({ day: i + 1, suspected: Array.from(one) })) } as unknown as View);
+  const legend = key ? [THE_MOST] : [];
+  const table = [...nights.map(({ night }) => `Night ${night}`), ...rows.flatMap(({ seat, name }) => [name, ...nights.map(({ counts }) => counts[seat]!)])];
+  return [GROUP_SUSPECTS, ...table, ...legend, ...(nobody ? [nobody] : []), GROUP_SUSPECTS, ...legend, ...nights.flatMap(({ night, lines }) => [`Night ${night}`, ...(lines.length ? lines.flatMap(({ name, count }) => [name, count]) : [NOBODY_PICKED])])].join(' ');
+}
+
+test('Your notes says exactly the approved words, in every tab', () => {
+  for (const [game, n] of [[D.GAME1, 2], [D.GAME1, 3], [D.GAME1, 5], [D.GAME2, 3], [D.GAME2, 5], [D.GAME3, 5]] as const) {
     const view = sample(game, n);
     if (game.hint[n]) {
       const { bold, text, out } = hintFor(view);
@@ -254,7 +266,7 @@ test('Your notes says exactly the approved words, in both tabs', () => {
     const heads = said.days.map(({ day, sabotage }) => `Day ${day}${sabotage ? ' Sabotage' : ''}`).join(' ');
     const rows = (all: typeof said.rows) => all.map(({ name, squares }) => [name, ...squares.map((one) => (one.said === 'slip' ? 'Slipped away' : 'Stayed')), ...squares.flatMap(({ clash }) => (clash ? [`You saw: ${low(clash)}`] : []))].join(' ')).join(' ');
     const { box } = said;
-    const first = [...TABS, box.bold, box.text + (box.trick ? A_TRICK : '') + box.end, ...(box.yours ? [OTHERS_MAY_NOT] : []), heads, rows(said.rows), ...said.saw.map(inFull), ...(said.ruledOut ? [said.ruledOut.title, ...(said.ruledOut.text ? [said.ruledOut.text] : []), ...said.ruledOut.rows.map(({ name }) => name), WHAT_THEY_SAID, rows(said.ruledOut.rows)] : [])].join(' ');
+    const first = [...TABS, box.bold, box.text.join(A_TRICK), ...(box.yours ? [OTHERS_MAY_NOT] : []), heads, rows(said.rows), ...said.saw.map(inFull), ...(said.ruledOut ? [said.ruledOut.title, ...(said.ruledOut.text ? [said.ruledOut.text] : []), ...said.ruledOut.rows.map(({ name }) => name), WHAT_THEY_SAID, rows(said.ruledOut.rows)] : [])].join(' ');
     assert.ok(design.replaceAll(' .', '.').includes(first), `${first}\n${design}`);
 
     const { days, saw, waits } = yourDays(view);
@@ -265,10 +277,17 @@ test('Your notes says exactly the approved words, in both tabs', () => {
     const marks = [...said.rows.flatMap(({ squares }) => squares), ...said.saw, ...(said.ruledOut?.rows.flatMap(({ squares }) => squares) ?? [])].flatMap(({ mark }) => (mark ? [mark] : []));
     assert.deepEqual(Array.from(html.matchAll(/class="mk( ne)?"/g), ([, not]) => (not ? 'other' : 'same')), marks);
     assert.ok(design.includes(second), `${second}\n${design}`);
-    assert.ok(design.endsWith([YOU_SAW, ...saw.map((line) => `Day ${line.day} ${inFull(line)}`)].join(' ')), design);
+    assert.ok(design.includes([YOU_SAW, ...saw.map((line) => `Day ${line.day} ${inFull(line)}`), GROUP_SUSPECTS].join(' ')), design);
+    assert.ok(design.endsWith(nightsInFull(game.names, game.sus.slice(0, n - 1))), design);
   }
   assert.ok(screen('notes').includes(CANT_BE));
   assert.deepEqual([NO_DAYS, SPY_ONE_DAY], [D.NO_DAYS, D.SPY_ONE_DAY]);
+});
+
+test('Suspects says exactly the approved words before the first morning, after a tie and after a night with no picks', () => {
+  const names = ['Lena', 'Otto', 'Juno'];
+  for (const nights of [[[0, 2, 1]], [[1, 1, 0], [0, 0, 0]], [[0, 0, 0], [0, 0, 0]]]) assert.equal(plain(D.suspectsTab(names, nights)), nightsInFull(names, nights));
+  assert.equal(plain(D.suspectsTab(names, [])), NO_NIGHTS);
 });
 
 test('the hint is on both pages where you pick someone', () => {

@@ -276,14 +276,14 @@ test('before the page that gives out the errands, no button mentions them', asyn
   }
 });
 
-test('your errand and how far along it is are inside Your notes, on every page that has it and in both tabs', async () => {
+test('your errand and how far along it is are inside Your notes, on every page that has it and in every tab', async () => {
   for (const [step, day] of [['energy', 2], ['turn', 2], ['headline', 2], ['suspect', 2], ['morning', 3], ['last', 5], ['verdict', 5]] as const) {
     for (const fontScale of [1, 1.6]) {
       put(withErrand(gameAt(step, day), 7));
       await launch('/', undefined, fontScale);
       noSecrets();
       await doubleTap(/^Your notes/);
-      for (const one of [0, 1] as const) {
+      for (const one of [2, 0, 1] as const) {
         await lib.fireEvent.press(tab(one));
         const page = words().join(' ').replace(/ +/g, ' ');
         expect(page).toMatch(/Your errand: Have someone spy on you on a day you stayed\./);

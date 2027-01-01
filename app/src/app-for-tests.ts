@@ -32,7 +32,7 @@ export const KEY = 'trust-no-sole';
 export const PLAYER = { name: 'Lena', shoe: 'rufus' } as const;
 
 /** What only you may see, and only inside an open cover. */
-export const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /You added|group's/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /The others may not know this/, /before you got this errand/, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|Fast day that uses only 1 sole|no soles left, so/, /next Fast day uses 1 sole instead of 2\.$/m];
+export const SECRETS = [/You are (innocent|the mole)/, /Either wins/, /Reach Rome or name the mole/, /Day \d: (?!Said|Nobody|\d)/, /^(Could|Can't) be the mole/m, /What everyone said|What you saw|[Yy]ou saw\b|a trick\b|unless it was|a lie\b/, /Slip away one day/, /\bYou (did|slipped|stayed|didn't spy)\b/, /You said$/m, /[Ss]pied on you/, /Your days will show/, /will show here each morning|The most that night|^Nobody picked a suspect/m, /You added|group's/, /Your errand/, /The mole does nothing today/, /Finish by day 4/, /False Trail/, /Not done yet|nights? done|\d of 2\./, /The others may not know this/, /before you got this errand/, /can't be finished/, /^(Done|Not finished)\.$/m, /Errand done|Your reward|used your reward|Fast day that uses only 1 sole|no soles left, so/, /next Fast day uses 1 sole instead of 2\.$/m];
 
 /** What the paces were called before they became Slow, Steady and Fast. */
 export const OLD_NAMES = /extra mile|\b(Goal|Easy)\b/i;
@@ -94,8 +94,8 @@ export function gameAt(step: Step, day = 1, start = newGame(PLAYER, 11, 5)): Gam
   return game;
 }
 
-/** One of the two tabs in Your notes. */
-export const tab = (i: 0 | 1) => lib.screen.getByRole('tab', { name: TABS[i] });
+/** One of the three tabs in Your notes. */
+export const tab = (i: 0 | 1 | 2) => lib.screen.getByRole('tab', { name: TABS[i] });
 /** Is a clip playing? Then a tap anywhere ends it. */
 export const playing = () => lib.screen.queryAllByRole('button', { name: 'Skip' }).at(-1);
 export const skipClip = async () => {

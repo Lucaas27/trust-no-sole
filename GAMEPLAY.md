@@ -309,7 +309,7 @@ During the day the map moves forward without showing numbers, and updates only a
 
 **A hint says who can't be the mole,** on Sole Suspect and the Verdict. It uses only the Headlines' numbers and what everyone said, so it's the same for every role and no trick can change it. It never names the last player left. *(Decided on 31 December 2026.)*
 
-**Your notes adds what only you know:** your own days and what you saw. It works out what is certain even if a trick was used, says why, and never names the last player left. It's behind the green cover. The mole's own notes have only what everybody can work out. *(Decided on 31 December 2026.)*
+**Your notes adds what only you know:** your own days and what you saw. It works out what is certain even if a trick was used, says why, and never names the last player left. It's behind the green cover. The mole's own notes have only what everybody can work out. *(Decided on 31 December 2026.)* It names whoever you saw slip away on a day with a sabotage while they said they stayed, and a day you saw them stay never clears them. It says that someone looks the most suspicious only when others are ruled out for certain. It also keeps every night's suspicion totals, which everybody saw, and never who picked whom. *(Decided on 1 January 2027.)*
 
 **An innocent has nothing to choose there.** *(Decided on 30 December 2026.)* Their four rows are a plain explanation, under "What the mole can do". An earlier version let them guess the mole's move, but the guess had no effect and nobody else saw it.
 

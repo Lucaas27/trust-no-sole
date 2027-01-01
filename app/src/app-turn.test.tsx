@@ -289,6 +289,89 @@ test('Your notes has every day in order on both tabs, also in large text, and sh
   }
 });
 
+/** The totals of each night, as they're saved: whom each player picked. */
+const picked = (game: Game, ...nights: (number | null)[][]) => {
+  const now = structuredClone(game);
+  nights.forEach((suspects, i) => Object.assign(now.trip.history[i]!, { suspects }));
+  return now;
+};
+
+test('Suspects has every night so far, from the same totals as the morning page, and is behind the cover', async () => {
+  // Night 1 has a clear most, night 2 a tie, and on night 3 nobody picked anyone.
+  const nights = [[1, null, 1, 1, null, 2], [1, 0, 1, 0, null, null], [null, null, null, null, null, null]];
+  for (const [step, day, seen] of [['suspect', 1, 0], ['morning', 2, 1], ['energy', 3, 2], ['turn', 4, 3], ['headline', 3, 2], ['last', 5, 3], ['verdict', 5, 3]] as const) {
+    for (const fontScale of [1, 1.6]) {
+      const game = picked(gameAt(step, day), ...nights.slice(0, seen));
+      // The fourth night was saved without totals, so it's left out.
+      if (day === 5) Object.assign(game.trip.history[3]!, { suspects: null });
+      const names = game.trip.players.map(({ name }) => name);
+      put(game);
+      await launch('/', undefined, fontScale);
+      noSecrets();
+      const shut = JSON.stringify(lib.screen.toJSON());
+      await doubleTap(/^Your notes/);
+      await lib.fireEvent.press(tab(2));
+      expect(tab(2).props.accessibilityState).toEqual({ selected: true });
+      const said = words();
+      expect(said.join('\n')).not.toMatch(/undefined|NaN|picked you|You picked/);
+      if (!seen) expect(said).toContain('Who the group suspects will show here each morning.');
+      else if (fontScale === 1) {
+        const row = (who: string, totals: string[]) => lib.screen.getByLabelText(`${who}. ${totals.slice(0, seen).map((one, i) => `Night ${i + 1}, ${one}`).join('. ')}.`);
+        row('You', ['0', '2, the most that night', '0']);
+        row(names[1]!, ['3, the most that night', '2, the most that night', '0']);
+        row(names[2]!, ['1', '0', '0']);
+        row(names[5]!, ['0', '0', '0']);
+        expect(said.includes('Nobody picked a suspect on night 3.')).toBe(seen === 3);
+      } else {
+        lib.screen.getByLabelText(`${names[1]}, 3, the most that night`);
+        expect(lib.screen.queryAllByLabelText('You, 2, the most that night')).toHaveLength(seen > 1 ? 1 : 0);
+        expect(said.filter((one) => one === 'Nobody picked a suspect.')).toHaveLength(seen === 3 ? 1 : 0);
+      }
+      await doubleTap(/^Your notes/);
+      noSecrets();
+      expect(JSON.stringify(lib.screen.toJSON())).toBe(shut);
+    }
+  }
+});
+
+test('the reported game: Otto was caught twice, so a day they seemed to stay never clears them', async () => {
+  const game = structuredClone(gameAt('verdict', 5));
+  const { history, mole } = game.trip;
+  // Someone else who could be seen to stay, and two more who slipped away.
+  const [other, a, b] = [1, 2, 3, 4, 5].filter((seat) => seat !== mole) as [number, number, number];
+  const day = (i: number, slips: number[], lies: number[], follows: [number, 'stay' | 'slip'][], struck = true) => {
+    history[i]!.deeds.forEach((deed, seat) => Object.assign(deed, { move: slips.includes(seat) ? 'slip' : 'stay', alibi: slips.includes(seat) === lies.includes(seat) ? 'stay' : 'slip', follows: seat ? [] : follows.map(([who, saw]) => ({ who, saw })) }));
+    Object.assign(history[i]!, struck ? { strike: { strength: 'half', row: i === 3 ? 'coverStory' : 'sabotage', trail: null }, lost: 100 } : { strike: null, lost: 0 });
+  };
+  day(0, [a], [], [], false);
+  day(1, [0], [0], [[b, 'stay']], false);
+  day(2, [0, a, b, mole], [a, mole], [[b, 'slip'], [mole, 'slip']]);
+  day(3, [0, b, mole], [mole], [[mole, 'stay'], [other, 'stay']]);
+  day(4, [0, mole, other], [0, mole], [[mole, 'slip']]);
+  const name = game.trip.players[mole]!.name;
+  put(game);
+  await launch('/', undefined, 1);
+  noSecrets();
+  await doubleTap(/^Your notes/);
+  const box = lib.screen.getByRole('link', { name: /^It could still be anyone\./ });
+  expect(box.props.accessibilityLabel).toBe(`It could still be anyone. You saw ${name} slip away on days 3 and 5, both with a sabotage, but they said they stayed. On day 4 you saw them stay, or a trick. The others may not know this.`);
+  await lib.fireEvent.press(box);
+  lib.screen.getByText(TRICKS.intro);
+  await press('Back to your notes');
+  await lib.fireEvent.press(tab(1));
+  lib.screen.getByText(`${name} stayed, unless it was a trick`);
+});
+
+test('a game saved before Suspects shows its earlier nights at once', async () => {
+  const { saves } = require('./game/before-one-vote.json') as { saves: { last: { game: Game } } };
+  mockDisk.set(KEY, JSON.stringify(saves.last));
+  await launch('/', undefined, 1);
+  if (path() === '/') await press(/^Continue/);
+  await doubleTap(/^Your notes/);
+  await lib.fireEvent.press(tab(2));
+  for (const night of [1, 2, 3, 4]) lib.screen.getByText(`Night ${night}`, { includeHiddenElements: true });
+});
+
 test('"a trick" in Your notes opens the explanation there, and Back returns', async () => {
   const game = structuredClone(gameAt('headline', 2));
   const { mole, history } = game.trip;
