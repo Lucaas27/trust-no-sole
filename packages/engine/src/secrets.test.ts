@@ -24,7 +24,7 @@ function twin(trip: Trip, seat: Seat, random: Random): Trip {
       turn: random.pick([null, { move: 'slip', follow: [seat], alibi: 'stay', row: 'sabotage', trail: seat, free: true }]),
       done: random.chance(50),
       freeUsed: random.chance(50),
-      ...(over ? {} : { suspect: random.pick([null, seat]), vote: random.pick([null, seat]), errandDone: random.pick([null, 1, 2, 3, 4]) }),
+      ...(over ? {} : { suspect: random.pick([null, seat]), picked: random.chance(50), vote: random.pick([null, seat]), errandDone: random.pick([null, 1, 2, 3, 4]) }),
     });
   }
   if (!over) {
@@ -43,10 +43,6 @@ function twin(trip: Trip, seat: Seat, random: Random): Trip {
       const [a, b] = random.shuffle(others.filter((i) => !known.includes(i)));
       if (a !== undefined && b !== undefined && deeds[a]!.alibi === deeds[b]!.alibi) [deeds[a], deeds[b]] = [deeds[b]!, deeds[a]!];
       if (record.strike && trip.mole !== seat) Object.assign(record.strike, { row: random.pick(['sabotage', 'falseTrail', 'coverStory']), trail: random.pick([null, ...others]) });
-      if (record.suspects) {
-        const picks = random.shuffle(others.map((i) => record.suspects![i]!));
-        for (const i of others) record.suspects[i] = picks.pop()!;
-      }
       if (day === trip.balance.days - 1) {
         Object.assign(record, { covered: random.below(90) * 10, lost: random.below(90) * 10 });
         if (record.strike) record.strike.strength = random.pick(['half', 'all']);
@@ -131,7 +127,8 @@ test('a whole talk is the same when only the mole, and what nobody could know, i
 test('a view holds only these things, so nothing new slips in unnoticed', () => {
   const keys = (value: object | null | undefined) => (value ? Object.keys(value).sort().join(' ') : null);
   const expected = {
-    view: 'balance day days ending firstGame left light phase players said seat you',
+    view: 'balance day days ending firstGame left light nights phase players said seat you',
+    named: 'tonight whom',
     you: 'answer bag days done energy errand free mole sayLeft suspect tenths turn vote',
     answer: 'lines spied to',
     said: 'line night seat to',
@@ -155,6 +152,7 @@ test('a view holds only these things, so nothing new slips in unnoticed', () => 
     errand: [keys(view.you.errand)],
     soFar: view.you.errand?.soFar.map(keys) ?? [],
     day: view.days.map(keys),
+    named: view.nights.flatMap((night) => night.map(keys)),
     mine: view.you.days.map(keys),
     saw: view.you.days.flatMap(({ saw }) => saw.map(keys)),
     player: view.players.map(keys),

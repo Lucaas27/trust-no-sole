@@ -16,11 +16,17 @@ type Self = { view: View; luck: number; habits: Habits; others: Seat[] };
 /** Whom it suspects aloud goes by the story it told, not by what only it knows. See asTold. */
 type Mind = Self & { suspicion: number[] };
 
+/** Whom it suspects in front of the others: what it says, and whom it names at night. */
+export function toldSuspicions(view: View, luck: number): number[] {
+  const others = view.players.map((_, i) => i).filter((i) => i !== view.seat);
+  return suspicions(asTold({ view, luck, habits: HABITS[view.players[view.seat]!.shoe], others }), luck);
+}
+
 export function offers(view: View, luck: number): Offer[] {
   const { seat, players, phase, you, said, day, balance } = view;
   if (phase !== 'talk' || you.done) return [];
   const self: Self = { view, luck, habits: HABITS[players[seat]!.shoe], others: players.map((_, i) => i).filter((i) => i !== seat) };
-  const mind: Mind = { ...self, suspicion: suspicions(asTold(self), luck) };
+  const mind: Mind = { ...self, suspicion: toldSuspicions(view, luck) };
   const offer = (line: Line | null, to: number | null, weight: number): Offer[] => (line && weight >= WORTH_SAYING ? [{ seat, line, to, weight }] : []);
   const talks = (weight: number) => Math.round((weight * mind.habits.talks) / 100);
 
@@ -98,7 +104,8 @@ function openly(mind: Self, who: Seat, day: number): Move | undefined {
 
 /**
  * The view it would have if what it told everyone were true. A bot that hid slipping away knows who the Headline's numbers clear,
- * and blaming by that would show that it hid something. Its Sole Suspect and its vote still go by all it knows.
+ * and blaming by that would show that it hid something.
+ * Everybody reads what it says and whom it names at night, so both go by this. Its vote still goes by all it knows.
  */
 const asTold = (self: Self): View => {
   const { view, others } = self;
