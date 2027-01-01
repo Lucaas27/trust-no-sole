@@ -3,7 +3,6 @@ import type { Move, Seat, View } from '@trust-no-sole/engine';
 
 import { daysOf, list } from './hint.ts';
 import { whatYouKnow, type Seen } from './what-you-know.ts';
-import { ranked } from './words.ts';
 import { claimed } from './talk.ts';
 
 export const TABS = ['What everyone said', 'Your days', 'Suspects'] as const;
@@ -18,7 +17,6 @@ export const YOU_SAW = 'What you saw';
 export const GROUP_SUSPECTS = 'Who the group suspects';
 /** On Suspects, before the first morning. */
 export const NO_NIGHTS = 'Who the group suspects will show here each morning.';
-export const THE_MOST = 'The most that night';
 /** In large text, under its own night. */
 export const NOBODY_PICKED = 'Nobody picked a suspect.';
 /** Always a link to the explanation. */
@@ -120,27 +118,22 @@ export function yourDays(view: View) {
   };
 }
 
-/** The third tab: the same totals as each morning's page. Never your own pick, or who picked whom. A night shows from the next morning, and the last night is the vote. */
-export function suspectsSoFar({ days: all, players, seat: you }: Pick<View, 'days' | 'players' | 'seat'>) {
-  const name = (seat: Seat) => (seat === you ? 'You' : players[seat]!.name);
-  const nights = all.flatMap(({ day: night, suspected: counts }) => {
-    if (!counts) return [];
-    const some = ranked(counts).sort((a, b) => counts[b]! - counts[a]! || Number(b === you) - Number(a === you) || a - b);
-    const lines = some.map((seat) => ({ name: name(seat), count: counts[seat]! }));
-    return [{ night, counts, most: Math.max(...counts), lines: lines.length && lines.length < counts.length ? [...lines, { name: 'Everyone else', count: 0 }] : lines }];
-  });
-  const empty = nights.filter(({ most }) => !most).map(({ night }) => night);
-  return {
-    nights,
-    rows: [you, ...players.map((_, seat) => seat).filter((seat) => seat !== you)].map((seat) => ({
-      seat,
-      name: name(seat),
-      spoken: [name(seat), ...nights.map(({ night, counts, most }) => `Night ${night}, ${counts[seat]}${most && counts[seat] === most ? `, ${THE_MOST.toLowerCase()}` : ''}`)].join('. ') + '.',
-    })),
-    /** What the dark number means, once there is one. */
-    key: empty.length < nights.length,
-    nobody: empty.length ? `Nobody picked a suspect on night${empty.length > 1 ? 's' : ''} ${list(empty)}.` : null,
-  };
+/** The third tab: who picked whom, newest night first. A night shows from the next morning, and the last night is the vote. */
+export function suspectsSoFar({ days, players, seat: you, nights }: Pick<View, 'days' | 'players' | 'seat' | 'nights'>) {
+  const counted = days.filter(({ suspected }) => suspected);
+  return counted
+    .map(({ day: night }, i) => {
+      const picks = nights[i]!;
+      // The most suspected first, and you before others picked as often. You come last among those who picked.
+      const pickers = (target: Seat) => players.flatMap((_, seat) => (picks[seat]?.whom === target ? [seat] : [])).sort((a, b) => Number(a === you) - Number(b === you));
+      const lines = players
+        .map((one, seat) => ({ seat, name: seat === you ? 'You' : one.name, by: pickers(seat) }))
+        .filter(({ by }) => by.length)
+        .sort((a, b) => b.by.length - a.by.length || Number(b.seat === you) - Number(a.seat === you) || a.seat - b.seat)
+        .map(({ name, by }) => `${name}: ${list(by.map((seat) => (seat === you ? 'you' : players[seat]!.name)))}`);
+      return { night, lines };
+    })
+    .reverse();
 }
 
 /** Puts each "You saw" box under its own day. If two would touch, the second goes on the next line. `at` is the arrow's place. */

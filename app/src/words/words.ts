@@ -7,7 +7,7 @@ export const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ',
 export const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 const NUMBERS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 /** "Otto, Pip and Magda" */
-const list = (names: readonly string[]) => (names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+export const list = (names: readonly string[]) => (names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 
 export const dayTitle = (day: number, { days }: Balance) => (day === days ? 'Last day' : `Day ${day} of ${days}`);
 

@@ -16,7 +16,7 @@ import { lessons } from '@/words/first-game';
 import { roadNow } from '@/words/road';
 import { verdictAbout } from '@/words/words';
 
-const SUSPECT = { bar: 'Sole Suspect', title: 'Who do you suspect?', about: 'Optional. Tomorrow everyone sees the totals, never who picked whom.', button: 'Save' };
+const SUSPECT = { bar: 'Sole Suspect', title: 'Who do you suspect?', about: 'Optional. Everyone will see who you picked.', button: 'Save' };
 const VERDICT = { bar: 'The Verdict', title: 'Who is the mole?', button: 'Cast my vote' };
 
 /** Sole Suspect each night, and the Verdict on the last. The button never names anyone. */

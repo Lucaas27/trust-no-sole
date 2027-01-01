@@ -14,7 +14,7 @@ import { hintFor, NOTES_ADD } from './hint.ts';
 import { OTHERS_MAY_NOT } from './what-you-know.ts';
 import { TRICKS } from './tricks.ts';
 import { AFTER_THE_VOTE, closerToday, lostWords, mapNow, roadNow, type Road } from './road.ts';
-import { A_TRICK, CANT_BE, EVERYONE, GROUP_SUSPECTS, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, SPY_ONE_DAY, suspectsSoFar, TABS, THE_MOST, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
+import { A_TRICK, CANT_BE, EVERYONE, GROUP_SUSPECTS, NO_DAYS, NO_NIGHTS, SPY_ONE_DAY, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
 import { alibiGroups, ASKS, askFirst, askNew, FIRST_ROW, NEXT_TIME, SKIP_FIRST, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, endingWords, besideSoles, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, kmFor, nowSpying, planSpoken, spyingShort, YOU_ADD, YOU_STAY, NEXT_MILE, notEnough, soleSpoken, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, BEFORE_ONE_VOTE, verdictAbout, votesTitle, yourVote, paceSpoken, PACES, paceWorth, replayDay, replayVotes, suspectYou, toRome, uses, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, thousands, HOW_FAR, SPY_ON, STOP_AT_ALL, youGoSlow, type Said } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
@@ -280,15 +280,8 @@ const sample = ({ names, days }: Sample, n: number, mole = false) => ({
 }) as unknown as View;
 const inFull = ({ text, trick, end }: Line) => text + (trick ? A_TRICK : '') + end;
 
-/** Every word on Suspects: the table, then the same by night for large text. */
-function nightsInFull(names: readonly string[], totals: readonly number[][]) {
-  const { nights, rows, key, nobody } = suspectsSoFar({ seat: 0, players: Array.from(names, (name) => ({ name })), days: Array.from(totals, (one, i) => ({ day: i + 1, suspected: Array.from(one) })) } as unknown as View);
-  const legend = key ? [THE_MOST] : [];
-  const table = [...nights.map(({ night }) => `Night ${night}`), ...rows.flatMap(({ seat, name }) => [name, ...nights.map(({ counts }) => counts[seat]!)])];
-  return [GROUP_SUSPECTS, ...table, ...legend, ...(nobody ? [nobody] : []), GROUP_SUSPECTS, ...legend, ...nights.flatMap(({ night, lines }) => [`Night ${night}`, ...(lines.length ? lines.flatMap(({ name, count }) => [name, count]) : [NOBODY_PICKED])])].join(' ');
-}
-
-test('Your notes says exactly the approved words, in every tab', () => {
+// Suspects is drawn with totals, which is for a trip with names off. The app's tab has names, and is checked in your-notes.test.ts.
+test('Your notes says exactly the approved words', () => {
   for (const [game, n] of [[D.GAME1, 2], [D.GAME1, 3], [D.GAME1, 5], [D.GAME2, 3], [D.GAME2, 5], [D.GAME3, 5]] as const) {
     const view = sample(game, n);
     if (game.hint[n]) {
@@ -316,16 +309,13 @@ test('Your notes says exactly the approved words, in every tab', () => {
     assert.deepEqual(Array.from(html.matchAll(/class="mk( ne)?"/g), ([, not]) => (not ? 'other' : 'same')), marks);
     assert.ok(design.includes(second), `${second}\n${design}`);
     assert.ok(design.includes([YOU_SAW, ...saw.map((line) => `Day ${line.day} ${inFull(line)}`), GROUP_SUSPECTS].join(' ')), design);
-    assert.ok(design.endsWith(nightsInFull(game.names, game.sus.slice(0, n - 1))), design);
   }
   assert.ok(screen('notes').includes(CANT_BE));
   assert.deepEqual([NO_DAYS, SPY_ONE_DAY], [D.NO_DAYS, D.SPY_ONE_DAY]);
 });
 
-test('Suspects says exactly the approved words before the first morning, after a tie and after a night with no picks', () => {
-  const names = ['Lena', 'Otto', 'Juno'];
-  for (const nights of [[[0, 2, 1]], [[1, 1, 0], [0, 0, 0]], [[0, 0, 0], [0, 0, 0]]]) assert.equal(plain(D.suspectsTab(names, nights)), nightsInFull(names, nights));
-  assert.equal(plain(D.suspectsTab(names, [])), NO_NIGHTS);
+test('Suspects says exactly the approved words before the first morning', () => {
+  assert.equal(plain(D.suspectsTab(['Lena', 'Otto', 'Juno'], [])), NO_NIGHTS);
 });
 
 test('the hint is on both pages where you pick someone', () => {
