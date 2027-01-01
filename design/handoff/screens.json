@@ -560,6 +560,27 @@
    "stage1": []
   },
   {
+   "id": "suspectask",
+   "name": "Sole Suspect, nobody picked",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "verdictask",
+   "name": "The Verdict, nobody picked",
+   "usual": "night",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
+   "id": "shoeask",
+   "name": "Name and shoe, no name yet",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
    "id": "errand",
    "name": "Everyone has a secret errand",
    "usual": "night",

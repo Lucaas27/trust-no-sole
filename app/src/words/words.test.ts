@@ -128,8 +128,14 @@ test('Your turn: the buttons have the distances, and the text under Slip away on
   assert.deepEqual([SPY_FINDS, MOLE_MUST], [D.SPY_FINDS, D.MOLE_MUST]);
 });
 
-test('Your turn: what Done asks for is what the design says, on the page and above Done', () => {
-  for (const [id, words] of [['turnask', ASKS.do], ['turnwho', ASKS.who], ['turnsay', ASKS.say]] as const) assert.equal(screen(id).split(words).length, 3, id);
+test('what a page asks for is what the design says, once, inside the frame around what is missing', () => {
+  for (const [id, words, next] of [['turnask', ASKS.do, 'Stay'], ['turnwho', ASKS.who, 'Otto'], ['turnsay', ASKS.say, 'I stayed'], ['suspectask', ASKS.pick, 'Sam'], ['verdictask', ASKS.pick, 'Sam'], ['shoeask', ASKS.name, 'Continue']] as const) {
+    const [before, after, ...more] = screen(id).split(words);
+    assert.equal(more.length, 0, id);
+    assert.ok(after!.trim().startsWith(next), id);
+    // Never above the button.
+    assert.ok(!before!.includes('Your notes Hold'), id);
+  }
 });
 
 test('Home with a game: the design has the same rows, and the question never says more than the day', () => {

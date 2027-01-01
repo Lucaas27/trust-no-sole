@@ -152,7 +152,14 @@ Names match the design's code, so use the same names in the app. "Pressed" has n
 | **Day card** | `dayCard`, `.dc` | *What really happened*: `card`, radius 18. After a sabotage its top is orange with ink text. Under it a 40-point face and a line for each player, 14 apart |
 | **Keyboard or switch focus** | `:focus-visible` | 3-point outline in `t`, 2 away |
 
-- **G3. No greyed-out buttons.** A control that looks switched off can leak a secret. If something is missing, the button looks the same and a tap says what's needed in one line above it, for example "Pick one player to spy on." The line is body text in `t`, is read out at once, and goes when you next tap something. If the message is about something private, it appears inside the open panel, never outside.
+- **G3. No greyed-out buttons.** A control that looks switched off can leak a secret. If something is missing, the button looks the same, and a tap puts a frame around what's missing with the message inside, for example "Pick one player to spy on." (approved 31 December 2026). It's never above the button.
+  - **Where:** *Your turn* (`turnask`, `turnwho`, `turnsay`), *Sole Suspect* (`suspectask`) and *the Verdict* (`verdictask`), "Pick one player.", and *Name and shoe* (`shoeask`), "Enter your name."
+  - **The frame:** `soft`, a 3.5 line in `t`, radius 32, reaching 10 over the margins.
+  - **The message:** body text at weight 700 in `t`, 3 under the group's title, or 14 above the faces when there's no title. In front of it is a "!" in a circle, 18 wide and 7 away: the circle in `t`, the "!" in `soft`. It says this isn't a second heading. It grows with the text, stays beside the first line, and screen readers skip it. Never orange or green.
+  - The button shuts *Your notes* first, because an open panel would cover the message. Then the page scrolls until the whole frame shows. With the keyboard open, *Name and shoe* scrolls to its end instead, so the message, the field and the button all show.
+  - A screen reader hears the message, then goes to what's in the frame. On *Name and shoe* it ends on the field, and the keyboard doesn't open by itself.
+  - The next choice, or the first letter of the name, takes the frame and the message away. Everything is the same for every role. *Skip* on *Sole Suspect* still works with nobody picked.
+- **A private message:** if the message is about something private, it appears inside the open panel, never outside.
 - **Loading and errors** have no picture. Solo runs on the phone, so nothing should ever need a spinner. If something does, write a plain sentence in the status line. The wait must be the same for every role.
 
 ## 6. Text size
@@ -374,15 +381,13 @@ The project owner hasn't reviewed the wording below. It follows the same sentenc
 - The button says **Done**. The title stays *Your turn*.
 - **A group nobody has answered** (`turnopen`; approved 31 December 2026) has `card` options with a 2.5 edge in `t`. Once one is chosen, the group looks as it always did.
 - **Done with something missing stays on the page** (`turnask`, `turnwho`, `turnsay`) and asks for one thing at a time, in page order: "Choose what you'll do.", "Pick one player to spy on.", "Choose what you'll tell everyone." It closes *Your role* and *Your notes* first.
-  - The missing group gets a frame: `soft`, a 3.5 line in `t`, radius 32, reaching 10 over the margins. The page scrolls to it. The message is above *Done*, or inside the frame at stacked sizes. The next choice takes both away.
-  - A screen reader hears the message, then goes to the group.
+  - The missing group gets the frame and the message of G3, at every text size.
   - The page never says or shows anything that depends on your role.
 - Every tap is saved, also when you go back to the pace, go Home or close the app. **A game saved before this** opens with *Stay* cleared, because it may never have been chosen. *Slip away* and its players stay, and what you'll say is cleared.
 - The back arrow returns to the pace, which can change until Done. Dropping to *Steady* removes the second pick (**G20**). Stage 1's pace row isn't used.
 - **A second green button, *Your notes*, sits just above *Done*,** from day 1 (31 December 2026). The errands' clock is on that button and not on *Your role*.
   - Your choices stay as they were after looking. Opening one green view shuts the other, and *Done* shuts both before the laces start.
-  - The message about what's missing goes between the green button and *Done*.
-  - Under 700 points high the page is tighter: 9-point gaps, green buttons of 46 points and *Done* of 48. It then fits a 375 by 667 phone without scrolling, except while that line shows.
+  - Under 700 points high the page is tighter: 9-point gaps, green buttons of 46 points and *Done* of 48. It then fits a 375 by 667 phone without scrolling, except while something is missing.
   - A walking trip's *Your turn* doesn't have it yet. Ask before Milestone 5.
 - A *Slow* day has no turn and goes straight to the Headline, with "I stayed" as the alibi (**G15**).
 

@@ -35,8 +35,6 @@ export function TextButton({ label, onPress }: { label: string; onPress: () => v
   );
 }
 
-/** What's missing, just above the button. Nothing is ever greyed out, because that could give a secret away. */
-export const Missing = ({ children }: { children: string }) => <Body accessibilityLiveRegion="assertive" accessibilityRole="alert">{children}</Body>;
 
 export const QUESTION_MARK = 'M7.5 8.2a4.5 4.5 0 1 1 6.7 3.9Q12 13.3 12 15.2M12 20v.01';
 /** Opens How to play at a topic, or at the top. */
