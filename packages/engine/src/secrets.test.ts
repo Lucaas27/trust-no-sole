@@ -131,7 +131,7 @@ test('a whole talk is the same when only the mole, and what nobody could know, i
 test('a view holds only these things, so nothing new slips in unnoticed', () => {
   const keys = (value: object | null | undefined) => (value ? Object.keys(value).sort().join(' ') : null);
   const expected = {
-    view: 'balance day days ending left light phase players said seat you',
+    view: 'balance day days ending firstGame left light phase players said seat you',
     you: 'answer bag days done energy errand free mole sayLeft suspect tenths turn vote',
     answer: 'lines spied to',
     said: 'line night seat to',

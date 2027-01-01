@@ -424,6 +424,30 @@ A mole who wants three full-strength sabotages needs 6 of the 7. It's possible, 
 
 **First game:** you're innocent, and one idea is introduced each day. After that, play either role.
 
+#### The first game's script
+
+*Approved on 1 January 2027.* The rules, numbers and 7 soles are those of any quick game, and your vote decides. Your choices are real, and the distances are worked out from them. Four things are different:
+
+- **The bots follow a script.** They never react to you and never spy on you.
+- **The five parts are dealt to the five bots by chance,** so the mole can be any of them, and playing it again isn't spoiled.
+- **There are no errands and no tricks.** The mole has only sabotages, so what you see is always true.
+- **There is no Sole Suspect and no Table Talk.**
+
+| Part | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 |
+|---|---|---|---|---|---|
+| **Mole** | Fast, stays | Steady, stays | Steady, spies on C, **says they stayed** | Fast, spies on B, says so, **sabotage** | Steady, spies on A, **says they stayed**, **sabotage** |
+| **A** | Steady, stays | Steady, spies on D, says so | Steady, stays | Fast, stays | Fast, stays |
+| **B** | Steady, stays | Steady, stays | Steady, spies on A, says so | Fast, stays | Fast, stays |
+| **C** | Steady, stays | Steady, stays | Steady, stays | Fast, spies on A, says so | Fast, stays |
+| **D** | Steady, stays | Steady, stays | Steady, stays | Fast, stays | Fast, stays |
+| **Together** | 480 km | 380 km | 360 km | 720 km | 700 km |
+
+Anyone who stays says so. Each bot uses exactly 7 soles.
+
+**How you find the mole.** On day 4 two bots say they slipped away, the mole and C, and the numbers clear the other three. On day 5 only the mole slips away, so spying on either of the two settles it. Spying on the mole on day 3 catches them lying, which is a hint and not proof.
+
+**Checked:** every way to play was tried, 1,091,320 of them, with each of the five bots as the mole. The mole is never ruled out, and at most two players are left at the Verdict. You end from 270 km short of Rome to 100 km past it, so both ways to win are real.
+
 ### Solo, five days
 
 The full game with real movement. If you don't open it for two days it **pauses** and waits, because nobody else is waiting for you. The only other thing that pauses it is choosing to join someone else's trip.

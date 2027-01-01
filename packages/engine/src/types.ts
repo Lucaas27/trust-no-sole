@@ -77,7 +77,7 @@ export type Balance = {
   /** For the whole game. Null when real movement is used instead. */
   energy: number | null;
   bag: Bag;
-  /** Errands must be finished by this day's Headline. */
+  /** Errands must be finished by this day's Headline. 0 means there are none. */
   errandsBy: number;
   /** Alone and innocent, only your vote counts. It says nothing about your role: every new game has it. Missing in games saved before 1 January 2027: the most votes decide. */
   oneVote?: boolean;
@@ -116,7 +116,10 @@ export type Trip = {
   light: number;
   players: Player[];
   mole: Seat;
+  /** One for each seat, or none at all in a game without errands. */
   errands: ErrandId[];
+  /** Only in the scripted first game: the bot who plays each part, the mole's first. Secret. */
+  parts?: Seat[];
   /** One for each seat, so one bot's luck never depends on another's. */
   luck: number[];
   day: number;
@@ -227,6 +230,8 @@ export type View = {
   players: Player[];
   balance: Balance;
   light: number;
+  /** The scripted first game: no errands, tricks, suspects or Table Talk. */
+  firstGame: boolean;
   day: number;
   phase: Phase;
   /** At the last Headline that showed it. */
@@ -249,7 +254,7 @@ export type View = {
     sayLeft: number;
     /** What somebody said to you, while you can still answer it. */
     answer: OpenLine | null;
-    /** Null until the first Headline. */
+    /** Null until the first Headline, and always in a game without errands. */
     errand: ErrandView | null;
     /** Your errand's reward can still be used, today or later. Walking: a free extra mile. Quick games: the next extra mile costs 1 energy, and never with no energy left. */
     free: boolean;

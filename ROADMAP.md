@@ -118,7 +118,7 @@ Prefer well-maintained tools that suit Expo, and as few as possible.
 
 **Objective:** something you'd proudly hand to a friend.
 
-- **You'll see:** the guided first game, finished artwork and animation for the main moments, sound, postcards and an instant rematch.
+- **You'll see:** the guided first game (moved into Milestone 3 on 1 January 2027), finished artwork and animation for the main moments, sound, postcards and an instant rematch.
 - **Includes:** Postcards and Settings on Home. *Name and shoe* moves from Home to Settings.
 - **Done when:** five to ten people have played it without your help.
 - **Also check on real phones:** press and hold, private panels, larger text and a small screen. Stage 1 tested these in a browser only.

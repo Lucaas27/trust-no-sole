@@ -59,6 +59,8 @@ The engine is built, in `packages/engine`. It has three main functions:
 
 A quick game also has `quickGame`, which sets it up, and `play`, which takes one tap, lets the bots act and settles.
 
+**The first game** is set up by `firstGame` and played with the same `play`. Its bots follow the script in `first-game.ts` instead of thinking. `Trip.parts` says which bot has which part. It's as secret as the mole, so `viewFor` gives only `firstGame: true`. It has a set of balance numbers of its own, `balances.first`: no tricks in the bag, and `errandsBy` is 0, which means no errands. The evening goes from the day straight to `night`, without `talk`, and nobody suspects anybody there. `certain` looks in the bag, so without tricks it takes every sighting as true.
+
 **Table Talk** is a part of the evening in quick games: day, `talk`, then `night` for the suspects, or `vote` on the last night. `openTalk` gives the bots' first lines. `play` with a `say` action adds your line and up to two replies. `viewFor` lists everything said, how many things you can still say, and the one line you can answer, with its answers. The engine gives meanings, such as "accuses Otto", and the app has the words. A face follows from the meaning, never from who is speaking.
 
 A bot is four files: `suspicion.ts` (whom it suspects), `chat.ts` (what it would say), `bots.ts` (its day, suspect and vote) and `habits.ts` (how the characters differ). `node packages/engine/odds.mjs` plays thousands of games and shows how often each side wins, with and without talk.

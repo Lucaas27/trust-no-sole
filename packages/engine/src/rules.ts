@@ -34,9 +34,11 @@ export type NewTrip = {
   players: Player[];
   mole: Seat;
   errands?: ErrandId[];
+  /** See `Trip.parts`. */
+  parts?: Seat[];
 };
 
-export function newTrip({ seed, light, balance, schedule, players, mole, errands }: NewTrip): Trip {
+export function newTrip({ seed, light, balance, schedule, players, mole, errands, parts }: NewTrip): Trip {
   need(Number.isSafeInteger(seed) && Number.isSafeInteger(light), 'bad-seed');
   return {
     version: 1,
@@ -45,7 +47,8 @@ export function newTrip({ seed, light, balance, schedule, players, mole, errands
     light,
     players,
     mole,
-    errands: errands ?? randomFrom(mix(seed, 1)).shuffle(ERRANDS).slice(0, players.length),
+    errands: errands ?? (balance.errandsBy ? randomFrom(mix(seed, 1)).shuffle(ERRANDS).slice(0, players.length) : []),
+    ...(parts && { parts }),
     luck: players.map((_, seat) => mix(seed, 2, seat)),
     day: 1,
     phase: 'day',
@@ -149,8 +152,8 @@ function endDay(trip: Trip): Trip {
   const { strike } = today;
   return {
     ...trip,
-    // Walking trips have no Table Talk yet.
-    phase: trip.schedule ? evening(trip) : 'talk',
+    // Walking trips have no Table Talk yet, and the first game never does.
+    phase: trip.schedule || trip.parts ? evening(trip) : 'talk',
     history,
     bag: {
       sabotage: trip.bag.sabotage - (strike ? 1 : 0),
