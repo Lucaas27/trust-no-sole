@@ -65,8 +65,10 @@ export function RoundTable({ game, clip }: { game: Seen; clip: boolean }) {
   const pick = now === null ? null : night[now]!;
   const headline = rest ? tableHeadline(names, you, leaders(counts)) : pick ? pickLine(names, you, now!, pick) : night[you] ? TABLE.picked : '';
   const sub = rest ? tableSub(counts[you]!, night[you] !== null, last) : [...(pick && !pick.tonight ? [TABLE.still] : []), ...(last && n === order.length ? [TABLE.vote] : [])];
+  // The words can run to more lines on these nights. A short screen keeps room for them from the start, so the table doesn't move.
+  const height = !tight ? 98 : last || night[you] === null ? 120 : 80;
   const words = (
-    <View accessible accessibilityLiveRegion="polite" style={{ minHeight: list ? undefined : tight ? 80 : 98, justifyContent: 'center', gap: tight ? 2 : 6, paddingHorizontal: side, alignItems: list ? 'flex-start' : 'center' }}>
+    <View accessible accessibilityLiveRegion="polite" style={{ minHeight: list ? undefined : height, justifyContent: 'center', gap: tight ? 2 : 6, paddingHorizontal: side, alignItems: list ? 'flex-start' : 'center' }}>
       <Display size={tight ? 24 : 28} line={1.15} center={!list}>{headline}</Display>
       {sub.map((line) => <Body key={line} line={1.3} center={!list}>{line}</Body>)}
     </View>
@@ -115,6 +117,7 @@ const NAME = 116;
 function Table({ players, you, night, order, n, rest, small }: Shown & { rest: boolean; small: boolean }) {
   const c = useColours();
   const { width: screen } = useLayout();
+  const [room, setRoom] = useState<number>();
   const seats = players.length;
   const { width, height, u, t, edge } = tableSizes(seats, small);
   const at = places(seats, you, small);
@@ -124,59 +127,64 @@ function Table({ players, you, night, order, n, rest, small }: Shown & { rest: b
   const top = rest ? leaders(counts) : [];
   const whom = now === null ? null : night[now]!.whom;
   const head = u / 2 + 12, foot = height - u / 2 - 22;
-  // A narrow screen gets the same table, a little smaller.
-  const fit = Math.min(1, (screen - 8) / width);
+  // A narrow or short screen gets the same table, a little smaller.
+  const fit = Math.min(1, (screen - 8) / width, (room ?? height) / height);
   return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width, height, alignSelf: 'center', transform: fit < 1 ? [{ scale: fit }] : undefined }}>
-      <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
-        <Rect x={edge + 2} y={head + 4} width={width - 2 * edge - 4} height={foot - head - 8} rx={width / 2 - edge - 2} fill="#48225A" stroke="#5A3170" strokeWidth={7} />
-      </Svg>
-      {order.slice(n).map((seat) => {
-        const { x, y } = cardSpot(at[seat]!, counts[seat]!, seats, small);
-        return (
-          <View key={seat} style={{ position: 'absolute', left: x - 12, top: y - 16, width: 24, height: 32, borderRadius: 6, borderWidth: 3, borderColor: '#2A1238', backgroundColor: c.on, alignItems: 'center', justifyContent: 'center' }}>
-            <Body weight={800} size={15} line={1.1} colour={c.ont}>?</Body>
-          </View>
-        );
-      })}
-      {shown.map((seat, i) => {
-        const to = night[seat]!.whom;
-        const k = shown.slice(0, i).filter((before) => night[before]!.whom === to).length;
-        const { x, y } = spot(at[to]!, k, counts[to]!, seats, small);
-        return (
-          <View key={seat} style={{ position: 'absolute', left: x - t / 2, top: y - t / 2 }}>
-            <Portrait player={{ shoe: players[seat]!.shoe }} size={t} />
-            {seat === now && <Ring size={t} by={2.5} colour={c.on} />}
-          </View>
-        );
-      })}
-      {players.map((one, seat) => {
-        const picking = seat === now, picked = seat === whom;
-        const dim = now !== null && !picking && !picked;
-        const lead = top.includes(seat);
-        const on = picking || picked || lead;
-        const mood: Mood = picking ? 'suspicious' : picked ? 'nervous' : lead ? 'shocked' : 'neutral';
-        const { x, y, side } = at[seat]!;
-        const tip = side === 'left' || side === 'right';
-        return (
-          <View key={seat} style={{ position: 'absolute', left: x - u / 2, top: y - u / 2, width: u, alignItems: 'center', gap: 4 }}>
-            <View style={{ width: u, height: u }}>
-              <View style={dim && { filter: [{ brightness: 0.5 }] }}>
-                <Portrait player={one} size={u} mood={mood} short />
+    // The outer view takes what room there is, up to the table's own height. The table lies over it, so it can't push.
+    <View style={{ flexGrow: 1, maxHeight: height }}>
+      <View onLayout={(e) => setRoom(e.nativeEvent.layout.height)} style={[StyleSheet.absoluteFill, { justifyContent: 'center' }]}>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width, height, alignSelf: 'center', transform: fit < 1 ? [{ scale: fit }] : undefined }}>
+          <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
+            <Rect x={edge + 2} y={head + 4} width={width - 2 * edge - 4} height={foot - head - 8} rx={width / 2 - edge - 2} fill="#48225A" stroke="#5A3170" strokeWidth={7} />
+          </Svg>
+          {order.slice(n).map((seat) => {
+            const { x, y } = cardSpot(at[seat]!, counts[seat]!, seats, small);
+            return (
+              <View key={seat} style={{ position: 'absolute', left: x - 12, top: y - 16, width: 24, height: 32, borderRadius: 6, borderWidth: 3, borderColor: '#2A1238', backgroundColor: c.on, alignItems: 'center', justifyContent: 'center' }}>
+                <Body weight={800} size={15} line={1.1} colour={c.ont}>?</Body>
               </View>
-              {on && <Ring size={u} by={3} gap={3} colour={c.on} />}
-              {rest && counts[seat]! > 0 && (
-                <View style={{ position: 'absolute', minWidth: 29, height: 29, borderRadius: 14.5, borderWidth: 2, borderColor: c.bg, backgroundColor: c.on, alignItems: 'center', justifyContent: 'center', ...(tip ? { left: -7, top: -17 } : { right: -34, top: u / 2 - 14 }) }}>
-                  <Body weight={800} size={15} line={1.15} colour={c.ont}>{counts[seat]}</Body>
+            );
+          })}
+          {shown.map((seat, i) => {
+            const to = night[seat]!.whom;
+            const k = shown.slice(0, i).filter((before) => night[before]!.whom === to).length;
+            const { x, y } = spot(at[to]!, k, counts[to]!, seats, small);
+            return (
+              <View key={seat} style={{ position: 'absolute', left: x - t / 2, top: y - t / 2 }}>
+                <Portrait player={{ shoe: players[seat]!.shoe }} size={t} />
+                {seat === now && <Ring size={t} by={2.5} colour={c.on} />}
+              </View>
+            );
+          })}
+          {players.map((one, seat) => {
+            const picking = seat === now, picked = seat === whom;
+            const dim = now !== null && !picking && !picked;
+            const lead = top.includes(seat);
+            const on = picking || picked || lead;
+            const mood: Mood = picking ? 'suspicious' : picked ? 'nervous' : lead ? 'shocked' : 'neutral';
+            const { x, y, side } = at[seat]!;
+            const tip = side === 'left' || side === 'right';
+            return (
+              <View key={seat} style={{ position: 'absolute', left: x - u / 2, top: y - u / 2, width: u, alignItems: 'center', gap: 4 }}>
+                <View style={{ width: u, height: u }}>
+                  <View style={dim && { filter: [{ brightness: 0.5 }] }}>
+                    <Portrait player={one} size={u} mood={mood} short />
+                  </View>
+                  {on && <Ring size={u} by={3} gap={3} colour={c.on} />}
+                  {rest && counts[seat]! > 0 && (
+                    <View style={{ position: 'absolute', minWidth: 29, height: 29, borderRadius: 14.5, borderWidth: 2, borderColor: c.bg, backgroundColor: c.on, alignItems: 'center', justifyContent: 'center', ...(tip ? { left: -7, top: -17 } : { right: -34, top: u / 2 - 14 }) }}>
+                      <Body weight={800} size={15} line={1.15} colour={c.ont}>{counts[seat]}</Body>
+                    </View>
+                  )}
                 </View>
-              )}
-            </View>
-            <View style={{ width: NAME, alignItems: 'center' }}>
-              <Body weight={on ? 800 : 600} size={15} line={1.15} colour={dim ? c.mut : c.t} center>{seat === you ? 'You' : one.name}</Body>
-            </View>
-          </View>
-        );
-      })}
+                <View style={{ width: NAME, alignItems: 'center' }}>
+                  <Body weight={on ? 800 : 600} size={15} line={1.15} colour={dim ? c.mut : c.t} center>{seat === you ? 'You' : one.name}</Body>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      </View>
     </View>
   );
 }
