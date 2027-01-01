@@ -1,6 +1,6 @@
 // A quick game from one screen to the next. The rules decide what happened, and this decides which screen comes after it.
 // Nothing here draws, saves or picks by chance, so a whole game can be played in a test.
-import { EASY, EXTRA, firstGame as scripted, GOAL, openTalk, play, quickGame, RuleError, viewFor, type Action, type Line, type Seat, type ShoeId, type Trip, type Turn, type View } from '@trust-no-sole/engine';
+import { EASY, EXTRA, firstGame as scripted, openTalk, play, quickGame, RuleError, viewFor, type Action, type Line, type Seat, type ShoeId, type Trip, type Turn, type View } from '@trust-no-sole/engine';
 
 export type Player = { name: string; shoe: ShoeId };
 /** What you'll do and say today, as far as you've chosen it. The rules only ever get a whole one. */
@@ -90,21 +90,23 @@ export function upgrade(game: Game): Game {
     pace = EXTRA;
     turn = { ...turn, free: false };
   }
-  // Nothing says whether these were chosen or filled in. Stay was the first choice, so it may be nobody's. Nobody slips away by accident, but what they'd say was filled in then too.
+  // Nothing says whether these were chosen or filled in. Keep going was the first choice, so it may be nobody's. Nobody stops by accident, but what they'd say was filled in then too.
   if (!game.asks) turn = { ...turn, move: turn.move === 'slip' ? 'slip' : null, alibi: null };
   return { ...game, at: pageOf(game.at), pace, turn, cheered, asks: true };
 }
 
-/** A new day opens on Steady, or on Fast while an errand's reward makes it as cheap. */
-const fresh = (trip: Trip) => ({ trip, pace: !trip.seats[YOU]!.energy ? EASY : viewFor(trip, YOU).you.free ? EXTRA : GOAL, turn: NOTHING, pick: trip.seats[YOU]!.suspect });
+/** A day's pace before you've chosen one. Saved games from before keep the one they have. */
+export const UNCHOSEN = 0;
+/** A new day opens with no pace chosen. With no soles left there's only Slow. */
+const fresh = (trip: Trip) => ({ trip, pace: trip.seats[YOU]!.energy ? UNCHOSEN : EASY, turn: NOTHING, pick: trip.seats[YOU]!.suspect });
 
 export function newGame(player: Player, seed: number, light: number): Game {
   // You always play as an innocent for now.
   return { ...fresh(quickGame({ seed, light, ...player, role: 'innocent' })), at: 'role', turned: false, told: false, cheered: false, asks: true };
 }
 
-/** The first game, which teaches one new thing a day. It opens on Fast, and only on day 1. */
-export const firstGame = (player: Player, seed: number, light: number): Game => ({ ...fresh(scripted({ seed, light, ...player })), pace: EXTRA, at: 'role', turned: false, told: false, cheered: false, asks: true });
+/** The first game, which teaches one new thing a day. */
+export const firstGame = (player: Player, seed: number, light: number): Game => ({ ...fresh(scripted({ seed, light, ...player })), at: 'role', turned: false, told: false, cheered: false, asks: true });
 const isFirst = ({ parts }: Trip) => parts !== undefined;
 
 /** How many players a turn can follow. */
@@ -173,6 +175,7 @@ export function next(game: Game, now: number, { skip = false, knows = true } = {
       return go('map');
     case 'energy': {
       const { pace, turn } = game;
+      if (pace === UNCHOSEN) return game;
       const travel: Action = { type: 'pace', seat: YOU, tenths: pace };
       // Everyone stays on a Slow day, and on day 1 of a first game.
       if (pace === EASY || (first && game.trip.day === 1)) return endDay(act(game.trip, travel));

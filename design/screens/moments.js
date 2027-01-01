@@ -59,8 +59,8 @@ const MOMENTS = [
     const ftt = g('.ft'), k = out(cl(t, 8.1, 8.6)); op(ftt, k); tf(ftt, `translateY(${f1((1 - k) * 60)}px)`);
   } },
 /* 3. ---------------------------------------------------------------- */
-{ id: 'slip', name: 'Slipping away', dur: 3.6, stills: [[0, .7], [2.2, 1.700], [3.6, .1]],
-  picks: [['stay', 'What you chose', [[1, 'Stay'], [0, 'Slip away']]]],
+{ id: 'slip', name: 'Stopping', dur: 3.6, stills: [[0, .7], [2.2, 1.700], [3.6, .1]],
+  picks: [['stay', 'What you chose', [[1, 'Keep going'], [0, 'Stop to spy']]]],
   cues: () => [{ t: .3, s: 'tick', v: 'light' }, { t: .62, s: 'step', v: 'medium' }, ...every(6, .75, .12, (t, i) => ({ t, s: 'zip', p: 1 + i * .07, v: 'light' })), ...every(3, 1.6, .2, t => ({ t, s: 'step', p: 1.5, v: 'soft' })), { t: 2.7, s: 'knot', v: 'rigid' }, { t: 2.86, v: 'heavy' }],
   // What you chose disappears the moment you tap Save, before anything moves.
   build: () => { const X = [[8, 20], [20, 32], [32, 56], [56, 68], [68, 80]].reverse().flatMap(([a, b]) => [[22, b, 78, a], [78, b, 22, a]]).map(p => `<path class="z" data-p="${p}" d="M${p[0]} ${p[1]}L${p[2]} ${p[3]}"/>`).join('');

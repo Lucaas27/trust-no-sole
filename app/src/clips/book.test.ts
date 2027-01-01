@@ -85,7 +85,7 @@ test('a Headline that leaves something out does not vibrate for it either', () =
   const at = (parts: Parameters<typeof headlineClip>[1], sabotage: 'none' | 'all' = 'none') => headlineClip({ sabotage }, parts).cues.map((cue) => cue.at);
   const all = at(undefined);
   assert.deepEqual(at({ spying: true, saying: true, sabotage: true }), all);
-  // Day 1 has only the distance, day 2 also how many slipped away, and day 3 everything but the box.
+  // Day 1 has only the distance, day 2 also how many stopped, and day 3 everything but the box.
   assert.deepEqual(at({ spying: false, saying: false, sabotage: false }), all.filter((t) => t < 3.5 || t === 5));
   assert.deepEqual(at({ spying: true, saying: false, sabotage: false }), all.filter((t) => t < 4 || t === 5));
   assert.deepEqual(at({ spying: true, saying: true, sabotage: false }), all.filter((t) => t !== 5.8));

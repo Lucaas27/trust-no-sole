@@ -15,12 +15,12 @@ import { OTHERS_MAY_NOT } from './what-you-know.ts';
 import { TRICKS } from './tricks.ts';
 import { AFTER_THE_VOTE, closerToday, lostWords, mapNow, roadNow, type Road } from './road.ts';
 import { A_TRICK, CANT_BE, EVERYONE, GROUP_SUSPECTS, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, SPY_ONE_DAY, suspectsSoFar, TABS, THE_MOST, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
-import { alibiGroups, ASKS, askFirst, askNew, FIRST_ROW, NEXT_TIME, SKIP_FIRST, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, endingWords, besideSoles, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, FASTER_USES, KEEPS_OLD, kmFor, nowSpying, planSpoken, SPY_AND_ADD, spyingShort, YOU_ADD, YOU_STAY, NEXT_MILE, notEnough, soleSpoken, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, BEFORE_ONE_VOTE, verdictAbout, votesTitle, yourVote, paceSpoken, PACES, paceWorth, replayDay, replayVotes, suspectYou, toRome, uses, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, SPY_FINDS, thousands, type Said } from './words.ts';
+import { alibiGroups, ASKS, askFirst, askNew, FIRST_ROW, NEXT_TIME, SKIP_FIRST, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, endingWords, besideSoles, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, kmFor, nowSpying, planSpoken, spyingShort, YOU_ADD, YOU_STAY, NEXT_MILE, notEnough, soleSpoken, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, BEFORE_ONE_VOTE, verdictAbout, votesTitle, yourVote, paceSpoken, PACES, paceWorth, replayDay, replayVotes, suspectYou, toRome, uses, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, thousands, HOW_FAR, SPY_ON, STOP_AT_ALL, youGoSlow, type Said } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 /** A made-up game in the design: what the Headlines said, and what only you know. */
 type Sample = { names: string[]; sus: number[][]; hint: Record<number, [string, string, number[]?]>; days: { day: number; sabotage: number; slippedAway: number; lied: number; away: number[]; did: Move; me: number; all: number | null; spied: number; saw: [number, Move][] }[] };
-const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, solesLeft, uses, PACE, CARDS, STAYS, MOLE_MUST, whoDid, yourNotes, erLines, molesTricks, GAME1, GAME2, GAME3, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, suspectsTab, SPY_FINDS, SPY_ONE_DAY, NEW_IDEA, SCREENS })`, {}) as {
+const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, solesLeft, uses, PACE, CARDS, STAYS, MOLE_MUST, whoDid, yourNotes, erLines, molesTricks, GAME1, GAME2, GAME3, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, suspectsTab, HOW_FAR, STOP_AT_ALL, SPY_ON, youGoSlow, SPY_ONE_DAY, NEW_IDEA, SCREENS })`, {}) as {
   paceNote: (left: number, days: number, pace: number, mole?: boolean, reward?: boolean) => string;
   er: (what: string, bold: string, rest: string) => string;
   howTo: (o: { rules: number; open: 'all' }) => string;
@@ -41,7 +41,10 @@ const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'ch
   NO_NIGHTS: string;
   NOBODY_PICKED: string;
   suspectsTab: (names: string[], nights: number[][]) => string;
-  SPY_FINDS: string;
+  HOW_FAR: string;
+  STOP_AT_ALL: { ask: string; why: string };
+  SPY_ON: string[];
+  youGoSlow: (km: number) => string;
   SPY_ONE_DAY: string;
   NEW_IDEA: Record<'pace' | 'spying' | 'saying' | 'sabotage' | 'vote', string>;
   SCREENS: { id: string; html: (night: boolean) => string }[];
@@ -96,10 +99,10 @@ test('the sentence beside the soles is true, and only there when a different pac
             return;
           }
           seen.add(box);
-          const go = /^You have (soles|a sole) to spare, so you can go (Fast|Steady)\.$/.exec(box);
+          const go = /^(Soles|A sole) to spare\. You can go (Fast|Steady)\.$/.exec(box);
           if (go) {
             const to = PACES.find(({ name }) => name === go[2])!.pace;
-            assert.equal(go[1], energy === 1 ? 'a sole' : 'soles', where);
+            assert.equal(go[1], energy === 1 ? 'A sole' : 'Soles', where);
             assert.ok(spare > 0 && to > pace, where);
             const then = energyAfter(quick, energy, day, to, reward);
             assert.ok(then, `can be paid for: ${where}`);
@@ -111,25 +114,25 @@ test('the sentence beside the soles is true, and only there when a different pac
           // A shortage: a slower pace would leave more turns.
           assert.ok(pace !== EASY && best.turns < days, where);
           assert.ok(later(energy, days, reward).turns > best.turns, where);
-          const expected = best.turns ? `You'll only have enough soles to spy on ${best.turns} of the next ${days} days.` : days === 1 ? "You won't have enough soles to spy tomorrow." : `You won't have enough soles to spy on any of the next ${days} days.`;
+          const expected = best.turns ? `After this, only ${best.turns} more day${best.turns > 1 ? 's' : ''} of spying.` : days === 1 ? 'After this, no spying tomorrow.' : `After this, no spying for ${days} days.`;
           assert.equal(box, expected, where);
         });
-  for (const text of ['You have soles to spare, so you can go Fast.', 'You have a sole to spare, so you can go Steady.', 'You have a sole to spare, so you can go Fast.', "You'll only have enough soles to spy on 1 of the next 2 days.", "You won't have enough soles to spy tomorrow.", "You won't have enough soles to spy on any of the next 2 days."]) assert.ok(seen.has(text), text);
+  for (const text of ['Soles to spare. You can go Fast.', 'A sole to spare. You can go Steady.', 'A sole to spare. You can go Fast.', 'After this, only 1 more day of spying.', 'After this, no spying tomorrow.', 'After this, no spying for 2 days.']) assert.ok(seen.has(text), text);
   // The approved examples.
   assert.equal(energyBox(5, 4, EXTRA, quick), null);
-  assert.equal(energyBox(5, 4, GOAL, quick), 'You have soles to spare, so you can go Fast.');
+  assert.equal(energyBox(5, 4, GOAL, quick), 'Soles to spare. You can go Fast.');
   assert.equal(energyBox(5, 3, GOAL, quick), null);
-  assert.equal(energyBox(3, 3, EXTRA, quick), "You'll only have enough soles to spy on 1 of the next 2 days.");
-  assert.equal(energyBox(1, 5, EASY, quick, true), 'You have a sole to spare, so you can go Fast.');
-  assert.equal(energyBox(1, 5, EASY, quick), 'You have a sole to spare, so you can go Steady.');
+  assert.equal(energyBox(3, 3, EXTRA, quick), 'After this, only 1 more day of spying.');
+  assert.equal(energyBox(1, 5, EASY, quick, true), 'A sole to spare. You can go Fast.');
+  assert.equal(energyBox(1, 5, EASY, quick), 'A sole to spare. You can go Steady.');
   assert.equal(energyBox(0, 3, EASY, quick), null);
 });
 
 test('the words beside the soles', () => {
-  assert.deepEqual(([[7, 1], [6, 2], [1, 4], [3, 5], [1, 5], [0, 3]] as const).map(([energy, day]) => energyLine(energy, day, quick)), ['7 soles for 5 days.', '6 soles for 4 days.', '1 sole for 2 days.', '3 soles for today.', '1 sole for today.', 'No soles left.']);
-  // With none left, there's nothing to wear out.
-  for (let left = 0; left <= 7; left++) for (let day = 1; day <= 5; day++) assert.equal(plain(D.solesLeft(left, 5 - day)), [energyLine(left, day, quick), ...(left ? [FASTER_USES] : [])].join(' '));
-  assert.equal(FASTER_USES, 'Going faster uses more.');
+  assert.deepEqual(([[7, 1], [6, 2], [1, 4], [3, 5], [1, 5], [0, 3]] as const).map(([energy, day]) => energyLine(energy, day, quick)), ['Make 7 soles last 5 days.', 'Make 6 soles last 4 days.', 'Make 1 sole last 2 days.', '3 soles for today.', '1 sole for today.', 'You have no soles left.']);
+  for (let left = 0; left <= 7; left++) for (let day = 1; day <= 5; day++) assert.equal(plain(D.solesLeft(left, 5 - day)), energyLine(left, day, quick));
+  // Before a pace is chosen there is nothing it uses.
+  assert.equal(soleSpoken(7, 7, null), '7 of 7 soles left.');
   assert.equal(soleSpoken(7, 7, 1), '7 of 7 soles left. This pace uses 1.');
   assert.equal(soleSpoken(0, 7, 0), '0 of 7 soles left. This pace uses 0.');
 });
@@ -155,8 +158,8 @@ test('room is kept for everything a tap can put beside the soles, as far as a re
     }
   };
   go(1, 7, false);
-  assert.ok(![...could].some((text) => /next [34] days/.test(text)), [...could].join('\n'));
-  assert.equal([...could].sort((a, b) => b.length - a.length)[0], "You'll only have enough soles to spy on 1 of the next 2 days.");
+  assert.ok(![...could].some((text) => /(for|only) [34] /.test(text)), [...could].join('\n'));
+  assert.equal([...could].sort((a, b) => b.length - a.length)[0], 'After this, only 1 more day of spying.');
 });
 
 test('no screen of the design, and no words of the app, say energy', () => {
@@ -167,19 +170,23 @@ test('no screen of the design, and no words of the app, say energy', () => {
 });
 
 test('what you\'ll do: the buttons have the distances, and the page says the rest', () => {
-  assert.equal(moveSpoken('stay', GOAL, quick, 6), 'Stay with the group, adds 80 kilometres.');
-  assert.equal(moveSpoken('slip', GOAL, quick, 6), 'Slip away. Spy on 1 player, adds 60 kilometres.');
-  assert.equal(moveSpoken('slip', EXTRA, quick, 6), 'Slip away. Spy on up to 2 players, adds 120 kilometres.');
-  assert.equal(SPY_FINDS, "You'll find out if they slipped away too.");
-  assert.deepEqual([SPY_FINDS, MOLE_MUST], [D.SPY_FINDS, D.MOLE_MUST]);
-  assert.ok(screen('dayslip').includes(`What you'll do Stay ${YOU_ADD} 160 km Slip away ${SPY_AND_ADD} 120 km ${SPY_FINDS} `));
+  assert.equal(moveSpoken('stay', GOAL, quick, 6), 'Keep going, adds 80 kilometres.');
+  assert.equal(moveSpoken('slip', GOAL, quick, 6), 'Stop to spy, adds 60 kilometres.');
+  assert.equal(moveSpoken('slip', EXTRA, quick, 6, ['Juno', 'Pip']), 'Stop to spy on Juno and Pip, adds 120 kilometres.');
+  assert.equal(HOW_FAR, 'How far will you go today?');
+  assert.deepEqual(STOP_AT_ALL, { ask: 'Will you stop to spy?', why: 'Stop, and see if someone stopped too.' });
+  assert.deepEqual(SPY_ON, ['Who will you spy on?', 'Spy on one or two players']);
+  assert.equal(youGoSlow(40), 'Today you go Slow and add 40 km.');
+  assert.deepEqual([HOW_FAR, STOP_AT_ALL.ask, STOP_AT_ALL.why, ...SPY_ON, youGoSlow(40), MOLE_MUST], [D.HOW_FAR, D.STOP_AT_ALL.ask, D.STOP_AT_ALL.why, ...D.SPY_ON, D.youGoSlow(40), D.MOLE_MUST]);
+  assert.ok(screen('dayslip').includes(`${HOW_FAR} `));
+  assert.ok(screen('dayslip').includes(`${STOP_AT_ALL.ask} ${STOP_AT_ALL.why} Keep going ${YOU_ADD} 160 km Stop to spy ${YOU_ADD} 120 km ${SPY_ON[1]}`));
   assert.deepEqual([YOU_STAY.bold, YOU_STAY.text], Array.from(D.STAYS));
   assert.equal(planSpoken(60), 'You plan to add 60 kilometres today.');
   assert.equal(nowSpying('Bramble'), 'Now spying on Bramble only.');
 });
 
 test('what a page asks for is what the design says, once, inside the frame around what is missing', () => {
-  for (const [id, words, next] of [['turnask', ASKS.do, 'Stay'], ['turnwho', ASKS.who, 'Otto'], ['turnsay', ASKS.say, 'I stayed'], ['suspectask', ASKS.pick, 'Sam'], ['verdictask', ASKS.pick, 'Sam'], ['shoeask', ASKS.name, 'Continue']] as const) {
+  for (const [id, words, next] of [['turnfar', ASKS.far, 'Slow'], ['turnask', ASKS.do, 'Stop, and'], ['turnwho', ASKS.who, 'Otto'], ['turnsay', ASKS.say, 'I kept going'], ['suspectask', ASKS.pick, 'Sam'], ['verdictask', ASKS.pick, 'Sam'], ['shoeask', ASKS.name, 'Continue']] as const) {
     const [before, after, ...more] = screen(id).split(words);
     assert.equal(more.length, 0, id);
     assert.ok(after!.trim().startsWith(next), id);
@@ -234,8 +241,8 @@ test('How to play says exactly the approved words', () => {
 });
 
 test('alibis are counted in words', () => {
-  assert.deepEqual(alibiGroups(['stay', 'stay', 'stay', 'stay', 'stay', 'stay']).map(({ title }) => title), ['All six say they stayed']);
-  assert.deepEqual(alibiGroups(['stay', 'slip', 'stay', 'stay', 'stay', 'stay']).map(({ title }) => title), ['Five say they stayed', 'One says they slipped away']);
+  assert.deepEqual(alibiGroups(['stay', 'stay', 'stay', 'stay', 'stay', 'stay']).map(({ title }) => title), ['All six say they kept going']);
+  assert.deepEqual(alibiGroups(['stay', 'slip', 'stay', 'stay', 'stay', 'stay']).map(({ title }) => title), ['Five say they kept going', 'One says they stopped']);
 });
 
 const html = (id: string) => D.SCREENS.find((one) => one.id === id)!.html(true);
@@ -244,11 +251,11 @@ const screen = (id: string) => plain(html(id));
 test('the distances on the Headline', () => {
   assert.equal(toRome(1080), '1,080 km left to Rome');
   assert.equal(toRome(0), "You're in Rome");
-  assert.ok(screen('headline').includes(`${closerToday(150)} ${toRome(870)} ${lostWords(430, 580)} 2 slipped away`));
-  assert.ok(screen('missed').includes(`${closerToday(590)} ${toRome(280)} 1 slipped away 0 lied No sabotage today`));
+  assert.ok(screen('headline').includes(`${closerToday(150)} ${toRome(870)} ${lostWords(430, 580)} 2 stopped`));
+  assert.ok(screen('missed').includes(`${closerToday(590)} ${toRome(280)} 1 stopped 0 lied No sabotage today`));
   // Each distance is there once.
   for (const id of ['headline', 'missed']) assert.doesNotMatch(screen(id), /travelled|moved|to go/, id);
-  assert.ok(screen('last').includes(`Did you make it? 150 km left this morning ${AFTER_THE_VOTE} 1 slipped away`));
+  assert.ok(screen('last').includes(`Did you make it? 150 km left this morning ${AFTER_THE_VOTE} 1 stopped`));
   assert.doesNotMatch(screen('last'), /closer|km lost|left to Rome|hidden/);
 });
 test('the bar has the approved words on every page', () => {
@@ -293,17 +300,17 @@ test('Your notes says exactly the approved words, in every tab', () => {
     const html = D.yourNotes(game, n, '').replace(/<div class="yw">.*?(?=<\/div><div class="tp|<div class="ys")/g, '').split('<div class="yk"')[0]!;
     const design = plain(html.replaceAll(' .', '.'));
     const said = whatEveryoneSaid(view);
-    const low = (move: Move) => (move === 'slip' ? 'slipped away' : 'stayed');
+    const low = (move: Move) => (move === 'slip' ? 'stopped' : 'kept going');
     const heads = said.days.map(({ day, sabotage }) => `Day ${day}${sabotage ? ' Sabotage' : ''}`).join(' ');
-    const rows = (all: typeof said.rows) => all.map(({ name, squares }) => [name, ...squares.map((one) => (one.said === 'slip' ? 'Slipped away' : 'Stayed')), ...squares.flatMap(({ clash }) => (clash ? [`You saw: ${low(clash)}`] : []))].join(' ')).join(' ');
+    const rows = (all: typeof said.rows) => all.map(({ name, squares }) => [name, ...squares.map((one) => (one.said === 'slip' ? 'Stopped' : 'Kept going')), ...squares.flatMap(({ clash }) => (clash ? [`You saw: ${low(clash)}`] : []))].join(' ')).join(' ');
     const { box } = said;
     const first = [...TABS, box.bold, box.text.join(A_TRICK), ...(box.yours ? [OTHERS_MAY_NOT] : []), heads, rows(said.rows), ...said.saw.map(inFull), ...(said.ruledOut ? [said.ruledOut.title, ...(said.ruledOut.text ? [said.ruledOut.text] : []), ...said.ruledOut.rows.map(({ name }) => name), WHAT_THEY_SAID, rows(said.ruledOut.rows)] : [])].join(' ');
     assert.ok(design.replaceAll(' .', '.').includes(first), `${first}\n${design}`);
 
     const { days, saw, waits } = yourDays(view);
     const row = (name: string, square: (day: (typeof days)[number]) => string | number) => `${name} ${days.map(square).join(' ')}`;
-    const did = (move: Move) => (move === 'slip' ? 'Slipped away' : 'Stayed');
-    const second = [heads, row('You did', (day) => did(day.did)), row('You said', (day) => did(day.said) + (day.lie ? ' Lie' : '')), row('Spied on you', ({ spied }) => (spied ? 'Yes' : 'No')), row('You added', ({ km, of }) => `${km} km of ${of ?? '?'}`), EVERYONE, row('Slipped away', ({ slippedAway }) => slippedAway), row('Lied', ({ lied }) => lied), ...(waits ? [waits] : [])].join(' ');
+    const did = (move: Move) => (move === 'slip' ? 'Stopped' : 'Kept going');
+    const second = [heads, row('You did', (day) => did(day.did)), row('You said', (day) => did(day.said) + (day.lie ? ' Lie' : '')), row('Spied on you', ({ spied }) => (spied ? 'Yes' : 'No')), row('You added', ({ km, of }) => `${km} km of ${of ?? '?'}`), EVERYONE, row('Stopped', ({ slippedAway }) => slippedAway), row('Lied', ({ lied }) => lied), ...(waits ? [waits] : [])].join(' ');
     // The same marks as in the design, in the same places: on the rows, then before the lines.
     const marks = [...said.rows.flatMap(({ squares }) => squares), ...said.saw, ...(said.ruledOut?.rows.flatMap(({ squares }) => squares) ?? [])].flatMap(({ mark }) => (mark ? [mark] : []));
     assert.deepEqual(Array.from(html.matchAll(/class="mk( ne)?"/g), ([, not]) => (not ? 'other' : 'same')), marks);
@@ -329,10 +336,11 @@ test('the hint is on both pages where you pick someone', () => {
 });
 
 test('who could have done it', () => {
-  assert.equal(whoDid(3), 'One of the 3 who slipped away did it');
-  assert.equal(whoDid(1), 'The only player who slipped away did it');
+  assert.equal(whoDid(3), 'One stopped to do it, the other 2 to spy');
+  assert.equal(whoDid(1), 'The only player who stopped did it');
+  assert.equal(whoDid(2), 'One stopped to do it, the other to spy');
   for (const n of [1, 2, 5]) assert.equal(whoDid(n), D.whoDid(n));
-  for (const id of ['headline', 'last']) assert.match(screen(id), /The mole blew up the bridge (One of the \d|The only player) who slipped away did it/);
+  for (const id of ['headline', 'last']) assert.match(screen(id), /The mole blew up the bridge (One stopped to do it, the other (\d )?to spy|The only player who stopped did it)/);
 });
 
 test('the map that opens from the bar has the approved words', () => {
@@ -427,10 +435,10 @@ test('the errand is in the approved words on every screen that shows it', () => 
   // Your role no longer has it.
   assert.doesNotMatch(screen('panel').split('What the mole can do')[0]!, /errand/i);
   assert.ok(screen('errand').includes('Finish yours by day 4 and your next Fast day uses 1 sole instead of 2. Nobody else sees it.'));
-  assert.ok(screen('energyr').includes('Errand reward Fast You add 160 km Uses 1 sole Spy on up to 2'));
+  assert.ok(screen('energyr').includes('Errand reward Fast Uses 1 sole Spy on up to 2'));
   // The task itself says "spy on".
   assert.equal(errandTask(5), 'Spy on the same person twice.');
-  assert.equal(errandTask(7), 'Have someone spy on you on a day you stayed.');
+  assert.equal(errandTask(7), 'Have someone spy on you on a day you keep going.');
 });
 
 test('the page for a finished errand', () => {
@@ -466,7 +474,7 @@ test('a quick game never uses the old names of the paces', () => {
   const old = /extra mile|\b(Goal|Easy)\b/i;
   assert.doesNotMatch(readFileSync(new URL('how-to-play.json', import.meta.url), 'utf8'), old);
   for (const id of ['energy', 'energyr', 'panel', 'panelm', 'errand', 'finished', 'finished4', 'finished0', 'headline', 'found', 'suspect', 'suspects', 'notes', 'notes5', 'notesdays', 'tricks', 'last', 'verdict', 'replay', 'howto', 'mybag']) assert.doesNotMatch(screen(id), old, id);
-  assert.equal(errandTask(8), 'Slip away on a Fast day.');
+  assert.equal(errandTask(8), 'Stop to spy on a Fast day.');
   assert.match(plain(D.paceNote(3, 2, 0, true)), /You can't sabotage on a Slow day\.$/);
 });
 
@@ -510,7 +518,7 @@ test('the ending says so when the group named you', () => {
 
 test('what the mole can do, in an innocent\'s role panel: a list, with nothing to tap', () => {
   const list = ROWS.map(({ name, what, left }) => `${name} ${left} ${what}`.replace('  ', ' ')).join(' ');
-  assert.equal(list, 'No sabotage The mole does nothing today Sabotage 3 uses Blows up the bridge. The group loses most of the day\'s distance, or all of it if the mole went Fast Sabotage + False Trail 1 use Someone else looks as if they slipped away Sabotage + Cover Story 1 use The mole looks as if they stayed');
+  assert.equal(list, 'No sabotage The mole does nothing today Sabotage 3 uses Blows up the bridge. The group loses most of the day\'s distance, or all of it if the mole went Fast Sabotage + False Trail 1 use Someone else looks as if they stopped Sabotage + Cover Story 1 use The mole looks as if they kept going');
   // Walking trips keep the old names until their screens are designed again, for Milestone 5.
   for (const [id, rows] of [['panel', list], ['panel5', list.replace('if the mole went Fast', 'with an extra mile')]] as const) {
     assert.ok(screen(id).includes(`${ROLE.moleCan} ${rows}`), id);
@@ -522,7 +530,7 @@ test('every ending of a hundred games has words, and none says undefined', () =>
   const results = new Set<string>();
   for (let seed = 1; seed <= 100; seed++) {
     let game = newGame({ name: 'Lena', shoe: 'rufus' }, seed, 1);
-    while (game.at !== 'again') game = next(game.at === 'energy' ? chooseTurn(game, { move: 'stay', alibi: 'stay' }) : game.at === 'verdict' ? { ...game, pick: 1 + (seed % 5) } : game, 0, { skip: game.pick === null });
+    while (game.at !== 'again') game = next(game.at === 'energy' ? chooseTurn(choosePace(game, game.trip.seats[0]!.energy ? GOAL : EASY), { move: 'stay', alibi: 'stay' }) : game.at === 'verdict' ? { ...game, pick: 1 + (seed % 5) } : game, 0, { skip: game.pick === null });
     const { ending, players } = viewFor(game.trip, 0);
     results.add(ending!.result);
     const text = endingWords(ending!, players, 0);
@@ -550,7 +558,7 @@ test('What really happened is true: every sentence of thousands of simulated gam
     history.forEach(({ deeds, strike, covered, lost }, i) => {
       const { title, loss, blew, trick, lines } = replayDay(view.ending!.replay[i]!, view.days[i]!, players, you, mole);
       assert.equal(title, `Day ${i + 1}`);
-      // The kilometres are the ones that day's own Headline gave everyone. The last day's stayed hidden then.
+      // The kilometres are the ones that day's own Headline gave everyone. The last day's kept going hidden then.
       const told = viewFor(moments.find((one) => one.history.length === i + 1)!, you).days[i]!;
       if (i < 4) assert.deepEqual([told.covered, told.lost], [covered, lost]);
       else assert.deepEqual([told.covered, told.lost, told.sabotage === 'none'], [null, null, !strike]);
@@ -573,13 +581,13 @@ test('What really happened is true: every sentence of thousands of simulated gam
           const shown = strike.row === 'falseTrail' ? 'slip' : 'stay';
           // Everyone who spied on them, but the mole, was told what the trick shows.
           for (const [seat, { follows }] of deeds.entries()) for (const one of follows) if (seat !== mole && one.who === target) assert.equal(one.saw, shown);
-          assert.deepEqual(trick, { name: strike.row === 'falseTrail' ? 'False Trail:' : 'Cover Story:', text: `made it look as if ${who(target)} ${shown === 'slip' ? 'slipped away' : 'stayed'}. It fooled ${fooled.length ? names(fooled) : 'nobody'}.` });
+          assert.deepEqual(trick, { name: strike.row === 'falseTrail' ? 'False Trail:' : 'Cover Story:', text: `made it look as if ${who(target)} ${shown === 'slip' ? 'stopped' : 'kept going'}. It fooled ${fooled.length ? names(fooled) : 'nobody'}.` });
           saw(`${strike.row}, ${fooled.length ? 'fooled someone' : 'fooled nobody'}`);
         }
       }
-      // One line for everyone who slipped away or lied, by seat, and for nobody else.
+      // One line for everyone who stopped or lied, by seat, and for nobody else.
       const expected = deeds.flatMap(({ move, alibi, follows }, seat) =>
-        move === 'stay' && alibi === 'stay' ? [] : [[seat, move === 'slip' ? `${Who(seat)} spied on ${names(follows.map((one) => who(one.who)))}` : `${Who(seat)} stayed`, move === alibi ? null : `Said ${seat === you ? 'you' : 'they'} ${alibi === 'slip' ? 'slipped away' : 'stayed'}`]],
+        move === 'stay' && alibi === 'stay' ? [] : [[seat, move === 'slip' ? `${Who(seat)} spied on ${names(follows.map((one) => who(one.who)))}` : `${Who(seat)} kept going`, move === alibi ? null : `Said ${seat === you ? 'you' : 'they'} ${alibi === 'slip' ? 'stopped' : 'kept going'}`]],
       );
       assert.deepEqual(lines.map(({ seat, said, lie }) => [seat, flat(said), lie]), expected);
       // Whoever acts is in bold, and so are you.
@@ -636,7 +644,7 @@ test('the first game: its new lines and its notes say what the design says', () 
     while (game.at !== 'unmask') {
       const { day, parts } = game.trip;
       views.set(`${game.at} ${day}`, seen(game).view);
-      if (game.at === 'energy' && day > 1) game = choosePace(game, slow.includes(day) ? EASY : day === 5 ? EXTRA : GOAL);
+      if (game.at === 'energy') game = choosePace(game, slow.includes(day) ? EASY : day === 1 || day === 5 ? EXTRA : GOAL);
       if (game.at === 'energy' && day > 1) game = chooseTurn(chooseTurn(game, { move: 'slip' }), { follow: spied[day - 1]!.map((part) => parts![part]!), ...(day > 2 && { alibi: 'slip' }) });
       game = next({ ...game, pick: 1 }, 0);
     }

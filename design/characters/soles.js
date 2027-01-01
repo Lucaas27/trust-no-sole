@@ -1,7 +1,7 @@
 // The underside. A print for every traveller, and the private role reveal.
 const PLATE = 'M106 6C166 2 208 52 208 124C208 186 178 214 174 262C171 302 188 330 184 374C180 416 148 434 111 434S42 416 38 374C34 330 51 302 48 262C44 212 12 182 12 120C12 56 50 10 106 6Z';
 const rows = (n, y0, dy, f) => Array.from({ length: n }, (_, i) => f(y0 + i * dy, i)).join('');
-// Prints use shape alone, never only colour. They mark a trail or sit beside a name. They never show who slipped away.
+// Prints use shape alone, never only colour. They mark a trail or sit beside a name. They never show who stopped.
 const PRINT = {
   bramble: rows(5, 40, 82, y => `<path d="M0 ${y}h86v52h-86zM134 ${y}h86v52h-86z"/>`),
   pip: rows(9, 22, 50, y => `<path d="M-10 ${y}q30 -34 60 0t60 0t60 0t60 0" fill="none" stroke="var(--k)" stroke-width="20"/>`),

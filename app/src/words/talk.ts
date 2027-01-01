@@ -19,7 +19,7 @@ export const TALK = {
 export const left = (n: number) => `${n} left`;
 export const aboutName = (name: string) => `About ${name}`;
 export const dayChoice = (day: number, today: number) => (day === today ? 'Today' : `Day ${day}`);
-export const claimed = (name: string, saw: Move) => `saw ${name} ${saw === 'stay' ? 'stay' : 'slip away'}`;
+export const claimed = (name: string, saw: Move) => `saw ${name} ${saw === 'stay' ? 'keep going' : 'stop'}`;
 
 /** What a character adds to a statement, and what they say instead of the plain answers. */
 type Voice = { accuse?: string; trust?: string; stayed?: string; slipped?: string; notMe?: string; believe?: string; doubt?: string; agree?: string };
@@ -48,17 +48,17 @@ function words(line: Line, table: Table): string {
   switch (line.type) {
     case 'accuse': return `I think it's ${name}.`;
     case 'trust': return `I trust ${name}.`;
-    case 'claim': return `I spied on ${name} ${when(line.day, today)}. ${Name} ${line.saw === 'stay' ? 'stayed' : 'slipped away'}.`;
+    case 'claim': return `I spied on ${name} ${when(line.day, today)}. ${Name} ${line.saw === 'stay' ? 'kept going' : 'stopped too'}.`;
     case 'ask': {
-      const question = days[line.day - 1]!.alibis[line.who] === 'slip' ? 'who did you spy on' : 'did you really stay';
+      const question = days[line.day - 1]!.alibis[line.who] === 'slip' ? 'who did you spy on' : 'did you really keep going';
       const rest = `${question} ${when(line.day, today)}?`;
       return line.who === you ? `${rest[0]!.toUpperCase()}${rest.slice(1)}` : `${name}, ${rest}`;
     }
-    case 'errand': return `I ${line.move === 'slip' ? 'slipped away' : 'stayed'}. It was my errand.`;
+    case 'errand': return `I ${line.move === 'slip' ? 'stopped' : 'kept going'}. It was my errand.`;
     case 'notTrue': return "That's not true.";
     case 'trick': return 'It was a False Trail.';
     case 'notMe': return 'Not me.';
-    case 'stayed': return 'Yes, I stayed.';
+    case 'stayed': return 'Yes, I kept going.';
     case 'whyAsk': return 'Why do you ask?';
     case 'ratherNot': return TALK.ratherNot;
     case 'believe': return 'I believe you.';
