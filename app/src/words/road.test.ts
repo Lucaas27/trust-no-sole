@@ -17,7 +17,7 @@ function steps(seed: number, role: 'innocent' | 'mole') {
   const found: Game[] = [game];
   while (game.at !== 'again') {
     if (game.at === 'energy') game = choosePace(game, game.trip.day === 2 ? EASY : seed % 2 || game.trip.day > 3 ? GOAL : EXTRA);
-    if (game.at === 'turn') game = chooseTurn(game, seed % 3 ? { move: 'slip', follow: [1], alibi: 'stay', row: game.trip.day < 4 ? 'sabotage' : 'nothing' } : { move: 'stay', alibi: 'stay' });
+    if (game.at === 'energy') game = chooseTurn(game, seed % 3 ? { move: 'slip', follow: [1], alibi: 'stay', row: game.trip.day < 4 ? 'sabotage' : 'nothing' } : { move: 'stay', alibi: 'stay' });
     game = next(game, 0, { skip: game.pick === null });
     found.push(game);
   }
@@ -114,7 +114,7 @@ test('it is the same for every player, mole or not, on every page of whole games
 });
 
 test('trying a pace or a plan never moves it', () => {
-  for (const game of steps(3, 'innocent').filter(({ at }) => at === 'energy' || at === 'turn')) {
+  for (const game of steps(3, 'innocent').filter(({ at }) => at === 'energy')) {
     const before = roadNow(seen(game).view);
     for (const pace of [EASY, GOAL, EXTRA]) assert.deepEqual(roadNow(seen(choosePace(game, pace)).view), before);
     assert.deepEqual(roadNow(seen(chooseTurn(game, { move: 'slip', follow: [1], row: 'sabotage' })).view), before);

@@ -3,9 +3,10 @@
 import { EASY, EXTRA, firstGame as scripted, GOAL, play, quickGame, viewFor, type Action, type Seat, type ShoeId, type Trip, type Turn, type View } from '@trust-no-sole/engine';
 
 export type Player = { name: string; shoe: ShoeId };
-/** Your turn as far as you've chosen it. The rules only ever get a whole one. */
+/** What you'll do and say today, as far as you've chosen it. The rules only ever get a whole one. */
 export type Choices = Omit<Turn, 'move' | 'alibi'> & { move: Turn['move'] | null; alibi: Turn['alibi'] | null };
-export type Step = 'role' | 'energy' | 'turn' | 'headline' | 'tricks' | 'early' | 'suspect' | 'errand' | 'finished' | 'morning' | 'map' | 'last' | 'verdict' | 'unmask' | 'replay' | 'again';
+/** `energy` is the day's page: the pace, what you'll do and what you'll say. Saved games know it by that name. */
+export type Step = 'role' | 'energy' | 'headline' | 'tricks' | 'early' | 'suspect' | 'errand' | 'finished' | 'morning' | 'map' | 'last' | 'verdict' | 'unmask' | 'replay' | 'again';
 
 /** Everything about the game being played. Screens never get this: `trip` holds the mole. They get `seen`. */
 export type Game = {
@@ -13,7 +14,7 @@ export type Game = {
   at: Step;
   /** The shoe has been turned over once, so Continue shows. */
   turned: boolean;
-  /** What's chosen but not done yet. The rules hear about it with Continue or Done. */
+  /** What's chosen but not done yet. The rules hear about it with Done. */
   pace: number;
   turn: Choices;
   pick: Seat | null;
@@ -38,17 +39,17 @@ export const missing = (turn: Choices) => (isWhole(turn) ? null : turn.move === 
 
 /** Where the arrow goes. Only these screens have one that stays in the game. The page about the tricks comes after the last Headline when that has the first sabotage. */
 export const back = ({ at, view: { phase } }: Pick<Seen, 'at' | 'view'>): Step | undefined =>
-  at === 'turn' ? 'energy' : at === 'suspect' ? 'headline' : at === 'verdict' ? 'last' : at === 'tricks' ? (phase === 'vote' ? 'last' : 'headline') : undefined;
+  at === 'suspect' ? 'headline' : at === 'verdict' ? 'last' : at === 'tricks' ? (phase === 'vote' ? 'last' : 'headline') : undefined;
 
 const PHASE: Record<Step, View['phase']> = {
-  role: 'day', energy: 'day', turn: 'day', morning: 'day', map: 'day',
+  role: 'day', energy: 'day', morning: 'day', map: 'day',
   headline: 'night', tricks: 'night', early: 'night', errand: 'night', finished: 'night', suspect: 'night',
   last: 'vote', verdict: 'vote',
   unmask: 'over', replay: 'over', again: 'over',
 };
 
-/** It's day from the map until your turn is done. Night runs from the Headline until the next map. */
-export const isNight = (at: Step) => at !== 'map' && at !== 'energy' && at !== 'turn';
+/** It's day from the map until Done. Night runs from the Headline until the next map. */
+export const isNight = (at: Step) => at !== 'map' && at !== 'energy';
 
 export function seen({ trip, ...rest }: Game): Seen {
   const view = viewFor(trip, YOU);
@@ -60,12 +61,19 @@ function tracker({ told, cheered }: Omit<Game, 'trip'>, { day, you: { errand } }
   return cheered ? 'done' : errand.daysLeft ? 'open' : 'up';
 }
 
+/** What you'll do and say used to have a page of its own, after the pace. */
+const pageOf = (at: Step | 'turn'): Step => (at === 'turn' ? 'energy' : at);
+
 /** A saved game this version can go on with. */
-export const canResume = ({ at, trip }: Game) => trip.version === 1 && (PHASE[at] === trip.phase || (at === 'tricks' && trip.phase === 'vote') || ((at === 'errand' || at === 'finished') && trip.phase === 'day'));
+export function canResume({ at: saved, trip }: Game) {
+  const at = pageOf(saved);
+  return trip.version === 1 && (PHASE[at] === trip.phase || (at === 'tricks' && trip.phase === 'vote') || ((at === 'errand' || at === 'finished') && trip.phase === 'day'));
+}
 
 /** Brings a game saved by an earlier version up to date. */
 export function upgrade(game: Game): Game {
-  let { trip, pace, turn, cheered } = game;
+  const { trip } = game;
+  let { pace, turn, cheered } = game;
   if (cheered === undefined) {
     const { errandDone, freeUsed } = trip.seats[YOU]!;
     // These pages come before the errand's own page, so it still comes.
@@ -75,11 +83,10 @@ export function upgrade(game: Game): Game {
   if (turn.free && trip.phase === 'day') {
     pace = EXTRA;
     turn = { ...turn, free: false };
-    if (game.at === 'turn') trip = play(trip, { type: 'pace', seat: YOU, tenths: EXTRA }, 0);
   }
   // Nothing says whether these were chosen or filled in. Stay was the first choice, so it may be nobody's. Nobody slips away by accident, but what they'd say was filled in then too.
   if (!game.asks) turn = { ...turn, move: turn.move === 'slip' ? 'slip' : null, alibi: null };
-  return { ...game, trip, pace, turn, cheered, asks: true };
+  return { ...game, at: pageOf(game.at), pace, turn, cheered, asks: true };
 }
 
 /** A new day opens on Steady, or on Fast while an errand's reward makes it as cheap. */
@@ -98,7 +105,7 @@ const isFirst = ({ parts }: Trip) => parts !== undefined;
 export const mostFollows = (pace: number) => (pace === EXTRA ? 2 : 1);
 
 export function choosePace(game: Game, pace: number): Game {
-  // A Slow day has no turn, and the rules never hear of one. What was chosen waits for another pace.
+  // On a Slow day everyone stays, and the rules never hear of a turn. What was chosen waits for another pace.
   return pace === EASY ? { ...game, pace } : { ...game, pace, turn: fit(game.turn, pace) };
 }
 
@@ -144,13 +151,12 @@ export function next(game: Game, now: number, { skip = false, knows = true } = {
     case 'role':
       return go('map');
     case 'energy': {
-      const trip = act(game.trip, { type: 'pace', seat: YOU, tenths: game.pace });
-      // A first game has no turn on day 1: everyone stays.
-      return game.pace === EASY || (first && trip.day === 1) ? endDay(trip) : { ...go('turn'), trip };
+      const { pace, turn } = game;
+      const travel: Action = { type: 'pace', seat: YOU, tenths: pace };
+      // Everyone stays on a Slow day, and on day 1 of a first game.
+      if (pace === EASY || (first && game.trip.day === 1)) return endDay(act(game.trip, travel));
+      return isWhole(turn) ? endDay(act(game.trip, travel, { type: 'turn', seat: YOU, turn })) : game;
     }
-    case 'turn':
-      if (!isWhole(game.turn)) return game;
-      return endDay(act(game.trip, { type: 'turn', seat: YOU, turn: game.turn }));
     // The first Headline with a sabotage explains the tricks, to everyone alike. It never looks at whether one was used.
     case 'headline':
     case 'last':

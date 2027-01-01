@@ -20,8 +20,10 @@ export type BarOptions = {
   lost?: number;
   /** The last day, until the vote is over. */
   fog?: boolean;
+  /** What you plan to add today, in km. Only on the day's own page. */
+  plan?: number;
 };
-export type BarColours = { on: string; soft: string; fog: string; orange: string; sign: string };
+export type BarColours = { on: string; plan: string; soft: string; fog: string; orange: string; sign: string };
 /** What the Headline's clip counts: from last night's place, up by the whole day, then back by what was lost. `covered` is null on the last day, when nothing may move. */
 export type DayMoved = { from: number; covered: number | null; lost: number };
 
@@ -135,8 +137,14 @@ function cloudShapes(wide: number): string[] {
   ];
 }
 
-export function barLayers(options: BarOptions, { on, soft, fog: cloud, orange, sign }: BarColours): Layer[] {
-  const { w, high, rome, left, lost = 0, fog } = options;
+/** Where your own part of the bar ends. It's as long as the distance, and never goes past Rome. */
+export const planEnd = (left: number, plan: number, sizes: Sizes) => {
+  const long = barLong(sizes.w, sizes.high);
+  return left <= plan ? long : Math.min(barEnd(left, sizes) + (plan / sizes.rome) * long, long);
+};
+
+export function barLayers(options: BarOptions, { on, plan: yours, soft, fog: cloud, orange, sign }: BarColours): Layer[] {
+  const { w, high, rome, left, lost = 0, fog, plan = 0 } = options;
   const long = barLong(w, high);
   const round = high / 2;
   const tall = barTall(high);
@@ -146,6 +154,8 @@ export function barLayers(options: BarOptions, { on, soft, fog: cloud, orange, s
   const shown = foggy ? underCloud(left, options) : long;
   const layers: Layer[] = [
     { id: 'track', x: 0, y: TOP, w: shown, h: high, colour: soft, round: true },
+    // Under the bar itself, so that it looks like the same bar going on.
+    ...(plan && left > 0 ? [{ id: 'plan', x: 0, y: TOP, w: planEnd(left, plan, options), h: high, colour: yours, round: true }] : []),
     { id: 'window', x: 0, y: TOP, w: shown, h: high, round: true, clip: true, children: [{ id: 'fill', key: 'fill', x: -long, y: 0, w: long, h: high, colour: on, round: true }] },
   ];
   if (lost > 0 && left > 0) {

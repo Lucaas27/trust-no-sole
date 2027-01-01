@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-// The Headline, Your notes, Your turn, the tricks and the replay.
+// A day's page, the Headline, Your notes, the tricks and the replay.
 import { KEY, PLAYER, type Tree, button, checked, daysShown, doubleTap, gameAt, headline, launch, lib, mockDisk, noSecrets, path, phone, playing, press, put, saved, skipClip, stayed, style, tab, withErrand, words } from './app-for-tests';
 
 import { quickGame } from '@trust-no-sole/engine';
@@ -17,7 +17,7 @@ function spied(game: Game): Game {
 }
 
 test('shut, Your notes looks the same whatever you saw, on every page that has it', async () => {
-  for (const [step, day] of [['energy', 3], ['turn', 3], ['headline', 2], ['suspect', 2], ['morning', 3], ['last', 5], ['verdict', 5]] as const) {
+  for (const [step, day] of [['energy', 3], ['headline', 2], ['suspect', 2], ['morning', 3], ['last', 5], ['verdict', 5]] as const) {
     const shut: string[] = [];
     for (const who of [2, 3]) {
       const game = structuredClone(gameAt(step, day));
@@ -82,8 +82,8 @@ test('the hint says who it can\'t be, on Sole Suspect, on the Verdict and in You
 /** Each day once: the lines of what you saw name it too. */
 const dayHeads = () => [...new Set(daysShown())];
 
-test('Choose a pace and Your turn have Your notes from day 1, and only that button has the clock', async () => {
-  for (const step of ['energy', 'turn'] as const) {
+test('a day has Your notes from day 1, and only that button has the clock', async () => {
+  for (const step of ['energy'] as const) {
     put(gameAt(step));
     await launch();
     expect(button(/^Your notes/).props.accessibilityLabel).toBe('Your notes. Hold, or tap twice');
@@ -105,8 +105,8 @@ test('Choose a pace and Your turn have Your notes from day 1, and only that butt
   }
 });
 
-test('looking at your days on Your turn keeps your choices, and opening one green view shuts the other', async () => {
-  put({ ...gameAt('turn', 4), pace: 20 });
+test('looking at your days keeps your choices, and opening one green view shuts the other', async () => {
+  put({ ...gameAt('energy', 4), pace: 20 });
   await launch('/', undefined, 1);
   const { players } = saved()!.trip;
   await press(/^Slip away\. /, 'radio');
@@ -138,7 +138,7 @@ test('looking at your days on Your turn keeps your choices, and opening one gree
 
 test('Done shuts both green views before the laces start', async () => {
   for (const cover of [/^Your role/, /^Your notes/]) {
-    put(stayed(gameAt('turn', 3)));
+    put(stayed(gameAt('energy', 3)));
     await launch();
     await doubleTap(cover);
     expect(words().join('\n')).toMatch(/You are innocent|What everyone said/);
@@ -158,11 +158,11 @@ const listen = () => {
   return said;
 };
 
-test('Your turn opens with nothing chosen, the same for the mole, and Done says one thing at a time', async () => {
+test('a day opens with nothing chosen but the pace, the same for the mole, and Done says one thing at a time', async () => {
   for (const fontScale of [1, 1.6]) {
     const pages: string[][] = [];
     for (const role of ['innocent', 'mole'] as const) {
-      const game = structuredClone(gameAt('turn', 3));
+      const game = structuredClone(gameAt('energy', 3));
       if (role === 'mole') game.trip.mole = 0;
       put(game);
       await launch('/', undefined, fontScale);
@@ -184,7 +184,7 @@ test('Your turn opens with nothing chosen, the same for the mole, and Done says 
       await done('Pick one player to spy on.');
       await press(new RegExp(`^${game.trip.players[2]!.name}, bot`));
       await done("Choose what you'll tell everyone.");
-      expect(saved()!.at).toBe('turn');
+      expect(saved()!.at).toBe('energy');
       expect(said).toEqual(["Choose what you'll do.", "Choose what you'll do.", 'Pick one player to spy on.', "Choose what you'll tell everyone."]);
       await press('I stayed', 'radio');
       expect(checked()).toEqual([false, true, true, false]);
@@ -199,7 +199,7 @@ test('Your turn opens with nothing chosen, the same for the mole, and Done says 
 
 test('Done with something missing shuts Your role and Your notes first', async () => {
   for (const cover of [/^Your role/, /^Your notes/]) {
-    put(gameAt('turn', 3));
+    put(gameAt('energy', 3));
     await launch();
     await doubleTap(cover);
     await press('Done');
@@ -211,7 +211,7 @@ test('Done with something missing shuts Your role and Your notes first', async (
 });
 
 test('changing between Stay and Slip away asks again what you will say, and a tap on what is already on changes nothing', async () => {
-  put(gameAt('turn', 2));
+  put(gameAt('energy', 2));
   await launch();
   await press('I stayed', 'radio');
   await press(/^Stay/, 'radio');
@@ -224,10 +224,8 @@ test('changing between Stay and Slip away asks again what you will say, and a ta
   await press(/^Slip away\. /, 'radio');
   await press('I stayed', 'radio');
   expect(mockDisk.get(KEY)).toBe(disk);
-  // Going back, looking at every pace and coming again keeps them too.
-  await press('Back');
+  // Looking at every pace keeps them too.
   for (const pace of [/^Slow/, /^Fast/, /^Steady/]) await press(pace, 'radio');
-  await press('Continue');
   expect(checked()).toEqual([false, true, true, false]);
   await launch();
   expect(checked()).toEqual([false, true, true, false]);
@@ -238,20 +236,20 @@ test('Slow and then another pace fills nothing in', async () => {
   await launch();
   await press(/^Slow/, 'radio');
   await press(/^Steady/, 'radio');
-  await press('Continue');
   expect(checked()).toEqual([false, false, false, false]);
 });
 
-test('a game saved when Your turn filled itself in opens every page, and asks once', async () => {
+test('a game saved when a day filled itself in opens every page, and asks once', async () => {
   const saves = require('./game/before-choosing.json') as Record<string, { game: Game }>;
   for (const [name, save] of Object.entries(saves)) {
     mockDisk.set(KEY, JSON.stringify(save));
     await launch();
-    expect(path()).toBe(`/game/${save.game.at}`);
+    const at = (save.game.at as string) === 'turn' ? 'energy' : save.game.at;
+    expect(path()).toBe(`/game/${at}`);
     // The save calls them energy. No page does, and nor does a screen reader.
     expect(words().join(' ')).not.toMatch(/energy/i);
-    if (save.game.at === 'energy') expect(words().join(' ').replace(/ +/g, ' ')).toContain('3 soles left. Going faster wears out soles.');
-    if (save.game.at !== 'turn') continue;
+    if (at !== 'energy') continue;
+    expect(words().join(' ').replace(/ +/g, ' ')).toMatch(/\d soles? for (today|\d days)\. Going faster uses more\./);
     expect(checked()).toEqual([false, name.includes('slip away'), false, false]);
     await press(/^Stay/, 'radio');
     await press('I slipped away', 'radio');
@@ -260,9 +258,9 @@ test('a game saved when Your turn filled itself in opens every page, and asks on
   }
 });
 
-test('Your turn is tighter on a phone under 700 points high, and nowhere else', async () => {
-  for (const [size, green, done] of [[[375, 667], 46, 48], [[390, 844], 54, 54], [[428, 926], 54, 54]] as const) {
-    put(gameAt('turn', 4));
+test('a day is closer together on a phone under 880 points high, and its main button lower under 700', async () => {
+  for (const [size, green, done] of [[[375, 667], 46, 48], [[390, 844], 46, 54], [[428, 926], 54, 54]] as const) {
+    put(gameAt('energy', 4));
     await launch('/', undefined, 1, [...size]);
     expect([/^Your role/, /^Your notes/, 'Done'].map((name) => style(button(name)).minHeight)).toEqual([green, green, done]);
   }
@@ -299,7 +297,7 @@ const picked = (game: Game, ...nights: (number | null)[][]) => {
 test('Suspects has every night so far, from the same totals as the morning page, and is behind the cover', async () => {
   // Night 1 has a clear most, night 2 a tie, and on night 3 nobody picked anyone.
   const nights = [[1, null, 1, 1, null, 2], [1, 0, 1, 0, null, null], [null, null, null, null, null, null]];
-  for (const [step, day, seen] of [['suspect', 1, 0], ['morning', 2, 1], ['energy', 3, 2], ['turn', 4, 3], ['headline', 3, 2], ['last', 5, 3], ['verdict', 5, 3]] as const) {
+  for (const [step, day, seen] of [['suspect', 1, 0], ['morning', 2, 1], ['energy', 3, 2], ['energy', 4, 3], ['headline', 3, 2], ['last', 5, 3], ['verdict', 5, 3]] as const) {
     for (const fontScale of [1, 1.6]) {
       const game = picked(gameAt(step, day), ...nights.slice(0, seen));
       // The fourth night was saved without totals, so it's left out.
@@ -478,12 +476,12 @@ test('a phone with a save from before this page sees it once too', async () => {
 });
 
 test('on day 1 only, someone who stayed is told what slipping away is for', async () => {
-  for (const [step, day] of [['headline', 1], ['suspect', 1], ['turn', 2], ['headline', 2], ['last', 5]] as const) {
+  for (const [step, day] of [['headline', 1], ['suspect', 1], ['energy', 2], ['headline', 2], ['last', 5]] as const) {
     put(gameAt(step, day));
     await launch();
     await doubleTap(/^Your notes/);
     await lib.fireEvent.press(tab(1));
-    expect(lib.screen.queryAllByText(SPY_ONE_DAY)).toHaveLength(day === 1 || step === 'turn' ? 1 : 0);
+    expect(lib.screen.queryAllByText(SPY_ONE_DAY)).toHaveLength(day === 1 || step === 'energy' ? 1 : 0);
   }
 });
 
@@ -585,12 +583,12 @@ test('the last Headline keeps every distance hidden, also inside its cover', asy
   }
 });
 
-test('a game saved by an earlier version opens Your notes on Your turn and on the Headline', async () => {
+test('a game saved by an earlier version opens Your notes on its day and on the Headline', async () => {
   const { turn } = require('./game/old-guesses.json') as { turn: { game: Game } };
   mockDisk.set(KEY, JSON.stringify(turn));
   await launch();
   if (path() === '/') await press(/^Continue/);
-  expect(path()).toBe('/game/turn');
+  expect(path()).toBe('/game/energy');
   const { day } = saved()!.trip;
   expect(day).toBeGreaterThan(1);
   await doubleTap(/^Your notes/);
@@ -612,7 +610,7 @@ test('a game saved by an earlier version opens Your notes on Your turn and on th
   expect(dayHeads()).toHaveLength(day);
 });
 
-test('the box about soles comes and goes with the pace, is read out, and never moves the page', async () => {
+test('the sentence about soles takes the place of their words, comes and goes with the pace, is read out, and never moves the page', async () => {
   let said: string[] = [];
   const open = async (energy: number, pace: number) => {
     const game = structuredClone(gameAt('energy', 4));
@@ -623,12 +621,14 @@ test('the box about soles comes and goes with the pace, is read out, and never m
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     jest.spyOn((require('react-native') as typeof import('react-native')).AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation((text) => void said.push(text));
   };
-  /** The box's words, or null. Its space is there either way, and it lies on top of that. */
+  /** What's beside the soles, if it isn't their usual words. Room for the longest is there either way, and it lies on top of that. */
   const box = () => {
-    lib.screen.getByTestId('energy-room', { includeHiddenElements: true });
-    const shown = lib.screen.queryByTestId('energy-box');
-    if (shown) expect(shown.props.style).toMatchObject({ position: 'absolute' });
-    return shown && words(shown as unknown as Tree).join('');
+    const room = words(lib.screen.getByTestId('soles-room', { includeHiddenElements: true }).toJSON() as Tree);
+    const shown = lib.screen.getByTestId('soles-words');
+    expect(shown.props.style).toMatchObject({ position: 'absolute' });
+    const now = words(shown.toJSON() as Tree).join('');
+    expect(room.join('')).toContain(now);
+    return /^\d soles? for |^No soles left/.test(now) ? null : now;
   };
   const spare = 'You have soles to spare, so you can go Fast.';
   await open(3, 20);
@@ -637,7 +637,7 @@ test('the box about soles comes and goes with the pace, is read out, and never m
   expect(box()).toBe(spare);
   await press(/^Steady/, 'radio');
   expect(box()).toBeNull();
-  expect(said).toEqual([spare]);
+  expect(said).toEqual([spare, 'You stay with the group. Everyone is told that you stayed.'].reverse());
 
   // Too expensive: the same message as before, and the chosen pace stays.
   await open(1, 10);
@@ -647,13 +647,13 @@ test('the box about soles comes and goes with the pace, is read out, and never m
   expect(box()).toBe('You only have 1 sole left.');
   await press(/^Slow/, 'radio');
   expect(box()).toBeNull();
-  expect(said).toEqual(['You only have 1 sole left.']);
+  expect(said).toEqual(['You only have 1 sole left.', 'You stay with the group. Everyone is told that you stayed.']);
 
   // With no soles at all there's nothing to do about it, until you try.
   await open(0, 5);
   lib.screen.getByText('No soles left.');
   lib.screen.getByLabelText('0 of 7 soles left. This pace uses 0.');
-  expect(words().join(' ')).not.toMatch(/wears out/);
+  expect(words().join(' ')).not.toMatch(/Going faster/);
   expect(box()).toBeNull();
   await press(/^Steady/, 'radio');
   expect(box()).toBe('You have no soles left.');

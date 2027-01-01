@@ -6,15 +6,14 @@ const swap = (html, from, to) => { if (!html.includes(from)) throw Error('Not in
 const real = id => SCREENS.find(s => s.id === id);
 // A quick game: you and five bots.
 const TEAM = ['Lena', 'Bramble', 'Pip', 'Otto', 'Juno', 'Magda'], BOTS5 = TEAM.slice(1);
-const turnAt = k => { let h = turn({ pace: k, slip: 1, follow: k === 2 ? ['Magda', 'Pip'] : ['Magda'], say: 1, list: BOTS5, notes: yourNotes(GAME1, 2, '') }); h = swap(h, `<div class="tip">${RULE}</div>`, ''); h = swap(h, 'Save plan', 'Done'); return swap(h, 'data-to="day"', 'data-to="pace"'); };
-let pace = 1, rules = 5;
+const dayAt = (k, o = {}) => pacing('Day 3 of 5', 0, 4, 2, PACE[k][0], { list: BOTS5, ...o }), spies = k => ({ move: 1, follow: k === 2 ? ['Magda', 'Pip'] : ['Magda'], say: 1 });
+let rules = 5;
 const G = {
   home: ['Home', 'day', n => homeAt(n, rules), '6:20'],
-  pace: ['Choose a pace', 'day', () => pacing('Day 3 of 5', 0, 4, 2, 'Steady'), '6:41'],
-  turn: ['Your turn', 'day', () => turnAt(pace), '6:42'],
+  pace: ['A day', 'day', () => dayAt(1), '6:41'],
   headline: ['The Headline', 'night', n => headline(n, { day: 2, cov: 580, s: 2, l: 2, lost: 430, left: 870, said: all(TEAM), foot: [yourNotes(GAME1, 2, ''), B('Continue', 'suspect')] }), '6:43'],
   suspect: ['Sole Suspect', 'night', () => swap(real('suspect').html(), pick(LENA, ['Magda'], { c: 3 }), pick(BOTS5, ['Magda'], { c: 3 })).replaceAll('data-to="evening"', 'data-to="pace"'), '6:44'],
-  day: ['The main screen', 'day', n => main(n, { ...D2, body: goal(.45), foot: [dock2(), B('Choose your turn', 'turn')] }), '1:20'],
+  day: ['The main screen', 'day', n => main(n, { ...D2, body: goal(.45), foot: [dock2(), B('Choose your turn', 'pace')] }), '1:20'],
   last: ['The Last Headline', 'night', n => `<div class="tight" style="display:contents">${headline(n, { last: 1, s: 1, l: 1, lost: 1, left: 150, said: all(TEAM), foot: [yourNotes(GAME1, 5, ''), B('Vote now', 'verdict')] })}</div>`, '6:50'],
   verdict: ['The Verdict', 'night', () => swap(swap(real('verdict1').html(), 'data-to="hour"', 'data-to="last"'), pick(LENA, ['Magda'], { c: 3 }), pick(BOTS5, ['Magda'], { c: 3 })), '6:51'],
   notes: ['Your notes', 'night', () => real('notes').html(), '9:15'],
@@ -36,7 +35,6 @@ const back = () => { const k = kept.pop(); if (!k) return show('home', 1); cur =
 const go = (id, b) => {
   if (id === 'prev') return back();
   const el = $('#live .ph');
-  if (cur === 'pace' && id === 'turn') { pace = +$('.pace[aria-pressed=true]', el).dataset.c; if (!pace) id = 'headline'; }
   if (id === 'tie') id = 'headline';
   if (id !== 'howto' && !G[id]) return put('#lname', 'That button leads to a screen that isn\'t on this page.');
   if (['howto', 'notes', 'panel'].includes(id)) { const top = $('.scr', el).scrollTop; shut(el); kept.push({ id: cur, el, top }); }
@@ -47,8 +45,8 @@ const go = (id, b) => {
 };
 mount($('#live'), go);
 const choice = (el, name, list, now, f) => { const box = $(el); box.innerHTML = `<b>${name}</b>` + list.map(([v, l]) => `<button class="c" data-v="${v}" aria-pressed="${v === now}">${l}</button>`).join(''); box.onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('button', box).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.v); }; };
-let start = 'home'; const again = () => { kept = []; pace = 1; show(start); };
-choice('#starts', 'Start from', [['home', 'Home'], ['pace', 'Choose a pace'], ['turn', 'Your turn'], ['headline', 'The Headline'], ['day', 'The main screen'], ['last', 'The last day']], 'home', v => { start = v; again(); });
+let start = 'home'; const again = () => { kept = []; show(start); };
+choice('#starts', 'Start from', [['home', 'Home'], ['pace', 'A day'], ['headline', 'The Headline'], ['day', 'The main screen'], ['last', 'The last day']], 'home', v => { start = v; again(); });
 choice('#time', 'Time', [['nat', 'As played'], ['day', 'Day'], ['night', 'Night']], 'nat', v => { time = v; again(); });
 choice('#text', 'Text', [['', 'Normal'], ['huge', 'Largest']], '', v => { text = v; again(); });
 choice('#rules', 'Rules shown', [['5', 'From Milestone 5'], ['2', 'In Milestone 2']], '5', v => { rules = +v; again(); });
@@ -61,13 +59,12 @@ put('#s-all', both(n => drawHow({ game: 1, open: 'all' }, n, 'whole'), 'Every to
 rules = 2; put('#s-m2', both(n => drawHow({ game: 1, open: 'all' }, n, 'whole'), 'Every topic, in Milestone 2')); rules = 5;
 put('#s-big', both(n => drawHow({ game: 1, open: ['energy'] }, n, 'huge whole'), 'Largest text') + both(n => drawHow({ game: 1, open: ['energy'] }, n, 'small'), 'Small phone'));
 rules = 2; put('#s-home', both(n => draw('home', n), 'Home, in Milestone 2') + (rules = 6, both(n => draw('home', n), 'Home, once every way to play is there'))); rules = 5;
-put('#s-game', ['pace', 'turn', 'headline', 'day'].map(id => both(n => draw(id, n), G[id][0])).join(''));
-put('#s-back', both(n => drawHow({ game: 1, open: ['energy'] }, n, 'at-energy'), 'Opened from Your turn'));
+put('#s-game', ['pace', 'headline', 'day'].map(id => both(n => draw(id, n), G[id][0])).join(''));
+put('#s-back', both(n => drawHow({ game: 1, open: ['energy'] }, n, 'at-energy'), 'Opened from a day'));
 put('#s-dock', both(n => draw('day', n), 'The main screen'));
-put('#s-pace', both(n => draw('pace', n), 'Choose a pace'));
-const stay = h => swap(swap(swap(swap(h, '<button aria-pressed="false"><span class="l">Stay', '<button aria-pressed="true"><span class="l">Stay'), '<button aria-pressed="true"><span class="l">Slip away', '<button aria-pressed="false"><span class="l">Slip away'), '<div class="slip">', '<div class="slip" hidden>'), '<button aria-pressed="false">I stayed</button><button aria-pressed="true">I slipped away</button>', '<button aria-pressed="true">I stayed</button><button aria-pressed="false">I slipped away</button>');
+put('#s-pace', both(n => draw('pace', n), 'A day'));
 const one = (id, html, night) => phone({ id, name: G[id][0], nat: 'day', html: () => html, t: G[id][3] }, { night }), pair = (id, html, name) => [0, 1].map(n => fig(one(id, html, !!n), `${name}, ${n ? 'night' : 'day'}`)).join('');
-put('#s-w-turn', [['Slip away', x => x, 1], ['Stay', stay, 1], ['Fast', x => x, 2]].map(([n, f, k]) => pair('turn', f(turnAt(k)), n)).join(''));
+put('#s-w-turn', [['Slip away', 1, spies(1)], ['Stay', 1, { move: 0, say: 0 }], ['Fast', 2, spies(2)]].map(([n, k, o]) => pair('pace', dayAt(k, o), n)).join(''));
 // The words before 30 December 2026, kept here only to compare. The new ones are read from the real screens.
 const OLD = ['Adds 40 km. No turn', 'Up to 80 km, and a turn', 'Up to 160 km. Follow two players'], OLDW = { 1: ['Walk with the group. This adds 80 km.', 'Follow one player. This adds 40 km.'], 2: ['Walk with the group. This adds 160 km.', 'Follow two players. This adds 80 km.'] };
 put('#wtab', [['The first screen', 'Six of you are walking to Rome.', 'Six of you are travelling to Rome.'], ...OLD.map((o, i) => [`Choose a pace<br>${PACE[i][0]}`, o, PACE[i][1]]), ...[1, 2].flatMap(k => { return [['Stay', OLDW[k][0], 'No line. The button says it.'], ['Slip away', OLDW[k][1], `${SPY_FINDS} ${MOLE_MUST}`]].map(([n, o, x]) => [`Your turn<br>${n}, ${PACE[k][0]}`, o, x]); })].map(([a, o, w]) => `<tr><td><b>${a.replace('<br>', '</b><br>')}${a.includes('<br>') ? '' : '</b>'}</td><td>${o}</td><td><b>${w}</b></td></tr>`).join(''));

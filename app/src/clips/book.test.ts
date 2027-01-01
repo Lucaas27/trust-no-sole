@@ -19,7 +19,7 @@ function trips(seed: number, role: 'innocent' | 'mole') {
   const found: Trip[] = [];
   while (game.at !== 'again') {
     if (game.at === 'energy') game = choosePace(game, game.trip.day === 2 ? EASY : seed % 2 || game.trip.day > 3 ? GOAL : EXTRA);
-    if (game.at === 'turn') game = chooseTurn(game, seed % 3 ? { move: 'slip', follow: [1], alibi: 'stay', row: game.trip.day < 4 ? 'sabotage' : 'nothing' } : { move: 'stay', alibi: 'stay' });
+    if (game.at === 'energy') game = chooseTurn(game, seed % 3 ? { move: 'slip', follow: [1], alibi: 'stay', row: game.trip.day < 4 ? 'sabotage' : 'nothing' } : { move: 'stay', alibi: 'stay' });
     game = next(game, 0, game.pick === null);
     if (game.at === 'headline' || game.at === 'last' || game.at === 'unmask') found.push(game.trip);
   }

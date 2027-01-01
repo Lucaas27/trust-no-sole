@@ -1,22 +1,20 @@
 import type { Seen, Step } from '@/game/flow';
 
+import { Day } from './day';
 import { Early } from './early';
 import { Again, Replay, Unmask } from './end';
-import { Energy } from './energy';
 import { Headline } from './headline';
 import { NewDay } from './new-day';
 import { Errand, Finished, Morning } from './night';
 import { Role } from './role';
 import { MolesTricks } from './tricks';
-import { Turn } from './turn';
 import { Vote } from './vote';
 
 /** The screen for each step. With `clip` its clip plays first. The game is already saved by then. */
 export function GameScreen({ step, game, clip }: { step: Step; game: Seen; clip: boolean }) {
   switch (step) {
     case 'role': return <Role game={game} clip={clip} />;
-    case 'energy': return <Energy game={game} />;
-    case 'turn': return <Turn game={game} />;
+    case 'energy': return <Day game={game} />;
     case 'headline': return <Headline game={game} clip={clip} />;
     case 'last': return <Headline game={game} clip={clip} last />;
     case 'tricks': return <MolesTricks />;
