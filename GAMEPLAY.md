@@ -598,7 +598,7 @@ Measured on the finished rules, not the calculator: 1,500 quick games for each r
 | Spy on about half the days | 50% | 19% | 37% |
 | Spy every day | 50% | 17% | 40% |
 
-**With Table Talk,** where you say what you saw on sabotage days, the group wins 59%, 57% and 51%. Its screens aren't built yet, so look at this again then.
+**With Table Talk,** where you say what you saw on sabotage days, the group wins 59%, 57% and 51%.
 
 **Since 1 January 2027 your vote decides** when you play alone and innocent, and no number changed with it. Measured again on that rule: 12,000 quick games for each row, without Table Talk. Give or take about 1 point.
 
@@ -609,6 +609,15 @@ Measured on the finished rules, not the calculator: 1,500 quick games for each r
 | Weigh up everything | 65% | 19% | 54% | 49% |
 
 So playing well now matters, and careful play wins more than the half we aimed for. With Table Talk the three are 35%, 60% and 64%. Whether to change a number is still open.
+
+**Table Talk has had its screens since 1 January 2027,** and no number changed. Measured again with `node packages/engine/odds.mjs 12000`, whose player goes by what the Headlines and the talk make likely and never slips away unless the row says so:
+
+| You | Group wins without talk | With talk |
+|---|---|---|
+| Say nothing | 58% | 60% |
+| Say what you saw, spying every day | 56% (saying nothing) | 57% |
+| Accuse at random | 36% | 36% |
+| Play the mole and say nothing (group wins) | 51% | 50% |
 
 **Walking trips have the same three rules, but weren't measured.** Do that before Milestone 5.
 

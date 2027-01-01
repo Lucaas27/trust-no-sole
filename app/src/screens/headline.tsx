@@ -19,6 +19,7 @@ import { StatusBar } from '@/ui/status-bar';
 import { Body, Display, Heading3 } from '@/ui/text';
 import { Tip } from '@/ui/tip';
 import { useNotes, YourNotes } from '@/ui/your-notes';
+import { TALK } from '@/words/talk';
 import { lessons, shows } from '@/words/first-game';
 import { closerSpoken, roadToday } from '@/words/road';
 import { alibiGroups, CLOSER, inRome, thousands, whoDid } from '@/words/words';
@@ -122,7 +123,7 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
           buttons={
             <Timed id="foot" style={{ gap: small ? 7 : tokens.space.list }}>
               {shown.notes && <YourNotes game={game} holding={notes} />}
-              <Button label={last ? 'Vote now' : 'Continue'} onPress={() => next()} />
+              <Button label={!last ? 'Continue' : view.phase === 'talk' ? TALK.beforeVote : 'Vote now'} onPress={() => next()} />
             </Timed>
           }>
           <View style={{ height: tall }}>

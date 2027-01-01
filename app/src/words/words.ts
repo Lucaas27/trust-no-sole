@@ -1,6 +1,7 @@
 // The approved words that depend on the game. Most come from design/screens/screens.js, and words.test.ts compares them.
 import { maps, roadFor } from '@trust-no-sole/art';
-import { costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, oneVoteDecides, type Balance, type Ending, type ErrandId, type ErrandView, type Move, type Player, type PrivateDay, type PublicDay, type ReplayDay, type Seat, type ShoeId, type View } from '@trust-no-sole/engine';
+import { costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, oneVoteDecides, type Balance, type Ending, type ErrandId, type ErrandView, type Move, type Player, type PrivateDay, type PublicDay, type ReplayDay, type Seat, type ShoeId, type View, stampFor, type Said as Spoken } from '@trust-no-sole/engine';
+import { claimed } from './talk.ts';
 
 export const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 export const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
@@ -177,7 +178,7 @@ export const planSpoken = (km: number) => `You plan to add ${km} kilometres toda
 export const moveSpoken = (move: Move, pace: number, balance: Balance, players: number) => `${move === 'stay' ? 'Stay with the group' : `Slip away. ${spying(pace)}`}, ${adds(balance, players, pace, move)}.`;
 
 /** What a page's main button is waiting for: the first three on a day's page, then Sole Suspect and the Verdict, then Name and shoe. */
-export const ASKS = { do: "Choose what you'll do.", who: 'Pick one player to spy on.', say: "Choose what you'll tell everyone.", pick: 'Pick one player.', name: 'Enter your name.' } as const;
+export const ASKS = { do: "Choose what you'll do.", who: 'Pick one player to spy on.', say: "Choose what you'll tell everyone.", pick: 'Pick one player.', name: 'Enter your name.', talk: 'Pick what to say.' } as const;
 
 /* ---------- the Headline ---------- */
 
@@ -266,13 +267,16 @@ const people = (seats: readonly Seat[], players: readonly Player[], you: Seat): 
 export const EVERYONE_STAYED = 'Everyone stayed. Nobody lied.';
 
 /** One day of "What really happened": the sabotage, its trick, then a line for everyone who slipped away or lied. `lie` is what they said, when it was a lie. */
-export function replayDay({ day, strike, players: deeds }: ReplayDay, { covered, lost }: Pick<PublicDay, 'covered' | 'lost'>, players: readonly Player[], you: Seat, mole: Seat) {
+export function replayDay({ day, strike, players: deeds }: ReplayDay, { covered, lost }: Pick<PublicDay, 'covered' | 'lost'>, players: readonly Player[], you: Seat, mole: Seat, said: readonly Spoken[] = [], replay: readonly ReplayDay[] = []) {
   const name = (seat: Seat) => (seat === you ? 'you' : players[seat]!.name);
   const Name = (seat: Seat) => (seat === you ? 'You' : players[seat]!.name);
   const lines = deeds.flatMap(({ move, alibi, lied, follows }, seat): { seat: Seat; said: Said; lie: string | null }[] => {
-    if (move === 'stay' && !lied) return [];
-    const said = move === 'stay' ? [{ text: ' stayed' }] : [{ text: ' spied on ' }, ...people(follows.map(({ who }) => who), players, you)];
-    return [{ seat, said: [{ text: Name(seat), bold: true }, ...said], lie: lied ? saidLine(alibi, seat === you) : null }];
+    // Claims at Table Talk about this day that weren't true. Being fooled by a trick isn't a lie.
+    const claims = [...new Set(said.flatMap(({ seat: by, line }) => (by === seat && line.type === 'claim' && line.day === day && stampFor(replay, { seat, ...line }) === 'lie' ? [`Said ${seat === you ? 'you' : 'they'} ${claimed(name(line.who), line.saw)}`] : [])))];
+    if (move === 'stay' && !lied && !claims.length) return [];
+    const did = move === 'stay' ? [{ text: ' stayed' }] : [{ text: ' spied on ' }, ...people(follows.map(({ who }) => who), players, you)];
+    const lie = [...(lied ? [saidLine(alibi, seat === you)] : []), ...claims].join('. ');
+    return [{ seat, said: [{ text: Name(seat), bold: true }, ...did], lie: lie || null }];
   });
   const trick = () => {
     // A False Trail on nobody changes nothing.

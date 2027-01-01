@@ -15,7 +15,8 @@ export function Tap({ style, ...rest }: Omit<PressableProps, 'style'> & { style?
 }
 
 /** `short` is for a page that needs the room on a phone with little height. */
-export function Button({ label, second, short, onPress }: { label: string; second?: boolean; short?: boolean; onPress?: () => void }) {
+/** `under` is a smaller second line. */
+export function Button({ label, under, second, short, onPress }: { label: string; under?: string; second?: boolean; short?: boolean; onPress?: () => void }) {
   const c = useColours();
   const { small } = useLayout();
   return (
@@ -23,6 +24,7 @@ export function Button({ label, second, short, onPress }: { label: string; secon
       onPress={onPress}
       style={{ minHeight: small || short ? tokens.height.buttonSmallPhone : tokens.height.button, borderRadius: tokens.radius.button, backgroundColor: second ? c.soft : c.main, justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 8 }}>
       <Body weight={700} size={tokens.size.button} line={tokens.lineHeight.button} colour={second ? c.t : c.maint} center>{label}</Body>
+      {under !== undefined && <Body size={14} line={1.2} colour={second ? c.t : c.maint} center>{under}</Body>}
     </Tap>
   );
 }
@@ -65,13 +67,14 @@ export function HomeButton({ round, colour }: { round?: boolean; colour?: string
 const HOUSE = 'M3 11.5L12 4L21 11.5M6 10V20H18V10';
 
 /** `home` is for a page with nothing to go back to: a house in place of the arrow. `help` is the topic its question mark opens. */
-export function TopBar({ title, home, help }: { title: string; home?: boolean; help?: string }) {
+/** `onBack` is for a page inside a screen. */
+export function TopBar({ title, home, help, onBack }: { title: string; home?: boolean; help?: string; onBack?: () => void }) {
   const c = useColours();
   const { insets } = useLayout();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingTop: insets.top + 2, paddingHorizontal: 10, paddingBottom: 8 }}>
       {home ? <HomeButton /> : (
-        <Tap onPress={() => router.back()} accessibilityLabel="Back" style={{ width: tokens.height.tap, height: tokens.height.tap, alignItems: 'center', justifyContent: 'center' }}>
+        <Tap onPress={onBack ?? (() => router.back())} accessibilityLabel="Back" style={{ width: tokens.height.tap, height: tokens.height.tap, alignItems: 'center', justifyContent: 'center' }}>
           <Svg width={22} height={22} viewBox="0 0 24 24"><Path d="M14 4L6 12L14 20" fill="none" stroke={c.t} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </Tap>
       )}

@@ -21,7 +21,9 @@ test('a whole ordinary game, from Home to the replay and Home again', async () =
     await playScreen();
   }
   expect(steps.filter((at) => at === 'headline')).toHaveLength(4);
-  expect(steps.slice(-4)).toEqual(['last', 'verdict', 'unmask', 'replay']);
+  expect(steps.slice(-5)).toEqual(['last', 'talk', 'verdict', 'unmask', 'replay']);
+  // A talk every night, the last one before the vote.
+  expect(steps.filter((at) => at === 'talk')).toHaveLength(5);
   expect(steps.filter((at) => at === 'errand')).toHaveLength(1);
 
   await press('Done');
@@ -326,6 +328,8 @@ test('a finished errand: its page, then Done on the buttons, and the reward on i
   noSecrets();
   await doubleTap(/^Only for you/);
   for (const line of ['Errand done', 'Slip away and say you stayed.', 'Your reward', 'Your next Fast day uses 1 sole instead of 2.']) lib.screen.getByText(line);
+  await press('Continue');
+  expect(path()).toBe('/game/talk');
   await press('Continue');
   expect(path()).toBe('/game/suspect');
   lib.screen.getByText('Done');

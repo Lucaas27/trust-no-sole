@@ -99,7 +99,8 @@ test('it is the same for every player, mole or not, on every page of whole games
         // The map is where the bar is, and says no other distance.
         assert.equal(bars[0]![2].left, bars[0]![0].left);
         if (bars[0]![0].left) assert.equal(bars[0]![0].words, `${bars[0]![2].distance} ${bars[0]![2].under}`);
-        if (trip.phase !== 'vote') continue;
+        // The last night, in Table Talk or at the vote.
+        if (trip.day !== trip.balance.days || (trip.phase !== 'talk' && trip.phase !== 'vote')) continue;
         foggy++;
         // Whatever really happened on the last day, the bar can't tell.
         const other = (covered: number, lost: number): Trip => ({ ...trip, history: trip.history.map((one, i) => (i === trip.history.length - 1 ? { ...one, covered, lost, strike: lost ? { strength: 'half', row: 'sabotage', trail: null } : null } : one)) });

@@ -464,9 +464,18 @@ The words beside them are above, under **A quick game's day** (soles instead of 
 
 **Player picker for a vote or suspicion** starts on your last pick, if there is one. You're never in the list.
 
+**Table Talk** (approved 30 December 2026, built 1 January 2027). A part of every evening in a quick game: the Headline, Table Talk, then Sole Suspect, or the vote on the last night. The guided first game has none. Where a newer screen differs from the drawings, the newer one wins.
+
+- **The page:** the title, the road to Rome bar, then what everyone said, each line beside the speaker's face. The face follows what the line means, never who's speaking. Your own lines are on the right, as "You". "Nobody has anything to say tonight." when there's nothing.
+- **A line to you** has a frame, with the answers under it. Tapping one says it. Not answering is fine.
+- **Buttons:** *Your notes*, then *Say something* beside *Continue*. On the last night *Say something* has "3 left" under it and the main button is *Vote now*. With large text they're stacked.
+- **Say something:** first a face, under "Who is it about?", then one of five whole sentences, then *Say it*. "Everyone will hear it. It can be a lie." From day 2, "I spied on…" has a choice of day. *Say it* with nothing chosen says "Pick what to say.", in the usual frame.
+- **What's said is saved** as it's said and can't be taken back. Sole Suspect's back arrow returns to Table Talk.
+- **What really happened** marks a claim that was false with *Lie*.
+
 **Your notes** (`yourNotes()`, screens `notes`, `notes5`, `notesdays`, `notessus`, `notesseen` and `notestrick`; approved 31 December 2026, *Suspects* and the softer words on 1 January 2027). One green button for everything that has happened and your errand. It replaced the *Notes* page and its white buttons, and the green *Only for you*.
 
-- **Where:** just above the main button on the day's page, both Headlines, Sole Suspect, the Verdict and Who the group suspects. Not on the first role page, in clips, on the errand's own two pages, on a map, or after the vote. Table Talk gets it with its screens. *Your role* is a separate green button at the top of the day's page.
+- **Where:** just above the main button on the day's page, both Headlines, Sole Suspect, the Verdict and Who the group suspects. Not on the first role page, in clips, on the errand's own two pages, on a map, or after the vote. And on Table Talk, above *Say something* and the main button. *Your role* is a separate green button at the top of the day's page.
 - **It opens over the page,** which never moves: hold, or tap twice. At stacked sizes it opens under the button. Tabs and links work once two taps have left it open. The button is there for everyone, every day, and looks the same shut.
 - **Three tabs:** *What everyone said*, *Your days* and *Suspects*. On a phone 390 wide or less their names are 14 instead of 15. **They stay where they are:** the next tab is at least as tall as the one you leave, so the panel doesn't jump under your finger.
 - Before the first Headline it says only "Your days will show here after each Headline." and has no tabs.
@@ -495,7 +504,7 @@ The words beside them are above, under **A quick game's day** (soles instead of 
 *Your days:* what you did, what you said, with "Lie" under a lie, and whether someone spied on you. Then how many slipped away and lied, counting you, and *What you saw*, each with what it's worth: "Can't be the mole", "Not the mole, unless it was a trick", "Could be the mole, unless it was a trick", or "Is the mole, or was framed by a trick". "Really slipped away" means that no trick could explain it. Someone you caught on another day gets "Otto stayed, unless it was a trick", on a line of their own (approved 1 January 2027). On day 1 only, "You didn't spy on anyone. Slip away one day to spy on someone."
 - **"Yes" and "No" under *Spied on you* are true even after a trick. Never add that they saw you stay:** a False Trail can make that false, and the player isn't told.
 - **You added** (approved 31 December 2026) is under *Spied on you*: "80 km" and "of 480", your part of what everyone covered before any loss. Before the vote the last day says "80 km" and "of ?", and under the table "The group's km for day 5 come after the vote.", with the last day's own number. In words: "You added: 80 of 480 km". A screen reader hears "You added 80 of the group's 480 kilometres." With 5 or 7 players the shares can miss the total by a few kilometres, because each is rounded.
-- *What others say they saw* comes with Table Talk.
+- **What others say they saw** is what was said at Table Talk, on the table under the day it was about: "Said they saw Otto slip away".
 
 *Suspects* (`suspectsTab()`, approved 1 January 2027): the totals of each night, the same ones as on *Who the group suspects* each morning.
 - **A row for each player,** you first, then the order of the other tabs. Nobody is left out: none is a quiet 0. A column for each night, from the next morning, so four at most. The last night is the vote.
@@ -526,7 +535,7 @@ The words beside them are above, under **A quick game's day** (soles instead of 
 - **In How to play,** under *Sabotage and tricks*.
 - **It explains rules only. Never hint that a trick was used, or which.**
 - The pictures are `trickScene()` in `../scenes/scenes.js`. The green edge marks what a spy sees. They stay side by side at every text size, and a screen reader hears each trick as one item. On a phone under 700 high the gaps are smaller, so all of it fits.
-- Table Talk's screens will link to it too.
+- **On Table Talk,** "What's a False Trail?" opens it, when an answer you're offered names a False Trail.
 
 **What else a walking trip or a mole is told,** on a Headline, before the days. None of it is in the app yet, and its place in this view needs a design before Milestone 5:
 
@@ -551,7 +560,7 @@ The words beside them are above, under **A quick game's day** (soles instead of 
 
 **The road to Rome bar** (`roadBar`; approved 31 December 2026)
 
-- **Where:** under the title on the day's page, both Headlines, Sole Suspect, the Verdict and What really happened, in a quick game. Table Talk gets it with its screens. Not on private pages, in full-screen clips, on the map, on the Rome page, on the unmasking, on Who the group suspects, on Home or in How to play.
+- **Where:** under the title on the day's page, both Headlines, Sole Suspect, the Verdict and What really happened, in a quick game. And on Table Talk. Not on private pages, in full-screen clips, on the map, on the Rome page, on the unmasking, on Who the group suspects, on Home or in How to play.
 - **Looks:** 16 high, rounded, `on` on `soft`, with a folded map at the right end, in the text's colour: 24 points, or 32 at stacked sizes. The bar ends 8 before it. The full part is the way travelled. It's at least a dot, and never looks full before Rome. The fog and the broken piece stop before the map, so right in front of Rome the break is drawn a little early and the fog lies over the end of the full part. The number above it is right.
 - **All of it is one button,** words and bar, 53 high. A tap opens the map: see *The map that opens from the bar* below. While the Headline's clip plays a tap skips, as anywhere. A screen reader hears one button, "520 kilometres left to Rome. 2 days to go", with the hint "Opens the map". On the Headline the lost kilometres are in its label, after "240 kilometres closer today" as an item of its own.
 - **Left:** "520 km left to Rome", or "You're in Rome".
@@ -562,7 +571,7 @@ The words beside them are above, under **A quick game's day** (soles instead of 
 - **The broken piece** shows only on that day's own Headline. It's at least 26 wide. If the group reached Rome in spite of the loss, the bar is full and nothing breaks off, because nothing undoes Rome.
 - **Your own piece** (`plan`; approved 1 January 2027) goes on from the bar's end, with the same height and rounded end, and "You" under it in 12 points. It's as long as what you'd add of the whole way, changes with the pace and with slipping away, and stops at Rome. It's only on a day's own page while you can choose, it never says anything about the others, and with the group in Rome there's none. A screen reader hears after the rest: "You plan to add 60 kilometres today." On day 1 it starts after the bar's round start.
 
-**The Last Headline's buttons:** *Vote now* is the main button (`last`), under *Your notes*. The second *Notes* button is gone since 31 December 2026. From Milestone 3 *Talk before you vote* returns as the main button, with *Vote now* second, as in `last3`.
+**The Last Headline's buttons:** *Vote now* is the main button (`last`), under *Your notes*. The second *Notes* button is gone since 31 December 2026. Since Table Talk has its screens (1 January 2027), the one main button is *Talk before you vote*, and *Vote now* is on Table Talk. It replaces `last3`, which had *Vote now* second on the Headline.
 
 **How to play** (`howto`, and `howto5` from Milestone 5; approved 30 December 2026)
 
@@ -696,7 +705,7 @@ Screen ids from `screens.json`. Words that differ in a quick game are in Stage 1
 2. **After that:** `home2` (`home` later) → `rolepick` → role reveal → `role` → `mybag`, only if you're the mole → day 1.
 3. **Days 1 to 4:** `newday1` on day 1, after `role` or `mybag` → `energy`, with Your notes and Your role → `turn` (not after Slow) → lacing clip → Headline clip → `headline` → `tricks`, once on each phone, after the first sabotage → `errand` on day 1, or `finished` if your errand just finished → `suspect` → `talk` (Milestone 3) → `suspects`, a plain page → `finished` if the morning finished your errand → next day, which opens with `newday`, or `newdaystay` if the group didn't move, or `newdayrome` in Rome.
 4. **Day 5:** `newdayfog`, or `newdayrome` in Rome → `energy` → `turn` → Last Headline clip → `last`, with Your notes → `verdict` → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
-   From Milestone 3 it's `last3` → `hour`, without the clock → `verdict`. Until then the Verdict's arrow goes back to `last`.
+   With Table Talk it's `last` → `talk`, the last night → `verdict`. The Verdict's arrow goes back to `talk`.
 5. **How to play:** `howto` opens from Home and from the question mark on any of these screens that has one, and goes back to the same place.
 6. **Reaching Rome early:** `early` comes after that night's Headline.
 

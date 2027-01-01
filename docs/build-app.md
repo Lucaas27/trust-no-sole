@@ -36,9 +36,11 @@ Then a Suspects tab and a fairer hint in *Your notes*, approved on 1 January 202
 
 Then a first game that teaches one new idea a day, over five scripted days, approved on 1 January 2027. It was planned for Milestone 4, and came before Table Talk's screens. The rules are in pull request 28, merged as `d921a59`: the script, and a game without tricks or errands. The pages are in pull request 29, merged as `ed9b0e7`: each day shows only what has been taught, with one line for the new thing, and a phone with no name and shoe yet starts with this game. The rest is in pull request 30, merged as `243b4ea`: *Skip the first game* on *Your shoe*, a row in *How to play* to play it again, "First game" on Home, and a line on its last page about what comes next. Ordinary games play and look exactly as before.
 
-**Change in progress:** a whole day on one page, approved on 1 January 2027. The pace, what you'll do and what you'll tell everyone are together, and *Done* sends them at once. Your own piece of the bar shows what you'd add. The first game's lines lose "New:", and each stays on its own day, also after going Slow. The rules and the numbers are the same, and a game saved on either old page opens on the new one. Ordinary games are in pull request 31, merged as `cfdbf96`. The first game, the design notes and these docs follow in pull request 32.
+Then a whole day on one page, approved on 1 January 2027. The pace, what you'll do and what you'll tell everyone are together, and *Done* sends them at once. Your own piece of the bar shows what you'd add. The first game's lines lose "New:", and each stays on its own day, also after going Slow. The rules and the numbers are the same, and a game saved on either old page opens on the new one. Ordinary games are in pull request 31, merged as `cfdbf96`. The first game, the design notes and these docs are in pull request 32, merged as `e74857a`.
 
-**Next:** Table Talk's screens, with the bar on them. Then playing as the mole, where the Verdict needs its line for both roles, and Home's lines.
+**Change in progress:** Table Talk's screens, as approved on 30 December 2026, with the Last Headline's one button, "Talk before you vote". Every night of an ordinary quick game has them. The first game has none.
+
+**Next:** playing as the mole, where the Verdict needs its line for both roles, and Home's lines.
 
 **App ID:** `com.trustnosole.app`, for iPhone and Android. Registered with Apple on 30 December 2026, and it doesn't change. HealthKit gets added to it in Milestone 5. **App Store record:** made on 30 December 2026, as "Trust No Sole" in English (UK). **Signing keys for TestFlight** wait for step 8. **Opening splash:** the logo on lilac, approved on 30 December 2026. It's always the day version, because a splash can't know whether it's night in the game. **Before anyone else gets a build:** show the fonts' licences inside the app. **Before anyone gets an Android build:** pass the same two tests on a real Android phone. Until then Android is simulated only, and SVG and Skia both stay.
 
@@ -50,10 +52,10 @@ Then a first game that teaches one new idea a day, over five scripted days, appr
 | 4. Accounts and secrets | Done for now: app ID and App Store record. Signing keys wait for step 8 |
 | 5. Foundation | Done, 30 December 2026: Milestone 1, merged in pull request 1 |
 | 6. First feature | Done, 30 December 2026: Milestone 2, confirmed by the project owner on their iPhone |
-| 7. More features | Milestone 3 authorised on 30 December 2026: every design approved, Table Talk being built |
+| 7. More features | Milestone 3 authorised on 30 December 2026: every design approved, Table Talk's screens in progress |
 | 8 and 9 | Not started |
 
-**Version on a phone:** a build of `243b4ea`, installed by cable on 1 January 2027, with everything up to pull request 30. Nothing is on TestFlight yet.
+**Version on a phone:** a build of `e74857a`, installed by cable on 1 January 2027, with everything up to pull request 32. Nothing is on TestFlight yet.
 
 ## Where to read
 

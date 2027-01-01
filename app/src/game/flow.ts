@@ -1,12 +1,12 @@
 // A quick game from one screen to the next. The rules decide what happened, and this decides which screen comes after it.
 // Nothing here draws, saves or picks by chance, so a whole game can be played in a test.
-import { EASY, EXTRA, firstGame as scripted, GOAL, play, quickGame, viewFor, type Action, type Seat, type ShoeId, type Trip, type Turn, type View } from '@trust-no-sole/engine';
+import { EASY, EXTRA, firstGame as scripted, GOAL, openTalk, play, quickGame, RuleError, viewFor, type Action, type Line, type Seat, type ShoeId, type Trip, type Turn, type View } from '@trust-no-sole/engine';
 
 export type Player = { name: string; shoe: ShoeId };
 /** What you'll do and say today, as far as you've chosen it. The rules only ever get a whole one. */
 export type Choices = Omit<Turn, 'move' | 'alibi'> & { move: Turn['move'] | null; alibi: Turn['alibi'] | null };
 /** `energy` is the day's page: the pace, what you'll do and what you'll say. Saved games know it by that name. */
-export type Step = 'role' | 'energy' | 'headline' | 'tricks' | 'early' | 'suspect' | 'errand' | 'finished' | 'morning' | 'map' | 'last' | 'verdict' | 'unmask' | 'replay' | 'again';
+export type Step = 'role' | 'energy' | 'headline' | 'tricks' | 'early' | 'talk' | 'suspect' | 'errand' | 'finished' | 'morning' | 'map' | 'last' | 'verdict' | 'unmask' | 'replay' | 'again';
 
 /** Everything about the game being played. Screens never get this: `trip` holds the mole. They get `seen`. */
 export type Game = {
@@ -38,14 +38,20 @@ const isWhole = (turn: Choices): turn is Turn => turn.move !== null && turn.alib
 export const missing = (turn: Choices) => (isWhole(turn) ? null : turn.move === null ? 'do' : turn.move === 'slip' && !turn.follow.length ? 'who' : 'say');
 
 /** Where the arrow goes. Only these screens have one that stays in the game. The page about the tricks comes after the last Headline when that has the first sabotage. */
-export const back = ({ at, view: { phase } }: Pick<Seen, 'at' | 'view'>): Step | undefined =>
-  at === 'suspect' ? 'headline' : at === 'verdict' ? 'last' : at === 'tricks' ? (phase === 'vote' ? 'last' : 'headline') : undefined;
+export const back = ({ at, view: { phase, day, balance } }: Pick<Seen, 'at' | 'view'>): Step | undefined => {
+  const headline = day === balance.days ? 'last' : 'headline';
+  // The night stays in Table Talk until you pick, so what was said can be read again. A night that had none goes back to the Headline.
+  if (at === 'suspect' || at === 'verdict') return phase === 'talk' ? 'talk' : headline;
+  return at === 'talk' || at === 'tricks' ? headline : undefined;
+};
 
-const PHASE: Record<Step, View['phase']> = {
-  role: 'day', energy: 'day', morning: 'day', map: 'day',
-  headline: 'night', tricks: 'night', early: 'night', errand: 'night', finished: 'night', suspect: 'night',
-  last: 'vote', verdict: 'vote',
-  unmask: 'over', replay: 'over', again: 'over',
+/** A night is Table Talk until your pick. A game saved before it had screens is already past it. */
+const NIGHT: View['phase'][] = ['night', 'talk'];
+const PHASE: Record<Step, View['phase'][]> = {
+  role: ['day'], energy: ['day'], morning: ['day'], map: ['day'],
+  headline: NIGHT, tricks: [...NIGHT, 'vote'], early: NIGHT, errand: [...NIGHT, 'day'], finished: [...NIGHT, 'day'], talk: ['talk'], suspect: NIGHT,
+  last: ['vote', 'talk'], verdict: ['vote', 'talk'],
+  unmask: ['over'], replay: ['over'], again: ['over'],
 };
 
 /** It's day from the map until Done. Night runs from the Headline until the next map. */
@@ -67,7 +73,7 @@ const pageOf = (at: Step | 'turn'): Step => (at === 'turn' ? 'energy' : at);
 /** A saved game this version can go on with. */
 export function canResume({ at: saved, trip }: Game) {
   const at = pageOf(saved);
-  return trip.version === 1 && (PHASE[at] === trip.phase || (at === 'tricks' && trip.phase === 'vote') || ((at === 'errand' || at === 'finished') && trip.phase === 'day'));
+  return trip.version === 1 && PHASE[at].includes(trip.phase);
 }
 
 /** Brings a game saved by an earlier version up to date. */
@@ -126,24 +132,39 @@ const justArrived = ({ trip }: Game) => {
   return lefts.at(-1) === 0 && lefts.at(-2) !== 0;
 };
 
+/** One thing said at Table Talk. A tap that comes too late changes nothing. */
+export function say(game: Game, line: Line, to: number | null, now: number): Game {
+  try {
+    return { ...game, trip: play(game.trip, { type: 'say', seat: YOU, line, to }, now) };
+  } catch (error) {
+    if (error instanceof RuleError) return game;
+    throw error;
+  }
+}
+
 /** The main button. `skip` leaves the night without a new suspect. `knows` is whether this phone has shown the page about the mole's tricks. */
 export function next(game: Game, now: number, { skip = false, knows = true } = {}): Game {
   const { at, pick } = game;
-  const go = (to: Step): Game => ({ ...game, at: to });
+  // The others have their say as the page opens.
+  const go = (to: Step): Game => ({ ...game, at: to, ...(to === 'talk' && { trip: openTalk(game.trip, now) }) });
   const act = (trip: Trip, ...actions: Action[]) => actions.reduce((one, action) => play(one, action, now), trip);
   const done: Action = { type: 'done', seat: YOU };
   const finished = game.trip.seats[YOU]!.errandDone !== null && !game.cheered;
   const first = isFirst(game.trip);
   /** The night of a first game has nothing to do, so the next day opens at once. */
   const morning = (): Game => ({ ...game, ...fresh(act(game.trip, done)), at: 'map' });
+  const lastDay = game.trip.day === game.trip.balance.days;
+  const talking = game.trip.phase === 'talk';
+  /** After the night's news: Table Talk, unless the night began before it had screens. */
+  const night = (): Step => (talking ? 'talk' : lastDay ? 'verdict' : 'suspect');
+  /** What's done in Table Talk is done once you pick. */
+  const picked = (trip: Trip) => (trip.phase === 'talk' ? act(trip, done) : trip);
   // The errand comes first on day 1, because one of them starts with that night's suspect.
-  const evening = () => first ? morning() : go(game.trip.day === 1 ? 'errand' : finished ? 'finished' : 'suspect');
-  const afterHeadline = () => (game.trip.phase === 'vote' ? go('verdict') : justArrived(game) ? go('early') : evening());
+  const evening = () => first ? morning() : go(game.trip.day === 1 ? 'errand' : finished ? 'finished' : night());
+  const afterHeadline = () => (lastDay ? go(night()) : justArrived(game) ? go('early') : evening());
   const endDay = (trip: Trip): Game => {
     const evening = act(trip, done);
-    // Table Talk has no screen yet, so nobody says anything.
-    const after = evening.phase === 'talk' ? act(evening, done) : evening;
-    return { ...game, ...fresh(after), at: after.phase === 'vote' ? 'last' : 'headline' };
+    return { ...game, ...fresh(evening), at: evening.day === evening.balance.days ? 'last' : 'headline' };
   };
 
   switch (at) {
@@ -167,19 +188,21 @@ export function next(game: Game, now: number, { skip = false, knows = true } = {
     case 'early':
       return evening();
     case 'errand':
-      return { ...go(game.trip.phase === 'night' ? 'suspect' : 'morning'), told: true };
+      return { ...go(game.trip.phase === 'day' ? 'morning' : night()), told: true };
+    case 'talk':
+      return go(lastDay ? 'verdict' : 'suspect');
     case 'suspect': {
-      const trip = act(game.trip, ...(skip || pick === null ? [] : [{ type: 'suspect', seat: YOU, who: pick } as const]), done);
+      const trip = act(picked(game.trip), ...(skip || pick === null ? [] : [{ type: 'suspect', seat: YOU, who: pick } as const]), done);
       return { ...game, ...fresh(trip), at: trip.day === 2 && !game.told ? 'errand' : 'morning' };
     }
     case 'morning':
       return go(finished ? 'finished' : 'map');
     case 'finished':
-      return { ...go(game.trip.phase === 'night' ? 'suspect' : 'map'), cheered: true };
+      return { ...go(game.trip.phase === 'day' ? 'map' : night()), cheered: true };
     case 'map':
       return go('energy');
     case 'verdict': {
-      const trip = act(game.trip, ...(pick === null ? [] : [{ type: 'vote', seat: YOU, who: pick } as const]), done);
+      const trip = act(picked(game.trip), ...(pick === null ? [] : [{ type: 'vote', seat: YOU, who: pick } as const]), done);
       return { ...game, trip, at: 'unmask' };
     }
     case 'unmask':

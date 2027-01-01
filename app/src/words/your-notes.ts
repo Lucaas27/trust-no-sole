@@ -4,6 +4,7 @@ import type { Move, Seat, View } from '@trust-no-sole/engine';
 import { daysOf, list } from './hint.ts';
 import { whatYouKnow, type Seen } from './what-you-know.ts';
 import { ranked } from './words.ts';
+import { claimed } from './talk.ts';
 
 export const TABS = ['What everyone said', 'Your days', 'Suspects'] as const;
 export const NO_DAYS = 'Your days will show here after each Headline.';
@@ -33,7 +34,8 @@ export type Mark = 'same' | 'other';
 /** What you saw that day: the players and what they seemed to do. */
 type Sight = { who: Seat; saw: Move };
 /** `clash` is a sighting that isn't what they told everyone. */
-export type Square = { day: number; said: Move; clash: Move | null; mark: Mark | null; spoken: string };
+/** `claims` is what they said at Table Talk that they saw that day, true or not. */
+export type Square = { day: number; said: Move; clash: Move | null; mark: Mark | null; claims: string[]; spoken: string };
 export type Row = { seat: Seat; name: string; squares: Square[]; /** The same as words, for large text. */ said: string[]; saw: Line[] };
 
 /** Under Your days, before the vote. The group's distance is still a secret then, and yours isn't. */
@@ -54,6 +56,8 @@ export function whatEveryoneSaid(view: View) {
   const row = (seat: Seat): Row => {
     const { name } = players[seat]!;
     const seen = all.flatMap(({ day, saw }) => saw.filter(({ who }) => who === seat).map((one) => ({ day, trick: couldBeTrick(day, seat), saw: one.saw })));
+    const claimsOf = (day: number) =>
+      [...new Set((view.said ?? []).flatMap(({ seat: by, line }) => (by === seat && line.type === 'claim' && line.day === day ? [`Said they ${claimed(line.who === you ? 'you' : players[line.who]!.name, line.saw)}`] : [])))];
     return {
       seat,
       name,
@@ -61,12 +65,13 @@ export function whatEveryoneSaid(view: View) {
         const said = alibis[seat]!;
         const mine = seen.find((one) => one.day === day);
         const mark = mine ? markOf(mine.saw, said) : null;
-        return { day, said, clash: mark === 'other' ? mine!.saw : null, mark, spoken: `${name}, day ${day}, said they ${low(said)}.${mine ? ` You saw ${mark === 'same' ? 'the same' : `something else: ${low(mine.saw)}`}${mine.trick ? `, or ${A_TRICK}` : ''}.` : ''}` };
+        const claims = claimsOf(day);
+        return { day, said, clash: mark === 'other' ? mine!.saw : null, mark, claims, spoken: `${name}, day ${day}, said they ${low(said)}.${mine ? ` You saw ${mark === 'same' ? 'the same' : `something else: ${low(mine.saw)}`}${mine.trick ? `, or ${A_TRICK}` : ''}.` : ''}${claims.map((one) => ` ${one}.`).join('')}` };
       }),
       said: (['slip', 'stay'] as const).flatMap((move) => {
         const on = all.filter(({ alibis }) => alibis[seat] === move).map(({ day }) => day);
         return on.length ? [`Said they ${low(move)}: ${daysOf(on)}`] : [];
-      }),
+      }).concat(all.flatMap(({ day }) => claimsOf(day).map((one) => `${one}, day ${day}`))),
       saw: seen.map(({ day, trick, saw }) => ({ day, text: `You saw: ${low(saw)}, day ${day}${trick ? ', or ' : ''}`, trick, end: '', mark: markOf(saw, all.find((one) => one.day === day)!.alibis[seat]!) })),
     };
   };
