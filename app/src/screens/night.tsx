@@ -1,4 +1,4 @@
-// The plain pages around a night's Sole Suspect: the errand before the first one, the morning after each, and the page for a finished errand.
+// The plain pages around a night's Sole Suspect: the errand before the first one, and the page for a finished errand.
 import { travellers } from '@trust-no-sole/art';
 import { Picture } from '@trust-no-sole/art/svg';
 import { View } from 'react-native';
@@ -10,11 +10,10 @@ import { Button, TopBar } from '@/ui/controls';
 import { StayCover } from '@/ui/cover';
 import { ErrandBox } from '@/ui/errand';
 import { Content, Page } from '@/ui/page';
-import { Portrait, Votes } from '@/ui/players';
+import { Portrait } from '@/ui/players';
 import { Body, Display, Heading3 } from '@/ui/text';
-import { useNotes, YourNotes } from '@/ui/your-notes';
 import { useHolding } from '@/use-holding';
-import { dayTitle, errandReward, errandTask, suspectYou } from '@/words/words';
+import { dayTitle, errandReward, errandTask } from '@/words/words';
 
 export function Errand({ game }: { game: Seen }) {
   const cover = useHolding('stay');
@@ -26,29 +25,6 @@ export function Errand({ game }: { game: Seen }) {
         <Display size={tokens.size.h1}>Everyone has a secret errand</Display>
         <Body>Finish yours by day 4 and your next Fast day uses 1 sole instead of 2. Nobody else sees it.</Body>
         <StayCover label="Only for you" holding={cover}><ErrandBox view={game.view} /></StayCover>
-      </Content>
-    </Page>
-  );
-}
-
-export function Morning({ game }: { game: Seen }) {
-  const { view } = game;
-  const notes = useNotes();
-  const next = useNext('morning');
-  const counts = view.days.at(-1)!.suspected ?? [];
-  return (
-    <Page
-      buttons={
-        <>
-          <YourNotes game={game} holding={notes} />
-          <Button label="Continue" onPress={() => next()} />
-        </>
-      }>
-      <TopBar title={dayTitle(view.day, view.balance)} home />
-      <Content middle>
-        <Display size={tokens.size.h1}>Who the group suspects</Display>
-        <Votes players={view.players} counts={counts} />
-        <Body>{suspectYou(counts[view.seat] ?? 0)}</Body>
       </Content>
     </Page>
   );

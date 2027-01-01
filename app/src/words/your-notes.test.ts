@@ -129,32 +129,18 @@ const CAUGHT: [what: string, days: (Truth & { calm?: boolean })[], box: string][
 ];
 for (const [what, days, box] of CAUGHT) test(`the box for someone caught ${what}`, () => assert.equal(boxed(whatEveryoneSaid(truth(days))), `${box} ${OTHERS_MAY_NOT}`));
 
-test('Suspects has the totals of every night so far, you first, and never who picked whom', () => {
-  const nights = (...suspected: (number[] | null | undefined)[]) => ({ seat: 1, balance: { days: 5 }, players: ['Otto', 'Lena', 'Juno'].map((name) => ({ name })), days: suspected.map((one, i) => ({ day: i + 1, suspected: one })) }) as unknown as View;
-  const two = suspectsSoFar(nights([2, 0, 1], [1, 1, 0], null));
-  assert.deepEqual(two.nights.map(({ night, counts, most }) => [night, counts, most]), [[1, [2, 0, 1], 2], [2, [1, 1, 0], 1]]);
-  assert.deepEqual(two.rows.map(({ seat, name, spoken }) => [seat, name, spoken]), [
-    [1, 'You', 'You. Night 1, 0. Night 2, 1, the most that night.'],
-    [0, 'Otto', 'Otto. Night 1, 2, the most that night. Night 2, 1, the most that night.'],
-    [2, 'Juno', 'Juno. Night 1, 1. Night 2, 0.'],
+test('Suspects has who picked whom on every night so far, newest first', () => {
+  const picked = (...whom: (number | null)[]) => whom.map((one) => (one === null ? null : { whom: one, tonight: true }));
+  const of = (seat: number, suspected: boolean[], ...nights: (number | null)[][]) => ({ seat, players: ['Otto', 'Lena', 'Juno', 'Pip'].map((name) => ({ name })), days: suspected.map((one, i) => ({ day: i + 1, suspected: one ? [] : null })), nights: nights.map((night) => picked(...night)) }) as unknown as View;
+  // The most suspected first, you before others picked as often, and you last among those who picked.
+  assert.deepEqual(suspectsSoFar(of(1, [true, true], [2, 2, 3, 2], [1, 0, 1, 0])), [
+    { night: 2, lines: ['You: Otto and Juno', 'Otto: Pip and you'] },
+    { night: 1, lines: ['Juno: Otto, Pip and you', 'Pip: Juno'] },
   ]);
-  assert.deepEqual([two.nobody, two.key], [null, true]);
-  // A night without picks marks nobody.
-  const none = suspectsSoFar(nights([0, 0, 0]));
-  assert.deepEqual([none.nobody, none.key, none.rows[0]!.spoken], ['Nobody picked a suspect on night 1.', false, 'You. Night 1, 0.']);
-  assert.equal(suspectsSoFar(nights([0, 0, 0], [0, 0, 0], [0, 1, 0])).nobody, 'Nobody picked a suspect on nights 1 and 2.');
-  // Before the first morning, and a night that was saved without totals.
-  assert.deepEqual(suspectsSoFar(nights(null)).nights, []);
-  assert.deepEqual(suspectsSoFar(nights(undefined, [1, 0, 0])).nights.map(({ night }) => night), [2]);
-});
-
-test('by night, for large text: the most first, and players with none share a line', () => {
-  const game = { seat: 1, balance: { days: 5 }, players: ['Otto', 'Lena', 'Juno', 'Pip'].map((name) => ({ name })), days: [{ day: 1, suspected: [1, 0, 2, 1] }, { day: 2, suspected: [0, 0, 0, 0] }, { day: 3, suspected: [1, 1, 1, 1] }] } as unknown as View;
-  assert.deepEqual(suspectsSoFar(game).nights.map(({ lines }) => lines), [
-    [{ name: 'Juno', count: 2 }, { name: 'Otto', count: 1 }, { name: 'Pip', count: 1 }, { name: 'Everyone else', count: 0 }],
-    [],
-    [{ name: 'You', count: 1 }, { name: 'Otto', count: 1 }, { name: 'Juno', count: 1 }, { name: 'Pip', count: 1 }],
-  ]);
+  // A night nobody picked, before the first morning, and a night that was saved without picks.
+  assert.deepEqual(suspectsSoFar(of(0, [true], [null, null, null, null])), [{ night: 1, lines: [] }]);
+  assert.deepEqual(suspectsSoFar(of(0, [false])), []);
+  assert.deepEqual(suspectsSoFar(of(0, [false, true], [1, null, null, null])), [{ night: 2, lines: ['Lena: you'] }]);
 });
 
 test('the newest reason is in the box, and older ones are under Can\'t be the mole', () => {

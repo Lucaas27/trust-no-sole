@@ -438,7 +438,7 @@ A question that opens is read out, and the page scrolls to it if it's out of sig
 | Done, with no soles | "**Done.** You have no soles left, so you can't use your reward." |
 | Done, the game is over, and it was never used | "**Done.**" |
 
-**When you finish it** a page of its own comes next (`finished`, approved 30 December 2026). At night it's after the Headline, and Rome if you got there, and before Sole Suspect. Errands 3, 4 and 6 finish in the morning, so there it's after Who the group suspects. It has night colours then too. Outside its cover it says only "You have private news". Inside, by when it comes:
+**When you finish it** a page of its own comes next (`finished`, approved 30 December 2026). At night it's after the Headline, and Rome if you got there, and before Sole Suspect. Errands 3, 4 and 6 finish in the morning, so there it's after the round table. It has night colours then too. Outside its cover it says only "You have private news". Inside, by when it comes:
 - "Your next Fast day uses 1 sole instead of 2."
 - At the day 4 Headline, also: "Tomorrow is your last chance to use it." (`finished4`)
 - With no soles left: "A Fast day that uses only 1 sole. But you have no soles left, so you can't use it in this game." (`finished0`)
@@ -478,7 +478,7 @@ The words beside them are above, under **A quick game's day** (soles instead of 
 
 **Your notes** (`yourNotes()`, screens `notes`, `notes5`, `notesdays`, `notessus`, `notesseen` and `notestrick`; approved 31 December 2026, *Suspects* and the softer words on 1 January 2027). One green button for everything that has happened and your errand. It replaced the *Notes* page and its white buttons, and the green *Only for you*.
 
-- **Where:** just above the main button on the day's page, both Headlines, Sole Suspect, the Verdict and Who the group suspects. Not on the first role page, in clips, on the errand's own two pages, on a map, or after the vote. And on Table Talk, above *Say something* and the main button. *Your role* is a separate green button at the top of the day's page.
+- **Where:** just above the main button on the day's page, both Headlines, Sole Suspect, the Verdict and the round table. Not on the first role page, in clips, on the errand's own two pages, on a map, or after the vote. And on Table Talk, above *Say something* and the main button. *Your role* is a separate green button at the top of the day's page.
 - **It opens over the page,** which never moves: hold, or tap twice. At stacked sizes it opens under the button. Tabs and links work once two taps have left it open. The button is there for everyone, every day, and looks the same shut.
 - **Three tabs:** *What everyone said*, *Your days* and *Suspects*. On a phone 390 wide or less their names are 14 instead of 15. **They stay where they are:** the next tab is at least as tall as the one you leave, so the panel doesn't jump under your finger.
 - Before the first Headline it says only "Your days will show here after each Headline." and has no tabs.
@@ -509,13 +509,19 @@ The words beside them are above, under **A quick game's day** (soles instead of 
 - **You added** (approved 31 December 2026) is under *Spied on you*: "80 km" and "of 480", your part of what everyone covered before any loss. Before the vote the last day says "80 km" and "of ?", and under the table "The group's km for day 5 come after the vote.", with the last day's own number. In words: "You added: 80 of 480 km". A screen reader hears "You added 80 of the group's 480 kilometres." With 5 or 7 players the shares can miss the total by a few kilometres, because each is rounded.
 - **What others say they saw** is what was said at Table Talk, on the table under the day it was about: "Said they saw Otto stop".
 
-*Suspects* (`suspectsTab()`, approved 1 January 2027): the totals of each night, the same ones as on *Who the group suspects* each morning.
-- **A row for each player,** you first, then the order of the other tabs. Nobody is left out: none is a quiet 0. A column for each night, from the next morning, so four at most. The last night is the vote.
-- **The most of a night** is white on a dark pill, so it has a shape as well as a colour. A tie marks everyone in it. "The most that night" under the table says what it means.
-- **It never shows who picked whom,** nor your own picks.
-- Before the first morning: "Who the group suspects will show here each morning." After a night with no picks, which marks nobody: "Nobody picked a suspect on night 1.", or "on nights 1 and 2." A night saved without totals is left out.
-- At stacked sizes it goes by night: the most first, and "Everyone else" with 0 for those with none, or "Nobody picked a suspect."
-- A screen reader hears a row: "Otto. Night 1, 0. Night 4, 4, the most that night."
+*Suspects* (approved 1 January 2027): who suspected whom, the same picks that turned over at the round table. `suspectsTab()` draws totals instead, which is for a trip with friends that turns names off.
+- **A block for each night,** newest first, from the next morning, so four at most. The last night is the vote.
+- **A line for each suspected player,** with who picked them: "Magda: Otto, Bramble and you". The most suspected first, and you first among equals.
+- Before the first morning: "Who the group suspects will show here each morning." A night with no picks says "Nobody picked a suspect." A night saved without picks is left out.
+
+**The round table** (approved 1 January 2027; `app/src/screens/table.tsx`). In a quick game it takes the place of *Who the group suspects* on the mornings after nights 1 to 4. The first practice game has no Sole Suspect, so it has none.
+- **Everyone at one table,** you at the bottom. A card with "?" lies by each player for everyone who picked them.
+- **The picks turn over one at a time:** face down for 1 s, 1.5 s for each, and 2.5 s for the last. The picker looks suspicious and their small face moves beside the player they suspect, who looks nervous. Everyone else is dimmed. The line above says "Pip suspects you", or "Jonah still suspects Elif" with "From last night." under it.
+- **Then it settles:** a number on everyone suspected, the most suspected looking shocked, and "Magda is the top suspect", "Magda and Pip are the top suspects", "You are the top suspect" or "Nobody agrees yet". Under it, how many suspect you, and "You haven't picked anyone." if you never have. Before the vote, "The vote is tomorrow."
+- **A tap anywhere jumps to the end** ("Tap to see them all"), and so does Android's back. Home, *Your notes* and *Continue* come once it has settled, without moving the table.
+- **It plays once,** as you arrive. Reopened, or with reduced motion or a screen reader, it's already settled.
+- **Large text and screen readers** get a list instead, one sentence a row, in the same order.
+- **It's the same for every role,** the mole included: same words, same timing.
 
 *All three:*
 - **"a trick" is always a link,** at least 44 high. It opens the explanation in the same panel, with *Back*.
@@ -570,7 +576,7 @@ The words beside them are above, under **A quick game's day** (soles instead of 
 
 **The road to Rome bar** (`roadBar`; approved 31 December 2026)
 
-- **Where:** under the title on the day's page, both Headlines, Sole Suspect, the Verdict and What really happened, in a quick game. And on Table Talk. Not on private pages, in full-screen clips, on the map, on the Rome page, on the unmasking, on Who the group suspects, on Home or in How to play.
+- **Where:** under the title on the day's page, both Headlines, Sole Suspect, the Verdict and What really happened, in a quick game. And on Table Talk. Not on private pages, in full-screen clips, on the map, on the Rome page, on the unmasking, on the round table, on Home or in How to play.
 - **Looks:** 16 high, rounded, `on` on `soft`, with a folded map at the right end, in the text's colour: 24 points, or 32 at stacked sizes. The bar ends 8 before it. The full part is the way travelled. It's at least a dot, and never looks full before Rome. The fog and the broken piece stop before the map, so right in front of Rome the break is drawn a little early and the fog lies over the end of the full part. The number above it is right.
 - **All of it is one button,** words and bar, 53 high. A tap opens the map: see *The map that opens from the bar* below. While the Headline's clip plays a tap skips, as anywhere. A screen reader hears one button, "520 kilometres left to Rome. 2 days to go", with the hint "Opens the map". On the Headline the lost kilometres are in its label, after "240 kilometres closer today" as an item of its own.
 - **Left:** "520 km left to Rome", or "You're in Rome".
@@ -620,7 +626,7 @@ It says nothing else about the old game: not who the mole was, and not how it wa
 
 | Page | Where |
 |---|---|
-| Your role, Your errand, Your errand is done, Who the group suspects, What really happened | In the top bar, in the arrow's place. On the first *Your role* it comes together with *Continue* |
+| Your role, Your errand, Your errand is done, the round table, What really happened | In the top bar, in the arrow's place. On the first *Your role* it comes together with *Continue* |
 | Both Headlines, the unmasking, What the mole took on the last day | Round, at the top left of the picture. On the unmasking it's in that page's card colour, #FF9A4F |
 | The map that opens a day, Rome early | Round, at the bottom left, 14 above *Continue*, clear of every town |
 | Welcome, When are we playing again? | None. *Done* goes Home |
@@ -713,7 +719,7 @@ Screen ids from `screens.json`. Words that differ in a quick game are in Stage 1
 
 1. **First game ever:** `welcome` → `shoe` → role reveal → `role` → the guided first game, in *The first game* below.
 2. **After that:** `home2` (`home` later) → `rolepick` → role reveal → `role` → `mybag`, only if you're the mole → day 1.
-3. **Days 1 to 4:** `newday1` on day 1, after `role` or `mybag` → `energy`, with Your notes and Your role → `turn` (not after Slow) → lacing clip → Headline clip → `headline` → `tricks`, once on each phone, after the first sabotage → `errand` on day 1, or `finished` if your errand just finished → `suspect` → `talk` (Milestone 3) → `suspects`, a plain page → `finished` if the morning finished your errand → next day, which opens with `newday`, or `newdaystay` if the group didn't move, or `newdayrome` in Rome.
+3. **Days 1 to 4:** `newday1` on day 1, after `role` or `mybag` → `energy`, with Your notes and Your role → `turn` (not after Slow) → lacing clip → Headline clip → `headline` → `tricks`, once on each phone, after the first sabotage → `errand` on day 1, or `finished` if your errand just finished → `suspect` → `talk` (Milestone 3) → the round table → `finished` if the morning finished your errand → next day, which opens with `newday`, or `newdaystay` if the group didn't move, or `newdayrome` in Rome.
 4. **Day 5:** `newdayfog`, or `newdayrome` in Rome → `energy` → `turn` → Last Headline clip → `last`, with Your notes → `verdict` → what the mole took on the last day, only after a sabotage that day → unmasking clip → `unmask` → `replay` → `again`, with the buttons from Stage 1 `a20`.
    With Table Talk it's `last` → `talk`, the last night → `verdict`. The Verdict's arrow goes back to `talk`.
 5. **How to play:** `howto` opens from Home and from the question mark on any of these screens that has one, and goes back to the same place.
@@ -747,7 +753,7 @@ The number on day 4 is 2 if you kept going. **Each line is always on its own day
 | Day 3 | *What you'll tell everyone*, how many lied, and who said what. On day 2 the app tells the truth for you, and *Slow* says only "On a Slow day there's no time to stop." |
 | Day 4 | The sabotage box, with only "The mole blew up the bridge", because the new line says the rest. Days 1 to 3 have no "No sabotage today" |
 | Day 5 | "The mole must stop to blow up the bridge." under *Stop to spy*, alone. The Last Headline is the ordinary one |
-| Second game | Errands, tricks, *Sole Suspect*, *Who the group suspects*, the button for *Your role*, and the tabs in *Your notes* |
+| Second game | Errands, tricks, *Sole Suspect*, the round table, the button for *Your role*, and the tabs in *Your notes* |
 
 **The order of the pages:** role reveal → `role` → `newday1` → `firstpace` → Headline clip → `first` → `newday` → `firstpace2`, then `firstturn2` once you stop → lacing clip → Headline clip → `firstnews2` → the same for days 3 and 4 → `newdayfog` → `firstturn5` → Last Headline clip → `last` → `firstverdict` → what the mole took, if they sabotaged → the unmasking, `replay` and `again`, as ever. There is nothing to do at night, so the next morning's map follows each Headline. The question mark stays, and opens all the rules. The first game never counts as having shown *The mole's tricks*.
 

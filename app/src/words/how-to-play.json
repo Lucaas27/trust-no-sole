@@ -216,7 +216,7 @@
       "title": "Suspects and the vote",
       "blocks": [
         {
-          "p": "On days 1 to 4 you can pick a suspect. The next morning, everyone sees how many suspect each player, but not who picked whom."
+          "p": "On days 1 to 4 you can pick a suspect. The next morning, everyone sees who suspects whom."
         },
         {
           "p": "On day 5 there's a vote on who the mole is. If you're innocent, only your vote counts. If you're the mole, everyone votes, and the player with the most votes is **named**."

@@ -294,40 +294,33 @@ const picked = (game: Game, ...nights: (number | null)[][]) => {
   return now;
 };
 
-test('Suspects has every night so far, from the same totals as the morning page, and is behind the cover', async () => {
+test('Suspects has every night so far, with the names the round table showed, and is behind the cover', async () => {
   // Night 1 has a clear most, night 2 a tie, and on night 3 nobody picked anyone.
   const nights = [[1, null, 1, 1, null, 2], [1, 0, 1, 0, null, null], [null, null, null, null, null, null]];
   for (const [step, day, seen] of [['suspect', 1, 0], ['morning', 2, 1], ['energy', 3, 2], ['energy', 4, 3], ['headline', 3, 2], ['last', 5, 3], ['verdict', 5, 3]] as const) {
     for (const fontScale of [1, 1.6]) {
       const game = picked(gameAt(step, day), ...nights.slice(0, seen));
-      // The fourth night was saved without totals, so it's left out.
+      // The fourth night was saved without picks, so it's left out.
       if (day === 5) Object.assign(game.trip.history[3]!, { suspects: null });
-      const names = game.trip.players.map(({ name }) => name);
+      const who = game.trip.players.map(({ name }) => name);
       put(game);
       await launch('/', undefined, fontScale);
       noSecrets();
-      const shut = JSON.stringify(lib.screen.toJSON());
       await doubleTap(/^Your notes/);
       await lib.fireEvent.press(tab(2));
       expect(tab(2).props.accessibilityState).toEqual({ selected: true });
       const said = words();
-      expect(said.join('\n')).not.toMatch(/undefined|NaN|picked you|You picked/);
+      expect(said.join('\n')).not.toMatch(/undefined|NaN/);
       if (!seen) expect(said).toContain('Who the group suspects will show here each morning.');
-      else if (fontScale === 1) {
-        const row = (who: string, totals: string[]) => lib.screen.getByLabelText(`${who}. ${totals.slice(0, seen).map((one, i) => `Night ${i + 1}, ${one}`).join('. ')}.`);
-        row('You', ['0', '2, the most that night', '0']);
-        row(names[1]!, ['3, the most that night', '2, the most that night', '0']);
-        row(names[2]!, ['1', '0', '0']);
-        row(names[5]!, ['0', '0', '0']);
-        expect(said.includes('Nobody picked a suspect on night 3.')).toBe(seen === 3);
-      } else {
-        lib.screen.getByLabelText(`${names[1]}, 3, the most that night`);
-        expect(lib.screen.queryAllByLabelText('You, 2, the most that night')).toHaveLength(seen > 1 ? 1 : 0);
+      else {
+        expect(said).toContain(`${who[1]}: ${who[2]}, ${who[3]} and you`);
+        expect(said).toContain(`${who[2]}: ${who[5]}`);
+        expect(said.includes(`You: ${who[1]} and ${who[3]}`)).toBe(seen > 1);
         expect(said.filter((one) => one === 'Nobody picked a suspect.')).toHaveLength(seen === 3 ? 1 : 0);
+        expect(said.filter((one) => /^Night \d$/.test(one))).toEqual(['Night 3', 'Night 2', 'Night 1'].slice(3 - seen));
       }
       await doubleTap(/^Your notes/);
       noSecrets();
-      expect(JSON.stringify(lib.screen.toJSON())).toBe(shut);
     }
   }
 });

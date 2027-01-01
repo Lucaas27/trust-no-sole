@@ -11,7 +11,7 @@ import { notesOf } from '@/words/first-game';
 import { daysOf, hintFor, NOTES_ADD } from '@/words/hint';
 import { TRICKS } from '@/words/tricks';
 import { OTHERS_MAY_NOT, type Box } from '@/words/what-you-know';
-import { A_TRICK, DID, EVERYONE, GROUP_SUSPECTS, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, placeBoxes, SABOTAGE, suspectsSoFar, TABS, THE_MOST, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line, type Mark, type Row, type Square } from '@/words/your-notes';
+import { A_TRICK, DID, EVERYONE, GROUP_SUSPECTS, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, placeBoxes, SABOTAGE, suspectsSoFar, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line, type Mark, type Row, type Square } from '@/words/your-notes';
 
 import { Tap } from './controls';
 import { Panel, PeekCover } from './cover';
@@ -503,81 +503,24 @@ function WhatYouSaw({ saw, why, words }: { saw: readonly Line[]; why: () => void
 
 /* ---------- who the group suspects ---------- */
 
-/** The width a night needs at the size it's drawn. */
-const NIGHT = 50;
-
-/** The most of a night is white on dark, so it has a shape as well as a colour. */
-function Most({ count, size, width, height }: { count?: number; size: number; width: number; height: number }) {
-  const c = useColours();
-  return <View style={{ minWidth: width, minHeight: height, borderRadius: height / 2, backgroundColor: c.t, alignItems: 'center', justifyContent: 'center' }}>{count !== undefined && <Body size={size} line={1.2} weight={800} colour={c.white}>{count}</Body>}</View>;
-}
-
-/** The same totals as each morning's page, which everybody saw. */
+/** Who picked whom, night by night: the same picks the round table turned over. */
 function Suspects({ view }: { view: Seen }) {
   const c = useColours();
-  const { tight, stacked, body } = useLayout();
-  const { nights, rows, key, nobody } = suspectsSoFar(view);
-  const room = useRoom();
+  const { stacked } = useLayout();
+  const nights = suspectsSoFar(view);
   const look = useText();
   const side = { paddingHorizontal: stacked ? 0 : 5 };
-  const names = tight ? 100 : 108;
-  const words = stacked || (room - names) / nights.length < NIGHT * body;
   if (!nights.length) return <Body {...look} style={{ ...side, paddingTop: 4 }}>{NO_NIGHTS}</Body>;
-  const title = <View style={side}><Title header>{GROUP_SUSPECTS}</Title></View>;
-  const legend = key && (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ ...side, flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 2 }}>
-      {stacked ? <Most size={16} width={44} height={28} /> : <Most size={14} width={26} height={18} />}
-      <Body size={stacked ? 16 : 14} line={tight ? 1.2 : 1.3} colour={c.mut} style={{ flexShrink: 1 }}>{THE_MOST}</Body>
-    </View>
-  );
-  if (words)
-    return (
-      <>
-        {title}
-        {legend}
-        {nights.map(({ night, most, lines }) => (
-          <View key={night} style={{ ...side, gap: 6, borderTopWidth: 2, borderColor: c.soft, paddingTop: 10 }}>
-            <Body line={1.3} weight={800} accessibilityRole="header">{`Night ${night}`}</Body>
-            {lines.map(({ name, count }) => (
-              <View key={name} accessible accessibilityLabel={`${name}, ${count}${count === most ? `, ${THE_MOST.toLowerCase()}` : ''}`} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-                <Body line={1.3} colour={c.mut} style={{ flexShrink: 1 }}>{name}</Body>
-                {count === most ? <Most count={count} size={16} width={58} height={38} /> : <Body line={1.3} weight={800} center style={{ minWidth: 58 }}>{count}</Body>}
-              </View>
-            ))}
-            {!lines.length && <Body line={1.3}>{NOBODY_PICKED}</Body>}
-          </View>
-        ))}
-      </>
-    );
-  const high = tight ? 27 : 40;
   return (
     <>
-      {title}
-      <View style={{ gap: tight ? 2 : 8, paddingBottom: 2 }}>
-        {/* Each row says its nights itself. */}
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row' }}>
-          <View style={{ width: names }} />
-          {nights.map(({ night }) => <View key={night} style={{ flex: 1 }}><Body size={tight ? 13 : 14} line={1.15} weight={600} center numberOfLines={1}>{`Night ${night}`}</Body></View>)}
+      <View style={side}><Title header>{GROUP_SUSPECTS}</Title></View>
+      {nights.map(({ night, lines }) => (
+        <View key={night} style={{ ...side, gap: 6, borderTopWidth: 2, borderColor: c.soft, paddingTop: 10 }}>
+          <Body line={1.3} weight={800} accessibilityRole="header">{`Night ${night}`}</Body>
+          {lines.map((line) => <Body key={line} line={1.3}>{line}</Body>)}
+          {!lines.length && <Body line={1.3}>{NOBODY_PICKED}</Body>}
         </View>
-        {rows.map(({ seat, name, spoken: aloud }) => (
-          <View key={seat} accessible accessibilityLabel={aloud} style={{ flexDirection: 'row', alignItems: 'center', paddingTop: tight ? 6 : 8 }}>
-            <View style={{ width: names, flexDirection: 'row', alignItems: 'center', gap: 7, paddingLeft: 5 }}>
-              <Portrait player={view.players[seat]!} size={high} short={tight} />
-              <Body size={13} line={1.15} weight={600} numberOfLines={1} style={{ flexShrink: 1 }}>{name}</Body>
-            </View>
-            {nights.map(({ night, counts, most }) => {
-              const count = counts[seat]!;
-              return (
-                <View key={night} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                  {count > 0 && count === most ? <Most count={count} size={tight ? 16 : 17} width={tight ? 38 : 42} height={tight ? 25 : 30} /> : <Body size={tight ? 16 : 17} line={1.2} weight={count ? 700 : 500} colour={count ? c.t : QUIET}>{count}</Body>}
-                </View>
-              );
-            })}
-          </View>
-        ))}
-      </View>
-      {legend}
-      {nobody && <Body {...look} style={side}>{nobody}</Body>}
+      ))}
     </>
   );
 }
