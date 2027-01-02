@@ -20,7 +20,8 @@ import { Button, TopBar } from '@/ui/controls';
 import { Page } from '@/ui/page';
 import { Body, Display } from '@/ui/text';
 import { useHolding, useLeavingApp } from '@/use-holding';
-import { CLIP, ROLE } from '@/words/words';
+import { onYourSole } from '@/words/role';
+import { CLIP } from '@/words/words';
 
 /** The first time, a ring fills while you hold. It shows after a moment, so a slow first tap plays nothing. */
 const RING_AFTER_MS = 200;
@@ -62,9 +63,10 @@ function useStepBuzz({ open, pressed }: Holding, first: boolean) {
 }
 
 /** The shoe that turns over while you hold it. The sole is only on the page while it can be seen. */
-function Shoe({ shoe: mine, holding, height, first, settled }: { shoe: ShoeId; holding: Holding; height: number; first: boolean; settled: SharedValue<number> }) {
+function Shoe({ shoe: mine, mole, holding, height, first, settled }: { shoe: ShoeId; mole: boolean; holding: Holding; height: number; first: boolean; settled: SharedValue<number> }) {
   const { width: screen, height: phone, small, stacked } = useLayout();
   const { open, pressed } = holding;
+  const role = onYourSole(mole);
   const width = height / 2;
   const turned = useSharedValue(0);
   const tremble = useSharedValue(0);
@@ -132,11 +134,11 @@ function Shoe({ shoe: mine, holding, height, first, settled }: { shoe: ShoeId; h
             </Animated.View>
             {soleShown && (
               <Animated.View style={[middle(width, height), styles.face, back]}>
-                <Picture drawing={pictures.roleInnocent} width={width} height={height} />
+                <Picture drawing={mole ? pictures.roleMole : pictures.roleInnocent} width={width} height={height} />
                 {!stacked && (
                   <View style={{ position: 'absolute', top: '49%', left: small ? '24%' : '26%', right: small ? '24%' : '26%', gap: 6 }}>
-                    <Display size={small ? 13.5 : words * 1.14} line={1.12} colour="#FFFFFF" center>{ROLE.title}</Display>
-                    <Body size={words} line={1.28} colour="#FFFFFF" center>{ROLE.onSole}</Body>
+                    <Display size={small ? 13.5 : words * 1.14} line={1.12} colour="#FFFFFF" center>{role.title}</Display>
+                    <Body size={words} line={1.28} colour="#FFFFFF" center>{role.onSole}</Body>
                   </View>
                 )}
               </Animated.View>
@@ -169,6 +171,7 @@ export function Role({ game: { view, turned: seen }, clip: plays }: { game: Seen
   if (seen && !open && !over) setOver(true);
   useStepBuzz(holding, !over);
   const next = useNext('role');
+  const role = onYourSole(view.you.mole);
   useEffect(() => {
     if (open) store.turned();
   }, [open]);
@@ -204,14 +207,14 @@ export function Role({ game: { view, turned: seen }, clip: plays }: { game: Seen
         buttons={<Animated.View style={later} pointerEvents={over ? 'auto' : 'none'} accessibilityElementsHidden={!over} importantForAccessibility={over ? 'auto' : 'no-hide-descendants'}><Button label="Continue" onPress={() => next()} /></Animated.View>}>
         <Animated.View style={later} pointerEvents={over ? 'auto' : 'none'} accessibilityElementsHidden={!over} importantForAccessibility={over ? 'auto' : 'no-hide-descendants'}><TopBar title="Your role" home /></Animated.View>
         <View style={{ flex: 1, justifyContent: 'center', minHeight: tall + 16 }} onLayout={({ nativeEvent: { layout } }) => setMiddle(layout.y + layout.height / 2)}>
-          <Animated.View style={shoeStyle}><Shoe shoe={view.players[view.seat]!.shoe} holding={holding} height={tall} first={!over} settled={settled} /></Animated.View>
+          <Animated.View style={shoeStyle}><Shoe shoe={view.players[view.seat]!.shoe} mole={view.you.mole} holding={holding} height={tall} first={!over} settled={settled} /></Animated.View>
         </View>
         <Animated.View onLayout={({ nativeEvent: { layout } }) => setBottom(layout.y + layout.height)} style={[{ paddingHorizontal: side }, wordsStyle]}>
           <Timed id="wait" style={{ gap: 6 }}>
             {stacked && open ? (
               <>
-                <Display center>{ROLE.title}</Display>
-                <Body center>{ROLE.onSole}</Body>
+                <Display center>{role.title}</Display>
+                <Body center>{role.onSole}</Body>
               </>
             ) : (
               <>

@@ -6,5 +6,6 @@ export type { NewTrip } from './rules.ts';
 export { revealOrder } from './reveal.ts';
 export type * from './types.ts';
 export { oneVoteDecides, stampFor, viewFor } from './view.ts';
+export type { OwnDay } from './view.ts';
 export { firstGame, openTalk, play, quickGame } from './quick.ts';
 export type { Role } from './quick.ts';

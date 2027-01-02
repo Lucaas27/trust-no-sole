@@ -49,7 +49,7 @@ function twin(trip: Trip, seat: Seat, random: Random): Trip {
       }
     }
     // Never told to anyone, even in the replay: how far somebody got, or a guess in an older save.
-    for (const i of others) Object.assign(deeds[i]!, { tenths: random.below(21), free: random.chance(50), row: random.pick(['nothing', 'sabotage', 'coverStory']) });
+    for (const i of others) Object.assign(deeds[i]!, { tenths: random.below(21), free: random.chance(50), row: random.pick(['nothing', 'sabotage', 'falseTrail', 'coverStory']), trail: random.pick([null, ...others]) });
   });
   return next;
 }
@@ -135,7 +135,8 @@ test('a view holds only these things, so nothing new slips in unnoticed', () => 
     errand: 'chances daysLeft doneOn ended errand soFar status',
     soFar: 'day who',
     day: 'alibis covered day left lied lost sabotage slippedAway suspected',
-    mine: 'covered day errandDone followed km move noSabotage saw suspect',
+    mine: 'covered day errandDone followed km move noSabotage own saw suspect',
+    own: 'row sabotaged trail',
     saw: 'saw who',
     player: 'bot name shoe',
     ending: 'counts errands mole named oneVote replay result spare votes',
@@ -155,6 +156,7 @@ test('a view holds only these things, so nothing new slips in unnoticed', () => 
     named: view.nights.flatMap((night) => night.map(keys)),
     mine: view.you.days.map(keys),
     saw: view.you.days.flatMap(({ saw }) => saw.map(keys)),
+    own: view.you.days.map(({ own }) => keys(own)),
     player: view.players.map(keys),
     ending: [keys(view.ending)],
     replay: view.ending?.replay.map(keys) ?? [],
@@ -170,4 +172,34 @@ test('a view holds only these things, so nothing new slips in unnoticed', () => 
       assert.equal(view.you.bag !== null, trip.mole === seed % 6);
     }
   }
+});
+
+test("only the mole's view says what they did each day: the row, whether it happened, and whom a False Trail named", () => {
+  const nothing = { row: 'nothing', sabotaged: false, trail: null };
+  let happened = 0;
+  let named = 0;
+  for (let seed = 0; seed < 300; seed++) {
+    const { trip } = playThrough(seed, 'bot');
+    for (const seat of upTo(6)) {
+      viewFor(trip, seat).you.days.forEach(({ own }, i) => {
+        const { deeds, strike } = trip.history[i]!;
+        const { row, trail } = deeds[trip.mole]!;
+        assert.deepEqual(own, seat === trip.mole ? { row, sabotaged: strike !== null, trail } : nothing);
+        if (own.sabotaged) happened++;
+        if (own.trail !== null) named++;
+      });
+    }
+  }
+  assert.ok(happened > 100 && named > 20, `${happened} sabotages, ${named} trails`);
+});
+
+test("a row chosen by a mole who stayed is still theirs, and didn't happen", () => {
+  const { trip } = playThrough(1, 'bot');
+  const { mole } = trip;
+  const other = (mole + 1) % 6;
+  const first = trip.history[0]!;
+  const deeds = first.deeds.map((deed, seat) => (seat === mole ? { ...deed, move: 'stay' as const, row: 'falseTrail' as const, trail: other } : deed));
+  const stayed = { ...trip, history: [{ ...first, deeds, strike: null }, ...trip.history.slice(1)] };
+  assert.deepEqual(viewFor(stayed, mole).you.days[0]!.own, { row: 'falseTrail', sabotaged: false, trail: other });
+  assert.deepEqual(viewFor(stayed, other).you.days[0]!.own, { row: 'nothing', sabotaged: false, trail: null });
 });
