@@ -13,7 +13,6 @@ import { tokens, useColours, useLayout } from '@/theme';
 import { Button, Tap, TextButton, Tick, TopBar, openLook, OPEN_EDGE } from '@/ui/controls';
 import { Content, Page } from '@/ui/page';
 import { Body, Display, Heading3, Small } from '@/ui/text';
-import { Walkers } from '@/ui/walkers';
 import { CHARACTERS, isMole, notThem, opening, PRACTICE, reasonTitle, recap, saw, suspectButton, watchButton, why, youSaid } from '@/words/practice';
 
 /** A phone with little height, such as an iPhone SE: smaller pictures, so the news and the choice come sooner. */
@@ -25,12 +24,12 @@ const skip = () => {
   practiceStore.leave();
 };
 
-type Props = { practice: Practice; you: ShoeId };
+type Props = { practice: Practice };
 
-export function PracticeScreen({ practice, you }: Props) {
+export function PracticeScreen({ practice }: Props) {
   // A new page starts at its top, with nothing chosen.
   switch (practice.at) {
-    case 'night1': return <Night1 practice={practice} you={you} />;
+    case 'night1': return <Night1 practice={practice} />;
     case 'breakfast': return <Breakfast practice={practice} />;
     case 'night2': return <Night2 practice={practice} />;
     case 'vote': return <Vote practice={practice} />;
@@ -66,7 +65,7 @@ const OnlyYou = ({ children }: { children: string }) => {
 function Bridge({ title, news, back }: { title: string; news: string; back?: boolean }) {
   const c = useColours();
   const { width, height, stacked, insets } = useLayout();
-  const tall = stacked || height < SHORT_UNDER ? 120 : 220;
+  const tall = stacked || height < SHORT_UNDER ? 92 : 170;
   const bridge = useMemo(() => bridgeWhole(pictures.bridgeBlownNight, width, tall), [width, tall]);
   return (
     <View>
@@ -84,8 +83,7 @@ function Bridge({ title, news, back }: { title: string; news: string; back?: boo
 /** The two suspects side by side. One above the other with large text. */
 function Suspects({ pair, label, chosen, onChoose }: { pair: Practice['pair']; label: string; chosen: Which | null; onChoose: (one: Which) => void }) {
   const c = useColours();
-  const { height, stacked } = useLayout();
-  const size = height < SHORT_UNDER && !stacked ? 68 : 92;
+  const { stacked } = useLayout();
   const edge = chosen === null ? OPEN_EDGE : 0;
   return (
     <View accessibilityRole="radiogroup" style={{ flexDirection: stacked ? 'column' : 'row', gap: tokens.space.pair }}>
@@ -98,13 +96,15 @@ function Suspects({ pair, label, chosen, onChoose }: { pair: Practice['pair']; l
             accessibilityState={{ checked: on }}
             accessibilityLabel={nameOf(shoe)}
             onPress={() => onChoose(i as Which)}
-            style={[{ flex: stacked ? undefined : 1, borderRadius: tokens.radius.card, alignItems: 'center', gap: 2, paddingVertical: 10 - edge, paddingHorizontal: 8 - edge, backgroundColor: on ? c.on : c.card }, edge > 0 && openLook(c)]}>
-            <View style={{ backgroundColor: c.tile, borderRadius: 18, padding: 4 }}><Picture drawing={travellers[shoe].stand[on ? 'nervous' : 'neutral'] ?? travellers[shoe].stand.neutral} width={size} height={size} /></View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              {on && <Tick size={1} />}
-              <Body weight={800} colour={on ? c.ont : c.t}>{nameOf(shoe)}</Body>
+            style={[{ flex: stacked ? undefined : 1, flexDirection: 'row', justifyContent: 'center', borderRadius: tokens.radius.card, alignItems: 'center', gap: 10, paddingVertical: 8 - edge, paddingHorizontal: 8 - edge, backgroundColor: on ? c.on : c.card }, edge > 0 && openLook(c)]}>
+            <View style={{ backgroundColor: c.tile, borderRadius: 18, padding: 4 }}><Picture drawing={travellers[shoe].stand[on ? 'nervous' : 'neutral'] ?? travellers[shoe].stand.neutral} width={56} height={56} /></View>
+            <View style={{ gap: 2 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                {on && <Tick size={1} />}
+                <Body weight={800} colour={on ? c.ont : c.t}>{nameOf(shoe)}</Body>
+              </View>
+              <Small colour={on ? c.ont : c.mut}>{label}</Small>
             </View>
-            <Small colour={on ? c.ont : c.mut}>{label}</Small>
           </Tap>
         );
       })}
@@ -121,17 +121,17 @@ function useChoice(button: (name: string) => string, missing: string, pair: Prac
 }
 
 function Ask({ title, about }: { title: string; about: string }) {
+  const { height } = useLayout();
   return (
     <View style={{ gap: 4 }}>
-      <Display size={tokens.size.h2} accessibilityRole="header">{title}</Display>
+      <Display size={height < SHORT_UNDER ? 20 : tokens.size.h2} accessibilityRole="header">{title}</Display>
       <Body>{about}</Body>
     </View>
   );
 }
 
-function Night1({ practice, you }: Props) {
-  const { pair, rest } = practice;
-  const { width, height, side, stacked } = useLayout();
+function Night1({ practice }: Props) {
+  const { pair } = practice;
   const words = PRACTICE.night1;
   const choice = useChoice(suspectButton, PRACTICE.choose, pair, (one) => {
     practiceStore.next('night1', one);
@@ -139,8 +139,7 @@ function Night1({ practice, you }: Props) {
   return (
     <Page scroller={choice.page} buttons={<>{choice.button}<SkipButton /></>}>
       <Bridge title={words.title} news={PRACTICE.sabotage} back />
-      <Content gap={12} style={{ paddingTop: 14 }}>
-        {height >= SHORT_UNDER && !stacked && <Walkers shoes={[you, ...pair, ...rest]} walking={false} width={width - 2 * side} />}
+      <Content gap={10} style={{ paddingTop: 10 }}>
         <Body>{PRACTICE.intro}</Body>
         <Rise><Confirmed>{opening(nameOf(pair[0]), nameOf(pair[1]))}</Confirmed></Rise>
         <Body>{PRACTICE.notProof}</Body>
@@ -155,8 +154,8 @@ function Reaction({ shoe, mood, children }: { shoe: ShoeId; mood: Mood; children
   const c = useColours();
   const { stacked } = useLayout();
   return (
-    <View accessible style={{ flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'flex-start' : 'center', gap: 12, backgroundColor: c.card, borderRadius: tokens.radius.card, padding: 12 }}>
-      <View style={{ backgroundColor: c.tile, borderRadius: 18, padding: 4 }}><Picture drawing={travellers[shoe].stand[mood] ?? travellers[shoe].stand.neutral} width={72} height={72} /></View>
+    <View accessible style={{ flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'flex-start' : 'center', gap: 10, backgroundColor: c.card, borderRadius: tokens.radius.card, padding: 8 }}>
+      <View style={{ backgroundColor: c.tile, borderRadius: 18, padding: 4 }}><Picture drawing={travellers[shoe].stand[mood] ?? travellers[shoe].stand.neutral} width={48} height={48} /></View>
       <Body weight={600} line={1.3} style={stacked ? undefined : { flex: 1 }}>{children}</Body>
     </View>
   );
@@ -173,7 +172,7 @@ function Breakfast({ practice }: { practice: Practice }) {
   return (
     <Page scroller={choice.page} buttons={<>{choice.button}<SkipButton /></>}>
       <TopBar title={words.title} home />
-      <Content gap={12}>
+      <Content gap={8}>
         <Body>{youSaid(nameOf(pair[suspected]))}</Body>
         <Rise><Reaction shoe={pair[suspected]} mood="shocked">{CHARACTERS[pair[suspected]].suspected}</Reaction></Rise>
         <Rise after={250}><Reaction shoe={pair[other(suspected)]} mood="innocent">{CHARACTERS[pair[other(suspected)]].spared}</Reaction></Rise>
@@ -237,7 +236,7 @@ function Reveal({ practice }: { practice: Practice }) {
         <Rise>
           <View accessible style={{ backgroundColor: c.orange, borderRadius: tokens.radius.card, padding: 14, alignItems: 'center', gap: 4 }}>
             <Display size={tokens.size.h2} colour={c.ink} center accessibilityRole="header">{right ? words.right : words.wrong}</Display>
-            <Picture drawing={travellers[pair[mole]].stand.laughing ?? travellers[pair[mole]].stand.neutral} width={size} height={size} />
+            <Picture drawing={travellers[pair[mole]].stand[right ? 'shocked' : 'laughing'] ?? travellers[pair[mole]].stand.neutral} width={size} height={size} />
             <Body weight={800} size={18} colour={c.ink} center>{right ? isMole(moleName) : `${notThem(nameOf(innocent))} ${isMole(moleName)}`}</Body>
           </View>
         </Rise>

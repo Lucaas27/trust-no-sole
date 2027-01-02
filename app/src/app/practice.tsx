@@ -11,5 +11,5 @@ export default function PracticeRoute() {
   const practice = usePractice();
   if (!player || !practice) return <Redirect href="/" />;
   const night = practice.at === 'night1' || practice.at === 'night2';
-  return <NightContext value={night}><StatusBar night={night} /><PracticeScreen key={practice.at} practice={practice} you={player.shoe} /></NightContext>;
+  return <NightContext value={night}><StatusBar night={night} /><PracticeScreen key={practice.at} practice={practice} /></NightContext>;
 }

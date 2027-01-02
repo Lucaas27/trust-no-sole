@@ -25,7 +25,7 @@ const choose = async (name: string, done: string) => {
 
 /** Who is the mole, from nothing but the words the pages showed. */
 function deduce(shown: string) {
-  const [, a, b] = /Only two travellers stopped last night: (\w+) and (\w+)\./.exec(shown)!;
+  const [, a, b] = /Only (\w+) and (\w+) stopped last night\./.exec(shown)!;
   expect(shown).toMatch('Two travellers stopped: you and one other.');
   const [, watched, what] = /You saw (\w+) (stop|keep going)\./.exec(shown)!;
   expect([a, b]).toContain(watched);
@@ -43,7 +43,7 @@ test.each([0, 1].flatMap((mole) => [0, 1].flatMap((watch) => [0, 1].map((vote) =
     let shown = page();
     expect(shown).toMatch("You're innocent.");
     expect(shown).toMatch('The mole blew up the bridge');
-    expect(shown).toMatch("Stopping isn't proof.");
+    expect(shown).toMatch("Stopping isn't proof:");
     await choose(NAMES[vote]!, `Suspect ${NAMES[vote]}`);
     expect(page()).toMatch(`You told everyone you suspect ${NAMES[vote]}.`);
     await choose(NAMES[watch]!, `Watch ${NAMES[watch]}`);
@@ -152,7 +152,7 @@ test.each(['pip', 'otto'] as const)('a player with the %s shoe has two other sus
   await open();
   expect(practice().pair).not.toContain(shoe);
   const [a, b] = practice().pair.map((one) => travellers[one as 'juno'].name);
-  expect(page()).toMatch(`Only two travellers stopped last night: ${a} and ${b}.`);
+  expect(page()).toMatch(`Only ${a} and ${b} stopped last night.`);
 });
 
 test('large text on a small phone keeps every choice and button', async () => {

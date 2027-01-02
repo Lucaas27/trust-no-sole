@@ -8,10 +8,10 @@ export const PRACTICE = {
   skip: 'Skip practice',
   confirmed: 'Confirmed for everyone',
   onlyYou: 'Only you saw this',
-  intro: "Six of you are travelling to Rome. One is the mole, who secretly sabotages the trip. You're innocent.",
+  intro: "Six travel to Rome. One is the mole, who secretly sabotages. You're innocent.",
   sabotage: 'The mole blew up the bridge',
   again: 'The mole blew up the bridge again',
-  notProof: "Stopping isn't proof. Innocents stop too, for reasons of their own.",
+  notProof: "Stopping isn't proof: innocents stop too.",
   choose: 'Choose a suspect',
   chooseWatch: 'Choose who to watch',
   chooseAccused: 'Choose who to accuse',
@@ -30,7 +30,7 @@ export const PRACTICE = {
   },
 } as const;
 
-export const opening = (a: string, b: string) => `Only two travellers stopped last night: ${a} and ${b}. Sabotage means stopping, so the mole is one of them.`;
+export const opening = (a: string, b: string) => `Only ${a} and ${b} stopped last night. Sabotage means stopping, so the mole is one of them.`;
 export const recap = (a: string, b: string) => `Night 1: only ${a} and ${b} stopped.\nNight 2: only you and one other stopped.`;
 export const suspectButton = (name: string) => `Suspect ${name}`;
 export const watchButton = (name: string) => `Watch ${name}`;
