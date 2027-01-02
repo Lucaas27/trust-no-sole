@@ -28,7 +28,7 @@ export type Game = {
   guides?: GuideId[];
 };
 /** The tutorial's guides, in the order they come when two could show at once. */
-export const GUIDES = ['pace', 'stop', 'say', 'numbers', 'notes', 'tabs', 'sabotage'] as const;
+export const GUIDES = ['pace', 'stop', 'say', 'numbers', 'talk', 'notes', 'tabs', 'sabotage'] as const;
 export type GuideId = (typeof GUIDES)[number];
 /** What the green buttons say about errands. Null until they're given out. Only 'done' is about yours, and only once its page has been shown. */
 export type Tracker = 'open' | 'done' | 'up' | null;

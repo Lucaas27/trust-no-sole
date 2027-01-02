@@ -431,12 +431,12 @@ A mole who wants three full-strength sabotages needs 6 of the 7. It's possible, 
 
 *Approved on 1 January 2027.* The rules, numbers and 7 soles are those of any quick game, and your vote decides. Your choices are real from day 1, also whether you tell the truth, and the distances are worked out from them. The pages are those of any quick game, with guides that show what to tap. These things are different:
 
-- **The bots follow a script.** They never react to you and never spy on you.
+- **The bots follow a script.** They never spy on you, and react to you only in what they answer at Table Talk.
 - **The five parts are dealt to the five bots by chance,** so the mole can be any of them, and playing it again isn't spoiled.
 - **Your errand is always "Spy on the same person twice",** with its usual reward. The bots get others, which change nothing they do.
 - **Each bot's Sole Suspect is written down,** and the round table shows it the next morning. Nobody suspects you, and the mole isn't the top choice every night.
 - **There are no tricks.** The mole has only sabotages, so what you see is always true.
-- **There is no Table Talk** yet.
+- **The bots' first lines at Table Talk are written down,** and what they say they saw is what the script made happen. Their answers to you follow the ordinary rules, except that no bot gets wrong what it saw.
 
 | Part | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 |
 |---|---|---|---|---|---|
@@ -446,6 +446,16 @@ A mole who wants three full-strength sabotages needs 6 of the 7. It's possible, 
 | **C** | Steady, keeps going | Steady, keeps going | Steady, keeps going | Fast, spies on A, says so | Fast, keeps going |
 | **D** | Steady, keeps going | Steady, keeps going | Steady, keeps going | Fast, keeps going | Fast, keeps going |
 | **Together** | 480 km | 380 km | 360 km | 720 km | 700 km |
+
+What the bots open Table Talk with:
+
+| Day | Who says what |
+|---|---|
+| 1 | A accuses B. C accuses D. The mole trusts C. |
+| 2 | A: "D kept going." |
+| 3 | B: "A kept going." |
+| 4 | C: "A kept going." The mole: "B kept going." |
+| 5 | The mole accuses C. C accuses the mole. |
 
 Anyone who keeps going says so. Each bot uses exactly 7 soles.
 
