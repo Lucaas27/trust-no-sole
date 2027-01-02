@@ -593,7 +593,7 @@ The words beside them are above, under **A quick game's day** (soles instead of 
 - **One page, the same for everyone.** Nothing on it depends on your role, your choices or the day. A short card comes first, then topics, all closed at first. They close again when you leave.
 - **The words are in `howTo()`** in `screens.js`. Use them exactly. The numbers are for six players: with other group sizes the page still says six, which needs an answer before Milestone 6.
 - **From Milestone 5** three parts appear, all about walking trips: the topic *Walking trip: how your steps count*, the last line of *Spying on someone*, and the sentence about real steps in the card. Until then `howto` has eight topics, and its card says that daily steps don't count.
-- **The first game,** in a row of its own under the card (approved 1 January 2027): "Play the first game", "Learn one new thing a day". See *The first game* in section 13.
+- **The first game,** in a row of its own under the card (approved 1 January 2027): "Play the tutorial", "Learn by playing, with a guide". See *The first game* in section 13.
 - **From Home:** a row under the games, "How to play", "All the rules on one page". *Help* in Settings opens it too.
 - **During a game:** the question mark. It opens the page with one topic open, its name just under the top bar:
 
@@ -750,14 +750,16 @@ A game of the earlier first game, saved before this, carries on with the full pa
 
 **Around it** (approved 1 January 2027):
 
+The app calls it **the tutorial** (approved 1 January 2027).
+
 | Where | What |
 |---|---|
-| `shoe`, the first time only, under *Continue* | "Skip the first game", as a text button. It needs a name too, and starts an ordinary game. *Name and shoe* (`myshoe`) doesn't have it |
-| Home, while it's on (`firsthome`) | "First game, day 2 of 5" under *Continue*. *New game* leaves it for an ordinary one, and asks first, as ever |
-| *How to play*, under the first card | "Play the first game", "Learn one new thing a day". Absent until you have a name and shoe |
+| `tutorialchoice`, after *Your shoe* and before your role, only on a phone that never started a game | "Is this your first game?", "Learn by playing, with a guide to help you.", *Play the tutorial*, *Skip the tutorial*, and under them "You can play it later from How to play." Both buttons start a game. Closing the app on it opens it again, and someone who already has the app is never asked |
+| Home, while it's on (`firsthome`) | "Tutorial, day 2 of 5" under *Continue*. *New game* leaves it for an ordinary one, and asks first, as ever |
+| *How to play*, under the first card | "Play the tutorial", "Learn by playing, with a guide". Absent until you have a name and shoe |
 | The last page (`firstagain`) | "Next time the mole also has tricks. What you see when you spy won't always be true.", under the title, after every first game. *Play again* starts an ordinary game |
 
-With a game on, the row in *How to play* asks first, in the phone's own box: "Start the first game?", "Your game on day 3 will end. You can't get it back.", with "Keep playing" and "Start", red on an iPhone. Without one, or once the game has reached *When are we playing again?*, it starts at once.
+With a game on, the row in *How to play* asks first, in the phone's own box: "Start the tutorial?", "Your game on day 3 will end. You can't get it back.", with "Keep playing" and "Start", red on an iPhone. Without one, or once the game has reached *When are we playing again?*, it starts at once.
 
 ## 14. Moving it to React Native
 

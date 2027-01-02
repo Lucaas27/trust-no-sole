@@ -14,7 +14,7 @@ import { OTHERS_MAY_NOT } from './what-you-know.ts';
 import { TRICKS } from './tricks.ts';
 import { AFTER_THE_VOTE, closerToday, lostWords, mapNow, roadNow, type Road } from './road.ts';
 import { A_TRICK, CANT_BE, EVERYONE, GROUP_SUSPECTS, NO_DAYS, NO_NIGHTS, SPY_ONE_DAY, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
-import { alibiGroups, ASKS, askFirst, askNew, FIRST_ROW, NEXT_TIME, SKIP_FIRST, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, endingWords, besideSoles, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, kmFor, nowSpying, planSpoken, spyingShort, YOU_ADD, YOU_STAY, NEXT_MILE, notEnough, soleSpoken, trackerWords, moveSpoken, NO_SABOTAGE, BEFORE_ONE_VOTE, verdictAbout, votesTitle, yourVote, paceSpoken, PACES, paceWorth, replayDay, replayVotes, suspectYou, toRome, uses, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, thousands, HOW_FAR, SPY_ON, STOP_AT_ALL, youGoSlow, type Said } from './words.ts';
+import { alibiGroups, ASKS, askFirst, askNew, FIRST_ROW, NEXT_TIME, CHOICE, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, endingWords, besideSoles, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, kmFor, nowSpying, planSpoken, spyingShort, YOU_ADD, YOU_STAY, NEXT_MILE, notEnough, soleSpoken, trackerWords, moveSpoken, NO_SABOTAGE, BEFORE_ONE_VOTE, verdictAbout, votesTitle, yourVote, paceSpoken, PACES, paceWorth, replayDay, replayVotes, suspectYou, toRome, uses, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, thousands, HOW_FAR, SPY_ON, STOP_AT_ALL, youGoSlow, type Said } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 /** A made-up game in the design: what the Headlines said, and what only you know. */
@@ -199,14 +199,14 @@ test('Home with a game: the design has the same rows, and the question never say
   assert.equal(askNew(5, quick).message, "Your game on the last day will end. You can't get it back.");
   // The first game's own lines.
   assert.ok(screen('firsthome').includes(`Continue ${goOn(2, quick, true)} ${NEW_GAME} ${HOW_LONG}`));
-  assert.equal(goOn(5, quick, true), 'First game, last day');
+  assert.equal(goOn(5, quick, true), 'Tutorial, last day');
   assert.ok(screen('howto').includes(`${FIRST_ROW.title} ${FIRST_ROW.about} Getting to Rome`));
-  assert.ok(screen('shoe').endsWith(`Continue ${SKIP_FIRST}`));
-  assert.ok(!screen('myshoe').includes(SKIP_FIRST));
+  assert.ok(screen('shoe').endsWith('Continue'));
+  assert.ok(screen('tutorialchoice').endsWith(`${CHOICE.title} ${CHOICE.text} ${CHOICE.play} ${CHOICE.skip} ${CHOICE.later}`));
   assert.ok(screen('firstagain').includes(`When are we playing again? ${NEXT_TIME}`));
   assert.ok(!screen('again').includes(NEXT_TIME));
   const { title, message, no, yes } = askFirst(3, quick);
-  assert.deepEqual([title, message, no, yes], ['Start the first game?', "Your game on day 3 will end. You can't get it back.", 'Keep playing', 'Start']);
+  assert.deepEqual([title, message, no, yes], ['Start the tutorial?', "Your game on day 3 will end. You can't get it back.", 'Keep playing', 'Start']);
 });
 
 /** Everything the explanation shows, from the top. */

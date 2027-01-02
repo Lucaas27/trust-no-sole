@@ -775,3 +775,9 @@ test('only a False Trail keeps a player to frame', () => {
   const chosen = chooseTurn(choosePace(newGame({ name: 'Lena', shoe: 'rufus' }, 11, 5), GOAL), { row: 'falseTrail', trail: 2 });
   assert.equal(chooseTurn(chosen, { row: 'sabotage' }).turn.trail, null);
 });
+
+test('only a phone that never started a game is marked new: a save without the mark has played', () => {
+  assert.equal(unpack(null).newcomer, true);
+  assert.equal(unpack(JSON.stringify({ version: 1, player: LENA, game: null, tricks: false })).newcomer, undefined);
+  assert.equal(unpack(pack({ ...EMPTY, player: LENA })).newcomer, true);
+});

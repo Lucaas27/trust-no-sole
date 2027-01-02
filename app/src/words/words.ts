@@ -12,7 +12,7 @@ export const list = (names: readonly string[]) => (names.length < 2 ? (names[0] 
 export const dayTitle = (day: number, { days }: Balance) => (day === days ? 'Last day' : `Day ${day} of ${days}`);
 
 /** Home's first row while a game is on. */
-export const goOn = (day: number, balance: Balance, first = false) => `${first ? 'First' : 'Quick'} game, ${dayTitle(day, balance).toLowerCase()}`;
+export const goOn = (day: number, balance: Balance, first = false) => `${first ? 'Tutorial' : 'Quick game'}, ${dayTitle(day, balance).toLowerCase()}`;
 
 /** Home's row for starting a game, with one on or without. */
 export const NEW_GAME = 'New game';
@@ -20,10 +20,10 @@ export const HOW_LONG = '10 to 15 minutes, no walking';
 /** Before a new game ends the one that's on. It says no more about it than Home does. */
 export const askNew = (day: number, { days }: Pick<Balance, 'days'>) => ({ title: 'Start a new game?', message: `Your game on ${day === days ? 'the last day' : `day ${day}`} will end. You can't get it back.`, no: 'Cancel', yes: NEW_GAME });
 
-/** The first game: leaving it out, finding it again in How to play, and what its last page says about the next one. */
-export const SKIP_FIRST = 'Skip the first game';
-export const FIRST_ROW = { title: 'Play the first game', about: 'Learn one new thing a day' };
-export const askFirst: typeof askNew = (day, balance) => ({ ...askNew(day, balance), title: 'Start the first game?', no: 'Keep playing', yes: 'Start' });
+/** The tutorial, which the code calls the first game: the question after Your shoe, finding it again in How to play, and what its last page says about the next one. */
+export const CHOICE = { title: 'Is this your first game?', text: 'Learn by playing, with a guide to help you.', play: 'Play the tutorial', skip: 'Skip the tutorial', later: 'You can play it later from How to play.' } as const;
+export const FIRST_ROW = { title: CHOICE.play, about: 'Learn by playing, with a guide' };
+export const askFirst: typeof askNew = (day, balance) => ({ ...askNew(day, balance), title: 'Start the tutorial?', no: 'Keep playing', yes: 'Start' });
 export const NEXT_TIME = "Next time the mole also has tricks. What you see when you spy won't always be true.";
 
 /* ---------- your role ---------- */

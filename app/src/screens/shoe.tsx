@@ -8,22 +8,22 @@ import { useShow } from '@/game/show';
 import { game } from '@/game/store';
 import { tokens, useColours, useLayout } from '@/theme';
 import { Group, useAsking } from '@/ui/asking';
-import { Button, Card, TextButton, TopBar } from '@/ui/controls';
+import { Button, Card, TopBar } from '@/ui/controls';
 import { Content, Page } from '@/ui/page';
 import { Picker } from '@/ui/players';
 import { Body, Small } from '@/ui/text';
-import { KEEPS_OLD, SHOES, SKIP_FIRST } from '@/words/words';
+import { KEEPS_OLD, SHOES } from '@/words/words';
 
 const CHOICES = SHOES.map(({ shoe }, id) => ({ id, shoe, name: travellers[shoe].name }));
 const LONGEST_NAME = 10;
 
-/** From Welcome it starts the first game, which teaches the rules, or an ordinary one if you skip that. Once you've played, it only changes your name and shoe, for the next game. */
+/** From Welcome it goes on to the question about the tutorial. Once you've played, it only changes your name and shoe, for the next game. */
 export function Shoe() {
   const c = useColours();
   const { body, insets, stacked } = useLayout();
   const show = useShow();
   // As the page opened, so it never turns into the other one while it's closing.
-  const [{ player: before, game: playing }] = useState(game.now);
+  const [{ player: before, game: playing, newcomer }] = useState(game.now);
   const [shoe, setShoe] = useState<ShoeId>(before?.shoe ?? 'rufus');
   const [name, setName] = useState(before?.name ?? '');
   // The page ends where the keyboard begins. A tall phone still shows the shoes, and a short one moves to the name and the button.
@@ -46,11 +46,13 @@ export function Shoe() {
   }, [keepInSight]);
   const at = SHOES.findIndex((one) => one.shoe === shoe);
   const { name: title, about } = SHOES[at]!;
-  const go = (start: () => void) => () => {
+  const save = before && !newcomer;
+  const onDone = () => {
     if (!name.trim()) return ask('name');
     game.setPlayer({ name: name.trim(), shoe });
+    if (newcomer) return router.push('/tutorial');
     if (before) return router.dismissTo('/');
-    start();
+    game.start();
     show();
   };
   return (
@@ -61,12 +63,7 @@ export function Shoe() {
         onRoom={keepInSight}
         scrollButtons
         shrinks
-        buttons={
-          <>
-            <Button label={before ? 'Save' : 'Continue'} onPress={go(game.startFirst)} />
-            {!before && <TextButton label={SKIP_FIRST} onPress={go(game.start)} />}
-          </>
-        }>
+        buttons={<Button label={save ? 'Save' : 'Continue'} onPress={onDone} />}>
         <TopBar title="Your shoe" />
         <Content>
           {/* You always have one shoe, so a second tap on it changes nothing. */}

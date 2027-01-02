@@ -389,6 +389,13 @@
    ]
   },
   {
+   "id": "tutorialchoice",
+   "name": "Is this your first game?",
+   "usual": "day",
+   "milestone": 2,
+   "stage1": []
+  },
+  {
    "id": "myshoe",
    "name": "Name and shoe",
    "usual": "day",
