@@ -112,11 +112,11 @@ test('the bots never react to you and never spy on you', () => {
   }
 });
 
-/** Everything you could do on a day: each pace you can afford, stay or slip away, everyone you can spy on. A lie only when asked for, because days 1 and 2 have no such choice. */
-function choices(soles: number, { spy = true, lie = true } = {}): Mine[] {
+/** Everything you could do on a day: each pace you can afford, stay or slip away, everyone you can spy on. A lie only when asked for, because the first game's days 1 and 2 have no such choice. `reward` is an errand's, ready to use. */
+function choices(soles: number, { spy = true, lie = true, reward = false } = {}): Mine[] {
   const list = [stay(EASY)];
   for (const pace of [GOAL, EXTRA]) {
-    if (costOf(pace) > soles) continue;
+    if (costOf(pace, reward) > soles) continue;
     const add = (mine: Mine) => list.push(mine, ...(lie ? [{ ...mine, says: mine.says === 'stay' ? ('slip' as const) : ('stay' as const) }] : []));
     add(stay(pace));
     if (!spy) continue;
@@ -264,4 +264,149 @@ test('an ordinary game knows nothing about a first game', () => {
   const trip = quickGame({ seed: 7, light: 1, name: 'Lena', shoe: 'rufus', role: 'innocent' });
   assert.ok(!('parts' in trip));
   assert.deepEqual([viewFor(trip, YOU).firstGame, trip.balance, trip.errands.length], [false, balances.quick, 6]);
+});
+
+/* ---------- the tutorial: the same script, with the errand, Sole Suspects and every choice from day 1 ---------- */
+
+/** Whom each bot suspects, a row for each night: the picks of the mole, A, B, C and D. Nobody ever suspects you. */
+const SUSPECTS = [
+  [A, B, C, D, MOLE],
+  [A, C, A, A, B],
+  [B, B, A, MOLE, B],
+  [C, MOLE, C, MOLE, C],
+];
+const guided = (seed: number) => firstGame({ seed, light: seed + 1, name: 'Lena', shoe: 'rufus', tutorial: true });
+/** One tutorial for each bot who can be the mole, from the same seeds as the first games. */
+const tutorials = [1, 2, 3, 4, 5].map((mole) => {
+  for (let seed = 1; ; seed++) if (guided(seed).mole === mole) return guided(seed);
+});
+/** Seat by seat, the part each bot suspects on a night. */
+const picked = (trip: Trip, night: number) => trip.parts!.map((seat) => trip.parts!.indexOf(trip.history[night - 1]!.suspects![seat]!));
+
+test('the tutorial is the same deal and the same script, with an errand and no tricks', () => {
+  for (const [i, game] of tutorials.entries()) {
+    const { players, mole, parts, luck, light } = dealt[i]!;
+    assert.deepEqual([game.players, game.mole, game.parts, game.luck, game.light], [players, mole, parts, luck, light]);
+    assert.deepEqual(game.balance, { ...balances.quick, bag: { sabotage: 3, falseTrail: 0, coverStory: 0 } });
+    const trip = vote(upToVote(game, DRAWN), game.mole);
+    const plain = viewFor(vote(upToVote(dealt[i]!, DRAWN), mole), YOU);
+    const view = viewFor(trip, YOU);
+    assert.deepEqual(view.days.map(({ suspected, ...day }) => day), plain.days.map(({ suspected, ...day }) => day));
+    assert.deepEqual(view.you.days, plain.you.days);
+    assert.deepEqual([view.ending!.spare, view.ending!.result], [-90, 'named']);
+    // A bot that finishes its errand pays 1 sole less for a Fast day and has it left over. Its script is the same.
+    assert.equal(trip.seats[YOU]!.energy, 0);
+    assert.ok(trip.seats.every(({ energy, freeUsed }) => energy === (freeUsed ? 1 : 0)), JSON.stringify(trip.seats.map(({ energy }) => energy)));
+    assert.deepEqual([view.firstGame, view.said, trip.bag.sabotage], [true, [], 1]);
+  }
+});
+
+test('your errand is to spy on the same person twice, and no two players get the same one', () => {
+  for (const game of tutorials) {
+    assert.equal(game.errands[YOU], 5);
+    assert.equal(new Set(game.errands).size, 6);
+    assert.equal(viewFor(game, YOU).you.errand, null);
+    assert.equal(viewFor(playDay(game, stay(GOAL)), YOU).you.errand!.errand, 5);
+  }
+});
+
+test('the errand makes your next Fast day use 1 sole', () => {
+  const trip = upToVote(tutorials[0]!, [stay(EASY), slip(GOAL, A), slip(GOAL, A)]);
+  assert.deepEqual([viewFor(trip, YOU).you.errand!.doneOn, viewFor(trip, YOU).you.free, trip.seats[YOU]!.energy], [3, true, 5]);
+  const after = wholeDay(trip, stay(EXTRA));
+  assert.deepEqual([viewFor(after, YOU).you.free, after.seats[YOU]!.energy], [false, 4]);
+});
+
+test('every choice is open from day 1', () => {
+  const trip = playDay(tutorials[0]!, { ...slip(EXTRA, MOLE, A), says: 'stay' });
+  assert.deepEqual([viewFor(trip, YOU).you.days[0]!.saw.length, viewFor(trip, YOU).days[0]!.lied], [2, 1]);
+});
+
+test('each night the bots pick their Sole Suspects from the script, whatever you do', () => {
+  const plays = [DRAWN, Array<Mine>(5).fill(stay(EASY)), [slip(EXTRA, MOLE, A), slip(EXTRA, MOLE, A), stay(GOAL, 'slip'), slip(EXTRA, B, C), stay(EASY)]];
+  for (const game of tutorials) {
+    for (const days of plays) {
+      const trip = upToVote(game, days);
+      for (const night of [1, 2, 3, 4]) assert.deepEqual(picked(trip, night), SUSPECTS[night - 1]);
+      assert.ok(trip.history.every(({ suspects }) => !suspects || suspects[YOU] === null));
+      assert.equal(trip.history[4]!.suspects, null);
+      assert.ok(viewFor(trip, YOU).you.days.every(({ followed }) => !followed));
+      // Who named whom, as the round table shows it: each bot picks that same night, and you never have.
+      assert.deepEqual(
+        viewFor(trip, YOU).nights,
+        SUSPECTS.map((night) => trip.seats.map((_, seat) => (seat === YOU ? null : { whom: trip.parts![night[trip.parts!.indexOf(seat)]!]!, tonight: true }))),
+      );
+    }
+  }
+});
+
+test('your own Sole Suspect is counted with theirs', () => {
+  const game = tutorials[1]!;
+  const night = playDay(game, stay(GOAL));
+  assert.equal(night.phase, 'night');
+  const who = game.parts![A]!;
+  const morning = act(night, { type: 'suspect', seat: YOU, who }, { type: 'done', seat: YOU });
+  assert.equal(morning.history[0]!.suspects![YOU], who);
+  assert.equal(viewFor(morning, YOU).days[0]!.suspected![who], 2);
+});
+
+test('nothing you can see tells how the tutorial was dealt, and a saved one goes on the same', () => {
+  const game = tutorials[0]!;
+  const other: Trip = { ...game, parts: [...game.parts!].reverse(), mole: game.parts![D]! };
+  assert.equal(JSON.stringify(viewFor(other, YOU)), JSON.stringify(viewFor(game, YOU)));
+  const reopen = (trip: Trip) => JSON.parse(JSON.stringify(trip)) as Trip;
+  assert.deepEqual(vote(DRAWN.reduce((trip, mine) => reopen(wholeDay(reopen(trip), mine)), reopen(game)), 2), vote(upToVote(game, DRAWN), 2));
+});
+
+/** What your errand has made open to you. */
+const open = (trip: Trip) => choices(trip.seats[YOU]!.energy!, { reward: viewFor(trip, YOU).you.free });
+
+test('in the tutorial too, the mole is never ruled out and at most two are left', () => {
+  // Days 1 to 3 have no sabotage. They take turns, and the first of them earns the errand's reward.
+  const before = [[stay(GOAL), slip(GOAL, MOLE), slip(GOAL, MOLE)], [slip(EASY), slip(GOAL, A), { ...slip(EXTRA, B, C), says: 'stay' as const }], [slip(EXTRA, MOLE, A), stay(EASY), stay(GOAL, 'slip')]];
+  const mornings = tutorials.map((game) => before.map((days) => upToVote(game, days)));
+  assert.deepEqual(mornings[0]!.map((trip) => viewFor(trip, YOU).you.free), [true, false, false]);
+  const count: Record<number, number> = {};
+  const most = Math.max(...mornings[0]!.map((trip) => open(trip).length));
+  for (let i = 0; i < most; i++) {
+    mornings.forEach((three, game) => {
+      const from = three[i % 3]!;
+      const list = open(from);
+      const evening = wholeDay(from, list[i % list.length]!);
+      for (const fifth of open(evening)) {
+        const left = checkClues(playDay(evening, fifth), fifth);
+        count[left] = (count[left] ?? 0) + 1;
+      }
+    });
+  }
+  assert.ok(count[1]! > 1000 && count[2]! > 1000, JSON.stringify(count));
+});
+
+test('the tutorial ends from 270 km short to 100 km past Rome, errand and all', () => {
+  const spares: number[] = [];
+  const go = (trip: Trip) => {
+    if (trip.phase === 'vote') return void spares.push(viewFor(vote(trip, 1), YOU).ending!.spare);
+    // Only your pace and whether you slip away change the distance. Spying on the same one finishes the errand as early as it can be.
+    for (const mine of open(trip).filter(({ spies, move, says }) => says === move && spies.every((part) => part === MOLE))) go(wholeDay(trip, mine));
+  };
+  go(tutorials[0]!);
+  assert.deepEqual([Math.min(...spares), Math.max(...spares)], [-270, 100]);
+});
+
+/** Every choice on all five days: 60 million for each bot who can be the mole, about 70 minutes for all five side by side on a laptop. So only when asked, with the mole's seat: EVERY_TUTORIAL=1 node --test packages/engine/src/first-game.test.ts */
+const askedTutorial = Number(process.env.EVERY_TUTORIAL);
+test('every way to play the tutorial', { skip: !askedTutorial && 'set EVERY_TUTORIAL to a seat from 1 to 5' }, () => {
+  const count: Record<number, number> = {};
+  const go = (trip: Trip) => {
+    for (const mine of open(trip)) {
+      const after = playDay(trip, mine);
+      if (after.phase === 'vote') {
+        const left = checkClues(after, mine);
+        count[left] = (count[left] ?? 0) + 1;
+      } else go(act(after, { type: 'done', seat: YOU }));
+    }
+  };
+  go(tutorials[askedTutorial - 1]!);
+  // With one player left, and with two. The same for every seat.
+  assert.deepEqual(count, { 1: 26_950_486, 2: 33_580_967 });
 });

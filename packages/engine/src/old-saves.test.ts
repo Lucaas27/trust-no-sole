@@ -59,6 +59,15 @@ test('an old save with 1 energy and an unused free extra mile can go the extra m
   assert.deepEqual([after.energy, after.free], [0, false]);
 });
 
+/** Saved before the tutorial's script: no errands, and nights that picked nobody. */
+test('a first game saved before the tutorial goes on as it was', () => {
+  for (const name of ['firstAtNight', 'firstOver'] as const) {
+    const trip = finish(open(name));
+    assert.deepEqual([you(trip).errand, viewFor(trip, 0).ending!.errands], [null, []], name);
+    assert.ok(trip.history.every(({ suspects }) => !suspects || suspects.every((who) => who === null)), name);
+  }
+});
+
 test('a save from before named picks says who named whom', () => {
   // Made on night 2: seat 0 named seat 1 the first night, and had just named seat 2.
   let trip = tap(open('twoPicks'), DONE);

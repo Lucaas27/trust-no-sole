@@ -1,6 +1,7 @@
 import { EXTRA, GOAL } from './balance.ts';
 import { STAYED } from './headline.ts';
-import type { Action, Move, Seat, Trip, Turn } from './types.ts';
+import type { Random } from './random.ts';
+import type { Action, ErrandId, Move, Seat, Trip, Turn } from './types.ts';
 
 // The script of the first game: GAMEPLAY.md, section 12. Five parts for five bots, dealt by chance when the game starts.
 // The bots only follow it. They never react to you, and never spy on you.
@@ -23,10 +24,23 @@ const SCRIPT: readonly (readonly Plan[])[] = [
   [stays(GOAL), stays(GOAL), stays(GOAL), stays(EXTRA), stays(EXTRA)],
 ];
 
-/** What the bot in this seat does next. At night it suspects nobody, and it doesn't vote: only your vote counts. */
-export function scripted({ day, phase, seats }: Trip, parts: readonly Seat[], seat: Seat): Action[] {
+/** Whom each bot's part suspects in the tutorial: a column for each part, the mole's first, and a row for each night. Nobody suspects you. */
+const SUSPECTS: readonly (readonly Part[])[] = [
+  [A, B, C, D, 0],
+  [A, C, A, A, B],
+  [B, B, A, 0, B],
+  [C, 0, C, 0, C],
+];
+
+/** Yours is always to spy on the same person twice. The bots get others, which change nothing they do. */
+export const tutorialErrands = (random: Random): ErrandId[] => [5, ...random.shuffle<ErrandId>([1, 2, 3, 4, 6, 7, 8]).slice(0, 5)];
+
+/** What the bot in this seat does next. It doesn't vote: only your vote counts. */
+export function scripted({ day, phase, seats, errands }: Trip, parts: readonly Seat[], seat: Seat): Action[] {
   if (phase === 'over' || seats[seat]!.done) return [];
   const done: Action = { type: 'done', seat };
+  // Only the tutorial has errands, and only its bots pick Sole Suspects.
+  if (phase === 'night' && errands.length) return [{ type: 'suspect', seat, who: parts[SUSPECTS[day - 1]![parts.indexOf(seat)]!]! }, done];
   if (phase !== 'day') return [done];
   const { pace, move, spies, alibi, row } = SCRIPT[parts.indexOf(seat)]![day - 1]!;
   const turn: Turn = { ...STAYED, move, follow: spies === null ? [] : [parts[spies]!], alibi, row };
