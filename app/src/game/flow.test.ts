@@ -623,7 +623,7 @@ test('the same last day in a new game: your vote alone wins it or loses it, and 
   const old = unpack(JSON.stringify(saves.verdict)).game!;
   const { mole, players, balance } = old.trip;
   const today = { ...old, trip: { ...old.trip, balance: { ...balance, oneVote: start().trip.balance.oneVote! } } };
-  assert.equal(verdictAbout(seen(today).view), "Your vote decides. Name the mole and you win, even if you don't reach Rome.");
+  assert.equal(verdictAbout(seen(today).view), "If you're innocent, your vote decides. If you're the mole, the most votes decide.");
   for (const pick of [1, 2, 3, 4, 5]) {
     const { ending } = seen(next({ ...today, pick }, 0)).view;
     const name = players[pick]!.name;

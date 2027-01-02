@@ -290,8 +290,7 @@ Two Headlines have no clip of their own in Stage 4 (**G9**):
 **Playing alone and innocent, only your vote counts** (approved 1 January 2027), so the two ties and the two rows where the group named you can't happen. The headlines and sentences of the other four rows don't change. They still come in a game that started before this rule, in games with friends, and some when you're the mole.
 
 - **On the unmasking** (`unmask1`) one line takes the place of the vote bars: the face of the player you voted for, and "You voted for **Pip**". The other endings keep the bars (`unmask`).
-- **On the Verdict** (`verdict1`): "Your vote decides. Name the mole and you win, even if you don't reach Rome." It goes by the rule the game started with and never by your role, so the page is the same for everyone.
-- **Before anyone can play as the mole,** that line has to become "If you're innocent, your vote decides. If you're the mole, the most votes decide.", for both roles.
+- **On the Verdict** (`verdict1`): "If you're innocent, your vote decides. If you're the mole, the most votes decide." It goes by the rule the game started with and never by your role, so the page is the same for everyone.
 - **How to play** follows the same rule. Opened from a game that started before it, it has the earlier lines.
 
 ## 10. Sound and vibration

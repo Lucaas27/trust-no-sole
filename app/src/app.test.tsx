@@ -477,7 +477,7 @@ test('your vote decides: the Verdict says so, the unmasking shows only your vote
       put(game);
       await launch('/', undefined, fontScale);
       if (path() === '/') await press(/^Continue/);
-      lib.screen.getByText("Your vote decides. Name the mole and you win, even if you don't reach Rome.");
+      lib.screen.getByText("If you're innocent, your vote decides. If you're the mole, the most votes decide.");
       noSecrets();
       await voteFor(seat);
       lib.screen.getByText(`It was ${players[mole]!.name}`);
