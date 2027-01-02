@@ -73,6 +73,9 @@ const canName = (p: Practice, by: Seat, about: Who) => {
 
 export type Line = { by: Seat; about: Seat };
 export type Look = { by: Seat; face: Face };
+/** Who speaks first and second as the trip starts. Chance only, whatever their part. */
+export const intro = (p: Practice) => randomFrom(mix(p.seed, 4)).shuffle(SEATS).slice(0, 2) as [Seat, Seat];
+
 /** The two lines before you speak: one trusts, one accuses. */
 export function opening(p: Practice): { trust: Line; think: Line } {
   const random = randomFrom(mix(p.seed, 1));
@@ -86,21 +89,20 @@ export function opening(p: Practice): { trust: Line; think: Line } {
 export type Answer =
   /** You said they stopped: they deny it, someone accuses them, and a third pulls a face. */
   | { kind: 'stop'; about: Seat; accuses: Line; faces: Look[] }
-  /** You said they kept going: they look relieved, and someone else is accused. */
-  | { kind: 'went'; about: Seat; accuses: Line; faces: Look[] }
-  /** You said nothing. */
-  | { kind: 'kept'; faces: Look[] };
+  /** You said they kept going: they are pleased, and someone else is accused. */
+  | { kind: 'went'; about: Seat; accuses: Line }
+  /** You said nothing: someone asks about it, and another pulls a face. */
+  | { kind: 'kept'; asks: Seat; face: Look };
 
 export function answer(p: Practice): Answer {
   const random = randomFrom(mix(p.seed, 2));
   const face = (by: Seat): Look => ({ by, face: random.pick(FACES) });
+  const { trust, think } = opening(p);
   if (!p.share || p.one === undefined) {
-    // Two faces never say the same thing.
-    const lines = random.shuffle(FACES);
-    return { kind: 'kept', faces: random.shuffle(SEATS).slice(0, 1 + random.below(2)).map((by, i) => ({ by, face: lines[i]! })) };
+    const asks = random.pick(SEATS.filter((seat) => seat !== think.by));
+    return { kind: 'kept', asks, face: face(random.pick(SEATS.filter((seat) => seat !== asks && seat !== think.by))) };
   }
   const about = p.one;
-  const { trust, think } = opening(p);
   // Someone who hasn't spoken yet, so that nobody takes back what they just said.
   const by = random.pick(SEATS.filter((seat) => seat !== about && seat !== trust.by && seat !== think.by));
   if (stopped(p, about, 1)) {
@@ -108,7 +110,7 @@ export function answer(p: Practice): Answer {
     return { kind: 'stop', about, accuses: { by, about }, faces: [face(third)] };
   }
   const named = random.pick(SEATS.filter((seat) => seat !== about && canName(p, by, seat)));
-  return { kind: 'went', about, accuses: { by, about: named }, faces: [face(about)] };
+  return { kind: 'went', about, accuses: { by, about: named } };
 }
 
 /** Whom each of the four suspects in the morning. Opinions: they follow the talk, never anything hidden. */
@@ -125,12 +127,30 @@ export function picks(p: Practice): { by: Seat; about: Who }[] {
   }
   return SEATS.map((by) => {
     if (said.kind === 'stop' && by === said.about) return { by, about: 'you' as const };
+    // Silence has a price, whoever the mole is.
+    if (said.kind === 'kept' && by === said.asks) return { by, about: 'you' as const };
     if (said.kind !== 'kept' && leans.includes(by)) return { by, about: said.about };
     if (said.kind === 'went' && by === said.accuses.by) return { by, about: said.accuses.about };
     const may = ([...SEATS, 'you'] as Who[]).filter((about) =>
       canName(p, by, about) && !(said.kind !== 'kept' && about === said.about) && !(trust.by === by && trust.about === about));
     return { by, about: think.by === by && may.includes(think.about) ? think.about : random.pick(may) };
   });
+}
+
+/** What the reveal may point at, one sighting a person: the stop that caught them, or those seen to keep going. */
+export function clues(p: Practice): { kind: 'caught' | 'others' | 'two'; left: Seat[]; shown: Sighting[] } {
+  const left = candidates(p);
+  const seen = sightings(p);
+  const caught = seen.find((one) => one.night === 2 && one.stopped);
+  if (caught) return { kind: 'caught', left, shown: [caught] };
+  const shown = seen.filter((one, i) => !one.stopped && seen.findIndex((other) => !other.stopped && other.seat === one.seat) === i);
+  return { kind: left.length > 1 ? 'two' : 'others', left, shown };
+}
+
+/** The one innocent the reveal explains: whom you accused wrongly, or the one who stopped on night 1. `spied`: on whom, if they stopped. */
+export function aside(p: Practice): { seat: Seat; spied: Seat | null } {
+  const seat = p.vote === undefined || p.vote === moleOf(p) ? fibberOf(p) : p.vote;
+  return { seat, spied: seat === fibberOf(p) ? (spiedOn(p, seat, 1) as Seat) : null };
 }
 
 /** What the Headline counts. Your own turn is one of each night's stops. */

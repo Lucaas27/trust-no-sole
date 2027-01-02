@@ -322,7 +322,7 @@ function Talk({ practice }: Props) {
             <Rise after={500}>{says(said.accuses.by, thinkLine(nameOf(practice, said.accuses.about)))}</Rise>
           </>
         )}
-        {said && said.kind !== 'went' && said.faces.map((one, i) => <Rise key={one.by} after={700 + 150 * i}><Pulls practice={practice} seat={one.by} mood={one.face} line={`"${FACE[one.face]}"`} /></Rise>)}
+        {said && said.kind !== 'went' && (said.kind === 'kept' ? [said.face] : said.faces).map((one, i) => <Rise key={one.by} after={700 + 150 * i}><Pulls practice={practice} seat={one.by} mood={one.face} line={`"${FACE[one.face]}"`} /></Rise>)}
         {said?.kind === 'kept' && <Body weight={700} center>{words.kept}</Body>}
       </Content>
     </Page>
