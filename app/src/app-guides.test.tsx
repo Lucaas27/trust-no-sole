@@ -159,3 +159,15 @@ test('the dark lies over the green buttons, which have a layer of their own', as
   }
   expect(layer).toBeGreaterThan(COVER_LAYER);
 });
+
+test('a guide can scroll to a button that scrolls with the page, as with large text', async () => {
+  // Loaded together, so they share one React.
+  const { renderRouter } = jest.requireActual<typeof lib>('expo-router/testing-library');
+  const { use } = jest.requireActual<typeof import('react')>('react');
+  const { ScrollerContext } = jest.requireActual<typeof import('./ui/guide-part')>('./ui/guide-part');
+  const { Page } = jest.requireActual<typeof import('./ui/page')>('./ui/page');
+  const scrollers: unknown[] = [];
+  const Probe = () => (scrollers.push(use(ScrollerContext)), null);
+  await renderRouter({ index: () => <Page scrollButtons buttons={<Probe />}>{null}</Page> });
+  expect(scrollers.at(-1)).toBeTruthy();
+});

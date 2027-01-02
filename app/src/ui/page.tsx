@@ -35,10 +35,11 @@ export function Page({ bar, children, buttons, foot: under, scrollButtons, scrol
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       {bar}
       <ScrollView ref={view} onScroll={guide?.moved} scrollEventThrottle={16} scrollsToTop={!map.open} onLayout={onRoom} onContentSizeChange={onRoom} style={[{ flex: 1 }, spills && { overflow: 'visible', zIndex: 1 }]} contentContainerStyle={{ flexGrow: 1, paddingBottom: loose ? 0 : FOOT_FADE }} contentInsetAdjustmentBehavior="never" automaticallyAdjustKeyboardInsets={!shrinks} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
+        {/* Buttons that scroll with the page are scrolled to by a guide that lights one. */}
         <ScrollerContext value={view}>
           <Part holds={IN_PAGE} style={guide ? { flexGrow: 1 } : undefined}>{children}</Part>
+          {loose && foot}
         </ScrollerContext>
-        {loose && foot}
       </ScrollView>
       {!loose && <FootReach value={setUp}><View pointerEvents="box-none" style={{ marginTop: -FOOT_FADE - up, paddingTop: up }}>{foot}</View></FootReach>}
     </View>
