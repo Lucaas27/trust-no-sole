@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 
 import { isCalm } from '@/clips/calm';
 import { GUIDES, type GuideId, type Seen } from '@/game/flow';
@@ -9,7 +10,8 @@ import { tokens, useColours, useLayout, useNight } from '@/theme';
 import { ANSWERED, GUIDE_WORDS } from '@/words/guides';
 
 import { Button } from './controls';
-import { around, type Rect } from './guide-dark';
+import { COVER_LAYER } from './cover';
+import { around, shade, type Lit, type Rect } from './guide-dark';
 import { GuideContext, type Guiding, type Joined } from './guide-part';
 import { scrollFor } from './into-view';
 import { FOOT_FADE } from './page';
@@ -130,12 +132,12 @@ function Guided({ done, children }: { done: readonly GuideId[]; children: ReactN
 
 type Box = Rect & { spot?: GuideId; keep?: boolean; holder?: boolean };
 type Found = { width: number; height: number; boxes: ReadonlyMap<string, Box> };
-type Layout = { holes: readonly Rect[]; dark: readonly Rect[]; top: number | null; cut: readonly string[] };
+type Layout = { holes: readonly Rect[]; dark: readonly Rect[]; shape: string; top: number | null; cut: readonly string[] };
 
 /** Where the dark and the words go. Nothing is dark until the lit part has been found. */
 function useLayers(showing: GuideId | null, found: Found | null, tall: number): Layout {
   const { insets } = useLayout();
-  const none: Layout = { holes: [], dark: [], top: null, cut: [] };
+  const none: Layout = { holes: [], dark: [], shape: '', top: null, cut: [] };
   if (!showing || !found) return none;
   const lit: Rect[] = [];
   const kept: Rect[] = [];
@@ -153,12 +155,14 @@ function useLayers(showing: GuideId | null, found: Found | null, tall: number): 
   const top = last + GAP + tall <= bottom ? last + GAP : first - GAP - tall >= over ? first - GAP - tall : bottom - tall;
   const words = { x: 0, y: top, width: found.width, height: tall };
   const cut = [...found.boxes].filter(([, box]) => box.spot !== showing && !box.keep && !box.holder && halved(box, words)).map(([key]) => key);
-  return { holes: lit, dark: around(found, [...lit, ...kept]), top, cut };
+  // The way back and Home get a round one.
+  const round: Lit[] = [...lit.map((one) => ({ ...one, radius: tokens.radius.card })), ...kept.map((one) => ({ ...one, radius: Math.min(one.width, one.height) / 2 }))];
+  return { holes: lit, dark: around(found, [...lit, ...kept]), shape: shade(found, round), top, cut };
 }
 /** Part of it shows above or below the words, and part of it is under them. */
 const halved = (a: Rect, b: Rect) => a.height > 0 && a.y < b.y + b.height && b.y < a.y + a.height && (a.y < b.y || a.y + a.height > b.y + b.height);
 
-function Layer({ id, layout: { holes, dark, top }, onTall, onNext }: { id: GuideId; layout: Layout; onTall: (tall: number) => void; onNext: () => void }) {
+function Layer({ id, layout: { holes, dark, shape, top }, onTall, onNext }: { id: GuideId; layout: Layout; onTall: (tall: number) => void; onNext: () => void }) {
   const c = useColours();
   const night = useNight();
   const { side, insets, tight } = useLayout();
@@ -168,10 +172,15 @@ function Layer({ id, layout: { holes, dark, top }, onTall, onNext }: { id: Guide
   const card = night ? c.lilac : c.card;
   const point = hole && <View style={{ position: 'absolute', left: Math.min(Math.max(hole.x + hole.width / 2 - side - 8, 16), hole.width), [under ? 'top' : 'bottom']: -7, width: 14, height: 14, backgroundColor: card, transform: [{ rotate: '45deg' }] }} />;
   return (
-    <Animated.View entering={isCalm() ? undefined : FadeIn.duration(200)} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+    <Animated.View entering={isCalm() ? undefined : FadeIn.duration(200)} pointerEvents="box-none" style={[StyleSheet.absoluteFill, { zIndex: COVER_LAYER + 1 }]}>
       {dark.map((one, i) => (
-        <View key={i} onStartShouldSetResponder={() => true} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: one.x, top: one.y, width: one.width, height: one.height, backgroundColor: night ? 'rgba(0, 0, 0, 0.72)' : 'rgba(0, 0, 0, 0.6)' }} />
+        <View key={i} onStartShouldSetResponder={() => true} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: one.x, top: one.y, width: one.width, height: one.height }} />
       ))}
+      {shape !== '' && (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <Svg width="100%" height="100%"><Path d={shape} fill="#000" fillOpacity={night ? 0.72 : 0.6} fillRule="evenodd" /></Svg>
+        </View>
+      )}
       {holes.map((one, i) => (
         <View key={i} pointerEvents="none" style={{ position: 'absolute', left: one.x, top: one.y, width: one.width, height: one.height, borderWidth: 3, borderColor: c.white, borderRadius: tokens.radius.card }} />
       ))}

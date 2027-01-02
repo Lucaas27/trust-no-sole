@@ -18,3 +18,15 @@ export function around({ width, height }: { width: number; height: number }, hol
     return band;
   });
 }
+
+export type Lit = Rect & { radius: number };
+
+/** The dark as one SVG path with round holes in it. Fill it with the even-odd rule. The holes mustn't lie over one another. */
+export function shade({ width, height }: { width: number; height: number }, holes: readonly Lit[]): string {
+  const cut = holes.map(({ x, y, width: w, height: h, radius }) => {
+    const r = Math.min(radius, w / 2, h / 2);
+    const to = (atX: number, atY: number) => `A${r} ${r} 0 0 1 ${atX} ${atY}`;
+    return `M${x + r} ${y}H${x + w - r}${to(x + w, y + r)}V${y + h - r}${to(x + w - r, y + h)}H${x + r}${to(x, y + h - r)}V${y + r}${to(x + r, y)}Z`;
+  });
+  return `M0 0H${width}V${height}H0Z${cut.join('')}`;
+}

@@ -7,6 +7,7 @@ import { PLAYER, button, doubleTap, launch, lib, mockDisk, path, press, put, sav
 import { firstGame as engineFirstGame } from '@trust-no-sole/engine';
 
 import { choosePace, chooseTurn, firstGame, GUIDES, newGame, next, seen, type Game, type GuideId, type Step } from './game/flow';
+import { COVER_LAYER } from './ui/cover';
 import { GUIDE_WORDS } from './words/guides';
 
 const STEADY = 10;
@@ -146,4 +147,15 @@ test('a guide says the same whoever the mole is, and names nobody', async () => 
     pages.add(words().join('\n'));
   }
   expect(pages.size).toBe(1);
+});
+
+test('the dark lies over the green buttons, which have a layer of their own', async () => {
+  await open(tutorial('energy'));
+  let node: ReturnType<typeof button> | null = button('Next');
+  let layer: number | undefined;
+  while (node && layer === undefined) {
+    layer = (StyleSheet.flatten(node.props.style) as { zIndex?: number } | undefined)?.zIndex;
+    node = node.parent;
+  }
+  expect(layer).toBeGreaterThan(COVER_LAYER);
 });
