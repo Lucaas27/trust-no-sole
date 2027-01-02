@@ -212,6 +212,41 @@ test("turned over, the shoe shows your own role: its words and its sole, and not
     }
 });
 
+/**
+ * How much of something on the page shows: its opacity and that of everything around it.
+ * A phone lets an animated style win over a plain one on the same view, so the highest of a view's opacities is the one that counts.
+ */
+function shows(node: ReturnType<typeof button> | null): number {
+  const opacities = (style: unknown): number[] => (Array.isArray(style) ? style.flatMap(opacities) : typeof (style as { opacity?: number } | null)?.opacity === 'number' ? [(style as { opacity: number }).opacity] : []);
+  let all = 1;
+  for (; node; node = node.parent) {
+    const own = opacities((node.props as { style?: unknown }).style);
+    if (own.length) all *= Math.max(...own);
+  }
+  return all;
+}
+
+test('with large text, the words show on both turns, and Continue is out of sight while the shoe is held', async () => {
+  const cont = () => shows(lib.screen.getAllByRole('button', { name: 'Continue', includeHiddenElements: true }).at(-1)!);
+  for (const role of ['innocent', 'mole'] as const) {
+    everyoneIs(role);
+    put(null);
+    await launch('/', undefined, 1.6);
+    await press(/^Quick game/);
+    await skipClip();
+    for (const turn of [1, 2]) {
+      await doubleTap(/^Your role/);
+      // From above the clip's own fading, which the pretend phone doesn't play.
+      const around = lib.screen.getByText(role === 'mole' ? 'You are the mole' : 'You are innocent').parent!.parent!;
+      expect([turn, shows(around)]).toEqual([turn, 1]);
+      expect([turn, cont()]).toEqual([turn, 0]);
+      await doubleTap(/^Your role/);
+      await lib.act(async () => jest.advanceTimersByTime(1000));
+      expect([turn, cont()]).toEqual([turn, 1]);
+    }
+  }
+});
+
 /** The morning of a day, with what each day so far moved the group. */
 function morningAfter(...moved: number[]): Game {
   const game = structuredClone(gameAt('morning', moved.length + 1));

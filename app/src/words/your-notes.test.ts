@@ -282,3 +282,60 @@ test('a box sits under its day, stays inside the row, and never touches another'
   assert.equal(placeBoxes([{ column: 4, width: 100 }], 5, 270)[0]!.x, 170);
   assert.deepEqual(placeBoxes([{ column: 1, width: 100 }, { column: 2, width: 100 }, { column: 4, width: 100 }], 5, 270).map(({ line }) => line), [0, 1, 0]);
 });
+
+type Own = { row?: string; sabotaged?: boolean; trail?: number | null };
+/** What you did as the mole: `days`, with what only the mole is told about each. */
+const asMole = (days: readonly (Truth & { calm?: boolean; own?: Own; followed?: boolean; noSabotage?: string })[]) => {
+  const plain = truth(days, true);
+  const mine = days.map(({ own, followed = false, noSabotage = null }, i) => ({ ...plain.you.days[i]!, followed, noSabotage, own: { row: 'nothing', sabotaged: false, trail: null, ...own } }));
+  return { ...plain, days: plain.days.map((one, i) => ({ ...one, sabotage: days[i]!.own?.sabotaged ? 'half' : 'none' })), you: { mole: true, days: mine } } as unknown as View;
+};
+const blew = (row = 'sabotage', trail: number | null = null): Own => ({ row, sabotaged: true, trail });
+
+test("Your days tells the mole what their own sabotage did", () => {
+  const { days } = yourDays(asMole([
+    { slips: [0], own: blew(), followed: true },
+    { slips: [0], own: blew('falseTrail', J), followed: true },
+    { slips: [0], own: blew('coverStory'), followed: true },
+    { slips: [], own: { row: 'sabotage' }, noSabotage: 'sabotage' },
+    { slips: [], own: { row: 'falseTrail' }, noSabotage: 'falseTrail' },
+    { slips: [], own: { row: 'coverStory' }, noSabotage: 'coverStory' },
+    { slips: [0], own: blew() },
+    { slips: [] },
+  ]));
+  assert.deepEqual(days.map(({ mine }) => mine), [
+    { title: 'You blew up the bridge', lines: ['Someone saw you stop.'] },
+    { title: 'You blew up the bridge', lines: ['False Trail on Juno.', 'Someone saw you stop.'] },
+    { title: 'You blew up the bridge', lines: ['Cover Story. Anyone spying on you saw you keep going.'] },
+    { title: "Your sabotage didn't happen", lines: ["You kept going, so the sabotage didn't happen and wasn't used up."] },
+    { title: "Your sabotage didn't happen", lines: ["You kept going, so the sabotage and False Trail didn't happen and weren't used up."] },
+    { title: "Your sabotage didn't happen", lines: ["You kept going, so the sabotage and Cover Story didn't happen and weren't used up."] },
+    { title: 'You blew up the bridge', lines: [] },
+    null,
+  ]);
+  assert.match(days[0]!.spoken, /Someone spied on you\. You blew up the bridge\.$/);
+  assert.match(days[3]!.spoken, /Nobody spied on you\. Your sabotage didn't happen\.$/);
+  assert.match(days[7]!.spoken, /Nobody spied on you\.$/);
+});
+
+test("the mole's sightings say who they could blame", () => {
+  const saw = (days: Parameters<typeof asMole>[0]) => yourDays(asMole(days)).saw.map(({ day, text, trick, end }) => `${day} ${text}${trick ? '?' : ''}${end}`);
+  assert.deepEqual(saw([
+    { slips: [0, M], own: blew(), saw: [[M, 'slip'], [J, 'stay']] },
+    { slips: [0, M], lies: [M], own: blew(), saw: [[M, 'slip']] },
+    { slips: [0], own: blew('falseTrail', J), saw: [[J, 'stay']] },
+    { slips: [M], saw: [[M, 'slip']] },
+  ]), [
+    '1 Magda stopped. You could blame them. The bridge blew up on a day they stopped.',
+    '1 Juno kept going. Hard to blame. The bridge blew up, but they kept going.',
+    '2 Said they kept going, a lie. Magda stopped. You could blame them. The bridge blew up on a day they stopped.',
+    '3 Juno kept going. Your False Trail made them look as if they stopped.',
+    '4 Magda stopped. Not much use to you. No sabotage that day.',
+  ]);
+});
+
+test('an innocent is told nothing of the sort', () => {
+  const { days } = yourDays(truth([{ slips: [0] }]));
+  assert.ok(!('mine' in days[0]!));
+  assert.match(days[0]!.spoken, /Nobody spied on you\.$/);
+});

@@ -189,7 +189,9 @@ export function Role({ game: { view, turned: seen }, clip: plays }: { game: Seen
   const wordsAway = stacked || bottom === null ? 0 : height * 0.91 - bottom;
   const smaller = stacked ? 1 : Math.min(1, Math.min(430, height * 0.52) / tall);
   const shoeStyle = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - settled.get()) * shoeAway }, { scale: smaller + (1 - smaller) * settled.get() }] }));
-  const wordsStyle = useAnimatedStyle(() => ({ opacity: open && !over ? 0 : 1, transform: [{ translateY: (1 - settled.get()) * wordsAway }] }));
+  // With large text the words aren't on the sole. They show under it, and push down onto Continue.
+  const reading = stacked && open;
+  const wordsStyle = useAnimatedStyle(() => ({ opacity: open && !over && !stacked ? 0 : 1, transform: [{ translateY: (1 - settled.get()) * wordsAway }] }));
   const later = useAnimatedStyle(() => ({ opacity: settled.get() }));
   return (
     <Stage
@@ -204,15 +206,16 @@ export function Role({ game: { view, turned: seen }, clip: plays }: { game: Seen
       }>
       <Page
         spills={!stacked}
-        // Hidden until the shoe has been turned once, for everybody. It keeps its place, so nothing moves.
-        buttons={<Animated.View style={later} pointerEvents={over ? 'auto' : 'none'} accessibilityElementsHidden={!over} importantForAccessibility={over ? 'auto' : 'no-hide-descendants'}><Button label="Continue" onPress={() => next()} /></Animated.View>}>
+        // Hidden until the shoe has been turned once, for everybody, and while large text would cut it off. It keeps its place, so nothing moves.
+        // It hides on a view of its own: on a phone, the animated fade would win over a plain opacity on the same one.
+        buttons={<View style={reading && styles.gone} pointerEvents={reading ? 'none' : 'auto'} accessibilityElementsHidden={reading} importantForAccessibility={reading ? 'no-hide-descendants' : 'auto'}><Animated.View style={later} pointerEvents={over ? 'auto' : 'none'} accessibilityElementsHidden={!over} importantForAccessibility={over ? 'auto' : 'no-hide-descendants'}><Button label="Continue" onPress={() => next()} /></Animated.View></View>}>
         <Animated.View style={later} pointerEvents={over ? 'auto' : 'none'} accessibilityElementsHidden={!over} importantForAccessibility={over ? 'auto' : 'no-hide-descendants'}><TopBar title="Your role" home /></Animated.View>
         <View style={{ flex: 1, justifyContent: 'center', minHeight: tall + 16 }} onLayout={({ nativeEvent: { layout } }) => setMiddle(layout.y + layout.height / 2)}>
           <Animated.View style={shoeStyle}><Shoe shoe={view.players[view.seat]!.shoe} mole={view.you.mole} holding={holding} height={tall} first={!over} settled={settled} /></Animated.View>
         </View>
         <Animated.View onLayout={({ nativeEvent: { layout } }) => setBottom(layout.y + layout.height)} style={[{ paddingHorizontal: side }, wordsStyle]}>
           <Timed id="wait" style={{ gap: 6 }}>
-            {stacked && open ? (
+            {reading ? (
               <>
                 <Display center>{role.title}</Display>
                 <Body center>{role.onSole}</Body>
@@ -231,4 +234,4 @@ export function Role({ game: { view, turned: seen }, clip: plays }: { game: Seen
   );
 }
 
-const styles = StyleSheet.create({ face: { alignItems: 'center', justifyContent: 'center', backfaceVisibility: 'hidden' } });
+const styles = StyleSheet.create({ face: { alignItems: 'center', justifyContent: 'center', backfaceVisibility: 'hidden' }, gone: { opacity: 0 } });
