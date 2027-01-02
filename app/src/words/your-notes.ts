@@ -132,7 +132,7 @@ export function yourDays(view: WithOwn) {
     }),
     saw: you.mole ? blame() : whatYouKnow(view).saw.map((one) => lineOf(one)),
     waits: hidden ? afterTheVote(hidden.day) : null,
-    tip: all.length === 1 && !all[0]!.saw.length ? SPY_ONE_DAY : null,
+    tip: !you.mole && all.length === 1 && !all[0]!.saw.length ? SPY_ONE_DAY : null,
   };
 }
 
