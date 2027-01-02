@@ -294,7 +294,7 @@ const picked = (game: Game, ...nights: (number | null)[][]) => {
   return now;
 };
 
-test('Suspects has every night so far, with the names the round table showed, and is behind the cover', async () => {
+test('Suspects has a row for each player and each night\'s top suspect, and is behind the cover', async () => {
   // Night 1 has a clear most, night 2 a tie, and on night 3 nobody picked anyone.
   const nights = [[1, null, 1, 1, null, 2], [1, 0, 1, 0, null, null], [null, null, null, null, null, null]];
   for (const [step, day, seen] of [['suspect', 1, 0], ['morning', 2, 1], ['energy', 3, 2], ['energy', 4, 3], ['headline', 3, 2], ['last', 5, 3], ['verdict', 5, 3]] as const) {
@@ -313,16 +313,29 @@ test('Suspects has every night so far, with the names the round table showed, an
       expect(said.join('\n')).not.toMatch(/undefined|NaN/);
       if (!seen) expect(said).toContain('Who the group suspects will show here each morning.');
       else {
-        expect(said).toContain(`${who[1]}: ${who[2]}, ${who[3]} and you`);
-        expect(said).toContain(`${who[2]}: ${who[5]}`);
-        expect(said.includes(`You: ${who[1]} and ${who[3]}`)).toBe(seen > 1);
-        expect(said.filter((one) => one === 'Nobody picked a suspect.')).toHaveLength(seen === 3 ? 1 : 0);
-        expect(said.filter((one) => /^Night \d$/.test(one))).toEqual(['Night 3', 'Night 2', 'Night 1'].slice(3 - seen));
+        expect(said).toContain('Who suspects whom');
+        expect(said).toContain(`${who[2]} suspected ${who[1]} on ${['night 1', 'nights 1 and 2', 'nights 1 and 2'][seen - 1]}.`);
+        expect(said).toContain(`${who[4]} hasn't picked anyone.`);
+        expect(said).toContain(`Night 1. Top suspect: ${who[1]}, 3 picks.`);
+        expect(said.includes(`Night 2. Top suspects: you and ${who[1]}, 2 picks each.`)).toBe(seen > 1);
+        expect(said.includes('Night 3. Nobody agreed.')).toBe(seen > 2);
+        expect(said).not.toContain('Nobody picked a suspect.');
+        expect(said.filter((one) => /^Night \d$/.test(one))).toEqual(expect.arrayContaining(['Night 1', 'Night 2', 'Night 3'].slice(0, seen)));
       }
       await doubleTap(/^Your notes/);
       noSecrets();
     }
   }
+});
+
+test('Suspects says so when nobody picked on any night so far', async () => {
+  put(picked(gameAt('energy', 3), [null, null, null, null, null, null], [null, null, null, null, null, null]));
+  await launch('/', undefined, 1);
+  await doubleTap(/^Your notes/);
+  await lib.fireEvent.press(tab(2));
+  lib.screen.getByText('Who suspects whom');
+  lib.screen.getByText('Nobody picked a suspect.');
+  expect(words()).not.toContain('Top suspect');
 });
 
 test('the reported game: Otto was caught twice, so a day they seemed to stay never clears them', async () => {
@@ -360,7 +373,7 @@ test('a game saved before Suspects shows its earlier nights at once', async () =
   if (path() === '/') await press(/^Continue/);
   await doubleTap(/^Your notes/);
   await lib.fireEvent.press(tab(2));
-  for (const night of [1, 2, 3, 4]) lib.screen.getByText(`Night ${night}`, { includeHiddenElements: true });
+  for (const night of [1, 2, 3, 4]) expect(lib.screen.getAllByText(`Night ${night}`, { includeHiddenElements: true }).length).toBeGreaterThan(0);
 });
 
 test('"a trick" in Your notes opens the explanation there, and Back returns', async () => {

@@ -14,7 +14,7 @@ import { MOLE_ROLE } from './mole.ts';
 import { OTHERS_MAY_NOT } from './what-you-know.ts';
 import { TRICKS } from './tricks.ts';
 import { AFTER_THE_VOTE, closerToday, lostWords, mapNow, roadNow, type Road } from './road.ts';
-import { A_TRICK, CANT_BE, EVERYONE, GROUP_SUSPECTS, NO_DAYS, NO_NIGHTS, SPY_ONE_DAY, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
+import { A_TRICK, CANT_BE, EVERYONE, NO_DAYS, NO_NIGHTS, SPY_ONE_DAY, SUSPECTS_TITLE, suspectsSoFar, TABS, TOP_SUSPECT, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
 import { alibiGroups, ASKS, askFirst, askNew, FIRST_ROW, NEXT_TIME, CHOICE, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, endingWords, besideSoles, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, kmFor, nowSpying, planSpoken, spyingShort, YOU_ADD, YOU_STAY, NEXT_MILE, notEnough, soleSpoken, trackerWords, moveSpoken, NO_SABOTAGE, BEFORE_ONE_VOTE, verdictAbout, votesTitle, yourVote, paceSpoken, PACES, paceWorth, replayDay, replayVotes, suspectYou, toRome, uses, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, thousands, HOW_FAR, SPY_ON, STOP_AT_ALL, youGoSlow, type Said } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
@@ -39,7 +39,7 @@ const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'ch
   NO_DAYS: string;
   NO_NIGHTS: string;
   NOBODY_PICKED: string;
-  suspectsTab: (names: string[], nights: number[][]) => string;
+  suspectsTab: (names: string[], nights: (number | null)[][]) => string;
   HOW_FAR: string;
   STOP_AT_ALL: { ask: string; why: string };
   SPY_ON: string[];
@@ -307,7 +307,7 @@ test('Your notes says exactly the approved words', () => {
     const marks = [...said.rows.flatMap(({ squares }) => squares), ...said.saw, ...(said.ruledOut?.rows.flatMap(({ squares }) => squares) ?? [])].flatMap(({ mark }) => (mark ? [mark] : []));
     assert.deepEqual(Array.from(html.matchAll(/class="mk( ne)?"/g), ([, not]) => (not ? 'other' : 'same')), marks);
     assert.ok(design.includes(second), `${second}\n${design}`);
-    assert.ok(design.includes([YOU_SAW, ...saw.map((line) => `Day ${line.day} ${inFull(line)}`), GROUP_SUSPECTS].join(' ')), design);
+    assert.ok(design.includes([YOU_SAW, ...saw.map((line) => `Day ${line.day} ${inFull(line)}`), SUSPECTS_TITLE].join(' ')), design);
   }
   assert.ok(screen('notes').includes(CANT_BE));
   assert.deepEqual([NO_DAYS, SPY_ONE_DAY], [D.NO_DAYS, D.SPY_ONE_DAY]);
@@ -315,6 +315,20 @@ test('Your notes says exactly the approved words', () => {
 
 test('Suspects says exactly the approved words before the first morning', () => {
   assert.equal(plain(D.suspectsTab(['Lena', 'Otto', 'Juno'], [])), NO_NIGHTS);
+});
+
+test('the design draws the same top suspects as the app works out', () => {
+  const names = ['Lena', 'Magda', 'Juno', 'Duchess', 'Otto', 'Rufus'];
+  // A clear most, a tie, three on two picks each, and nobody agreeing.
+  const nights = [[1, 2, 1, null, 1, null], [1, 0, 1, 0, null, null], [1, 2, 0, 0, 1, 2], [1, 2, 3, 4, 5, 0]];
+  const players = names.map((name) => ({ name, shoe: name.toLowerCase(), bot: false }));
+  const app = suspectsSoFar({ seat: 0, players, days: nights.map((_, k) => ({ day: k + 1, suspected: true })), nights: nights.map((night) => night.map((whom) => (whom === null ? null : { whom }))) } as unknown as Parameters<typeof suspectsSoFar>[0]);
+  const html = D.suspectsTab(names, nights);
+  assert.ok(plain(html).startsWith(SUSPECTS_TITLE), plain(html));
+  assert.ok(plain(html).includes(TOP_SUSPECT), plain(html));
+  // The numbers on the faces, night by night.
+  const badges = Array.from(html.slice(0, html.indexOf('class="sw2"')).split('class="tops').slice(1), (cell) => Array.from(cell.matchAll(/class="bdg">(\d+)</g), ([, n]) => Number(n)));
+  assert.deepEqual(badges, app.tops.map(({ seats, picks }) => seats.map(() => picks)));
 });
 
 test('the hint is on both pages where you pick someone', () => {

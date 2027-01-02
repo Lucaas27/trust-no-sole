@@ -508,10 +508,14 @@ The words beside them are above, under **A quick game's day** (soles instead of 
 - **You added** (approved 31 December 2026) is under *Spied on you*: "80 km" and "of 480", your part of what everyone covered before any loss. Before the vote the last day says "80 km" and "of ?", and under the table "The group's km for day 5 come after the vote.", with the last day's own number. In words: "You added: 80 of 480 km". A screen reader hears "You added 80 of the group's 480 kilometres." With 5 or 7 players the shares can miss the total by a few kilometres, because each is rounded.
 - **What others say they saw** is what was said at Table Talk, on the table under the day it was about: "Said they saw Otto stop".
 
-*Suspects* (approved 1 January 2027): who suspected whom, the same picks that turned over at the round table. `suspectsTab()` draws totals instead, which is for a trip with friends that turns names off.
-- **A block for each night,** newest first, from the next morning, so four at most. The last night is the vote.
-- **A line for each suspected player,** with who picked them: "Magda: Otto, Bramble and you". The most suspected first, and you first among equals.
-- Before the first morning: "Who the group suspects will show here each morning." A night with no picks says "Nobody picked a suspect." A night saved without picks is left out.
+*Suspects* (approved 2 January 2027, the by-player drawing): "Who suspects whom", from the same picks that turned over at the round table, so it is the same for every role. `suspectsTab()` draws it.
+- **A row for each player,** you first: their face and name, an arrow, then the face they picked each night, oldest night first. From the next morning, so four nights at most. The last night is the vote.
+- **A band joins the same pick** on nights in a row. A dashed square is no pick. On night 1 alone each pick is named too.
+- **"Top suspect" under them** has each night's most picked face, shocked, with its number, by the round table's rule: two picks or more. A tie shows every one of them, three or more in small faces, and a dash means nobody agreed.
+- **At large text** there is a block for each player, with every night across.
+- The name column is wide enough for the longest bot's name beside the arrow.
+- A screen reader hears each row as a sentence, "Magda suspected Rufus on night 1, and you on nights 2 and 3.", or "Juno hasn't picked anyone.", and each night as "Night 1. Top suspect: Juno, 2 picks.", "Night 2. Top suspects: you and Magda, 2 picks each." or "Night 3. Nobody agreed."
+- Before the first morning: "Who the group suspects will show here each morning." If nobody has picked on any night: "Nobody picked a suspect." A night saved without picks is left out.
 
 **The round table** (approved 1 January 2027; `app/src/screens/table.tsx`). In a quick game it takes the place of *Who the group suspects* on the mornings after nights 1 to 4. The first game has it too.
 - **Everyone at one table,** you at the bottom. A card with "?" lies by each player for everyone who picked them.

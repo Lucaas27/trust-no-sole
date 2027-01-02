@@ -1,6 +1,6 @@
 import type { Move, View as Seen } from '@trust-no-sole/engine';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import type { Seen as Game } from '@/game/flow';
@@ -11,7 +11,7 @@ import { daysOf, hintFor, NOTES_ADD } from '@/words/hint';
 import { NO_SPY } from '@/words/mole';
 import { TRICKS } from '@/words/tricks';
 import { OTHERS_MAY_NOT, whatYouKnow, type Box } from '@/words/what-you-know';
-import { A_TRICK, DID, EVERYONE, GROUP_SUSPECTS, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, placeBoxes, SABOTAGE, suspectsSoFar, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line, type Mark, type Row, type Square } from '@/words/your-notes';
+import { A_TRICK, DID, EVERYONE, NO_DAYS, NO_NIGHTS, nightHead, NOBODY_PICKED, placeBoxes, SABOTAGE, SUSPECTS_TITLE, suspectsSoFar, TABS, TOP_SUSPECT, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line, type Mark, type Row, type Square } from '@/words/your-notes';
 
 import { Tap } from './controls';
 import { Panel, PeekCover } from './cover';
@@ -508,26 +508,152 @@ function MoleDays({ days, saw, why }: { days: readonly Day[]; saw: readonly Line
   });
 }
 
-/* ---------- who the group suspects ---------- */
+/* ---------- who suspects whom ---------- */
+
+type SoFar = ReturnType<typeof suspectsSoFar>;
+const HIDDEN = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' } as const;
+
+/** A small face, without a bot's antenna. */
+const Face = ({ view, seat, size, mood }: { view: Seen; seat: number; size: number; mood?: 'shocked' }) => <Portrait player={{ shoe: view.players[seat]!.shoe }} size={size} mood={mood} />;
+
+/** From someone to whom they picked. */
+const PickArrow = ({ width, height }: { width: number; height: number }) => <Svg width={width} height={height} viewBox="0 0 8 13"><Path d="M1.5 1.5L6.5 6.5L1.5 11.5" fill="none" stroke={QUIET} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" /></Svg>;
+
+/** Behind the same pick two nights running: from this night's face to the next one's. */
+function Band({ half, height, radius, bottom }: { half: number; height: number; radius: number; bottom: number }) {
+  const c = useColours();
+  return <View style={{ position: 'absolute', left: '50%', right: '-50%', marginLeft: -half, marginRight: -half, bottom, height, borderRadius: radius, backgroundColor: c.lilac }} />;
+}
+const joins = (picks: readonly (number | null)[], i: number) => picks[i] !== null && picks[i] === picks[i + 1];
+
+/** The night's top suspect, with how many picked them. */
+function TopFace({ view, seat, picks, size, badge, at }: { view: Seen; seat: number; picks: number; size: number; badge: number; at: { right: number; top: number } }) {
+  const c = useColours();
+  return (
+    <View>
+      <Face view={view} seat={seat} size={size} mood="shocked" />
+      <View style={{ position: 'absolute', ...at, minWidth: badge, height: badge, borderRadius: badge / 2, borderWidth: 2, borderColor: c.card, backgroundColor: c.t, alignItems: 'center', justifyContent: 'center' }}>
+        <Text allowFontScaling={false} style={{ fontFamily: 'Figtree-ExtraBold', fontSize: badge * 0.67, color: c.card }}>{picks}</Text>
+      </View>
+    </View>
+  );
+}
+
+/** A row for each player, with the face they picked each night, and under them each night's top suspect. */
+function SuspectsTable({ view, nights, rows, tops }: SoFar & { view: Seen }) {
+  const c = useColours();
+  const { small, body } = useLayout();
+  const few = nights.length < 3;
+  const named = nights.length === 1;
+  const face = small ? 30 : 40;
+  const text = small ? 13 : 14;
+  // Larger text needs a wider column for the names.
+  const names = (few ? 128 : small ? 98 : 122) + (body - 1) * 60;
+  const column = named ? { flex: 1 } : few ? { width: 92 } : { flex: 1 };
+  const cell = [column, { alignItems: named ? 'flex-start' : 'center', justifyContent: 'center', minHeight: face + 8 }] as const;
+  const across = { flexDirection: 'row', alignItems: 'center' } as const;
+  const word = (seat: number) => (seat === view.seat ? 'You' : view.players[seat]!.name);
+  return (
+    <View style={{ gap: small ? 3 : 9, paddingTop: small ? 3 : 5 }}>
+      <Body size={small ? 16 : 17} line={1.2} weight={800} accessibilityRole="header" style={{ paddingLeft: 5 }}>{SUSPECTS_TITLE}</Body>
+      <View {...HIDDEN} style={across}>
+        <View style={{ width: names }} />
+        {nights.map((night) => <View key={night} style={[column, { alignItems: named ? 'flex-start' : 'center' }]}><Body size={text} line={1.2} weight={600} numberOfLines={1}>{nightHead(night)}</Body></View>)}
+      </View>
+      {rows.map(({ seat, name, picks, said }) => (
+        <View key={seat} accessible accessibilityLabel={said} style={across}>
+          <View style={[across, { width: names, paddingLeft: 5, gap: small ? 4 : 7 }]}>
+            <Face view={view} seat={seat} size={face} />
+            <Body size={small ? 12.5 : 14} line={1.2} weight={700} numberOfLines={1} style={{ flexShrink: 1 }}>{name}</Body>
+            <View style={{ position: 'absolute', right: few ? (small ? 12 : 10) : small ? 0 : 2 }}><PickArrow width={small ? 7 : 8} height={13} /></View>
+          </View>
+          {picks.map((whom, i) => (
+            <View key={nights[i]} style={cell}>
+              {joins(picks, i) && <Band half={face / 2 + 4} height={face + 8} radius={14} bottom={0} />}
+              <View style={[across, { gap: 7 }]}>
+                {whom === null ? <View style={{ width: face - 6, height: face - 6, margin: 3, borderRadius: (face - 6) * 0.24, borderWidth: 2, borderStyle: 'dashed', borderColor: c.plan }} /> : <Face view={view} seat={whom} size={face} />}
+                {named && whom !== null && <Body size={text} line={1.2} weight={700}>{word(whom)}</Body>}
+              </View>
+            </View>
+          ))}
+        </View>
+      ))}
+      <View style={{ height: 2, backgroundColor: c.soft }} />
+      <View style={[across, { paddingTop: small ? 6 : 7, paddingBottom: small ? 2 : 3 }]}>
+        <View {...HIDDEN} style={{ width: names, paddingLeft: 5 }}><Body size={text} line={1.2} weight={800}>{TOP_SUSPECT}</Body></View>
+        {tops.map(({ night, seats, picks, said }) => {
+          const many = seats.length > 2;
+          const [size, badge, at] = many ? [18, 15, { right: -3, top: -11 }] : seats.length > 1 ? [Math.round(face * 0.66), small ? 16 : 17, { right: -6, top: -8 }] : [face, small ? 18 : 21, { right: -9, top: -7 }];
+          return (
+            <View key={night} accessible accessibilityLabel={said} style={[column, across, { justifyContent: named ? 'flex-start' : 'center', flexWrap: 'wrap', columnGap: many ? 3 : small ? 9 : 10, rowGap: 9, minHeight: face }]}>
+              {seats.map((seat) => <TopFace key={seat} view={view} seat={seat} picks={picks} size={size} badge={badge} at={at} />)}
+              {!seats.length && <Body size={17} line={1.2} weight={800} colour={QUIET}>–</Body>}
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** At large text, a block for each player. Every night still fits across. */
+function SuspectsBlocks({ view, nights, rows, tops }: SoFar & { view: Seen }) {
+  const c = useColours();
+  const { body } = useLayout();
+  const column = useRoom() / 4;
+  const face = Math.min(56, column - 10);
+  // The night's name is as large as fits above a face.
+  const head = (night: number) => <Body size={Math.min(20, column / 4) / body} line={1.3} weight={600} numberOfLines={1}>{nightHead(night)}</Body>;
+  const block = { gap: 8, borderTopWidth: 2, borderColor: c.soft, paddingTop: 12 } as const;
+  const quarter = { width: '25%', alignItems: 'center' } as const;
+  return (
+    <>
+      <Body size={17} line={1.2} weight={800} accessibilityRole="header">{SUSPECTS_TITLE}</Body>
+      {rows.map(({ seat, name, picks, said }) => (
+        <View key={seat} accessible accessibilityLabel={said} style={block}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Face view={view} seat={seat} size={52} />
+            <Body line={1.2} weight={800} style={{ flexShrink: 1 }}>{name}</Body>
+            <PickArrow width={14} height={22} />
+          </View>
+          <View style={{ flexDirection: 'row' }}>
+            {picks.map((whom, i) => (
+              <View key={nights[i]} style={quarter}>
+                {head(nights[i]!)}
+                <View style={{ alignSelf: 'stretch', alignItems: 'center', paddingVertical: 5 }}>
+                  {joins(picks, i) && <Band half={face / 2 + 5} height={face + 10} radius={18} bottom={0} />}
+                  {whom === null ? <View style={{ width: face - 6, height: face - 6, margin: 3, borderRadius: (face - 6) * 0.24, borderWidth: 2, borderStyle: 'dashed', borderColor: c.plan }} /> : <Face view={view} seat={whom} size={face} />}
+                </View>
+              </View>
+            ))}
+          </View>
+        </View>
+      ))}
+      <View style={block}>
+        <View {...HIDDEN}><Body line={1.2} weight={800}>{TOP_SUSPECT}</Body></View>
+        <View style={{ flexDirection: 'row' }}>
+          {tops.map(({ night, seats, picks, said }) => (
+            <View key={night} accessible accessibilityLabel={said} style={[quarter, { gap: 12 }]}>
+              {head(night)}
+              {seats.map((seat) => <TopFace key={seat} view={view} seat={seat} picks={picks} size={face} badge={30} at={{ right: -12, top: -12 }} />)}
+              {!seats.length && <Body size={20 / body} line={1.2} weight={800} colour={QUIET}>–</Body>}
+            </View>
+          ))}
+        </View>
+      </View>
+    </>
+  );
+}
 
 /** Who picked whom, night by night: the same picks the round table turned over. */
 function Suspects({ view }: { view: Seen }) {
-  const c = useColours();
   const { stacked } = useLayout();
-  const nights = suspectsSoFar(view);
+  const soFar = suspectsSoFar(view);
   const look = useText();
   const side = { paddingHorizontal: stacked ? 0 : 5 };
+  const { nights, rows } = soFar;
   if (!nights.length) return <Body {...look} style={{ ...side, paddingTop: 4 }}>{NO_NIGHTS}</Body>;
-  return (
-    <>
-      <View style={side}><Title header>{GROUP_SUSPECTS}</Title></View>
-      {nights.map(({ night, lines }) => (
-        <View key={night} style={{ ...side, gap: 6, borderTopWidth: 2, borderColor: c.soft, paddingTop: 10 }}>
-          <Body line={1.3} weight={800} accessibilityRole="header">{`Night ${night}`}</Body>
-          {lines.map((line) => <Body key={line} line={1.3}>{line}</Body>)}
-          {!lines.length && <Body line={1.3}>{NOBODY_PICKED}</Body>}
-        </View>
-      ))}
-    </>
-  );
+  // No pick on any night so far leaves nothing to draw.
+  if (rows.every(({ picks }) => picks.every((whom) => whom === null))) return <><View style={side}><Title header>{SUSPECTS_TITLE}</Title></View><Body {...look} style={side}>{NOBODY_PICKED}</Body></>;
+  return stacked ? <SuspectsBlocks view={view} {...soFar} /> : <SuspectsTable view={view} {...soFar} />;
 }

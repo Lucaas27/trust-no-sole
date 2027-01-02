@@ -249,7 +249,7 @@
   },
   {
    "id": "notessus",
-   "name": "Your notes, who the group suspects",
+   "name": "Your notes, who suspects whom",
    "usual": "night",
    "milestone": 2,
    "stage1": []

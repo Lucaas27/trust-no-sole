@@ -5,6 +5,7 @@ import { daysOf, list } from './hint.ts';
 import { moleDay, moleSight } from './mole.ts';
 import { whatYouKnow, type Seen } from './what-you-know.ts';
 import { claimed } from './talk.ts';
+import { leaders, tally } from './round-table.ts';
 
 export const TABS = ['What everyone said', 'Your days', 'Suspects'] as const;
 export const NO_DAYS = 'Your days will show here after each Headline.';
@@ -15,7 +16,9 @@ export const WHAT_THEY_SAID = 'What they said';
 export const SABOTAGE = 'Sabotage';
 export const EVERYONE = 'Everyone, counting you';
 export const YOU_SAW = 'What you saw';
-export const GROUP_SUSPECTS = 'Who the group suspects';
+export const SUSPECTS_TITLE = 'Who suspects whom';
+export const TOP_SUSPECT = 'Top suspect';
+export const nightHead = (night: number) => `Night ${night}`;
 /** On Suspects, before the first morning. */
 export const NO_NIGHTS = 'Who the group suspects will show here each morning.';
 /** In large text, under its own night. */
@@ -136,22 +139,40 @@ export function yourDays(view: WithOwn) {
   };
 }
 
-/** The third tab: who picked whom, newest night first. A night shows from the next morning, and the last night is the vote. */
-export function suspectsSoFar({ days, players, seat: you, nights }: Pick<View, 'days' | 'players' | 'seat' | 'nights'>) {
-  const counted = days.filter(({ suspected }) => suspected);
-  return counted
-    .map(({ day: night }, i) => {
-      const picks = nights[i]!;
-      // The most suspected first, and you before others picked as often. You come last among those who picked.
-      const pickers = (target: Seat) => players.flatMap((_, seat) => (picks[seat]?.whom === target ? [seat] : [])).sort((a, b) => Number(a === you) - Number(b === you));
-      const lines = players
-        .map((one, seat) => ({ seat, name: seat === you ? 'You' : one.name, by: pickers(seat) }))
-        .filter(({ by }) => by.length)
-        .sort((a, b) => b.by.length - a.by.length || Number(b.seat === you) - Number(a.seat === you) || a.seat - b.seat)
-        .map(({ name, by }) => `${name}: ${list(by.map((seat) => (seat === you ? 'you' : players[seat]!.name)))}`);
-      return { night, lines };
-    })
-    .reverse();
+/** "Magda suspected Rufus on night 1, and you on nights 2 and 3." */
+function suspectedOn(name: string, picks: readonly (Seat | null)[], nights: readonly number[], called: (seat: Seat) => string) {
+  const targets = [...new Set(picks.filter((whom) => whom !== null))];
+  if (!targets.length) return `${name === 'You' ? "You haven't" : `${name} hasn't`} picked anyone.`;
+  const parts = targets.map((target) => `${called(target)} on ${daysOf(nights.filter((_, i) => picks[i] === target)).replace('day', 'night')}`);
+  const last = parts.pop()!;
+  return `${name} suspected ${parts.length ? `${parts.join(', ')}, and ` : ''}${last}.`;
+}
+
+/**
+ * The third tab: a row for each player with whom they picked on every night so far, and each night's top suspect.
+ * A night shows from the next morning, and the last night is the vote.
+ */
+export function suspectsSoFar({ days, players, seat: you, nights: picks }: Pick<View, 'days' | 'players' | 'seat' | 'nights'>) {
+  const nights = days.filter(({ suspected }) => suspected).map(({ day }) => day);
+  const youFirst = (a: Seat, b: Seat) => Number(b === you) - Number(a === you) || a - b;
+  const called = (seat: Seat) => (seat === you ? 'you' : players[seat]!.name);
+  const rows = players
+    .map((_, seat) => seat)
+    .sort(youFirst)
+    .map((seat) => {
+      const own = nights.map((_, i) => picks[i]![seat]?.whom ?? null);
+      const name = seat === you ? 'You' : players[seat]!.name;
+      return { seat, name, picks: own, said: suspectedOn(name, own, nights, called) };
+    });
+  const tops = nights.map((night, i) => {
+    // The same count and the same rule as the round table, so the two always agree.
+    const counts = tally(picks[i]!, players.length);
+    const seats = leaders(counts).sort(youFirst);
+    const most = seats.length ? counts[seats[0]!]! : 0;
+    const who = seats.length ? `Top suspect${seats.length > 1 ? 's' : ''}: ${list(seats.map(called))}, ${most} picks${seats.length > 1 ? ' each' : ''}.` : 'Nobody agreed.';
+    return { night, seats, picks: most, said: `${nightHead(night)}. ${who}` };
+  });
+  return { nights, rows, tops };
 }
 
 /** Puts each "You saw" box under its own day. If two would touch, the second goes on the next line. `at` is the arrow's place. */
