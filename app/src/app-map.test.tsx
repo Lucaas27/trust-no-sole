@@ -6,6 +6,7 @@ import { castVote, KEY, PLAYER, button, daysShown, doubleTap, everyoneIs, gameAt
 import { quickGame } from '@trust-no-sole/engine';
 import { newGame, next, type Game, type Step } from './game/flow';
 import { TABS } from './words/your-notes';
+import { StyleSheet } from 'react-native';
 
 test('Name and shoe changes the next game and never the one you are in, from Home and from a link', async () => {
   for (const url of ['/', '/shoe']) {
@@ -210,6 +211,34 @@ test("turned over, the shoe shows your own role: its words and its sole, and not
       await lib.act(async () => jest.advanceTimersByTime(1000));
       noSecrets();
     }
+});
+
+/** How much of something on the page shows: its opacity and that of everything around it. */
+function shows(node: ReturnType<typeof button> | null): number {
+  let all = 1;
+  for (; node; node = node.parent) all *= (StyleSheet.flatten((node.props as { style?: object }).style) as { opacity?: number } | undefined)?.opacity ?? 1;
+  return all;
+}
+
+test('with large text, the words show on both turns, and Continue is out of sight while the shoe is held', async () => {
+  const cont = () => shows(lib.screen.getAllByRole('button', { name: 'Continue', includeHiddenElements: true }).at(-1)!);
+  for (const role of ['innocent', 'mole'] as const) {
+    everyoneIs(role);
+    put(null);
+    await launch('/', undefined, 1.6);
+    await press(/^Quick game/);
+    await skipClip();
+    for (const turn of [1, 2]) {
+      await doubleTap(/^Your role/);
+      // From above the clip's own fading, which the pretend phone doesn't play.
+      const around = lib.screen.getByText(role === 'mole' ? 'You are the mole' : 'You are innocent').parent!.parent!;
+      expect([turn, shows(around)]).toEqual([turn, 1]);
+      expect([turn, cont()]).toEqual([turn, 0]);
+      await doubleTap(/^Your role/);
+      await lib.act(async () => jest.advanceTimersByTime(1000));
+      expect([turn, cont()]).toEqual([turn, 1]);
+    }
+  }
 });
 
 /** The morning of a day, with what each day so far moved the group. */
