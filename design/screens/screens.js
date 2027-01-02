@@ -319,7 +319,7 @@ const NEW_IDEA = {
   sabotage: '<b>One stopped to do it, the other 2 to spy.</b> Anyone who kept going isn\'t the mole.',
   vote: '<b>Your vote decides.</b> Name the mole and you win, even if you don\'t reach Rome.',
 };
-const NEXT_TIME = 'Next time there\'s more: secret errands, and a mole with tricks.';
+const NEXT_TIME = 'Next time the mole also has tricks. What you see when you spy won\'t always be true.';
 const FIRST6 = ['Lena', 'Otto', 'Juno', 'Bramble', 'Magda', 'Pip'];
 const FIRST_DAYS = [, { cov: 640, left: 1160 }, { cov: 440, left: 720, s: 2 }, { cov: 420, left: 300, s: 3, l: 1, away: ['Lena', 'Bramble'] }, { cov: 780, lost: 780, left: 300, s: 3, l: 0, away: ['Lena', 'Otto', 'Magda'] }];
 const FIRST_SAW = [[2, 'Juno stopped'], [3, 'Pip kept going'], [4, 'Magda stopped. Could be the mole'], [5, 'Otto stopped, but said kept going<br>Magda kept going. Can\'t be the mole']];

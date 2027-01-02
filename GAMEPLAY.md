@@ -425,16 +425,18 @@ You need 1 sole for every turn, so your later turns can't be more than the soles
 
 A mole who wants three full-strength sabotages needs 6 of the 7. It's possible, but it leaves almost nothing for blending in.
 
-**First game:** you're innocent, and one idea is introduced each day. After that, play either role.
+**First game:** the tutorial. You're innocent. After that, play either role.
 
 #### The first game's script
 
-*Approved on 1 January 2027.* The rules, numbers and 7 soles are those of any quick game, and your vote decides. Your choices are real, and the distances are worked out from them. Four things are different:
+*Approved on 1 January 2027.* The rules, numbers and 7 soles are those of any quick game, and your vote decides. Your choices are real from day 1, also whether you tell the truth, and the distances are worked out from them. The pages are those of any quick game, with guides that show what to tap. These things are different:
 
 - **The bots follow a script.** They never react to you and never spy on you.
 - **The five parts are dealt to the five bots by chance,** so the mole can be any of them, and playing it again isn't spoiled.
-- **There are no errands and no tricks.** The mole has only sabotages, so what you see is always true.
-- **There is no Sole Suspect and no Table Talk.**
+- **Your errand is always "Spy on the same person twice",** with its usual reward. The bots get others, which change nothing they do.
+- **Each bot's Sole Suspect is written down,** and the round table shows it the next morning. Nobody suspects you, and the mole isn't the top choice every night.
+- **There are no tricks.** The mole has only sabotages, so what you see is always true.
+- **There is no Table Talk** yet.
 
 | Part | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 |
 |---|---|---|---|---|---|
@@ -447,9 +449,18 @@ A mole who wants three full-strength sabotages needs 6 of the 7. It's possible, 
 
 Anyone who keeps going says so. Each bot uses exactly 7 soles.
 
+Each bot's Sole Suspect, where A to D are the four innocent bots:
+
+| Night | Mole | A | B | C | D |
+|---|---|---|---|---|---|
+| 1 | A | B | C | D | Mole |
+| 2 | A | C | A | A | B |
+| 3 | B | B | A | Mole | B |
+| 4 | C | Mole | C | Mole | C |
+
 **How you find the mole.** On day 4 two bots say they stopped, the mole and C, and the numbers clear the other three. On day 5 only the mole stops, so spying on either of the two settles it. Spying on the mole on day 3 catches them lying, which is a hint and not proof.
 
-**Checked:** every way to play was tried, 1,091,320 of them, with each of the five bots as the mole. The mole is never ruled out, and at most two players are left at the Verdict. You end from 270 km short of Rome to 100 km past it, so both ways to win are real.
+**Checked:** every way to play was tried, 60 million of them for each of the five bots as the mole. The mole is never ruled out, and at most two players are left at the Verdict. You end from 270 km short of Rome to 100 km past it, errand reward and all, so both ways to win are real.
 
 ### Solo, five days
 

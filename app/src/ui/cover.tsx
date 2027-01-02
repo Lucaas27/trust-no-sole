@@ -7,6 +7,7 @@ import type { useHolding } from '@/use-holding';
 import { Button, CoverSole } from './controls';
 import { TrackerEnd, trackerSpoken, useTrackerBeside, type Line } from './errand';
 import { useMap } from './map-open';
+import { Part } from './guide-part';
 import { FootReach } from './page';
 import { Body, Small } from './text';
 
@@ -62,7 +63,8 @@ const CLOSED = { room: 0, tall: 0 };
  * Shows its panel above the button while you hold. What's inside doesn't exist until then, not even for a screen reader.
  * What goes inside is one `Panel`. At stacked sizes it opens under the button.
  */
-export function PeekCover({ label, holding, children, errand, short }: Props) {
+/** `spot` lets the guide about your notes light the button. */
+export function PeekCover({ label, holding, children, errand, short, spot }: Props & { spot?: boolean }) {
   const c = useColours();
   const { stacked, insets } = useLayout();
   const button = useReturnTo(holding.open);
@@ -85,7 +87,9 @@ export function PeekCover({ label, holding, children, errand, short }: Props) {
   const place: ViewStyle = stacked ? { marginTop: 11 } : { position: 'absolute', left: 0, right: 0, bottom: room ? tall + GAP : '100%', maxHeight: room ? room - 2 * GAP : undefined };
   return (
     <View pointerEvents="box-none" style={[{ zIndex: COVER_LAYER }, room > 0 && { marginTop: -room, paddingTop: room }]}>
-      <CoverButton ref={button} label={label} holding={holding} errand={errand} short={short} />
+      <Part spot={spot ? 'notes' : undefined} when={!open}>
+        <CoverButton ref={button} label={label} holding={holding} errand={errand} short={short} />
+      </Part>
       {open && (
         // White by day and by night.
         <NightContext value={false}>

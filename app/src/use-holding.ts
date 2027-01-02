@@ -16,8 +16,8 @@ export function useLeavingApp(leave: () => void) {
   }, [leave]);
 }
 
-/** `holdMs` is how long to hold. `closeAfterMs` is how long it stays open without a touch. `quiet` leaves the vibration to the screen. */
-export function useHolding(kind: Kind, { holdMs = HOLD_MS, closeAfterMs = CLOSE_AFTER_MS, quiet = false } = {}) {
+/** `holdMs` is how long to hold. `closeAfterMs` is how long it stays open without a touch. `quiet` leaves the vibration to the screen. `stays` keeps it open with no touch. */
+export function useHolding(kind: Kind, { holdMs = HOLD_MS, closeAfterMs = CLOSE_AFTER_MS, quiet = false, stays = false } = {}) {
   const [now, step] = useReducer((state: Holding, next: Move) => move(kind, state, next), CLOSED);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const idle = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -37,8 +37,8 @@ export function useHolding(kind: Kind, { holdMs = HOLD_MS, closeAfterMs = CLOSE_
   /** Any touch inside an open cover starts its time again. */
   const touched = useCallback(() => {
     clearTimeout(idle.current);
-    idle.current = setTimeout(close, closeAfterMs);
-  }, [close, closeAfterMs]);
+    if (!stays) idle.current = setTimeout(close, closeAfterMs);
+  }, [close, closeAfterMs, stays]);
   useEffect(() => {
     if (now.open === 'kept') touched();
     return () => clearTimeout(idle.current);
@@ -57,6 +57,8 @@ export function useHolding(kind: Kind, { holdMs = HOLD_MS, closeAfterMs = CLOSE_
   };
   return {
     open,
+    /** Left open by a double tap, not only while a finger is on it. */
+    kept: now.open === 'kept',
     pressed: now.pressed,
     close,
     touched,

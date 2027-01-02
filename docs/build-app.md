@@ -42,6 +42,8 @@ Then Table Talk's screens, as approved on 30 December 2026, with the Last Headli
 
 Then the round table, approved on 1 January 2027. The morning after each Sole Suspect, the picks turn over one at a time, so everyone sees who suspects whom, and *Your notes* keeps the names. Bots pick their Sole Suspect by what they told everyone. The rules are pull request 37, merged as `690498c`. The round table's screens are pull request 38, merged as `cb70473`.
 
+Then the tutorial, approved on 1 January 2027, in place of the first game that taught one new thing a day. Its script, with your errand and the bots' Sole Suspects, is pull request 39, and its pages and guides the one after it: the pages are those of a real game, and a dark layer lights one part at a time. Still to come: the guide for Table Talk, and Table Talk in the tutorial.
+
 Designed with it, and not built until trips with friends:
 
 - A waiting page that shows who has picked, never what, until the table opens in the morning.
