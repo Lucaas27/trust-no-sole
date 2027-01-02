@@ -68,11 +68,8 @@
 .road{position:relative}.road .you1{position:absolute;bottom:-9px;transform:translateX(-50%);font-weight:800;font-size:12px;line-height:1.2}
 /* Keep going and Stop to spy with their distances. The tick stands beside the name. */
 .ph .seg.big button{min-height:58px;border-radius:22px;display:grid;align-content:center;justify-items:center;line-height:1.2;padding:4px}.ph.small .seg.big button{min-height:52px}.seg.big .l{font-weight:800}.seg.big .x{font-weight:600;font-size:.9375em;line-height:1.25}.seg.big .x b{font-weight:800;white-space:nowrap}.seg.big [aria-pressed=true]::before{display:none}.seg.big [aria-pressed=true] .l::before{content:"";display:inline-block;width:.45em;height:.8em;border:solid;border-width:0 3px 3px 0;transform:rotate(42deg) translate(-2px,-1px);margin-inline-end:9px}
-/* Someone you spied on: a face,what you saw{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start}
-/* your own days in Only for you{--soft:#D9C9F8;--bg:#E9DFFC;--mut:#533B6B;--on:#2A1238;--ont:#fff;display:grid;gap:9px}
 /* How long the errands have left, at the end of a button. At large text sizes it goes under the button's words. */
 .ph .cov.t{grid-template-columns:24px 1fr 86px}.tk{border-left:2px solid #ffffff66;padding-left:10px;text-align:left;font-size:.8125em;line-height:1.2;font-weight:600;white-space:nowrap}.ph .tk b{display:block;font-weight:800;font-size:1.077em;line-height:1.2}
-/* Notes and Your role on a day's page. The panel is placed from the row{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px}
 .ph.huge .cov.t{grid-template-columns:1fr}.huge .tk{border-left:0;border-top:2px solid #ffffff66;padding:5px 0 0;text-align:center}
 /* Your errand, inside a cover. It stays in place under the days, which scroll. */
 .er{display:grid;gap:3px}.hold.peek .er{--t:#2A1238}.er:not(:first-child){border-top:2px solid #EDE3FA;padding-top:10px;margin-top:3px}.ph .hold.peek .sec.pinned{padding:0;gap:0;overflow:hidden}.ph .hold.peek.open .sec.pinned{display:flex;flex-direction:column}.pinned .days{overflow-y:auto;min-height:0;display:grid;gap:9px;align-content:start;padding:14px 16px}.pinned .pin{flex:none;border-top:2px solid #D9C9F8;padding:10px 16px 12px}
@@ -109,7 +106,6 @@
 .small .said .g{row-gap:14px!important}.huge.small .said .g{row-gap:3px!important}
 /* Goal panel: two targets. Notes: facts apart from claims. */
 .g2{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
-/* A table that scrolls sideways can be focused by keyboard. The outline stays inside the screen{outline:3px solid var(--t);outline-offset:-4px;border-radius:18px}
 /* How to play */
 .howto .nav{position:sticky;top:0;z-index:5;background:var(--bg)}.howto .nav::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:47px;background:var(--bg)}.howto h2{text-wrap:balance}
 .howto .short{gap:5px}.howto .wk{position:static;margin:0 -6px 4px}
