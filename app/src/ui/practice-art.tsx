@@ -1,82 +1,187 @@
-// The practice mystery's own small pictures: a road of five days to Rome, and a sign for each turn.
-import Svg, { G, Line, Path, Rect } from 'react-native-svg';
-import { View } from 'react-native';
+// The practice mystery's pictures: shoes, towns, the mole (worried when caught), confetti and the road to Rome.
+// The designs are drawn on a page 375 wide, and `Art` places a slice of it on whatever phone this is.
+import { towns, travellers, unmasking, type Drawing, type Mood, type ShoeId } from '@trust-no-sole/art';
+import { Picture } from '@trust-no-sole/art/svg';
+import { memo, useState, type ReactNode } from 'react';
+import { View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Circle, G, Path, Polygon, Rect } from 'react-native-svg';
 
-import { tokens, useColours, useLayout } from '@/theme';
-import { PRACTICE } from '@/words/practice';
+export const INK = '#2A1238';
+export const LILAC = '#CDB6F5';
+export const NIGHT = '#2A0B35';
+export const GREEN = '#0F6B4F';
+export const CREAM = '#FFF3E0';
+export const YELLOW = '#FFE07A';
+export const FLOOR = '#A384D6';
 
-import { Body } from './text';
+/** Each shoe's own colour, behind it. */
+export const HUE: Record<ShoeId, string> = { juno: '#A6EFDF', otto: '#A9C8FF', magda: '#FFB0CF', stan: '#F3CF9B', pip: '#FFE07A', bramble: '#E3D6FB', duchess: '#FFF3E0', rufus: '#BDEFD0' };
 
-/** Stopped is a square, as on a player; kept going is two arrows. The shapes differ, so colour is never the only sign. */
-export function TurnSign({ stopped, size = 18, colour }: { stopped: boolean; size?: number; colour: string }) {
+/** A drawing's own box is square, with the soles this far down it. */
+const FOOT = 0.883;
+
+export function Shoe({ id, mood = 'neutral', size, flip, style }: { id: ShoeId; mood?: Mood; size: number; flip?: boolean; style?: StyleProp<ViewStyle> }) {
+  const stand = travellers[id].stand;
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      {stopped ? <Rect x={5} y={5} width={14} height={14} rx={3} fill={colour} /> : <Path d="M5 5L12 12L5 19M13 5L20 12L13 19" fill="none" stroke={colour} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />}
-    </Svg>
-  );
-}
-
-/** Who suspects whom. A single line, so it never reads as "kept going". */
-export function Points({ size = 18, colour }: { size?: number; colour: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path d="M3 12H20M13 5L20 12L13 19" fill="none" stroke={colour} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
-  );
-}
-
-export type DayLook = 'ahead' | 'lit' | 'lost';
-const DAY = 58;
-/** Each day of road rises or falls to the next town. */
-const HIGH = [26, 16, 26, 16, 26, 16];
-const along = (i: number, part: number) => {
-  const [x, a, b] = [8 + i * DAY, HIGH[i]!, HIGH[i + 1]!];
-  // A smooth bend, cut at `part` of the way.
-  const at = (t: number) => [x + t * DAY, a + (b - a) * (3 * t * t - 2 * t * t * t)] as const;
-  return `M${Array.from({ length: 9 }, (_, n) => at((part * n) / 8).join(' ')).join('L')}`;
-};
-const rest = (i: number, from: number) => {
-  const [x, a, b] = [8 + i * DAY, HIGH[i]!, HIGH[i + 1]!];
-  const at = (t: number) => [x + t * DAY, a + (b - a) * (3 * t * t - 2 * t * t * t)] as const;
-  return `M${Array.from({ length: 9 }, (_, n) => at(from + ((1 - from) * n) / 8).join(' ')).join('L')}`;
-};
-
-/** The journey: no distances. A day the mole struck keeps a quarter, and the rest is broken. */
-export function RomeRoad({ days, caption }: { days: readonly DayLook[]; caption?: string }) {
-  const c = useColours();
-  const { width, side } = useLayout();
-  const w = Math.min(width - 2 * side, 420);
-  const said = `${PRACTICE.road.title}. ${days.map((look, i) => `Day ${i + 1}: ${look === 'lit' ? 'in this practice' : look === 'lost' ? 'mostly lost' : 'still ahead'}`).join('. ')}.`;
-  return (
-    <View accessible accessibilityRole="image" accessibilityLabel={caption ? `${said} ${caption}` : said} style={{ alignItems: 'center', gap: 4 }}>
-      <Svg width={w} height={(w * 52) / 340} viewBox="0 0 340 52">
-        {days.map((look, i) => (
-          <G key={i}>
-            {look === 'lost' ? (
-              <>
-                <Path d={along(i, 0.25)} fill="none" stroke={c.t} strokeWidth={9} strokeLinecap="round" />
-                <Path d={rest(i, 0.4)} fill="none" stroke={c.orange} strokeWidth={9} strokeDasharray="7 9" />
-              </>
-            ) : (
-              <Path d={along(i, 1)} fill="none" stroke={look === 'lit' ? c.t : c.line} strokeWidth={look === 'lit' ? 9 : 5} strokeDasharray={look === 'lit' ? undefined : '2 9'} strokeLinecap="round" />
-            )}
-          </G>
-        ))}
-        {days.map((_, i) => <Line key={i} x1={8 + i * DAY} x2={8 + i * DAY} y1={HIGH[i]! - 9} y2={HIGH[i]! + 9} stroke={c.t} strokeWidth={3} strokeLinecap="round" />)}
-        {/* Rome: the Colosseum. */}
-        <Path d="M300 30V12Q300 7 306 7H326V13H336V30Z" fill={tokens.colour.always.sole} />
-        <Path d="M304 30V24a3 3 0 0 1 6 0V30M313 30V24a3 3 0 0 1 6 0V30M322 30V24a3 3 0 0 1 6 0V30M306 17v-2a2 2 0 0 1 4 0v2M315 17v-2a2 2 0 0 1 4 0v2" fill={tokens.colour.always.ink} />
-        {days.map((_, i) => (
-          <Path key={i} d={DIGITS[i]!} transform={`translate(${8 + i * DAY + DAY / 2 - 4} 38)`} fill="none" stroke={c.mut} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-        ))}
-      </Svg>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: w }}>
-        <Body size={13} weight={700} colour={c.mut}>{PRACTICE.road.title}</Body>
-        <Body size={13} weight={700} colour={c.mut}>{PRACTICE.road.rome}</Body>
-      </View>
-      {caption !== undefined && <Body size={14} weight={700} center>{caption}</Body>}
+    <View pointerEvents="none" style={[{ width: size, height: size }, flip && { transform: [{ scaleX: -1 }] }, style]}>
+      <Picture drawing={stand[mood] ?? stand.neutral} width={size} height={size} />
     </View>
   );
 }
-/** 1 to 5 as strokes, so they don't depend on a font inside the picture. */
-const DIGITS = ['M2 3L5 1V12', 'M1 3Q4 0 7 3Q7 6 1 12H8', 'M1 1H7L3 6Q8 6 7 10Q5 13 1 11', 'M6 12V1L1 8H8', 'M7 1H2L1 6Q8 4 7 10Q5 13 1 11'];
+
+/** A shoe standing with the middle of its soles at `x`, `y`. */
+export function Stood({ x, y, size, ...shoe }: { x: number; y: number; size: number; id: ShoeId; mood?: Mood; flip?: boolean }) {
+  return <Shoe {...shoe} size={size} style={{ position: 'absolute', left: x - size / 2, top: y - size * FOOT }} />;
+}
+
+export type Place = { w: number; h: number; k: number; x: (x: number) => number; y: (y: number) => number };
+
+/**
+ * The part of the design between the heights `from` and `to`, made to fit the space there is, with nothing cut.
+ * Backgrounds may reach past it to fill a taller or wider phone. It sits at the bottom, or in the middle.
+ */
+export function Art({ from, to, middle, children, style }: { from: number; to: number; middle?: boolean; children: (place: Place) => ReactNode; style?: StyleProp<ViewStyle> }) {
+  const window = useWindowDimensions();
+  const guess = { w: window.width, h: (to - from) * Math.min(1, window.width / 375) };
+  const [size, setSize] = useState<typeof guess | null>(null);
+  const { w, h } = size ?? guess;
+  const k = Math.min(w / 375, h / (to - from));
+  // Large text takes the room it needs and the page scrolls: the picture keeps its size.
+  const large = window.fontScale > 1.3;
+  const left = (w - 375 * k) / 2;
+  const top = (h - (to - from) * k) / (middle ? 2 : 1);
+  return (
+    <View
+      pointerEvents="none"
+      onLayout={({ nativeEvent: { layout } }) => setSize({ w: layout.width, h: layout.height })}
+      style={[{ flexGrow: 1, minHeight: large ? guess.h : guess.h * 0.6, overflow: 'hidden' }, style]}>
+      {children({ w, h, k, x: (x) => left + x * k, y: (y) => top + (y - from) * k })}
+    </View>
+  );
+}
+
+/** A town's hills and towers, with the ground from `road` down. */
+export function Town({ i, night, road, place, width = 410, left = -25 }: { i: number; night?: boolean; road: number; place: Place; width?: number; left?: number }) {
+  const town = towns[i]![night ? 'night' : 'day'];
+  const wide = Math.max(width * place.k, place.w - left * place.k);
+  const s = wide / 400;
+  const top = place.y(road) - 360 * s;
+  const x = Math.min(0, place.x(left));
+  return (
+    <>
+      {[town.sky, town.land].map((drawing, n) => (
+        <View key={n} style={{ position: 'absolute', left: x, top }}><Picture drawing={drawing} width={wide} height={420 * s} /></View>
+      ))}
+      <View style={{ position: 'absolute', left: 0, right: 0, top: place.y(road) + 4 * place.k, bottom: 0, backgroundColor: night ? '#8A68B5' : '#FFFFFF' }} />
+    </>
+  );
+}
+
+export const tint = (drawing: Drawing, colour: string): Drawing => ({ box: drawing.box, shapes: drawing.shapes.map((s) => ({ ...s, fill: s.fill && colour, stroke: s.stroke && colour })) });
+
+const circle = (x: number, y: number, r: number) => `M${x - r} ${y}A${r} ${r} 0 1 0 ${x + r} ${y}A${r} ${r} 0 1 0 ${x - r} ${y}Z`;
+
+/** The caught mole: the same drawing with worried brows, wide eyes, a frown and sweat. The places are those of the shapes in the unmasking's mole. */
+export function worried(rise: Drawing): Drawing {
+  const matrix = rise.shapes[0]!.matrix;
+  const change: Record<number, string> = {
+    4: 'M0 0', 5: 'M-30 -14Q6 -44 42 -14', 8: circle(-21, -92, 15), 9: circle(-20.5, -89, 4.5), 10: 'M0 0', 11: 'M-36 -110L-12 -120',
+    12: circle(35, -92, 15), 13: circle(34.5, -89, 4.5), 14: 'M0 0', 15: 'M26 -120L50 -110',
+  };
+  const drop = (x: number, y: number) => ({ d: `M${x} ${y}C${x + 9} ${y + 11} ${x + 9} ${y + 22} ${x} ${y + 22}S${x - 9} ${y + 11} ${x} ${y}Z`, fill: '#8FD3FF', stroke: INK, width: 3, matrix });
+  // The parts that are taken away get no size, so they aren't drawn.
+  const shapes = rise.shapes.map((s, i) => (change[i] === undefined ? s : change[i] === 'M0 0' ? { d: 'M0 0' } : { ...s, d: change[i], matrix }));
+  return { box: rise.box, shapes: [...shapes, drop(-74, -112), drop(82, -112), drop(-88, -82)] };
+}
+
+export const Mole = memo(function Mole({ id, width, caught }: { id: ShoeId; width: number; caught?: boolean }) {
+  const who = unmasking.who[id];
+  const height = (width * 356) / 288;
+  return (
+    <View style={{ width, height }}>
+      {[who.behind, caught ? worried(who.rise) : who.rise, who.shoe, who.paws, who.face].map((drawing, i) => (
+        <View key={i} style={{ position: 'absolute' }}><Picture drawing={drawing} width={width} height={height} /></View>
+      ))}
+    </View>
+  );
+});
+
+// Confetti, the same every time, clear of the title and the mole.
+const CONFETTI = (() => {
+  let n = 7;
+  const next = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  const colours = ['#6B3FA0', '#FF8FBA', '#2F7DE8', '#1BA36B', '#FFFFFF'];
+  return Array.from({ length: 90 }, (_, i) => ({ x: 12 + next() * 350, y: next() * 440, turn: next() * 180, w: 7 + next() * 5, h: 12 + next() * 6, fill: colours[i % 5]! }))
+    .filter(({ x, y }) => !(y > 24 && y < 138 && x > 45 && x < 325) && !(y > 138 && x > 85 && x < 290));
+})();
+
+export const Confetti = memo(function Confetti() {
+  return (
+    <Svg width="100%" height="100%" viewBox="0 0 375 480" preserveAspectRatio="xMidYMid slice">
+      {CONFETTI.map((one, i) => <Rect key={i} x={one.x} y={one.y} width={one.w} height={one.h} rx={2} fill={one.fill} transform={`rotate(${one.turn} ${one.x} ${one.y})`} />)}
+    </Svg>
+  );
+});
+
+/** The sunburst behind a reveal, in one colour. */
+export function Rays({ colour, opacity }: { colour: string; opacity: number }) {
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', top: -420, left: 0, right: 0, height: 1400, alignItems: 'center', opacity }}>
+      <View style={{ width: 1400, height: 1400 }}><Picture drawing={tint(unmasking.rays, colour)} width={1400} height={1400} /></View>
+    </View>
+  );
+}
+
+/** Someone unknown: a black shoe with a question mark. */
+const UNKNOWN = tint(travellers.rufus.stand.neutral, INK);
+export function Unknown({ size, colour = '#1D1226' }: { size: number; colour?: string }) {
+  return (
+    <View style={{ width: size, height: size }}>
+      <Picture drawing={colour === INK ? UNKNOWN : tint(UNKNOWN, colour)} width={size} height={size} />
+      <Svg style={{ position: 'absolute' }} width={size} height={size} viewBox="0 0 100 100">
+        <Path d="M41 51a9 9 0 1 1 13 8Q50 61 50 66M50 75v.5" fill="none" stroke="#FFFFFF" strokeWidth={6.5} strokeLinecap="round" />
+      </Svg>
+    </View>
+  );
+}
+
+/** The slanted line at the top of a panel, with the panel above showing over it, and at the last one's foot the page below. */
+export function Divider({ above, below, line }: { above?: string; below?: string; line: string }) {
+  const strip = (side: 'top' | 'bottom', children: ReactNode) => (
+    <View style={{ position: 'absolute', left: 0, right: 0, [side]: 0, height: 16 }}>
+      <Svg width="100%" height="100%" viewBox="0 0 100 16" preserveAspectRatio="none">{children}</Svg>
+    </View>
+  );
+  return (
+    <>
+      {above !== undefined && strip('top', <><Polygon points="0,0 100,0 0,11" fill={above} /><Polygon points="0,11 100,0 100,5 0,16" fill={line} /></>)}
+      {below !== undefined && strip('bottom', <Polygon points="0,16 100,5 100,16" fill={below} />)}
+    </>
+  );
+}
+
+/** A tick in a round badge: the sign that something is chosen, besides its colour. */
+export function Chosen({ size = 26 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Circle cx={12} cy={12} r={11} fill={INK} stroke="#FFFFFF" strokeWidth={2} />
+      <Path d="M6.5 12.5l3.8 3.8 7.2-8" fill="none" stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+/** Where we are on the way to Rome, and where we'd be without the mole. No distances. */
+export function RomeBar({ width }: { width: number }) {
+  return (
+    <Svg width={width} height={(width * 78) / 375} viewBox="0 0 375 78" accessible={false}>
+      <Path d="M24 60H346" stroke={LILAC} strokeWidth={12} strokeLinecap="round" />
+      <Path d="M58 60H100" stroke="#FF7A1A" strokeWidth={7} strokeDasharray="4 13" strokeLinecap="round" />
+      <Path d="M24 60H42" stroke={INK} strokeWidth={12} strokeLinecap="round" />
+      <Circle cx={44} cy={60} r={11} fill={INK} />
+      <Circle cx={112} cy={60} r={11} fill={CREAM} stroke="#FF7A1A" strokeWidth={5} />
+      <G transform="translate(302 12)">
+        <Path fillRule="evenodd" d="M0 42V12Q0 2 12 2H40V12H56V42ZM8 42H16V32A4 4 0 0 0 8 32ZM24 42H32V32A4 4 0 0 0 24 32ZM40 42H48V32A4 4 0 0 0 40 32ZM9 20H15V13H9ZM25 20H31V13H25Z" fill="#E59A00" />
+      </G>
+    </Svg>
+  );
+}

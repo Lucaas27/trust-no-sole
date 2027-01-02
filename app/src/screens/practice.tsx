@@ -1,555 +1,663 @@
-// The practice mystery, one page for each step. The step is saved before the page changes.
-// Four kinds of knowledge look different everywhere: confirmed (a solid card), your own sightings (green),
-// what the others say (speech) and opinions (a dashed edge).
-import { bridgeWhole, lightOrder, moleLayers, moleScale, pictures, travellers, unmaskFrame, unmasking, type Mood, type ShoeId } from '@trust-no-sole/art';
-import { Picture, SvgScene } from '@trust-no-sole/art/svg';
+// The practice mystery, thirteen pages. Every choice is saved before the page changes.
+import { pictures, type Mood, type ShoeId } from '@trust-no-sole/art';
+import { Picture } from '@trust-no-sole/art/svg';
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { View } from 'react-native';
-import Animated, { Easing, FadeInDown, useDerivedValue, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import { useState, type ReactNode } from 'react';
+import { ScrollView, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import Svg, { Path, Polygon } from 'react-native-svg';
 
 import { buzz } from '@/clips/buzz';
-import { isCalm } from '@/clips/calm';
-import { answer, candidates, counts, fibberOf, moleOf, opening, picks, SEATS, sightings, spiedOn, stopped, verdict, type Night, type Practice, type Seat, type Who } from '@/game/practice';
+import type { Pair, Practice, Seat, Who } from '@/game/practice';
 import { practiceStore } from '@/game/practice-store';
-import { tokens, useColours, useLayout } from '@/theme';
-import { Button, Tap, TextButton, Tick, TopBar, openLook, OPEN_EDGE } from '@/ui/controls';
-import { Content, Page } from '@/ui/page';
-import { Points, RomeRoad, TurnSign, type DayLook } from '@/ui/practice-art';
-import { Body, Display, Lie, Small } from '@/ui/text';
+import { tokens, useLayout } from '@/theme';
+import { Tap } from '@/ui/controls';
+import { Art, Chosen, Confetti, CREAM, FLOOR, GREEN, HUE, INK, LILAC, Mole, NIGHT, Rays, Divider, RomeBar, Shoe, Stood, Town, Unknown, YELLOW, type Place } from '@/ui/practice-art';
+import { StatusBar } from '@/ui/status-bar';
+import { Body, Display } from '@/ui/text';
 import {
-  accuseButton, alwaysWent, caughtStopping, counted, FACE, fibbed, fibberCleared, isMole, keptGoing, leftOver, leftTwo, pointed, PRACTICE, relieved, saw, shareLine, spyButton, suspects, thinkLine, trustLine,
+  accuseButton, claim, clueRows, happened, nameOf, newsRows, PRACTICE, replies, roadLines, sayButton, says, sawYesterday, shareButton, shoeName, shoeOf, spyButton, talkOpening, verdict, type Part,
 } from '@/words/practice';
 
-/** A phone with little height, such as an iPhone SE: smaller pictures, so the news and the choice come sooner. */
-const SHORT_UNDER = 700;
 const home = () => router.dismissTo('/');
 const skip = () => {
   home();
   practiceStore.leave();
 };
+const WHITE = '#FFFFFF';
+const SEAT_ROWS: readonly (readonly Seat[])[] = [[0, 1], [2, 3, 4], [5, 6]];
 
 type Props = { practice: Practice };
 
 export function PracticeScreen({ practice }: Props) {
-  // A new page starts at its top, with nothing chosen.
   switch (practice.at) {
-    case 'intro': return <Intro practice={practice} />;
-    case 'night1': return <Night1 practice={practice} />;
-    case 'news1': return <News practice={practice} night={1} />;
-    case 'talk':
-    case 'said': return <Talk practice={practice} />;
-    case 'morning': return <Morning practice={practice} />;
-    case 'news2': return <News practice={practice} night={2} />;
+    case 'meet': return <Meet practice={practice} />;
+    case 'road': return <Road practice={practice} />;
+    case 'spy1': return <SpyOne practice={practice} />;
+    case 'say1': return <Say practice={practice} />;
+    case 'news1': return <News practice={practice} />;
+    case 'saw1': return <SawYesterday practice={practice} />;
+    case 'talk': return <Talk practice={practice} />;
+    case 'replies': return <Replies practice={practice} />;
+    case 'gift': return <Gift practice={practice} />;
+    case 'spy2': return <SpyTwo practice={practice} />;
+    case 'say2': return <Say practice={practice} />;
+    case 'news2': return <NewsAgain practice={practice} />;
+    case 'saw2': return <SawToday practice={practice} />;
     case 'vote': return <Vote practice={practice} />;
     case 'reveal': return <Reveal practice={practice} />;
   }
 }
 
-const shoeOf = (p: Practice, seat: Seat): ShoeId => p.four[seat];
-const nameOf = (p: Practice, seat: Seat) => travellers[shoeOf(p, seat)].name;
-const whoName = (p: Practice, who: Who) => (who === 'you' ? PRACTICE.you : nameOf(p, who));
+/** The design's sizes, made narrower on a narrower phone. */
+const useScale = () => Math.min(1.12, useLayout().width / 375);
 
-const SkipButton = () => <TextButton label={PRACTICE.skip} onPress={skip} />;
-const Next = ({ practice, label = PRACTICE.next }: Props & { label?: string }) => (
-  <>
-    <Button label={label} onPress={() => practiceStore.next(practice.at)} />
-    <SkipButton />
-  </>
-);
-
-/** A card that comes up into place. With Reduce Motion it's simply there. */
-function Rise({ children, after = 0 }: { children: ReactNode; after?: number }) {
-  return <Animated.View entering={FadeInDown.delay(after).duration(320)}>{children}</Animated.View>;
-}
-
-function Face({ shoe, mood = 'neutral', size = 48 }: { shoe: ShoeId; mood?: Mood; size?: number }) {
-  const c = useColours();
+/** A page: what scrolls, its buttons below, and the way out at the top right. `dark`: the top is dark, so the clock is light. */
+function Stage({ bg, dark, foot, footBg, children }: { bg: string; dark?: boolean; foot: ReactNode; footBg?: string; children: ReactNode }) {
+  const { insets } = useLayout();
+  const [scrolled, setScrolled] = useState(false);
   return (
-    <View style={{ backgroundColor: c.tile, borderRadius: size / 3, padding: 4 }}>
-      <Picture drawing={travellers[shoe].stand[mood] ?? travellers[shoe].stand.neutral} width={size} height={size} />
+    <View style={{ flex: 1, backgroundColor: bg }}>
+      <StatusBar night={dark} />
+      <ScrollView onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.y > 0)} scrollEventThrottle={16} contentContainerStyle={{ flexGrow: 1 }} contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false} alwaysBounceVertical={false} bounces={false}>
+        {children}
+      </ScrollView>
+      <View style={{ backgroundColor: footBg ?? bg, paddingHorizontal: 20, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 16), gap: 8 }}>{foot}</View>
+      {scrolled && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: bg }} />}
+      <Tap onPress={home} accessibilityLabel={PRACTICE.leave} style={{ position: 'absolute', top: insets.top, right: 4, width: tokens.height.tap, height: tokens.height.tap, alignItems: 'center', justifyContent: 'center' }}>
+        <Svg width={30} height={30} viewBox="0 0 30 30">
+          <Path d="M1 15a14 14 0 1 0 28 0a14 14 0 1 0 -28 0Z" fill={INK} opacity={0.55} />
+          <Path d="M10 10l10 10M20 10L10 20" stroke={WHITE} strokeWidth={3} strokeLinecap="round" />
+        </Svg>
+      </Tap>
     </View>
   );
 }
 
-/** What is confirmed, or yours alone when `mine`. */
-function Box({ label, mine, children, spoken }: { label: string; mine?: boolean; children: ReactNode; spoken?: string }) {
-  const c = useColours();
-  const ink = mine ? c.white : c.t;
+const LOOKS = { ink: [INK, WHITE], lilac: [LILAC, INK], white: [WHITE, INK], soft: ['#E3D6FB', INK], pale: ['#7C5C9E', WHITE] } as const;
+
+function Cta({ label, look = 'ink', onPress }: { label: string; look?: keyof typeof LOOKS; onPress: () => void }) {
+  const { small } = useLayout();
+  const [bg, ink] = LOOKS[look];
   return (
-    <View accessible accessibilityLabel={spoken && `${label}. ${spoken}`} style={{ backgroundColor: mine ? c.mine : c.card, borderRadius: tokens.radius.box, paddingVertical: 9, paddingHorizontal: 14, gap: 4 }}>
-      <Body size={13} weight={800} line={1.2} colour={ink}>{label}</Body>
-      {typeof children === 'string' ? <Body weight={700} line={1.3} colour={ink}>{children}</Body> : children}
+    <Tap onPress={onPress} style={{ minHeight: small ? tokens.height.buttonSmallPhone : tokens.height.button, borderRadius: 27, backgroundColor: bg, justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 8 }}>
+      <Body weight={700} size={18} line={1.2} colour={ink} center>{label}</Body>
+    </Tap>
+  );
+}
+
+const Next = ({ practice, label = PRACTICE.next, look }: Props & { label?: string; look?: keyof typeof LOOKS }) => <Cta label={label} look={look} onPress={() => practiceStore.next(practice.at)} />;
+
+const Link = ({ label, colour = INK, onPress }: { label: string; colour?: string; onPress: () => void }) => (
+  <Tap onPress={onPress} style={{ minHeight: tokens.height.tap, justifyContent: 'center', paddingHorizontal: 18 }}>
+    <Body weight={700} line={1.2} colour={colour} center style={{ textDecorationLine: 'underline' }}>{label}</Body>
+  </Tap>
+);
+
+/** The page's big words. It starts below the clock and keeps clear of the way out. */
+function Title({ children, size = 35, colour = INK, left, sub, at }: { children: string; size?: number; colour?: string; left?: boolean; sub?: string; at?: string }) {
+  const { insets, stacked } = useLayout();
+  // `at` is the word that starts the second line, unless large text is wrapping it anyway.
+  const broken = at && !stacked ? children.replace(` ${at}`, `\n${at}`) : children;
+  const k = useScale();
+  return (
+    <View style={{ paddingTop: insets.top + 24, paddingHorizontal: left ? 20 : 30, paddingBottom: 8, gap: 6, paddingRight: 44 }}>
+      <Display size={size * Math.min(1, k)} line={1.12} colour={colour} center={!left} style={left ? undefined : { paddingLeft: 14 }} accessibilityRole="header" accessibilityLabel={children}>{broken}</Display>
+      {sub !== undefined && <Body weight={600} size={17} line={1.25} colour={colour} center={!left}>{sub}</Body>}
     </View>
   );
 }
 
 /** Something a traveller says. It may be false. */
-function Says({ shoe, name, mood, line }: { shoe?: ShoeId; name: string; mood?: Mood; line: string }) {
-  const c = useColours();
+function Bubble({ name, line, size = 22, tail, colour = WHITE, ink = INK }: { name: string; line: string; size?: number; tail?: 'left' | 'right' | 'down'; colour?: string; ink?: string }) {
   const { stacked } = useLayout();
+  const k = useScale();
   return (
-    <View accessible accessibilityLabel={`${name}: "${line}"`} style={{ flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'flex-start' : 'center', gap: 8 }}>
-      {shoe && <Face shoe={shoe} mood={mood} size={40} />}
-      <View style={{ flexShrink: 1, backgroundColor: c.card, borderRadius: 18, borderBottomLeftRadius: 4, paddingVertical: 8, paddingHorizontal: 14 }}>
-        <Body size={13} weight={800} line={1.2} colour={c.mut}>{name}</Body>
-        <Body weight={700} line={1.3}>{line}</Body>
-      </View>
+    <View accessible accessibilityLabel={says(name, line)} style={{ backgroundColor: colour, borderRadius: 22, paddingVertical: 12, paddingHorizontal: 15 }}>
+      {stacked ? <Body weight={800} size={18} line={1.25} colour={ink}>{line}</Body> : <Display size={size * k} line={1.17} colour={ink}>{line}</Display>}
+      {tail && (
+        <Svg width={20} height={20} viewBox="0 0 20 20" style={{ position: 'absolute', ...(tail === 'left' ? { left: -13, bottom: 16 } : tail === 'right' ? { right: -13, bottom: 16 } : { bottom: -13, left: 30 }) }}>
+          <Polygon points={tail === 'left' ? '20,0 20,20 0,12' : tail === 'right' ? '0,0 0,20 20,12' : '0,0 20,0 10,19'} fill={colour} />
+        </Svg>
+      )}
     </View>
   );
 }
 
-/** A face pulled at the table: an opinion, never evidence. */
-function Pulls({ practice, seat, mood, line }: { practice: Practice; seat: Seat; mood: Mood; line: string }) {
-  const c = useColours();
+function Meet({ practice }: Props) {
+  const words = PRACTICE.meet;
+  // Where each stands. Your shoe is the eighth.
+  const places: [Seat | 'you', number, number, number, Mood, boolean?][] = [
+    [5, 68, 420, 134, 'suspicious'], [4, 190, 410, 134, 'laughing'], [0, 308, 420, 132, 'suspicious', true], [6, 66, 498, 134, 'suspicious'],
+    [2, 188, 494, 130, 'innocent'], [3, 309, 500, 134, 'neutral', true], [1, 118, 574, 138, 'nervous'], ['you', 252, 574, 142, 'neutral'],
+  ];
+  const id = (who: Seat | 'you') => (who === 'you' ? practice.you : shoeOf(practice, who));
   return (
-    <View accessible accessibilityLabel={`${nameOf(practice, seat)}: ${line}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderStyle: 'dashed', borderColor: c.line, borderRadius: 18, padding: 6 }}>
-      <Face shoe={shoeOf(practice, seat)} mood={mood} size={40} />
-      <Body weight={700} line={1.3} style={{ flexShrink: 1 }}>{line}</Body>
+    <Stage bg="#F4EEFF" foot={<><Next practice={practice} label={words.go} /><Link label={PRACTICE.skip} onPress={skip} /></>}>
+      <View style={{ backgroundColor: LILAC }}><Title size={42} at="is">{words.title}</Title></View>
+      <Art from={168} to={580} style={{ backgroundColor: LILAC }}>
+        {(at) => (
+          <>
+            <Town i={0} road={392} place={at} />
+            <View style={{ position: 'absolute', left: 0, right: 0, top: at.y(392), bottom: 0, backgroundColor: '#F4EEFF' }} />
+            {places.map(([who, x, y, size, mood, flip]) => <Stood key={String(who)} id={id(who)} mood={mood} flip={flip} x={at.x(x)} y={at.y(y)} size={size * at.k} />)}
+            <View style={{ position: 'absolute', left: at.x(20), bottom: at.h - at.y(288) }}>
+              <Bubble name={nameOf(practice, 5)} line={words.notMe} size={16} tail="down" />
+            </View>
+          </>
+        )}
+      </Art>
+    </Stage>
+  );
+}
+
+/** Up to three panels, each someone saying something, one side and then the other. */
+function Panels({ practice, rows, gap = WHITE, animate, children }: Props & { rows: readonly { seat: Seat; line: string; mood: Mood }[]; gap?: string; animate?: boolean; children?: ReactNode }) {
+  const foot = WHITE;
+  const { insets, stacked, height } = useLayout();
+  const k = useScale();
+  const size = Math.min(160 * k, (height - insets.top - 230) / rows.length);
+  return (
+    <View style={{ flexGrow: 1, backgroundColor: foot }}>
+      {rows.map((row, i) => {
+        const right = i % 2 === 1;
+        const id = shoeOf(practice, row.seat);
+        return (
+          <Animated.View key={i} entering={animate ? FadeInDown.delay(i * 220).duration(260) : undefined} style={{ flexGrow: 1, minHeight: size + 28 + (i === 0 ? insets.top : 0), paddingTop: i === 0 ? insets.top + 30 : 16, paddingBottom: 12, backgroundColor: HUE[id] }}>
+            <Divider above={i === 0 ? undefined : HUE[shoeOf(practice, rows[i - 1]!.seat)]} line={gap} below={i === rows.length - 1 ? foot : undefined} />
+            <View style={{ flexGrow: 1, flexDirection: stacked ? 'column' : right ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, gap: 10 }}>
+              <Shoe id={id} mood={row.mood} size={size} flip={right} />
+              <View style={stacked ? { alignSelf: 'stretch' } : { flex: 1, alignItems: right ? 'flex-end' : 'flex-start' }}>
+                <Bubble name={nameOf(practice, row.seat)} line={row.line} size={rows.length === 2 ? 22 : 19} tail={stacked ? undefined : right ? 'right' : 'left'} />
+              </View>
+            </View>
+          </Animated.View>
+        );
+      })}
+      {children}
     </View>
   );
 }
 
-const Heading = ({ children }: { children: string }) => {
-  const { height } = useLayout();
-  return <Display size={height < SHORT_UNDER ? 20 : tokens.size.h2} accessibilityRole="header">{children}</Display>;
+/** How each looks as they talk on the road: their own way, whatever their part. */
+const ROAD_MOOD: Record<ShoeId, Mood> = { pip: 'nervous', magda: 'innocent', stan: 'neutral', juno: 'suspicious', bramble: 'suspicious', otto: 'laughing', duchess: 'suspicious', rufus: 'innocent' };
+
+function Road({ practice }: Props) {
+  return (
+    <Stage bg={WHITE} foot={<><Next practice={practice} label={PRACTICE.meet.choose} /><Link label={PRACTICE.skip} onPress={skip} /></>}>
+      <Panels practice={practice} animate rows={roadLines(practice).map((one) => ({ ...one, mood: ROAD_MOOD[shoeOf(practice, one.seat)] }))} />
+    </Stage>
+  );
+}
+
+/** How each stands on the choosing pages, and how big. */
+const WALL: Record<ShoeId, { mood: Mood; size: number }> = {
+  juno: { mood: 'neutral', size: 142 }, otto: { mood: 'suspicious', size: 150 }, magda: { mood: 'innocent', size: 122 }, stan: { mood: 'neutral', size: 120 },
+  pip: { mood: 'laughing', size: 114 }, bramble: { mood: 'neutral', size: 132 }, duchess: { mood: 'suspicious', size: 146 }, rufus: { mood: 'neutral', size: 130 },
 };
 
-/** One or two of the four, as cards: two by two, or one under the other with large text. */
-function Pick({ practice, chosen, many, onChoose, under }: { practice: Practice; chosen: readonly Seat[]; many?: boolean; onChoose: (seat: Seat) => void; under?: (seat: Seat) => { shown: ReactNode; spoken: string } }) {
-  const c = useColours();
-  const { stacked, height } = useLayout();
-  const edge = chosen.length === 0 ? OPEN_EDGE : 0;
-  const short = height < SHORT_UNDER;
+/** The seven as slanted panels, edge to edge. Each is a button. At `night` the ones not chosen are dark, with a floor under their soles. */
+function Wall({ practice, chosen, many, night, onChoose }: Props & { chosen: readonly Seat[]; many?: boolean; night?: boolean; onChoose: (seat: Seat) => void }) {
+  const { width, height, insets, body, stacked } = useLayout();
+  const k = width / 375;
+  const h = stacked ? Math.max(138, 70 + 40 * body) : Math.max(112, Math.min(190 * k, (height - insets.top - insets.bottom - 192) / 3));
   return (
-    <View accessibilityRole={many ? undefined : 'radiogroup'} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: tokens.space.pair }}>
-      {SEATS.map((seat) => {
-        const on = chosen.includes(seat);
-        const extra = under?.(seat);
+    <View accessibilityRole={many ? undefined : 'radiogroup'} style={{ flexGrow: 1 }}>
+      {SEAT_ROWS.map((row, r) => {
+        const w = width / row.length;
+        const slant = r % 2 ? -9 : 9;
         return (
-          <Tap
-            key={seat}
-            accessibilityRole={many ? 'checkbox' : 'radio'}
-            accessibilityState={{ checked: on }}
-            accessibilityLabel={extra ? `${nameOf(practice, seat)}. ${extra.spoken}` : nameOf(practice, seat)}
-            onPress={() => onChoose(seat)}
-            style={[{ width: stacked ? '100%' : '48.5%', borderRadius: tokens.radius.card, paddingVertical: 6 - edge, paddingHorizontal: 6 - edge, gap: 4, backgroundColor: on ? c.on : c.card }, edge > 0 && openLook(c)]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Face shoe={shoeOf(practice, seat)} mood={on ? 'nervous' : 'neutral'} size={short ? 36 : 48} />
-              <Body weight={800} colour={on ? c.ont : c.t} style={{ flexShrink: 1 }}>{nameOf(practice, seat)}</Body>
-              {on && <Tick size={1} />}
-            </View>
-            {extra?.shown}
-          </Tap>
+          <View key={r} style={{ flexDirection: 'row', height: h }}>
+            {row.map((seat, i) => {
+              const id = shoeOf(practice, seat);
+              const on = chosen.includes(seat);
+              const lit = !night || on;
+              // The panel's corners, in its own picture, which is 20 wider than its place on each side.
+              const [left, right] = [20 - (i === 0 ? 20 : 0), 20 + w + (i === row.length - 1 ? 20 : 0)];
+              const [a, b] = [i === 0 ? 0 : slant, i === row.length - 1 ? 0 : slant];
+              const edge = (side: 'left' | 'right', y: number, inset = 2.5) => (side === 'left' ? left + a - (2 * a * y) / h + inset : right + b - (2 * b * y) / h - inset);
+              const shape = (top: number, bottom: number, inset?: number) => `${edge('left', top, inset)},${top} ${edge('right', top, inset)},${top} ${edge('right', bottom, inset)},${bottom} ${edge('left', bottom, inset)},${bottom}`;
+              const size = Math.min(WALL[id].size * Math.min(1.12, k), (h - 14) / 0.86);
+              return (
+                <Tap key={seat} accessibilityRole={many ? 'checkbox' : 'radio'} accessibilityState={{ checked: on }} accessibilityLabel={nameOf(practice, seat)} onPress={() => onChoose(seat)} style={{ width: w, height: h }}>
+                  <Svg width={w + 40} height={h} style={{ position: 'absolute', left: -20 }}>
+                    <Polygon points={shape(2.5, h - 2.5)} fill={lit ? HUE[id] : ['#4A1D61', '#56276F'][(r + i) % 2]} />
+                    {on && <Path d={`M${20 + w / 2 - 56} ${h / 2 + 6}a56 56 0 1 0 112 0a56 56 0 1 0 -112 0Z`} fill={WHITE} opacity={0.45} />}
+                    {!lit && <Polygon points={shape(h - h * 0.3, h - 2.5)} fill={FLOOR} />}
+                    {on && <Polygon points={shape(6, h - 6, 7)} fill="none" stroke={WHITE} strokeWidth={5} strokeLinejoin="round" />}
+                  </Svg>
+                  <Shoe id={id} mood={on ? 'nervous' : WALL[id].mood} size={size} style={{ position: 'absolute', left: (w - size) / 2, bottom: 10 - size * 0.117 }} />
+                  <View style={{ position: 'absolute', left: 13, top: 9 }}><Body weight={800} line={1.1} colour={lit ? INK : WHITE}>{nameOf(practice, seat)}</Body></View>
+                  {on && <View style={{ position: 'absolute', right: 10, top: 9 }}><Chosen size={24} /></View>}
+                </Tap>
+              );
+            })}
+          </View>
         );
       })}
     </View>
   );
 }
 
-function Intro({ practice }: Props) {
-  const words = PRACTICE.intro;
-  const { height } = useLayout();
-  const size = height < SHORT_UNDER ? 54 : 66;
+/** The top of a page where you spy: the night's town, and what to do. */
+function Dusk({ town, title, sub, size, at: word }: { town: number; title: string; sub?: string; size: number; at?: string }) {
+  const { insets, width } = useLayout();
+  const at: Place = { w: width, h: 0, k: width / 375, x: (x) => (x * width) / 375, y: () => 0 };
   return (
-    <Page buttons={<Next practice={practice} label={words.next} />}>
-      <TopBar title={words.title} home />
-      <Content gap={18} middle>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
-          {SEATS.map((seat) => (
-            <Rise key={seat} after={seat * 120}>
-              <View accessible accessibilityLabel={nameOf(practice, seat)} style={{ alignItems: 'center', gap: 2 }}>
-                <Face shoe={shoeOf(practice, seat)} size={size} />
-                <Body size={14} weight={800}>{nameOf(practice, seat)}</Body>
-              </View>
-            </Rise>
-          ))}
-        </View>
-        <View style={{ gap: 4 }}>
-          <Display size={tokens.size.h2} center accessibilityRole="header">{words.mole}</Display>
-          <Body weight={700} center>{words.you}</Body>
-        </View>
-        <RomeRoad days={['lit', 'lit', 'ahead', 'ahead', 'ahead']} />
-      </Content>
-    </Page>
-  );
-}
-
-function Night1({ practice }: Props) {
-  const words = PRACTICE.night1;
-  const [chosen, setChosen] = useState<Seat | null>(null);
-  const press = () => {
-    if (chosen === null) return;
-    practiceStore.next('night1', chosen);
-    buzz('heavy');
-  };
-  return (
-    <Page buttons={<><Button label={chosen === null ? words.choose : spyButton([nameOf(practice, chosen)])} pale={chosen === null} onPress={press} /><SkipButton /></>}>
-      <TopBar title={words.title} home />
-      <Content gap={14}>
-        <Heading>{words.ask}</Heading>
-        <Pick practice={practice} chosen={chosen === null ? [] : [chosen]} onChoose={setChosen} />
-        <Body weight={700} center>{words.note}</Body>
-      </Content>
-    </Page>
-  );
-}
-
-/** The night's news, over the blown bridge. */
-function Bridge({ title, news }: { title: string; news: string }) {
-  const c = useColours();
-  const { width, height, stacked, insets } = useLayout();
-  const tall = stacked || height < SHORT_UNDER ? 72 : 140;
-  const bridge = useMemo(() => bridgeWhole(pictures.bridgeBlownNight, width, tall), [width, tall]);
-  return (
-    <View>
-      <View style={{ backgroundColor: tokens.colour.sceneNight.sky }}>
-        <TopBar title={title} home />
-        <View style={{ height: tall, overflow: 'hidden' }}><Picture drawing={bridge} width={width} height={tall} fit="slice-top" /></View>
-      </View>
-      <View style={{ marginTop: -14, marginHorizontal: insets.left + tokens.space.side, backgroundColor: c.orange, borderRadius: tokens.radius.box, paddingVertical: 8, paddingHorizontal: 15, transform: [{ rotate: '-1.5deg' }] }}>
-        <Body weight={800} size={18} line={1.2} colour={c.ink} center accessibilityRole="header">{news}</Body>
-      </View>
+    <View style={{ backgroundColor: NIGHT, overflow: 'hidden', minHeight: insets.top + 108 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: -30, height: 30 }}><Town i={town} night road={0} place={{ ...at, y: () => 30 }} /></View>
+      <Title left size={size} colour={WHITE} sub={sub} at={word}>{title}</Title>
     </View>
   );
 }
 
-/** The Headline's two numbers, as signs: never who. */
-function Counts({ practice, night }: Props & { night: Night }) {
-  const c = useColours();
-  const n = counts(practice, night);
-  return (
-    <Box label={PRACTICE.confirmed} spoken={`${counted(n.stopped, n.lied)} ${PRACTICE.news.you}`}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 18, rowGap: 6 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          {Array.from({ length: n.stopped }, (_, i) => <TurnSign key={i} stopped colour={c.t} size={20} />)}
-          <Body weight={800}>{`${n.stopped} stopped`}</Body>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          {Array.from({ length: n.lied }, (_, i) => <Lie key={i} />)}
-          <Body weight={800}>{`${n.lied} lied`}</Body>
-        </View>
-      </View>
-      <Body size={14} weight={700}>{PRACTICE.news.you}</Body>
-    </Box>
-  );
-}
-
-/** What your own spying showed that night. */
-function Sighted({ practice, night }: Props & { night: Night }) {
-  const c = useColours();
-  const seen = sightings(practice).filter((one) => one.night === night);
-  const words = seen.map((one) => saw(nameOf(practice, one.seat), one.stopped));
-  const spoken = [...words, night === 2 ? PRACTICE.news.spied : PRACTICE.news.trick].join(' ');
-  return (
-    <Box label={PRACTICE.onlyYou} mine spoken={spoken}>
-      {seen.map((one, i) => (
-        <View key={one.seat} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Face shoe={shoeOf(practice, one.seat)} size={34} />
-          <TurnSign stopped={one.stopped} colour={c.white} />
-          <Body weight={800} colour={c.white} style={{ flexShrink: 1 }}>{words[i]!}</Body>
-        </View>
-      ))}
-      {night === 2 && <Body weight={800} colour={c.white}>{PRACTICE.news.spied}</Body>}
-      {night === 1 && <Body size={13} line={1.25} colour={c.white}>{PRACTICE.news.trick}</Body>}
-    </Box>
-  );
-}
-
-function News({ practice, night }: Props & { night: Night }) {
-  const words = PRACTICE.news;
-  const days: DayLook[] = ['lost', night === 1 ? 'ahead' : 'lost', 'ahead', 'ahead', 'ahead'];
-  const all = SEATS.map((seat) => nameOf(practice, seat)).join(', ');
-  return (
-    <Page buttons={<Next practice={practice} />}>
-      <Bridge title={words.title} news={night === 1 ? words.sabotage : words.again} />
-      <Content gap={10} style={{ paddingTop: 14 }}>
-        <Rise><Counts practice={practice} night={night} /></Rise>
-        <Rise after={200}><Sighted practice={practice} night={night} /></Rise>
-        <View accessible accessibilityLabel={`${PRACTICE.claims}. ${all}: "${keptGoing}"`} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
-          {SEATS.map((seat) => <Face key={seat} shoe={shoeOf(practice, seat)} size={30} />)}
-          <Says name={PRACTICE.claims} line={`"${keptGoing}"`} />
-        </View>
-        <RomeRoad days={days} caption={night === 1 ? PRACTICE.road.today : PRACTICE.road.lost} />
-      </Content>
-    </Page>
-  );
-}
-
-function Talk({ practice }: Props) {
-  const words = PRACTICE.talk;
-  const { trust, think } = opening(practice);
-  const done = practice.at === 'said';
-  const clue = sightings(practice)[0]!;
-  const mine = shareLine(nameOf(practice, clue.seat), clue.stopped);
-  const say = (share: boolean) => {
-    practiceStore.next('talk', share);
-    buzz('medium');
+function SpyOne({ practice }: Props) {
+  const [chosen, setChosen] = useState<Seat | null>(null);
+  const press = () => {
+    if (chosen === null) return;
+    practiceStore.next('spy1', chosen);
+    buzz('heavy');
   };
-  const says = (seat: Seat, line: string, mood?: Mood) => <Says shoe={shoeOf(practice, seat)} name={nameOf(practice, seat)} line={line} mood={mood} />;
-  const said = done ? answer(practice) : null;
   return (
-    <Page
-      buttons={done ? <Next practice={practice} /> : (
-        <>
-          <Button label={`Say: "${mine}"`} onPress={() => say(true)} />
-          <Button label={words.keep} second onPress={() => say(false)} />
-          <SkipButton />
-        </>
-      )}>
-      <TopBar title={words.title} home />
-      <Content gap={10}>
-        <Small>{PRACTICE.claims}</Small>
-        {says(trust.by, trustLine(nameOf(practice, trust.about)))}
-        <Rise after={250}>{says(think.by, thinkLine(nameOf(practice, think.about)))}</Rise>
-        {!done && <Display size={20} center>{words.lie}</Display>}
-        {said && said.kind !== 'kept' && (
-          <Rise>
-            <View accessible accessibilityLabel={`${PRACTICE.you}: "${mine}"`} style={{ alignSelf: 'flex-end', maxWidth: '90%' }}>
-              <Box label={PRACTICE.you}>{mine}</Box>
-            </View>
-          </Rise>
-        )}
-        {said?.kind === 'stop' && (
-          <>
-            <Rise after={250}>{says(said.about, words.denied, 'shocked')}</Rise>
-            <Rise after={500}>{says(said.accuses.by, thinkLine(nameOf(practice, said.accuses.about)))}</Rise>
-          </>
-        )}
-        {said?.kind === 'went' && (
-          <>
-            <Rise after={250}><Pulls practice={practice} seat={said.about} mood="laughing" line={relieved(nameOf(practice, said.about))} /></Rise>
-            <Rise after={500}>{says(said.accuses.by, thinkLine(nameOf(practice, said.accuses.about)))}</Rise>
-          </>
-        )}
-        {said && said.kind !== 'went' && (said.kind === 'kept' ? [said.face] : said.faces).map((one, i) => <Rise key={one.by} after={700 + 150 * i}><Pulls practice={practice} seat={one.by} mood={one.face} line={`"${FACE[one.face]}"`} /></Rise>)}
-        {said?.kind === 'kept' && <Body weight={700} center>{words.kept}</Body>}
-      </Content>
-    </Page>
+    <Stage bg={NIGHT} dark foot={<Cta label={chosen === null ? PRACTICE.spy.chooseOne : spyButton([nameOf(practice, chosen)])} look={chosen === null ? 'pale' : 'lilac'} onPress={press} />}>
+      <Dusk town={1} title={PRACTICE.spy.one} size={29} at="spy" />
+      <Wall practice={practice} night chosen={chosen === null ? [] : [chosen]} onChoose={setChosen} />
+    </Stage>
   );
 }
 
-function Morning({ practice }: Props) {
-  const c = useColours();
-  const words = PRACTICE.morning;
-  const { stacked } = useLayout();
+function SpyTwo({ practice }: Props) {
   const [chosen, setChosen] = useState<readonly Seat[]>([]);
   // A third choice takes the place of the first.
   const choose = (seat: Seat) => setChosen((now) => (now.includes(seat) ? now.filter((one) => one !== seat) : [...now, seat].slice(-2)));
   const press = () => {
     if (chosen.length < 2) return;
-    practiceStore.next('morning', [chosen[0]!, chosen[1]!]);
+    practiceStore.next('spy2', [chosen[0]!, chosen[1]!] as Pair);
     buzz('heavy');
   };
   return (
-    <Page buttons={<><Button label={chosen.length < 2 ? words.choose : spyButton(chosen.map((seat) => nameOf(practice, seat)))} pale={chosen.length < 2} onPress={press} /><SkipButton /></>}>
-      <TopBar title={words.title} home />
-      <Content gap={10}>
-        <View style={{ borderWidth: 2, borderStyle: 'dashed', borderColor: c.line, borderRadius: tokens.radius.card, padding: 8, gap: 6 }}>
-          <Body size={13} weight={800} line={1.2}>{`${words.picks}: ${PRACTICE.opinions}`}</Body>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 6 }}>
-            {picks(practice).map(({ by, about }) => (
-              <View key={by} accessible accessibilityLabel={suspects(nameOf(practice, by), whoName(practice, about))} style={{ width: stacked ? '100%' : '48%', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Face shoe={shoeOf(practice, by)} size={30} />
-                <Points colour={c.mut} size={16} />
-                {about === 'you' ? <View style={{ backgroundColor: c.on, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 7 }}><Body size={14} weight={800} colour={c.ont}>{PRACTICE.you}</Body></View> : <Face shoe={shoeOf(practice, about)} size={30} />}
-              </View>
-            ))}
+    <Stage bg={NIGHT} dark foot={<Cta label={chosen.length < 2 ? PRACTICE.spy.chooseTwo : spyButton(chosen.map((seat) => nameOf(practice, seat)))} look={chosen.length < 2 ? 'pale' : 'lilac'} onPress={press} />}>
+      <Dusk town={2} title={PRACTICE.spy.two} sub={PRACTICE.spy.gift} size={29} />
+      <Wall practice={practice} many night chosen={chosen} onChoose={choose} />
+    </Stage>
+  );
+}
+
+/** What you'll tell them, on either day. */
+function Say({ practice }: Props) {
+  const words = PRACTICE.say;
+  const [kept, setKept] = useState<boolean | null>(null);
+  const press = () => {
+    if (kept === null) return;
+    practiceStore.next(practice.at, kept);
+    buzz('medium');
+  };
+  const choice = (value: boolean, label: string) => {
+    const on = kept === value;
+    const [bg, ink] = value ? ['#56276F', WHITE] : [LILAC, INK];
+    return (
+      <Tap accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setKept(value)} accessibilityLabel={label} style={{ alignSelf: value ? 'flex-end' : 'flex-start', minHeight: tokens.height.tap, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: bg, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 18, borderWidth: 4, borderColor: on ? WHITE : bg }}>
+        <Display size={23} colour={ink} style={{ flexShrink: 1 }}>{label}</Display>
+        {on && <Chosen />}
+        <Svg width={22} height={18} style={{ position: 'absolute', bottom: -17, ...(value ? { right: 44 } : { left: 44 }) }}>
+          <Polygon points="0,0 22,0 16,17" fill={on ? WHITE : bg} />
+        </Svg>
+      </Tap>
+    );
+  };
+  return (
+    <Stage bg={NIGHT} dark footBg="#8A68B5" foot={<Cta label={kept === null ? words.choose : sayButton(kept)} look={kept === null ? 'pale' : 'lilac'} onPress={press} />}>
+      <Title colour={WHITE} sub={words.note}>{words.ask}</Title>
+      <View accessibilityRole="radiogroup" style={{ paddingHorizontal: 20, paddingTop: 10, gap: 18 }}>
+        {choice(false, words.stopped)}
+        {choice(true, words.kept)}
+      </View>
+      <Art from={325} to={570}>
+        {(at) => (
+          <>
+            <Town i={practice.at === 'say1' ? 1 : 2} night road={470} place={at} left={-70} width={520} />
+            <Stood id={practice.you} x={at.x(187)} y={at.y(552)} size={220 * at.k} />
+          </>
+        )}
+      </Art>
+    </Stage>
+  );
+}
+
+/** The Headline's two numbers: never who. */
+function Numbers({ practice, day, height }: Props & { day: 0 | 1; height: number }) {
+  const n = newsRows(practice)[day]!.counted;
+  const [stoppedCount, liedCount] = n.match(/\d+/g)!;
+  const block = (count: string, word: string, bg: string, left: boolean) => (
+    <View style={{ flex: 1, minHeight: height, alignItems: 'center', justifyContent: 'center', paddingVertical: 6 }}>
+      <View style={{ position: 'absolute', top: 0, bottom: 0, left: left ? 0 : -14, right: left ? -14 : 0 }}>
+        <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <Polygon points={left ? '0,0 100,0 87,100 0,100' : '13,0 100,0 100,100 0,100'} fill={bg} />
+        </Svg>
+      </View>
+      <Display size={height * 0.46} line={1.1}>{count}</Display>
+      <Body weight={700} size={19} line={1.2} colour={INK}>{word}</Body>
+    </View>
+  );
+  return (
+    <View accessible accessibilityLabel={n} style={{ flexDirection: 'row', backgroundColor: INK }}>
+      {block(stoppedCount!, PRACTICE.news.stopped, CREAM, true)}
+      {block(liedCount!, PRACTICE.news.lied, YELLOW, false)}
+    </View>
+  );
+}
+
+function News({ practice }: Props) {
+  const k = useScale();
+  return (
+    <Stage bg={INK} dark={false} foot={<Next practice={practice} label={PRACTICE.news.see} look="lilac" />}>
+      <View style={{ backgroundColor: LILAC }}><Title>{PRACTICE.news.first}</Title></View>
+      <Art from={140} to={424} style={{ backgroundColor: LILAC }}>
+        {(at) => (
+          <View style={{ position: 'absolute', left: at.x(-34), top: at.y(134) }}>
+            <Picture drawing={pictures.bridgeBlownDay} width={443 * at.k} height={290 * at.k} />
+          </View>
+        )}
+      </Art>
+      <Numbers practice={practice} day={0} height={140 * k} />
+    </Stage>
+  );
+}
+
+function NewsAgain({ practice }: Props) {
+  const words = PRACTICE.news;
+  const k = useScale();
+  const { height } = useLayout();
+  const s = Math.min(112 * k, height * 0.17);
+  const pair = (label: string, art: ReactNode) => (
+    <View style={{ width: 150 * k, alignItems: 'center' }}>
+      {art}
+      <Body weight={700} line={1.2} colour={WHITE} center>{label}</Body>
+    </View>
+  );
+  return (
+    <Stage bg={GREEN} footBg={GREEN} foot={<Next practice={practice} label={words.see} look="white" />}>
+      <View style={{ flexGrow: 1, backgroundColor: LILAC }}>
+        <Title>{words.again}</Title>
+        <View style={{ flexGrow: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 24 }}>
+          <Unknown size={s} />
+          <Unknown size={s} />
+        </View>
+      </View>
+      <Numbers practice={practice} day={1} height={Math.min(108 * k, height * 0.16)} />
+      <View style={{ backgroundColor: GREEN, paddingTop: 12, gap: 4 }}>
+        <Body weight={600} line={1.2} colour={WHITE} center>{words.onlyYou}</Body>
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 16 }}>
+          {pair(PRACTICE.you, <Shoe id={practice.you} size={s} />)}
+          {pair(PRACTICE.theMole, <Unknown size={s} colour="#06140F" />)}
+        </View>
+      </View>
+    </Stage>
+  );
+}
+
+/** A spyhole: a round window on someone at night. */
+function Spyhole({ id, mood, size, town }: { id: ShoeId; mood: Mood; size: number; town: number }) {
+  const at: Place = { w: size, h: size, k: size / 333, x: (x) => (x * size) / 333, y: (y) => (y * size) / 333 };
+  return (
+    <View style={{ width: size + 18, height: size + 18, borderRadius: size, backgroundColor: '#0A5039', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: NIGHT }}>
+        <Town i={town} night road={266} place={at} width={430} left={-58} />
+        <Stood id={id} mood={mood} x={size / 2} y={size * 0.86} size={size * 0.68} />
+      </View>
+    </View>
+  );
+}
+
+function SawYesterday({ practice }: Props) {
+  const { width, height, insets } = useLayout();
+  const k = useScale();
+  const saw = sawYesterday(practice);
+  const size = Math.min(width - 60, (height - insets.top - insets.bottom) * 0.48);
+  return (
+    <Stage bg={GREEN} dark foot={<Next practice={practice} look="white" />}>
+      <View style={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 14, paddingTop: insets.top + 44, paddingHorizontal: 20 }}>
+        <Spyhole id={shoeOf(practice, practice.one!)} mood={saw.stopped ? 'nervous' : 'innocent'} size={size} town={1} />
+        <Display size={(saw.stopped ? 46 : 38) * Math.min(1, k)} line={1.12} colour={WHITE} center accessibilityRole="header">{saw.title.replace(/ (?=stopped|kept)/, '\n')}</Display>
+        <Body weight={600} size={19} line={1.25} colour={WHITE} center>{saw.about}</Body>
+        <Body weight={600} size={15} line={1.25} colour={WHITE} center>{PRACTICE.onlyYou}</Body>
+      </View>
+    </Stage>
+  );
+}
+
+function SawToday({ practice }: Props) {
+  const { width, height, insets, stacked } = useLayout();
+  const k = useScale();
+  const size = Math.min(width * 0.47, (height - insets.top - insets.bottom - 230) / 2);
+  const rows = clueRows(practice).filter((row) => row.day === 'today');
+  return (
+    <Stage bg={GREEN} dark foot={<Next practice={practice} label={PRACTICE.saw.vote} look="white" />}>
+      <Title colour={WHITE} at="saw">{PRACTICE.saw.today}</Title>
+      <View style={{ flexGrow: 1, justifyContent: 'center', gap: 18, paddingHorizontal: 12 }}>
+        {rows.map((row, i) => (
+          <View key={row.seat} accessible accessibilityLabel={row.line.replace(/ today$/, '')} style={{ flexDirection: stacked ? 'column' : i ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+            <Spyhole id={shoeOf(practice, row.seat)} mood={row.stopped ? 'nervous' : 'laughing'} size={size} town={2} />
+            <View style={stacked ? undefined : { flex: 1 }}>
+              <Display size={26 * Math.min(1, k)} line={1.15} colour={WHITE} center={stacked}>{`${nameOf(practice, row.seat)}\n${row.stopped ? 'stopped' : 'kept going'}`}</Display>
+            </View>
+          </View>
+        ))}
+      </View>
+    </Stage>
+  );
+}
+
+function Talk({ practice }: Props) {
+  const share = (yes: boolean) => {
+    practiceStore.next('talk', yes);
+    buzz('medium');
+  };
+  const [first, second] = talkOpening(practice);
+  return (
+    <Stage bg={WHITE} foot={<><Cta label={shareButton(practice)} onPress={() => share(true)} /><Cta label={PRACTICE.talk.keep} look="soft" onPress={() => share(false)} /></>}>
+      <Panels practice={practice} gap={INK} rows={[{ ...first!, mood: 'innocent' }, { ...second!, mood: 'suspicious' }]} />
+    </Stage>
+  );
+}
+
+function Replies({ practice }: Props) {
+  return (
+    <Stage bg={WHITE} foot={<Next practice={practice} />}>
+      <Panels practice={practice} animate rows={replies(practice)}>
+        <View style={{ paddingVertical: 4 }}><Body weight={600} line={1.2} colour={INK} center>{PRACTICE.opinions}</Body></View>
+      </Panels>
+    </Stage>
+  );
+}
+
+function Gift({ practice }: Props) {
+  const words = PRACTICE.gift;
+  const { width, stacked } = useLayout();
+  const k = useScale();
+  const everyone = (seats: readonly (Seat | 'you')[]) => seats.map((who) => (who === 'you' ? practice.you : shoeOf(practice, who)));
+  const back = everyone([5, 2, 6, 1]);
+  const front = everyone([3, 0, 'you', 4]);
+  return (
+    <Stage bg={NIGHT} foot={<Next practice={practice} label={words.choose} look="lilac" />}>
+      <View style={{ backgroundColor: LILAC }}><Title size={33}>{words.title}</Title></View>
+      <Art from={140} to={336} style={{ backgroundColor: LILAC }}>
+        {(at) => (
+          <>
+            <Town i={2} road={300} place={at} width={400} left={-12} />
+            <View style={{ position: 'absolute', left: 0, right: 0, top: at.y(304), bottom: 0, backgroundColor: CREAM }} />
+            {back.map((id, n) => <Stood key={id} id={id} x={at.x(48 + n * 66)} y={at.y(276)} size={74 * at.k} />)}
+            {front.map((id, n) => <Stood key={id} id={id} x={at.x(78 + n * 68)} y={at.y(322)} size={78 * at.k} />)}
+          </>
+        )}
+      </Art>
+      <View accessible accessibilityRole="image" accessibilityLabel={`${words.here}. ${words.without}. ${words.rome}.`} style={{ backgroundColor: CREAM, paddingBottom: 10, alignItems: 'center' }}>
+        <View style={{ alignSelf: 'stretch', paddingLeft: 92 * k }}><Body weight={700} line={1.2} colour="#9C3F00">{words.without}</Body></View>
+        <RomeBar width={Math.min(width, 420)} />
+        <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 18 }}>
+          <Body weight={700} line={1.2} colour={INK}>{words.here}</Body>
+          <Body weight={700} line={1.2} colour={INK}>{words.rome}</Body>
+        </View>
+      </View>
+      <View style={{ backgroundColor: NIGHT, flexDirection: stacked ? 'column' : 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 12 }}>
+        <Shoe id={practice.you} mood="laughing" size={104 * k} />
+        <View style={stacked ? { alignSelf: 'stretch' } : { flex: 1 }}>
+          <Display size={25 * Math.min(1, k)} line={1.15} colour={WHITE} accessibilityRole="header">{words.two}</Display>
+          <Body weight={600} line={1.25} colour={WHITE}>{words.note}</Body>
+        </View>
+      </View>
+    </Stage>
+  );
+}
+
+/** A labelled part of a page of text, on its own colour. */
+function Band({ bg, title, colour = INK, children }: { bg: string; title: string; colour?: string; children: ReactNode }) {
+  return (
+    <View style={{ backgroundColor: bg, paddingHorizontal: 20, paddingVertical: 12, gap: 8 }}>
+      <Display size={20} colour={colour} accessibilityRole="header">{title}</Display>
+      {children}
+    </View>
+  );
+}
+
+function Clues({ practice, onClose }: Props & { onClose: () => void }) {
+  const words = PRACTICE.clues;
+  const said = claim(practice);
+  const name = nameOf(practice, said.seat);
+  return (
+    <Stage bg={LILAC} footBg={LILAC} dark foot={<Cta label={PRACTICE.close} onPress={onClose} />}>
+      <View style={{ backgroundColor: GREEN }}><Title left size={31} colour={WHITE}>{words.title}</Title></View>
+      <Band bg={GREEN} title={words.saw} colour={WHITE}>
+        {clueRows(practice).map((row) => (
+          <View key={`${row.day}-${row.seat}`} accessible accessibilityLabel={row.cleared ? `${row.line}. ${words.notMole}` : row.line} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Shoe id={shoeOf(practice, row.seat)} mood={row.stopped ? 'nervous' : 'neutral'} size={56} />
+            <View style={{ flex: 1 }}>
+              <Body weight={700} line={1.25} colour={WHITE}>{row.line}</Body>
+              {row.cleared && <Body weight={800} size={15} line={1.25} colour={YELLOW}>{words.notMole}</Body>}
+            </View>
+          </View>
+        ))}
+      </Band>
+      <Band bg={CREAM} title={words.news}>
+        {newsRows(practice).map((row) => (
+          <View key={row.day} accessible accessibilityLabel={`${row.day}: ${row.counted}`} style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14 }}>
+            <Body weight={700} line={1.3} colour={INK} style={{ minWidth: 96 }}>{row.day}</Body>
+            <Body weight={700} line={1.3} colour={INK}>{row.counted}</Body>
+          </View>
+        ))}
+      </Band>
+      <Band bg={LILAC} title={words.said}>
+        <View accessible accessibilityLabel={`${says(name, said.line)} ${words.lie}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Shoe id={shoeOf(practice, said.seat)} mood="nervous" size={80} />
+          <View style={{ flex: 1, gap: 4 }}>
+            <View style={{ backgroundColor: WHITE, borderRadius: 20, paddingVertical: 10, paddingHorizontal: 14 }}><Body weight={700} line={1.25} colour={INK}>{said.line}</Body></View>
+            <Body weight={700} size={15} line={1.25} colour={INK}>{words.lie}</Body>
           </View>
         </View>
-        <Heading>{words.ask}</Heading>
-        <Pick practice={practice} many chosen={chosen} onChoose={choose} />
-        <Small center>{words.note}</Small>
-      </Content>
-    </Page>
+      </Band>
+    </Stage>
   );
 }
 
 function Vote({ practice }: Props) {
-  const c = useColours();
-  const words = PRACTICE.vote;
   const [chosen, setChosen] = useState<Seat | null>(null);
+  const [clues, setClues] = useState(false);
+  const { insets, stacked } = useLayout();
+  const k = useScale();
   const press = () => {
     if (chosen === null) return;
     practiceStore.next('vote', chosen);
     buzz('rigid');
   };
-  // Your own sightings, pinned on each.
-  const pinned = (seat: Seat) => {
-    const seen = sightings(practice).filter((one) => one.seat === seat);
-    const said = seen.map((one) => `${PRACTICE.night(one.night)}: ${one.stopped ? PRACTICE.stopped : PRACTICE.went}`);
-    return {
-      spoken: seen.length ? `${PRACTICE.onlyYou}. ${said.join('. ')}` : words.none,
-      shown: seen.length === 0 ? <Small colour={chosen === seat ? c.ont : c.mut}>{words.none}</Small> : (
-        <View style={{ gap: 3 }}>
-          {seen.map((one, i) => (
-            <View key={one.night} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: c.mine, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2 }}>
-              <TurnSign stopped={one.stopped} colour={c.white} size={13} />
-              <Body size={13} weight={800} colour={c.white} style={{ flexShrink: 1 }}>{said[i]!}</Body>
-            </View>
-          ))}
-        </View>
-      ),
-    };
-  };
-  const [first, second] = [counts(practice, 1), counts(practice, 2)];
+  if (clues) return <Clues practice={practice} onClose={() => setClues(false)} />;
   return (
-    <Page buttons={<><Button label={chosen === null ? words.choose : accuseButton(nameOf(practice, chosen))} pale={chosen === null} onPress={press} /><SkipButton /></>}>
-      <TopBar title={words.title} home />
-      <Content gap={10}>
-        <Box label={PRACTICE.confirmed}>{`${PRACTICE.night(1)}: ${counted(first.stopped, first.lied)}\n${PRACTICE.night(2)}: ${counted(second.stopped, second.lied)}`}</Box>
-        <Heading>{words.ask}</Heading>
-        <Small>{words.sightings}</Small>
-        <Pick practice={practice} chosen={chosen === null ? [] : [chosen]} onChoose={setChosen} under={pinned} />
-      </Content>
-    </Page>
+    <Stage bg={INK} dark foot={<Cta label={chosen === null ? PRACTICE.vote.choose : accuseButton(nameOf(practice, chosen))} look={chosen === null ? 'pale' : 'lilac'} onPress={press} />}>
+      <View style={{ flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'flex-start' : 'flex-end', justifyContent: 'space-between', gap: 8, paddingTop: insets.top + (stacked ? 44 : 28), paddingHorizontal: 20, paddingBottom: 10 }}>
+        <Display size={31 * Math.min(1, k)} line={1.12} colour={WHITE} accessibilityRole="header">{stacked ? PRACTICE.vote.ask : PRACTICE.vote.ask.replace(' the', '\nthe')}</Display>
+        <Tap onPress={() => setClues(true)} style={{ minHeight: tokens.height.tap, justifyContent: 'center', borderRadius: 22, paddingHorizontal: 16, paddingVertical: 6, backgroundColor: GREEN, borderWidth: 2, borderColor: WHITE }}>
+          <Body weight={700} line={1.2} colour={WHITE}>{PRACTICE.clues.title}</Body>
+        </Tap>
+      </View>
+      <Wall practice={practice} chosen={chosen === null ? [] : [chosen]} onChoose={setChosen} />
+    </Stage>
   );
 }
 
-/** The part of the unmasking clip where the mole climbs out, in its seconds. */
-const OUT = { from: 10, to: 10.65 };
-const ANY_ORDER = lightOrder(0, 0, 6);
-
-/** The unmasking's mole, out of its shoe. With reduced motion it is already out. */
-function ClimbingOut({ shoe, tall }: { shoe: ShoeId; tall: number }) {
-  const [, , w, h] = unmasking.who[shoe].shoe.box;
-  const wide = (tall * w) / h;
-  const art = moleScale(shoe, wide, tall);
-  const [calm] = useState(isCalm);
-  const t = useSharedValue(calm ? OUT.to : OUT.from);
-  // The card comes in first.
-  useEffect(() => t.set(withDelay(320, withTiming(OUT.to, { duration: (OUT.to - OUT.from) * 1000, easing: Easing.linear }))), [t]);
-  const frame = useDerivedValue(() => unmaskFrame(t.get(), { w: wide, h: tall, short: false, order: ANY_ORDER, art }));
-  const layers = useMemo(() => moleLayers(shoe, wide, tall), [shoe, wide, tall]);
-  return <SvgScene layers={layers} frame={frame} width={wide} height={tall} spills />;
-}
-
-/** One traveller on one night, as a picture and two words. */
-function Fact({ practice, seat, night, tag }: Props & { seat: Seat; night: Night; tag?: string }) {
-  const c = useColours();
-  const went = !stopped(practice, seat, night);
+function Happened({ practice, onClose }: Props & { onClose: () => void }) {
+  const { stacked } = useLayout();
+  const k = useScale();
+  const story = happened(practice);
+  const name = (who: Who) => (who === 'you' ? PRACTICE.you : nameOf(practice, who));
+  const day = (title: string, bg: string, parts: Part[]) => (
+    <Band bg={bg} title={title}>
+      <View style={{ flexDirection: stacked ? 'column' : 'row', justifyContent: 'space-around', gap: 8 }}>
+        {parts.map((part) => (
+          <View key={String(part.who)} accessible accessibilityLabel={`${name(part.who)}. ${part.line}`} style={{ flex: stacked ? undefined : 1, alignItems: 'center', gap: 4 }}>
+            <Shoe id={part.who === 'you' ? practice.you : shoeOf(practice, part.who)} mood={part.who === practice.deal.mole ? 'suspicious' : part.who === 'you' ? 'neutral' : 'nervous'} size={100 * k} />
+            {part.who !== 'you' && <Body weight={800} line={1.2} colour={INK} center>{name(part.who)}</Body>}
+            <Body weight={600} size={15} line={1.25} colour={INK} center>{part.line}</Body>
+          </View>
+        ))}
+      </View>
+    </Band>
+  );
   return (
-    <View style={{ flex: 1, alignItems: 'center', backgroundColor: c.card, borderRadius: 14, padding: 6, gap: 2 }}>
-      <Body size={13} weight={800} line={1.2} colour={c.mut}>{PRACTICE.night(night)}</Body>
-      <TurnSign stopped={!went} colour={c.t} />
-      <Body size={14} weight={800} line={1.2} center>{went ? PRACTICE.went : PRACTICE.stopped}</Body>
-      {tag !== undefined && <Body size={12} weight={800} line={1.2} center colour={tag === PRACTICE.reveal.youSaw ? c.mine : c.mut}>{tag}</Body>}
-    </View>
+    <Stage bg={INK} dark foot={<Cta label={PRACTICE.close} look="lilac" onPress={onClose} />}>
+      <Title left size={29} colour={WHITE}>{PRACTICE.reveal.happened}</Title>
+      {day(PRACTICE.clues.yesterday, LILAC, story.yesterday)}
+      {day(PRACTICE.clues.today, CREAM, story.today)}
+      <View style={{ flexGrow: 1, justifyContent: 'center', padding: 16 }}><Body weight={600} line={1.3} colour={WHITE} center>{PRACTICE.reveal.full}</Body></View>
+    </Stage>
   );
 }
 
-/** The result's most useful evidence: what you saw that settled it, or the two it left. */
-function evidence(p: Practice) {
-  const left = candidates(p);
-  const mole = moleOf(p);
-  const seen = sightings(p);
-  const name = (seat: Seat) => nameOf(p, seat);
-  if (left.length > 1) return { line: leftTwo(left.map(name)), shown: [] };
-  const caught = seen.find((one) => one.night === 2 && one.stopped);
-  if (caught) return { line: caughtStopping(name(mole)), shown: [caught] };
-  const cleared = seen.filter((one) => !one.stopped);
-  return { line: leftOver([...new Set(cleared.map((one) => name(one.seat)))], name(mole)), shown: cleared };
-}
-
+/** Right is bright, with confetti, a worried mole and the others laughing. Wrong is dark, with the mole grinning. */
 function Reveal({ practice }: Props) {
-  const c = useColours();
-  const { height, stacked } = useLayout();
-  const [all, setAll] = useState(false);
-  const words = PRACTICE.reveal;
-  const [mole, fibber, vote] = [moleOf(practice), fibberOf(practice), practice.vote!];
-  const name = (seat: Seat) => nameOf(practice, seat);
-  const { right, certain } = verdict(practice);
-  const { line, shown } = evidence(practice);
-  const tall = stacked || height < SHORT_UNDER ? 130 : 200;
-  const title = !right ? words.wrong : certain ? words.right : words.good;
-  const seen = (night: Night) => (sightings(practice).some((one) => one.seat === vote && one.night === night) ? words.youSaw : words.notSeen);
-  const fibberTarget = name(spiedOn(practice, fibber, 1) as Seat);
-  const happened = vote === fibber ? fibberCleared(name(vote), fibberTarget) : alwaysWent(name(vote));
-  return (
-    <Page buttons={<><Button label={words.again} onPress={practiceStore.start} /><TextButton label={words.home} onPress={skip} /></>}>
-      <TopBar title={words.title} home />
-      <Content gap={10}>
-        <Rise>
-          <View accessible accessibilityLabel={`${title}. ${isMole(name(mole))}`} style={{ backgroundColor: c.orange, borderRadius: tokens.radius.card, padding: 12, alignItems: 'center', gap: 2 }}>
-            <Display size={tokens.size.h2} colour={c.ink} center accessibilityRole="header">{title}</Display>
-            <ClimbingOut shoe={shoeOf(practice, mole)} tall={tall} />
-            <Body weight={800} size={18} colour={c.ink} center>{isMole(name(mole))}</Body>
-          </View>
-        </Rise>
-        <Box label={shown.length ? PRACTICE.onlyYou : PRACTICE.confirmed} mine={shown.length > 0} spoken={!right && certain ? `${pointed(name(mole))} ${line}` : line}>
-          {shown.length > 0 && (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {shown.map((one) => (
-                <View key={`${one.seat}-${one.night}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginRight: 8 }}>
-                  <Face shoe={shoeOf(practice, one.seat)} size={36} />
-                  <TurnSign stopped={one.stopped} colour={c.white} />
-                  <Body size={12} weight={800} line={1.2} colour={c.white}>{PRACTICE.night(one.night)}</Body>
-                </View>
-              ))}
-            </View>
-          )}
-          {!right && certain && <Body weight={800} line={1.3} colour={shown.length ? c.white : c.t}>{pointed(name(mole))}</Body>}
-          <Body weight={700} line={1.3} colour={shown.length ? c.white : c.t}>{line}</Body>
-        </Box>
-        {!right && (
-          <View accessible accessibilityLabel={`${name(vote)}. ${PRACTICE.night(1)}: ${stopped(practice, vote, 1) ? PRACTICE.stopped : PRACTICE.went}, ${seen(1)}. ${PRACTICE.night(2)}: ${PRACTICE.went}, ${seen(2)}. ${happened}`} style={{ gap: 6 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Face shoe={shoeOf(practice, vote)} mood="innocent" size={40} />
-              <Fact practice={practice} seat={vote} night={1} tag={seen(1)} />
-              <Fact practice={practice} seat={vote} night={2} tag={seen(2)} />
-            </View>
-            <Body weight={700} line={1.3} center>{happened}</Body>
-          </View>
-        )}
-        {(right || vote !== fibber) && <Body center line={1.3}>{fibbed(name(fibber), fibberTarget)}</Body>}
-        <Button label={all ? words.hide : words.both} second onPress={() => setAll(!all)} />
-        {all && <BothNights practice={practice} />}
-        <Small center>{words.full}</Small>
-      </Content>
-    </Page>
-  );
-}
+  const [story, setStory] = useState(false);
+  const { insets } = useLayout();
+  const k = useScale();
+  const { right, title, note, spoken } = verdict(practice);
+  if (story) return <Happened practice={practice} onClose={() => setStory(false)} />;
 
-/** The whole mystery as a grid: who stopped, who spied on whom, and who lied. */
-function BothNights({ practice }: Props) {
-  const c = useColours();
-  const rows: Who[] = ['you', ...SEATS];
-  const cell = (who: Who, night: Night) => {
-    const halted = who === 'you' || stopped(practice, who, night);
-    const on: Who[] = who === 'you' ? (night === 1 ? [practice.one!] : [...practice.two!]) : [spiedOn(practice, who, night)].filter((one) => one !== null);
-    const notes = on.length ? `Spied on ${on.map((one) => (one === 'you' ? 'you' : nameOf(practice, one))).join(' and ')}` : '';
-    const struck = who === moleOf(practice);
-    const lied = who !== 'you' && halted;
-    const words = [halted ? PRACTICE.stopped : PRACTICE.went, notes, struck ? PRACTICE.sabotaged : '', lied ? PRACTICE.lie : ''].filter(Boolean);
-    return { halted, notes, struck, lied, spoken: `${PRACTICE.night(night)}: ${words.join(', ')}` };
-  };
+  const mole = shoeOf(practice, practice.deal.mole);
+  const accused = shoeOf(practice, practice.vote!);
+  const crowd = [...[5, 4, 3].map((seat) => shoeOf(practice, seat)), practice.you, ...[6, 2, 1, 0].map((seat) => shoeOf(practice, seat))].filter((id) => id !== mole && (right || id !== accused));
+  const bg = right ? '#FFE58A' : NIGHT;
+  // Otto's drawing of the mole sits lower and is wider than the others'.
+  const [top, wide] = mole === 'otto' ? [44, 266] : [84, 221];
   return (
-    <Animated.View entering={FadeInDown.duration(240)} style={{ gap: 6 }}>
-      {rows.map((who) => {
-        const nights = [cell(who, 1), cell(who, 2)];
-        return (
-          <View key={String(who)} accessible accessibilityLabel={`${whoName(practice, who)}. ${nights.map((one) => one.spoken).join('. ')}.`} style={{ backgroundColor: c.card, borderRadius: 16, padding: 8, gap: 4 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              {who !== 'you' && <Face shoe={shoeOf(practice, who)} size={26} />}
-              <Body weight={800}>{whoName(practice, who)}</Body>
-            </View>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              {nights.map((one, i) => (
-                <View key={i} style={{ flex: 1, gap: 2 }}>
-                  <Body size={12} weight={800} line={1.2} colour={c.mut}>{PRACTICE.night((i + 1) as Night)}</Body>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 4 }}>
-                    <TurnSign stopped={one.halted} colour={c.t} size={14} />
-                    <Body size={13} weight={800} line={1.2}>{one.halted ? PRACTICE.stopped : PRACTICE.went}</Body>
-                    {one.lied && <Lie />}
-                  </View>
-                  {one.notes !== '' && <Body size={13} line={1.25}>{one.notes}</Body>}
-                  {one.struck && <View style={{ alignSelf: 'flex-start', backgroundColor: c.orange, borderRadius: 8, paddingHorizontal: 6 }}><Body size={12} line={1.3} weight={800} colour={c.ink}>{PRACTICE.sabotaged}</Body></View>}
+    <Stage bg={bg} footBg={INK} dark={!right} foot={<><Link label={PRACTICE.reveal.happened} colour={WHITE} onPress={() => setStory(true)} /><Cta label={PRACTICE.reveal.again} look="lilac" onPress={practiceStore.start} /></>}>
+      <View style={{ flexGrow: 1, overflow: 'hidden', backgroundColor: bg }}>
+        <Rays colour="#FFFFFF" opacity={right ? 0.35 : 0.07} />
+        {right && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}><Confetti /></View>}
+        <View accessible accessibilityRole="header" accessibilityLabel={spoken} style={{ paddingTop: insets.top + 30, paddingHorizontal: 30 }}>
+          <Display size={38 * Math.min(1, k)} line={1.12} colour={right ? INK : WHITE} center>{title.replace(right ? /(?<=caught) / : / (?=got)/, '\n')}</Display>
+        </View>
+        <Art from={140} to={486} style={{ minHeight: 250 * Math.min(1, k) }}>
+          {(at) => (
+            <>
+              {!right && <View style={{ position: 'absolute', left: 0, right: 0, top: at.y(400), bottom: 0, backgroundColor: FLOOR }} />}
+              <Animated.View entering={FadeInDown.delay(150).duration(360)} style={{ position: 'absolute', left: at.x((right ? 187 : 238) - wide / 2), top: at.y(right ? top + 46 : top + 54) }}>
+                <Mole id={mole} width={wide * at.k} caught={right} />
+              </Animated.View>
+              {!right && <Stood id={accused} mood="nervous" x={at.x(72)} y={at.y(402)} size={124 * at.k} />}
+              {!right && (
+                <View style={{ position: 'absolute', left: at.x(14), bottom: at.h - at.y(accused === 'stan' || accused === 'duchess' ? 314 : 286) }}>
+                  <Bubble name={shoeName(accused)} line={PRACTICE.reveal.told} size={16} tail="down" />
                 </View>
-              ))}
-            </View>
-          </View>
-        );
-      })}
-    </Animated.View>
+              )}
+              {right
+                ? crowd.map((id, i) => (i < 2
+                  ? <Stood key={id} id={id} mood="laughing" flip={i === 1} x={at.x([52, 323][i]!)} y={at.y(388)} size={80 * at.k} />
+                  : <Stood key={id} id={id} mood="laughing" flip={i > 4} x={at.x(48 + (i - 2) * 69.5)} y={at.y(i % 2 ? 472 : 478)} size={70 * at.k} />))
+                : crowd.map((id, i) => <Stood key={id} id={id} mood="shocked" flip={i > 2} x={at.x(38 + i * 59.8)} y={at.y(476)} size={60 * at.k} />)}
+            </>
+          )}
+        </Art>
+      </View>
+      <View style={{ backgroundColor: INK, paddingHorizontal: 24, paddingTop: 16 }}>
+        <Body weight={700} size={18} line={1.3} colour={WHITE} center>{note}</Body>
+      </View>
+    </Stage>
   );
 }

@@ -2,20 +2,16 @@
 // The practice mystery through its screens.
 import { button, gameAt, KEY, launch, lib, mockDisk, mockFelt, mockLuck, path, PLAYER, press, put, words } from './app-for-tests';
 
-import { travellers } from '@trust-no-sole/art';
-import { candidates, fibberOf, moleOf, newPractice, opening, stopped, type Practice, type Seat } from './game/practice';
-import { PRACTICE } from './words/practice';
+import { candidates, newPractice, SEATS, type Pair, type Practice, type Seat } from './game/practice';
+import {
+  accuseButton, claim, clueRows, happened, nameOf, newsRows, PRACTICE, replies, roadLines, sayButton, says, sawYesterday, shareButton, spyButton, talkOpening, verdict,
+} from './words/practice';
 
 const SAVE = 'trust-no-sole-practice';
-const NAMES = ['Pip', 'Otto', 'Juno', 'Magda'] as const;
 const page = () => words().join('\n');
 const practice = () => JSON.parse(mockDisk.get(SAVE)!) as Practice;
-const name = (seat: Seat) => NAMES[seat];
-const labels = () => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { screen } = require('@testing-library/react-native') as typeof import('@testing-library/react-native');
-  return (label: RegExp) => screen.queryAllByLabelText(label).length > 0;
-};
+const has = (...texts: string[]) => texts.forEach((text) => expect(page()).toContain(text));
+const labelled = (label: string) => lib.screen.queryAllByLabelText(label).length > 0;
 
 const open = async (fontScale?: number, size?: [number, number]) => {
   await launch('/', undefined, fontScale, size);
@@ -25,173 +21,160 @@ const open = async (fontScale?: number, size?: [number, number]) => {
   if (path() !== '/') await lib.act(() => router.dismissTo('/'));
   await press(/^Practice mystery/);
 };
-const mine = () => {
-  const p = practice();
-  return `I spied on ${name(p.one!)}. ${name(p.one!)} ${stopped(p, p.one!, 1) ? 'stopped too' : 'kept going'}.`;
-};
-const spyOne = async (seat: Seat) => {
-  await press(new RegExp(`^${name(seat)}`), 'radio');
-  await press(`Spy on ${name(seat)}`);
-};
-const spyTwo = async (a: Seat, b: Seat) => {
-  await press(new RegExp(`^${name(a)}`), 'checkbox');
-  await press(new RegExp(`^${name(b)}`), 'checkbox');
-  await press(`Spy on ${name(a)} and ${name(b)}`);
-};
-const accuse = async (seat: Seat) => {
-  await press(new RegExp(`^${name(seat)}\\.`), 'radio');
-  await press(`Accuse ${name(seat)}`);
-};
-/** From the first page to the vote. */
-async function toVote(one: Seat, share: boolean, two: [Seat, Seat]) {
-  await press('Start night 1');
-  await spyOne(one);
-  await press('Continue');
-  await press(share ? `Say: "${mine()}"` : 'Keep it private');
-  await press('Continue');
-  await spyTwo(...two);
-  await press('Continue');
+
+type Choices = { one: Seat; lie1: boolean; share: boolean; two: Pair; lie2: boolean; vote: Seat };
+const done = (seed: number, c: Choices, you = PLAYER.shoe as Practice['you']): Practice => ({ ...newPractice(you, seed), ...c, at: 'reveal' });
+/** A seed and choices whose reveal says this. */
+function find(note: RegExp, right: boolean, lie = false) {
+  for (let seed = 1; seed < 400; seed++) {
+    for (const one of SEATS) {
+      for (const vote of SEATS) {
+        const two: Pair = [(one + 1) % 7, (one + 3) % 7];
+        const c: Choices = { one, lie1: lie, share: !lie, two, lie2: lie, vote };
+        const v = verdict(done(seed, c));
+        if (v.right === right && note.test(v.note)) return { seed, c };
+      }
+    }
+  }
+  throw new Error(`No path says ${note}`);
 }
 
-/** Chance's number for a practice, and who plays which part in it. */
-const LUCK = 3;
-const parts = () => newPractice(PLAYER, LUCK);
-const [mole, fibber, c, d] = parts().parts;
+const who = (seat: Seat) => nameOf(practice(), seat);
+const choose = (seat: Seat, role: 'radio' | 'checkbox' = 'radio') => press(who(seat), role);
+const say = async (kept: boolean) => {
+  await press(kept ? PRACTICE.say.kept : PRACTICE.say.stopped, 'radio');
+  await press(sayButton(kept));
+};
+/** What each page asks of you, in order. */
+const steps = (c: Choices): (() => Promise<unknown>)[] => [
+  () => press(PRACTICE.meet.go),
+  () => press(PRACTICE.meet.choose),
+  async () => { await choose(c.one); await press(spyButton([who(c.one)])); },
+  () => say(c.lie1),
+  () => press(PRACTICE.news.see),
+  () => press(PRACTICE.next),
+  () => press(c.share ? shareButton(practice()) : PRACTICE.talk.keep),
+  () => press(PRACTICE.next),
+  () => press(PRACTICE.gift.choose),
+  async () => { await choose(c.two[0], 'checkbox'); await choose(c.two[1], 'checkbox'); await press(spyButton(c.two.map(who))); },
+  () => say(c.lie2),
+  () => press(PRACTICE.news.see),
+  () => press(PRACTICE.saw.vote),
+  async () => { await choose(c.vote); await press(accuseButton(who(c.vote))); },
+];
+const play = async (c: Choices, upTo = 14) => { for (const step of steps(c).slice(0, upTo)) await step(); };
+
+const C: Choices = { one: 0, lie1: false, share: true, two: [1, 2], lie2: false, vote: 3 };
+const SEED = 3;
+const BANNED = /night \d|\b\d(st|nd|rd|th) night|both nights|calais|paris|lyon|geneva|turin|florence/i;
 
 beforeEach(() => put(null));
 
-test('a correct accusation with proof: the result, the sighting that settled it and the mole out of its shoe', async () => {
-  mockLuck.push(LUCK);
+test('every page says what the path says, with no numbered nights or town names', async () => {
+  mockLuck.push(SEED);
   await open();
-  expect(page()).toMatch('One of us is the mole.');
-  expect(page()).toMatch("You're innocent.");
-  expect(page()).toMatch('Road to Rome: 5 days');
-  await press('Start night 1');
-  expect(page()).toMatch('In a real trip, stopping costs you distance.');
-  await spyOne(fibber);
-  expect(page()).toMatch('3 stopped');
-  expect(page()).toMatch('2 lied');
-  expect(page()).toMatch(`You saw ${name(fibber)} stop.`);
-  expect(page()).toMatch(PRACTICE.onlyYou);
-  expect(page()).toMatch(PRACTICE.claims);
-  await press('Continue');
-  expect(page()).toMatch('Anyone can lie.');
-  await press(`Say: "${mine()}"`);
-  await press('Continue');
-  expect(page()).toMatch(PRACTICE.opinions);
-  expect(page()).toMatch('In a real trip you only spy on two if you walk double your goal.');
-  await spyTwo(mole, c);
-  expect(page()).toMatch('2 stopped');
-  expect(page()).toMatch('1 lied');
-  expect(page()).toMatch('Someone spied on you today.');
-  await press('Continue');
-  expect(labels()(new RegExp(`^${name(mole)}\\. ${PRACTICE.onlyYou}\\. Night 2: Stopped`))).toBe(true);
-  await accuse(mole);
-  expect(page()).toMatch('You got the mole');
-  expect(page()).toMatch(`${name(mole)} is the mole.`);
-  expect(page()).toMatch(`You saw ${name(mole)} stop on night 2, when only you and one other did.`);
-  expect(page()).toMatch(`${name(fibber)} stopped on night 1 to spy on ${name(d)}, then lied.`);
-  expect(page()).toMatch('Real trips: 5 days, lies and mole tricks.');
-  expect(labels()(/Night 1: Stopped, Spied on/)).toBe(false);
-  await press(PRACTICE.reveal.both);
-  expect(labels()(new RegExp(`^${name(mole)}\\. Night 1: Stopped, Spied on ${name(c)}, Sabotaged, Lied\\. Night 2: Stopped, Spied on you, Sabotaged, Lied\\.`))).toBe(true);
-  expect(labels()(new RegExp(`^${name(fibber)}\\. Night 1: Stopped, Spied on ${name(d)}, Lied\\. Night 2: Kept going\\.`))).toBe(true);
-  expect(labels()(/^You\. Night 1: Stopped/)).toBe(true);
-});
-
-test('seeing only people who kept going can leave one: that is proof too', async () => {
-  mockLuck.push(LUCK);
-  await open();
-  await toVote(d, false, [c, fibber]);
-  await accuse(mole);
-  expect(page()).toMatch('You got the mole');
-  expect(page()).toMatch(`so only ${name(mole)} was left.`);
-});
-
-test('a right guess without proof is called a guess, and says which two were left', async () => {
-  mockLuck.push(LUCK);
-  await open();
-  await toVote(mole, false, [c, d]);
-  await accuse(mole);
-  expect(page()).toMatch('Good guess');
-  expect(page()).not.toMatch('You got the mole');
-  expect(page()).toMatch(/Your clues left \w+ and \w+\. Either could have done it\./);
-});
-
-test('wrong with proof in hand: the clues did point to the mole, and what the accused really did', async () => {
-  mockLuck.push(LUCK);
-  await open();
-  await toVote(c, true, [mole, d]);
-  await accuse(fibber);
-  expect(page()).toMatch('Not this time');
-  expect(page()).toMatch(`Your clues did point to ${name(mole)}.`);
-  expect(page()).toMatch(`${name(fibber)} stopped on night 1 to spy on ${name(d)}, then lied. ${name(fibber)} kept going on night 2, so could not have sabotaged that night.`);
-  expect(page()).toMatch(PRACTICE.reveal.notSeen);
-});
-
-test('wrong without proof: the two that were possible, and no claim that anything was proven', async () => {
-  mockLuck.push(LUCK);
-  await open();
-  await toVote(fibber, false, [c, d]);
-  await accuse(c);
-  expect(candidates(practice())).toHaveLength(2);
-  expect(page()).toMatch('Not this time');
-  expect(page()).not.toMatch('did point');
-  expect(page()).toMatch(/Your clues left \w+ and \w+\./);
-  expect(page()).toMatch(`${name(c)} kept going both nights. A mole has to stop to sabotage.`);
-});
-
-test('sharing a stop is denied and turns suspicion on you; a private clue says nothing', async () => {
-  mockLuck.push(LUCK);
-  await open();
-  await press('Start night 1');
-  await spyOne(mole);
-  await press('Continue');
-  await press(`Say: "${mine()}"`);
-  expect(page()).toMatch("That's not true!");
-  expect(page()).toMatch(`I think it's ${name(mole)}.`);
-  await press('Continue');
-  expect(labels()(new RegExp(`^${name(mole)} suspects you\\.`))).toBe(true);
-
-  mockLuck.push(LUCK);
-  await press('Skip practice');
-  await press(/^Practice mystery/);
-  await press('Start night 1');
-  await spyOne(c);
-  await press('Continue');
-  await press('Keep it private');
-  expect(page()).toMatch('Nobody learns your clue.');
-  expect(page()).not.toMatch('I spied on');
-  await press('Continue');
-  expect(labels()(new RegExp(`^${name(opening(practice()).think.by)} suspects`))).toBe(true);
-});
-
-test('sharing that someone kept going clears them in the others’ eyes', async () => {
-  mockLuck.push(LUCK);
-  await open();
-  await press('Start night 1');
-  await spyOne(c);
-  await press('Continue');
-  await press(`Say: "${mine()}"`);
-  expect(page()).toMatch(`${name(c)} looks relieved.`);
-  await press('Continue');
-  expect(labels()(new RegExp(`suspects ${name(c)}\\.`))).toBe(false);
-});
-
-test('each step survives a restart, and Back leaves for Home without undoing anything', async () => {
-  mockLuck.push(LUCK);
-  await open();
-  const steps = [
-    () => press('Start night 1'),
-    () => spyOne(0),
-    () => press('Continue'),
-    () => press('Keep it private'),
-    () => press('Continue'),
-    () => spyTwo(1, 2),
-    () => press('Continue'),
-    () => accuse(3),
+  const p = () => practice();
+  const looks = [
+    () => has(PRACTICE.meet.title, says(nameOf(p(), 5), PRACTICE.meet.notMe)),
+    () => roadLines(p()).forEach((one) => expect(labelled(says(nameOf(p(), one.seat), one.line))).toBe(true)),
+    () => has(PRACTICE.spy.one),
+    () => has(PRACTICE.say.ask, PRACTICE.say.note),
+    () => { has(PRACTICE.news.first, newsRows(p())[0]!.counted); expect(page()).not.toContain(PRACTICE.onlyYou); },
+    () => has(sawYesterday(p()).about, PRACTICE.onlyYou),
+    () => talkOpening(p()).forEach((one) => has(says(nameOf(p(), one.seat), one.line))),
+    () => { replies(p()).forEach((one) => has(says(nameOf(p(), one.seat), one.line))); has(PRACTICE.opinions); },
+    () => has(PRACTICE.gift.title, PRACTICE.gift.note, PRACTICE.gift.without),
+    () => has(PRACTICE.spy.two, PRACTICE.spy.gift),
+    () => has(PRACTICE.say.ask),
+    () => has(PRACTICE.news.again, newsRows(p())[1]!.counted, PRACTICE.news.onlyYou),
+    () => has(PRACTICE.saw.today, ...clueRows(p()).filter((row) => row.day === 'today').map((row) => row.line.replace(/ today$/, ''))),
+    () => has(PRACTICE.vote.ask, PRACTICE.clues.title),
+    () => has(verdict(p()).spoken, verdict(p()).note),
   ];
-  for (const step of steps) {
+  const acts = steps(C);
+  for (let i = 0; i < looks.length; i++) {
+    looks[i]!();
+    expect(page()).not.toMatch(BANNED);
+    expect(button(PRACTICE.leave)).toBeTruthy();
+    await acts[i]?.();
+  }
+  expect(practice()).toMatchObject({ at: 'reveal', ...C });
+});
+
+test.each([
+  ['right, proven', /^Only you and \w+ stopped today/, true],
+  ['right, a clue from yesterday', /A good clue, not proof\./, true],
+  ['right, a guess', /^Good guess\. Your clues left \d suspects\./, true],
+  ['wrong, though you saw the mole stop', /That had to be the mole\./, false],
+  ['wrong, though you saw them keep going', /keep going\. The mole had to stop\./, false],
+  ['wrong, and open', /^It could have been \w+\. Your clues left \d suspects\./, false],
+  ['wrong, having seen a stop', /You saw \w+ stop yesterday, but only to spy\./, false],
+  ['wrong, an admitted stop', /did stop yesterday, but only to spy\./, false],
+] as const)('the reveal when %s', async (_, note, right) => {
+  const { seed, c } = find(note, right);
+  mockLuck.push(seed);
+  await open();
+  await play(c);
+  const v = verdict(practice());
+  expect(v.right).toBe(right);
+  expect(v.note).toMatch(note);
+  has(v.note);
+  expect(labelled(v.spoken)).toBe(true);
+  expect(v.spoken.startsWith(right ? 'Right. ' : 'Wrong. ')).toBe(true);
+  expect(labelled(says(who(c.vote), PRACTICE.reveal.told))).toBe(!right);
+  await press(PRACTICE.reveal.happened);
+  const story = happened(practice());
+  [...story.yesterday, ...story.today].forEach((part) => expect(labelled(`${part.who === 'you' ? PRACTICE.you : who(part.who)}. ${part.line}`)).toBe(true));
+  has(PRACTICE.reveal.full);
+  await press(PRACTICE.close);
+  has(v.note);
+});
+
+test.each([
+  [false, false, false],
+  [false, true, true],
+  [true, false, true],
+  [true, true, false],
+])('said kept going %s then %s, shared %s: both sightings, the replies and your clues', async (lie1, lie2, share) => {
+  for (const stops of [true, false]) {
+    mockDisk.delete(SAVE);
+    const seed = 11;
+    const p = newPractice(PLAYER.shoe, seed);
+    const one = SEATS.find((seat) => (seat === p.deal.mole || seat === p.deal.liar) === stops)!;
+    const c: Choices = { one, lie1, share, two: [p.deal.mole, (p.deal.mole + 1) % 7], lie2, vote: p.deal.mole };
+    mockLuck.push(seed);
+    await open();
+    await play(c, 5);
+    expect(sawYesterday(practice()).stopped).toBe(stops);
+    has(sawYesterday(practice()).about);
+    await play5to(c, 7);
+    replies(practice()).forEach((reply) => has(says(who(reply.seat), reply.line)));
+    await play5to(c, 13, 7);
+    await press(PRACTICE.clues.title);
+    const rows = clueRows(practice());
+    rows.forEach((row) => expect(labelled(row.cleared ? `${row.line}. ${PRACTICE.clues.notMole}` : row.line)).toBe(true));
+    newsRows(practice()).forEach((row) => expect(labelled(`${row.day}: ${row.counted}`)).toBe(true));
+    const said = claim(practice());
+    expect(labelled(`${says(who(said.seat), said.line)} ${PRACTICE.clues.lie}`)).toBe(true);
+    await press(PRACTICE.close);
+    await play5to(c, 14, 13);
+    await press(PRACTICE.reveal.happened);
+    const story = happened(practice());
+    expect(story.yesterday[2]!.line.endsWith(', then lied')).toBe(lie1);
+    expect(story.today[1]!.line.endsWith(', then lied')).toBe(lie2);
+    has(story.yesterday[2]!.line, story.today[1]!.line);
+    expect(candidates(practice())).toContain(practice().deal.mole);
+  }
+});
+/** The pages from one to another. */
+async function play5to(c: Choices, to: number, from = 5) {
+  for (const step of steps(c).slice(from, to)) await step();
+}
+
+test('each step survives a restart, and leaving keeps progress', async () => {
+  mockLuck.push(SEED);
+  await open();
+  for (const step of steps(C)) {
     await step();
     const [before, kept] = [page(), mockDisk.get(SAVE)];
     await launch('/practice');
@@ -200,7 +183,7 @@ test('each step survives a restart, and Back leaves for Home without undoing any
     if (practice().at === 'reveal') break;
     await open();
     expect(page()).toBe(before);
-    await lib.testRouter.back('/');
+    await press(PRACTICE.leave);
     expect(path()).toBe('/');
     await press(/^Practice mystery/);
     expect(page()).toBe(before);
@@ -209,55 +192,69 @@ test('each step survives a restart, and Back leaves for Home without undoing any
   expect(practice()).toMatchObject({ at: 'reveal', vote: 3 });
   // A finished one isn't carried on: the Home entry starts a new one.
   await open();
-  expect(practice()).toMatchObject({ at: 'intro' });
+  expect(practice()).toMatchObject({ at: 'meet' });
 });
 
-test('an older saved practice starts fresh', async () => {
-  mockDisk.set(SAVE, JSON.stringify({ version: 1, pair: ['pip', 'otto'], rest: ['juno', 'magda', 'bramble'], mole: 0, at: 'breakfast', suspect: 0 }));
+test.each([
+  JSON.stringify({ version: 2, four: ['pip', 'otto', 'juno', 'magda'], parts: [0, 1, 2, 3], at: 'intro', seed: 1 }),
+  JSON.stringify({ ...newPractice('rufus', 1), at: 'vote' }),
+  '{',
+])('an older or broken save counts as none: %s', async (text) => {
+  mockDisk.set(SAVE, text);
+  await launch('/practice');
+  expect(path()).toBe('/');
   await open();
-  expect(practice()).toMatchObject({ version: 2, at: 'intro' });
+  expect(practice()).toMatchObject({ version: 3, at: 'meet' });
 });
 
 test('Skip forgets the practice, and Play again draws again', async () => {
-  mockLuck.push(LUCK);
+  mockLuck.push(SEED);
   await open();
-  await press('Start night 1');
-  await press('Skip practice');
+  await press(PRACTICE.meet.go);
+  await press(PRACTICE.skip);
   expect(path()).toBe('/');
   expect(mockDisk.get(SAVE)).toBe('');
-  expect(page()).toMatch(PRACTICE.about);
+  has(PRACTICE.about);
 
-  mockLuck.push(LUCK, 11);
+  mockLuck.push(SEED, 11);
   await press(/^Practice mystery/);
-  await toVote(0, false, [1, 2]);
-  await accuse(0);
-  await press('Play again');
-  expect(practice()).toMatchObject({ at: 'intro', seed: 11 });
+  await play(C);
+  await press(PRACTICE.reveal.again);
+  expect(practice()).toMatchObject({ at: 'meet', seed: 11 });
 });
 
-test('nothing happens until someone is chosen, and spying and accusing are felt', async () => {
+test('nothing happens until someone is chosen, panels say what is selected, and choices are felt', async () => {
   mockFelt.length = 0;
+  mockLuck.push(SEED);
   await open();
-  await press('Start night 1');
-  await press('Choose who to spy on');
-  expect(practice().at).toBe('night1');
-  await spyOne(0);
+  await play(C, 2);
+  await press(PRACTICE.spy.chooseOne);
+  expect(practice().at).toBe('spy1');
+  await choose(0);
+  expect(button(who(0), 'radio').props.accessibilityState).toMatchObject({ checked: true });
+  expect(button(who(1), 'radio').props.accessibilityState).toMatchObject({ checked: false });
+  await press(spyButton([who(0)]));
   expect(mockFelt).toContain('heavy');
-  await press('Continue');
-  await press('Keep it private');
-  await press('Continue');
-  await press(/^Otto/, 'checkbox');
-  await press('Choose two to spy on');
-  expect(practice().at).toBe('morning');
+  await press(PRACTICE.say.choose);
+  expect(practice().at).toBe('say1');
+  await play5to(C, 9, 3);
+  await choose(1, 'checkbox');
+  await press(PRACTICE.spy.chooseTwo);
+  expect(practice().at).toBe('spy2');
+  // A third takes the place of the first.
+  await choose(2, 'checkbox');
+  await choose(4, 'checkbox');
+  await press(spyButton([who(2), who(4)]));
+  expect(practice().two).toEqual([2, 4]);
 });
 
-test('a game in progress and the first-run page are left as they were', async () => {
+test('a game in progress is left as it was, and no player means no practice', async () => {
   put(gameAt('energy', 2));
   const kept = mockDisk.get(KEY);
+  mockLuck.push(SEED);
   await open();
-  await toVote(0, true, [1, 2]);
-  await accuse(0);
-  await press('Home');
+  await play(C);
+  await press(PRACTICE.leave);
   expect(mockDisk.get(KEY)).toBe(kept);
   expect(button(/^Continue/)).toBeTruthy();
 
@@ -267,19 +264,22 @@ test('a game in progress and the first-run page are left as they were', async ()
   expect(mockDisk.get(SAVE)).toBeUndefined();
 });
 
-test.each(['pip', 'magda'] as const)('a player with the %s shoe meets four other travellers', async (shoe) => {
+test.each(['pip', 'magda'] as const)('a player with the %s shoe meets Rufus in its place', async (shoe) => {
   mockDisk.set(KEY, JSON.stringify({ ...JSON.parse(mockDisk.get(KEY)!), player: { ...PLAYER, shoe } }));
+  mockLuck.push(SEED);
   await open();
-  expect(practice().four).not.toContain(shoe);
-  for (const one of practice().four) expect(page()).toMatch(travellers[one].name);
+  await play(C, 2);
+  const names = SEATS.map(who);
+  expect(names).toContain('Rufus');
+  expect(names.map((n) => n.toLowerCase())).not.toContain(shoe);
 });
 
-test('large text on a small phone keeps every choice and button', async () => {
-  mockLuck.push(LUCK);
-  await open(2, [375, 667]);
-  expect(button('Skip practice')).toBeTruthy();
-  await toVote(moleOf(parts()), true, [fibberOf(parts()), c]);
-  await accuse(mole);
-  await press(PRACTICE.reveal.both);
-  expect(button('Play again')).toBeTruthy();
+test.each([[375, 667], [320, 568]])('large text on a %s x %s phone keeps every choice and button', async (w, h) => {
+  mockLuck.push(SEED);
+  await open(2, [w, h]);
+  expect(button(PRACTICE.skip)).toBeTruthy();
+  await play(C);
+  await press(PRACTICE.reveal.happened);
+  await press(PRACTICE.close);
+  expect(button(PRACTICE.reveal.again)).toBeTruthy();
 });
