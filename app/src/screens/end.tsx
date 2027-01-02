@@ -19,6 +19,7 @@ import { People, Portrait, Votes } from '@/ui/players';
 import { RoadBar } from '@/ui/road';
 import { StatusBar } from '@/ui/status-bar';
 import { Body, Display, Heading3, Lie } from '@/ui/text';
+import { moleEnding } from '@/words/mole';
 import { roadNow } from '@/words/road';
 import { endingWords, EVERYONE_STAYED, NEXT_TIME, NO_SABOTAGE, replayDay, replayVotes, votesTitle, yourVote, type Said } from '@/words/words';
 
@@ -31,7 +32,8 @@ export function Unmask({ game: { view }, clip: plays }: { game: Seen; clip: bool
   const { players } = view;
   const ending = view.ending!;
   const mole = players[ending.mole]!;
-  const [title, about] = endingWords(ending, players, view.seat);
+  const yours = ending.mole === view.seat ? moleEnding(ending, players, view.seat) : null;
+  const [title, about] = yours ? [yours.title, yours.about] : endingWords(ending, players, view.seat);
   // More rows of votes, or a short phone, take their room from the picture, so the button stays in sight.
   const rows = ending.counts.filter((votes) => votes > 0).length;
   const room = height - insets.top - Math.max(insets.bottom, 12) - 220 - rows * 55;
@@ -69,7 +71,7 @@ export function Unmask({ game: { view }, clip: plays }: { game: Seen; clip: bool
             {!clip.on && <View style={{ position: 'absolute', zIndex: 1, left: 10, top: 2 }}><HomeButton round colour={page.card} /></View>}
             <View style={{ alignItems: 'center' }}><SvgScene layers={climbing} frame={frame} width={wide} height={tall} spills /></View>
             <Content>
-              <Timed id="name"><Display size={tokens.size.h1} center accessibilityRole="header">{`It was ${mole.name}`}</Display></Timed>
+              <Timed id="name"><Display size={tokens.size.h1} center accessibilityRole="header">{yours?.heading ?? `It was ${mole.name}`}</Display></Timed>
               {ending.oneVote ? <YourVote ending={ending} players={players} /> : <Votes players={players} counts={ending.counts} tile={page.tile} />}
               <Timed id="result" style={{ gap: 4, paddingTop: 6 }}>
                 <Display center>{title}</Display>
