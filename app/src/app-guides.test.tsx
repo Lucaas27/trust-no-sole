@@ -171,3 +171,44 @@ test('a guide can scroll to a button that scrolls with the page, as with large t
   await renderRouter({ index: () => <Page scrollButtons buttons={<Probe />}>{null}</Page> });
   expect(scrollers.at(-1)).toBeTruthy();
 });
+
+/** Every part measures as `box` on a 390 by 844 screen, and the guide's card is 280 tall. Gives the lit part's ring and the card. */
+async function lit(step: Step, box: readonly [number, number, number, number], done: readonly GuideId[] = []) {
+  await open(tutorial(step, 1, done));
+  // The app's own copy, loaded with the page.
+  const native = jest.requireActual<typeof import('react-native')>('react-native');
+  const looks = (native.View as unknown as { prototype: { measureInWindow: jest.Mock } }).prototype.measureInWindow;
+  looks.mockImplementation(function (this: { props: { accessibilityElementsHidden?: boolean } }, to: (...at: number[]) => void) {
+    // The page's own corner is the one view without this.
+    to(...(this.props.accessibilityElementsHidden === undefined ? [0, 0, 390, 844] : box));
+  });
+  // Turning the phone makes the light look again.
+  await lib.act(() => native.Dimensions.set({ window: { width: 390, height: 844, scale: 3, fontScale: 2 } }));
+  await moment();
+  let card = button('Next').parent!;
+  while (!card.props.onLayout) card = card.parent!;
+  await lib.fireEvent(card, 'layout', { nativeEvent: { layout: { height: 280 } } });
+  await moment();
+  await moment();
+  type Node = { props: { style?: unknown }; children?: unknown[] | null };
+  const all = (node: Node): Node[] => [node, ...(node.children ?? []).flatMap((each) => (typeof each === 'object' && each ? all(each as Node) : []))];
+  const styles = all({ props: {}, children: [lib.screen.toJSON()].flat() }).map((node) => (StyleSheet.flatten(node.props.style as never) ?? {}) as { borderWidth?: number; left?: number; top?: number; width?: number; height?: number; marginBottom?: number; backgroundColor?: string });
+  looks.mockReset();
+  return { ring: styles.find((style) => style.borderWidth === 3)!, card: StyleSheet.flatten(card.props.style) as { top?: number; bottom?: number }, styles };
+}
+
+test('a lit part has room at its sides, so nothing in it touches the edge', async () => {
+  const { ring, styles } = await lit('headline', [21, 400, 348, 40], before('numbers'));
+  expect(ring).toMatchObject({ left: 11, width: 368, top: 394, height: 52 });
+  expect(styles.some((style) => style.marginBottom)).toBe(false);
+});
+
+test('a lit part too tall for the screen ends above the words, and the page scrolls it there', async () => {
+  const { ring, card, styles } = await lit('energy', [21, 200, 348, 800]);
+  expect(ring.top! + ring.height!).toBeLessThan(card.top!);
+  // The page itself stops above the words, so the rest of the lit part can be scrolled up to it.
+  expect(styles.some((style) => (style.marginBottom ?? 0) >= 280)).toBe(true);
+  // What is left below it is the page's colour, not the window's.
+  const stop = styles.findIndex((style) => style.marginBottom);
+  expect(styles[stop - 1].backgroundColor).toBeDefined();
+});
