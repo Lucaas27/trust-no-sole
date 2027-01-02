@@ -106,7 +106,7 @@ const each = (names, make) => Object.fromEntries(names.map((name) => [name, make
 const travellers = each(EIGHT, (id) => ({
   name: D.CAST[id].name,
   stand: each(id === 'rufus' ? FACES : FACES.filter((mood) => mood !== 'smug'), (mood) => drawing(D.shoe(id, mood))),
-  portrait: each(id === 'rufus' ? FACES : ['neutral'], (mood) => drawing(D.face(id, mood))),
+  portrait: each(id === 'rufus' ? FACES : ['neutral', 'shocked'], (mood) => drawing(D.face(id, mood))),
 }));
 
 const pictures = {

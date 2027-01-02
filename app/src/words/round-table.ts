@@ -1,7 +1,7 @@
 // What the round table says, and where everything sits on it. All of it comes from the night's picks, the same for every role.
 import type { Named, Seat } from '@trust-no-sole/engine';
 
-import { list, suspectYou } from './words';
+import { list, suspectYou } from './words.ts';
 
 export const TABLE = {
   title: 'The round table',

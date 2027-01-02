@@ -57,6 +57,8 @@ Designed with it, and not built until trips with friends:
 
 **Then playing as the mole,** approved on 30 December 2026. *Your role* lets the mole choose, and *Your days* shows what each sabotage did. Then *Which role?* comes before a new game: Innocent, Mole or Surprise me. It remembers your last choice, and Surprise me never says which you got outside *Your role*. The tutorial, and the first game of someone who skips it, are always innocent. Screen tests pass.
 
+**Then a picture Suspects tab,** approved on 2 January 2027. *Suspects* in *Your notes* has a row for each player with the face they picked each night, and each night's top suspect under them, by the round table's own rule. It replaces the totals and most of the words. Screen tests pass, and it was seen on both simulators, with night 1 only, four nights, at the largest text and as the mole. Not seen on Android.
+
 **Next:** Home's lines.
 
 **App ID:** `com.trustnosole.app`, for iPhone and Android. Registered with Apple on 30 December 2026, and it doesn't change. HealthKit gets added to it in Milestone 5. **App Store record:** made on 30 December 2026, as "Trust No Sole" in English (UK). **Signing keys for TestFlight** wait for step 8. **Opening splash:** the logo on lilac, approved on 30 December 2026. It's always the day version, because a splash can't know whether it's night in the game. **Before anyone else gets a build:** show the fonts' licences inside the app. **Before anyone gets an Android build:** pass the same two tests on a real Android phone. Until then Android is simulated only, and SVG and Skia both stay.

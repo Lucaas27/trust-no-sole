@@ -7,6 +7,7 @@ import { viewFor, type Move, type View } from '@trust-no-sole/engine';
 import { playThrough } from '../../../packages/engine/src/random-games.ts';
 import { hintFor } from './hint.ts';
 import { OTHERS_MAY_NOT, whatYouKnow } from './what-you-know.ts';
+import { leaders, tally } from './round-table.ts';
 import { A_TRICK, placeBoxes, suspectsSoFar, whatEveryoneSaid, yourDays, type Line } from './your-notes.ts';
 
 const NAMES = ['Lena', 'Otto', 'Duchess', 'Magda', 'Juno', 'Bramble'];
@@ -129,18 +130,52 @@ const CAUGHT: [what: string, days: (Truth & { calm?: boolean })[], box: string][
 ];
 for (const [what, days, box] of CAUGHT) test(`the box for someone caught ${what}`, () => assert.equal(boxed(whatEveryoneSaid(truth(days))), `${box} ${OTHERS_MAY_NOT}`));
 
-test('Suspects has who picked whom on every night so far, newest first', () => {
-  const picked = (...whom: (number | null)[]) => whom.map((one) => (one === null ? null : { whom: one, tonight: true }));
-  const of = (seat: number, suspected: boolean[], ...nights: (number | null)[][]) => ({ seat, players: ['Otto', 'Lena', 'Juno', 'Pip'].map((name) => ({ name })), days: suspected.map((one, i) => ({ day: i + 1, suspected: one ? [] : null })), nights: nights.map((night) => picked(...night)) }) as unknown as View;
-  // The most suspected first, you before others picked as often, and you last among those who picked.
-  assert.deepEqual(suspectsSoFar(of(1, [true, true], [2, 2, 3, 2], [1, 0, 1, 0])), [
-    { night: 2, lines: ['You: Otto and Juno', 'Otto: Pip and you'] },
-    { night: 1, lines: ['Juno: Otto, Pip and you', 'Pip: Juno'] },
+const picked = (...whom: (number | null)[]) => whom.map((one) => (one === null ? null : { whom: one, tonight: true }));
+const suspects = (names: string[], suspected: boolean[], ...nights: (number | null)[][]) =>
+  suspectsSoFar({ seat: 0, players: names.map((name) => ({ name })), days: suspected.map((one, i) => ({ day: i + 1, suspected: one ? [] : null })), nights: nights.map((night) => picked(...night)) } as unknown as View);
+const FOUR = ['Lena', 'Magda', 'Rufus', 'Juno'];
+
+test('Suspects has a row for each player, you first, with their pick on every night so far, oldest first', () => {
+  const { nights, rows } = suspectsSoFar({ seat: 1, players: FOUR.map((name) => ({ name })), days: [{ day: 1, suspected: [] }, { day: 2, suspected: [] }], nights: [picked(2, 2, null, 2), picked(1, 0, null, 0)] } as unknown as View);
+  assert.deepEqual(nights, [1, 2]);
+  assert.deepEqual(rows.map(({ name, seat, picks }) => [name, seat, picks]), [['You', 1, [2, 0]], ['Lena', 0, [2, 1]], ['Rufus', 2, [null, null]], ['Juno', 3, [2, 0]]]);
+});
+
+test('a screen reader hears each row as one sentence, also after a changed pick, a pick repeated after a gap and no pick', () => {
+  const said = suspects(FOUR, [true, true, true], [1, 2, null, 0], [2, 0, null, null], [1, 0, null, 0]).rows.map((row) => row.said);
+  assert.deepEqual(said, [
+    'You suspected Magda on nights 1 and 3, and Rufus on night 2.',
+    'Magda suspected Rufus on night 1, and you on nights 2 and 3.',
+    "Rufus hasn't picked anyone.",
+    'Juno suspected you on nights 1 and 3.',
   ]);
-  // A night nobody picked, before the first morning, and a night that was saved without picks.
-  assert.deepEqual(suspectsSoFar(of(0, [true], [null, null, null, null])), [{ night: 1, lines: [] }]);
-  assert.deepEqual(suspectsSoFar(of(0, [false])), []);
-  assert.deepEqual(suspectsSoFar(of(0, [false, true], [1, null, null, null])), [{ night: 2, lines: ['Lena: you'] }]);
+  assert.equal(suspects(FOUR, [true, true, true], [null, 0, null, null], [null, 2, null, null], [null, 3, null, null]).rows[1]!.said, 'Magda suspected you on night 1, Rufus on night 2, and Juno on night 3.');
+  assert.equal(suspects(FOUR, [true], [null, null, null, null]).rows[0]!.said, "You haven't picked anyone.");
+});
+
+test('Top suspect is the most picked each night, with a tie, and nobody when they are all picked once', () => {
+  const { tops } = suspects(FOUR, [true, true, true, true], [3, 3, 1, null], [1, 0, 1, 0], [1, 2, 3, 0], [null, null, null, null]);
+  assert.deepEqual(tops, [
+    { night: 1, seats: [3], picks: 2, said: 'Night 1. Top suspect: Juno, 2 picks.' },
+    { night: 2, seats: [0, 1], picks: 2, said: 'Night 2. Top suspects: you and Magda, 2 picks each.' },
+    { night: 3, seats: [], picks: 0, said: 'Night 3. Nobody agreed.' },
+    { night: 4, seats: [], picks: 0, said: 'Night 4. Nobody agreed.' },
+  ]);
+});
+
+test('Top suspect says what the round table said that night', () => {
+  const eight = ['Lena', 'Magda', 'Rufus', 'Juno', 'Otto', 'Pip', 'Bramble', 'Duchess'];
+  for (const night of [[1, 0, 1, 0, 2, 2, null, null], [3, 3, 3, 0, 3, 3, 3, 3], [1, 2, 3, 4, 5, 6, 7, 0]]) {
+    const { rows, tops } = suspects(eight, [true], night);
+    assert.equal(rows.length, 8);
+    assert.deepEqual(tops[0]!.seats, leaders(tally(picked(...night), 8)));
+  }
+});
+
+test('Suspects waits for the first morning, and leaves out a night saved without picks', () => {
+  assert.deepEqual(suspects(FOUR, [false]), { nights: [], rows: suspects(FOUR, []).rows, tops: [] });
+  assert.deepEqual(suspects(FOUR, [false, true], [1, null, null, null]).nights, [2]);
+  assert.deepEqual(suspects(FOUR, [false, true], [1, null, null, null]).tops.map(({ said }) => said), ['Night 2. Nobody agreed.']);
 });
 
 test('the newest reason is in the box, and older ones are under Can\'t be the mole', () => {
