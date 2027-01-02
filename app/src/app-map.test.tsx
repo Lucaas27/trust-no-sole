@@ -6,7 +6,6 @@ import { castVote, KEY, PLAYER, button, daysShown, doubleTap, everyoneIs, gameAt
 import { quickGame } from '@trust-no-sole/engine';
 import { newGame, next, type Game, type Step } from './game/flow';
 import { TABS } from './words/your-notes';
-import { StyleSheet } from 'react-native';
 
 test('Name and shoe changes the next game and never the one you are in, from Home and from a link', async () => {
   for (const url of ['/', '/shoe']) {
@@ -213,10 +212,17 @@ test("turned over, the shoe shows your own role: its words and its sole, and not
     }
 });
 
-/** How much of something on the page shows: its opacity and that of everything around it. */
+/**
+ * How much of something on the page shows: its opacity and that of everything around it.
+ * A phone lets an animated style win over a plain one on the same view, so the highest of a view's opacities is the one that counts.
+ */
 function shows(node: ReturnType<typeof button> | null): number {
+  const opacities = (style: unknown): number[] => (Array.isArray(style) ? style.flatMap(opacities) : typeof (style as { opacity?: number } | null)?.opacity === 'number' ? [(style as { opacity: number }).opacity] : []);
   let all = 1;
-  for (; node; node = node.parent) all *= (StyleSheet.flatten((node.props as { style?: object }).style) as { opacity?: number } | undefined)?.opacity ?? 1;
+  for (; node; node = node.parent) {
+    const own = opacities((node.props as { style?: unknown }).style);
+    if (own.length) all *= Math.max(...own);
+  }
   return all;
 }
 
