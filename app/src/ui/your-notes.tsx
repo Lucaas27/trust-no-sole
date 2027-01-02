@@ -542,7 +542,10 @@ function TopFace({ view, seat, picks, size, badge, at }: { view: Seen; seat: num
 /** A row for each player, with the face they picked each night, and under them each night's top suspect. */
 function SuspectsTable({ view, nights, rows, tops }: SoFar & { view: Seen }) {
   const c = useColours();
-  const { small, body } = useLayout();
+  const layout = useLayout();
+  const { body } = layout;
+  // A short or narrow phone, such as an iPhone SE, needs the closer sizes to fit every player.
+  const small = layout.small || layout.tight || layout.width < 375;
   const few = nights.length < 3;
   const named = nights.length === 1;
   const face = small ? 30 : 40;
@@ -585,7 +588,7 @@ function SuspectsTable({ view, nights, rows, tops }: SoFar & { view: Seen }) {
           const many = seats.length > 2;
           const [size, badge, at] = many ? [18, 15, { right: -3, top: -11 }] : seats.length > 1 ? [Math.round(face * 0.66), small ? 16 : 17, { right: -6, top: -8 }] : [face, small ? 18 : 21, { right: -9, top: -7 }];
           return (
-            <View key={night} accessible accessibilityLabel={said} style={[column, across, { justifyContent: named ? 'flex-start' : 'center', flexWrap: 'wrap', columnGap: many ? 3 : small ? 9 : 10, rowGap: 9, minHeight: face }]}>
+            <View key={night} accessible accessibilityLabel={said} style={[column, across, { justifyContent: named ? 'flex-start' : 'center', columnGap: many ? 3 : small ? 9 : 10, minHeight: face }]}>
               {seats.map((seat) => <TopFace key={seat} view={view} seat={seat} picks={picks} size={size} badge={badge} at={at} />)}
               {!seats.length && <Body size={17} line={1.2} weight={800} colour={QUIET}>–</Body>}
             </View>
