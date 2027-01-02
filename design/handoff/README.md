@@ -621,6 +621,16 @@ The words beside them are above, under **A quick game's day** (soles instead of 
 
 It says nothing else about the old game: not who the mole was, and not how it was going. A game that has reached *When are we playing again?* is over, so there it doesn't ask.
 
+**Which role?** (approved 30 December 2026; `app/src/screens/which-role.tsx`). It comes after *Quick game*, *New game* and *Play again*, under the title "Quick game":
+
+| Card | Under it |
+|---|---|
+| Innocent | "Reach Rome or name the mole" |
+| Mole | "Stop them, and don't get named" |
+| Surprise me | "Anyone could be the mole, even you." |
+
+One is always chosen: Surprise me at first, then your last choice. *Start* begins the game. The arrow goes back and changes nothing. The tutorial never shows it, and neither does the first game of someone who skips the tutorial: you're innocent in both. Outside *Your role*, nothing ever says which role Surprise me gave you.
+
 **The way Home** (approved 31 December 2026): every page of a quick game that waits for you has one you can see. Pages with an arrow keep it. The others have the house:
 
 | Page | Where |

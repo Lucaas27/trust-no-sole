@@ -6,11 +6,10 @@ import { ScrollView, View } from 'react-native';
 
 import type { Player, Seen } from '@/game/flow';
 import { useShow } from '@/game/show';
-import { game as store } from '@/game/store';
 import { tokens, useLayout } from '@/theme';
 import { LinkRow } from '@/ui/controls';
 import { startOver } from '@/ui/start-over';
-import { askNew, goOn, HOW_LONG, nameAndShoe, NEW_GAME } from '@/words/words';
+import { askNew, goOn, HOW_LONG, nameAndShoe, NEW_GAME, QUICK_GAME } from '@/words/words';
 
 // Only a picture: the same six for everyone, all in the plain mood, and nothing moves.
 // Across and up are in shoe widths. The back three come first, so the front three overlap them. `row` is the place in a single row.
@@ -51,10 +50,8 @@ function Crew() {
 export function Home({ player, game }: { player: Player; game: Seen | null }) {
   const { insets, side } = useLayout();
   const show = useShow();
-  const start = () => {
-    store.start();
-    show();
-  };
+  // Nothing is lost until Start on the next page.
+  const choose = () => router.push('/new-game');
   return (
     <ScrollView style={{ backgroundColor: tokens.colour.sceneDay.sky }} contentContainerStyle={{ flexGrow: 1 }} contentInsetAdjustmentBehavior="never" alwaysBounceVertical={false} showsVerticalScrollIndicator={false}>
       <View style={{ zIndex: 1, alignItems: 'center', paddingTop: insets.top + 2, paddingBottom: 8 }} accessible accessibilityRole="header" accessibilityLabel="Trust No Sole">
@@ -64,9 +61,9 @@ export function Home({ player, game }: { player: Player; game: Seen | null }) {
         {game ? (
           <>
             <LinkRow title="Continue" about={goOn(game.view.day, game.view.balance, game.view.firstGame)} onPress={show} />
-            <LinkRow title={NEW_GAME} about={HOW_LONG} onPress={() => startOver(game, askNew, start)} />
+            <LinkRow title={NEW_GAME} about={HOW_LONG} onPress={() => startOver(game, askNew, choose)} />
           </>
-        ) : <LinkRow title="Quick game" about={HOW_LONG} onPress={start} />}
+        ) : <LinkRow title={QUICK_GAME} about={HOW_LONG} onPress={choose} />}
         <LinkRow title="How to play" about="All the rules on one page" onPress={() => router.push('/howto')} />
         {/* It moves to Settings in Milestone 4. */}
         <LinkRow title="Name and shoe" about={nameAndShoe(player)} onPress={() => router.push('/shoe')} />

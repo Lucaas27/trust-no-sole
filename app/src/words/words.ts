@@ -17,6 +17,14 @@ export const goOn = (day: number, balance: Balance, first = false) => `${first ?
 /** Home's row for starting a game, with one on or without. */
 export const NEW_GAME = 'New game';
 export const HOW_LONG = '10 to 15 minutes, no walking';
+export const QUICK_GAME = 'Quick game';
+
+export const WHICH_ROLE = { title: 'Which role?', start: 'Start' } as const;
+export const ROLES = [
+  { role: 'innocent', name: 'Innocent', about: 'Reach Rome or name the mole' },
+  { role: 'mole', name: 'Mole', about: "Stop them, and don't get named" },
+  { role: 'surprise', name: 'Surprise me', about: 'Anyone could be the mole, even you.' },
+] as const;
 /** Before a new game ends the one that's on. It says no more about it than Home does. */
 export const askNew = (day: number, { days }: Pick<Balance, 'days'>) => ({ title: 'Start a new game?', message: `Your game on ${day === days ? 'the last day' : `day ${day}`} will end. You can't get it back.`, no: 'Cancel', yes: NEW_GAME });
 

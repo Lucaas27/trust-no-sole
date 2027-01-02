@@ -1,6 +1,6 @@
 // The one place that holds the game. The trip stays in here: screens get `Seen`, which has only what you may know.
 // Never log or show the seed, the trip or the mole.
-import type { Line, Seat, Turn } from '@trust-no-sole/engine';
+import type { Line, Role, Seat, Turn } from '@trust-no-sole/engine';
 import { getRandomValues } from 'expo-crypto';
 import Storage from 'expo-sqlite/kv-store';
 import { useSyncExternalStore } from 'react';
@@ -10,15 +10,15 @@ import { pack, unpack, type Save } from './save';
 
 const KEY = 'trust-no-sole';
 
-type Open = { player: Player | null; game: Seen | null; newcomer?: true };
+type Open = { player: Player | null; game: Seen | null; newcomer?: true; role?: Role };
 let save: Save = unpack(Storage.getItemSync(KEY));
 let open: Open = show(save);
 /** The screen the game has just moved on to, until it shows. Only then does its clip play: it isn't saved, so opening the app again goes to the page itself. */
 let arriving: Step | null = null;
 const listeners = new Set<() => void>();
 
-function show({ player, game, newcomer }: Save): Open {
-  return { player, game: game && seen(game), newcomer };
+function show({ player, game, newcomer, role }: Save): Open {
+  return { player, game: game && seen(game), newcomer, role };
 }
 
 /** Saved before the screen changes, so closing the app can never lose a tap. */
@@ -42,9 +42,9 @@ export const useSaved = () => useSyncExternalStore(subscribe, now);
 /** A whole number from the phone's own secure source. */
 const chance = () => getRandomValues(new Uint32Array(1))[0]!;
 
-function begin(make: typeof newGame) {
+function begin(make: (player: Player, seed: number, light: number) => Game, choice?: Pick<Save, 'role'>) {
   if (!save.player) return;
-  write({ game: make(save.player, chance(), chance()), newcomer: undefined });
+  write({ game: make(save.player, chance(), chance()), newcomer: undefined, ...choice });
   arriving = 'role';
 }
 
@@ -52,7 +52,8 @@ export const game = {
   now,
   setPlayer: (player: Player) => write({ player }),
   /** The seed and the unmasking's light are picked separately, so seeing the light says nothing about the mole. */
-  start: () => begin(newGame),
+  /** With a role, it's the one you chose, and it's remembered. Without, you're innocent and the last choice stays. */
+  start: (role?: Role) => begin((...you) => newGame(...you, role), role && { role }),
   /** The one that teaches the game, a new thing each day. */
   startFirst: () => begin(firstGame),
   finish: () => write({ game: null }),

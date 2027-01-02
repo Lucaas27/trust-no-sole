@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 // A whole game, the green covers and the errands.
-import { castVote, KEY, OLD_NAMES, PLAYER, type Tree, button, doubleTap, gameAt, headline, launch, lib, mockDisk, noSecrets, path, phone, playScreen, playing, press, put, saved, skipClip, stayed, tab, withErrand, words, paced } from './app-for-tests';
+import { castVote, KEY, OLD_NAMES, PLAYER, type Tree, button, doubleTap, gameAt, headline, launch, lib, mockDisk, noSecrets, path, phone, playScreen, playing, press, put, saved, skipClip, stayed, tab, withErrand, words, paced, startInnocent } from './app-for-tests';
 
 import { newGame, type Game, type Step } from './game/flow';
 import { TABS } from './words/your-notes';
@@ -9,6 +9,7 @@ test('a whole ordinary game, from Home to the replay and Home again', async () =
   put(null, false);
   await launch();
   await press(/^Quick game/);
+  await startInnocent();
 
   const steps: Step[] = [];
   while (saved()!.at !== 'again') {
