@@ -504,7 +504,7 @@ test('the ending says so when the group named you', () => {
   assert.equal(about('rome', null, 40), 'You reached Rome, though a tie named nobody.');
 });
 
-test('what the mole can do, in an innocent\'s role panel: a list, with nothing to tap', () => {
+test('what the mole can do, in an innocent\'s role panel: a list, with nothing to choose', () => {
   const list = ROWS.map(({ name, what, left }) => `${name} ${left} ${what}`.replace('  ', ' ')).join(' ');
   assert.equal(list, 'No sabotage The mole does nothing today Sabotage 3 uses Blows up the bridge. The group loses most of the day\'s distance, or all of it if the mole went Fast Sabotage + False Trail 1 use Someone else looks as if they stopped Sabotage + Cover Story 1 use The mole looks as if they kept going');
   // Walking trips keep the old names until their screens are designed again, for Milestone 5.

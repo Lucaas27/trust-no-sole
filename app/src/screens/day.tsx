@@ -265,7 +265,7 @@ export function Day({ game }: { game: Seen }) {
         <TopBar title={dayTitle(day, balance)} help="energy" />
         <Content gap={close ? 8.5 : undefined}>
           <Part><RoadBar road={roadNow(view)} rome={balance.rome} plan={shut || !chosen ? 0 : kmFor(balance, players.length, pace, move)} /></Part>
-          <Part><StayCover label="Your role" holding={role} short={close}><RolePanel /></StayCover></Part>
+          <Part><StayCover label="Your role" holding={role} short={close}><RolePanel game={game} onChoose={store.turn} touched={role.touched} reveal={reveal} /></StayCover></Part>
           {!shut && (
             <>
               {out ? (
