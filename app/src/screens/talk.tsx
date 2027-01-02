@@ -10,6 +10,7 @@ import { game as store } from '@/game/store';
 import { tokens, useColours, useLayout } from '@/theme';
 import { Group, useAsking } from '@/ui/asking';
 import { Button, Tap, TextButton, Tick, TopBar } from '@/ui/controls';
+import { Part } from '@/ui/guide-part';
 import { Content, Page } from '@/ui/page';
 import { others, Picker, Portrait, spoken } from '@/ui/players';
 import { RoadBar } from '@/ui/road';
@@ -163,28 +164,30 @@ export function Talk({ game }: { game: Seen }) {
         </>
       }>
       <TopBar title={TALK.title} help="vote" />
-      <Content><RoadBar road={roadNow(view)} rome={view.balance.rome} /></Content>
-      <Content gap={14} style={{ paddingTop: 16 }}>
-        {many === 0 && <Body>{TALK.empty}</Body>}
-        {tonight.map((i) => {
-          const one = said[i]!;
-          const toYou = answer?.to === i;
-          return (
-            <View key={i} style={{ gap: 8 }}>
-              <Bubble player={view.players[one.seat]!} line={one.line} text={spokenLine(said, i, view)} yours={one.seat === view.seat} asking={toYou} />
-              {toYou && (
-                <View style={{ gap: 7, marginLeft: FACE + GAP }}>
-                  {answer.spied !== null && <Choice label={TALK.spied} opens onPress={() => start(i, answer.spied!)} />}
-                  {answer.lines.map((line) => <Choice key={JSON.stringify(line)} label={answerWords(line, view)} onPress={() => store.say(line, i)} />)}
-                  {answer.lines.some((line) => line.type === 'trick') && <TextButton label={TALK.trick} onPress={() => {
-                    notes.close();
-                    setTricks(true);
-                  }} />}
-                </View>
-              )}
-            </View>
-          );
-        })}
+      <Content><Part><RoadBar road={roadNow(view)} rome={view.balance.rome} /></Part></Content>
+      <Content style={{ paddingTop: 16 }}>
+        <Part spot="talk" style={{ gap: 14 }}>
+          {many === 0 && <Body>{TALK.empty}</Body>}
+          {tonight.map((i) => {
+            const one = said[i]!;
+            const toYou = answer?.to === i;
+            return (
+              <View key={i} style={{ gap: 8 }}>
+                <Bubble player={view.players[one.seat]!} line={one.line} text={spokenLine(said, i, view)} yours={one.seat === view.seat} asking={toYou} />
+                {toYou && (
+                  <View style={{ gap: 7, marginLeft: FACE + GAP }}>
+                    {answer.spied !== null && <Choice label={TALK.spied} opens onPress={() => start(i, answer.spied!)} />}
+                    {answer.lines.map((line) => <Choice key={JSON.stringify(line)} label={answerWords(line, view)} onPress={() => store.say(line, i)} />)}
+                    {answer.lines.some((line) => line.type === 'trick') && <TextButton label={TALK.trick} onPress={() => {
+                      notes.close();
+                      setTricks(true);
+                    }} />}
+                  </View>
+                )}
+              </View>
+            );
+          })}
+        </Part>
       </Content>
     </Page>
   );

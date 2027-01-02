@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { balances, certain, costOf, EASY, EXTRA, firstGame, GOAL, play, quickGame, viewFor } from './index.ts';
-import type { Action, Move, Seat, Trip, View } from './index.ts';
+import type { Action, Line, Move, Seat, Trip, View } from './index.ts';
 import { botOffers, openTalk } from './quick.ts';
 
 const YOU: Seat = 0;
@@ -22,9 +22,11 @@ function playDay(trip: Trip, { pace, move, spies, says }: Mine): Trip {
   const turn: Action[] = pace === EASY ? [] : [{ type: 'turn', seat: YOU, turn: { move, follow: spies.map((part) => trip.parts![part]!), alibi: says, row: 'nothing', trail: null, free: false } }];
   return act(trip, { type: 'pace', seat: YOU, tenths: pace }, ...turn, { type: 'done', seat: YOU });
 }
+/** Past Table Talk, which only the tutorial has, without a word. */
+const pastTalk = (trip: Trip) => (trip.phase === 'talk' ? act(trip, { type: 'done', seat: YOU }) : trip);
 /** Your day and the night after it. The last night waits for the vote. */
 const wholeDay = (trip: Trip, mine: Mine) => {
-  const after = playDay(trip, mine);
+  const after = pastTalk(playDay(trip, mine));
   return after.phase === 'night' ? act(after, { type: 'done', seat: YOU }) : after;
 };
 const upToVote = (trip: Trip, days: Mine[]) => days.reduce(wholeDay, trip);
@@ -342,7 +344,7 @@ test('each night the bots pick their Sole Suspects from the script, whatever you
 
 test('your own Sole Suspect is counted with theirs', () => {
   const game = tutorials[1]!;
-  const night = playDay(game, stay(GOAL));
+  const night = pastTalk(playDay(game, stay(GOAL)));
   assert.equal(night.phase, 'night');
   const who = game.parts![A]!;
   const morning = act(night, { type: 'suspect', seat: YOU, who }, { type: 'done', seat: YOU });
@@ -399,7 +401,7 @@ test('every way to play the tutorial', { skip: !askedTutorial && 'set EVERY_TUTO
   const count: Record<number, number> = {};
   const go = (trip: Trip) => {
     for (const mine of open(trip)) {
-      const after = playDay(trip, mine);
+      const after = pastTalk(playDay(trip, mine));
       if (after.phase === 'vote') {
         const left = checkClues(after, mine);
         count[left] = (count[left] ?? 0) + 1;
@@ -409,4 +411,121 @@ test('every way to play the tutorial', { skip: !askedTutorial && 'set EVERY_TUTO
   go(tutorials[askedTutorial - 1]!);
   // With one player left, and with two. The same for every seat.
   assert.deepEqual(count, { 1: 26_950_486, 2: 33_580_967 });
+});
+
+/* ---------- the tutorial's Table Talk ---------- */
+
+/** What the bots open with, a row for each night: who speaks, what, and about whom. Every number is a part. */
+const OPENING = [
+  [[A, 'accuse', B], [C, 'accuse', D], [MOLE, 'trust', C]],
+  [[A, 'claim', D]],
+  [[B, 'claim', A]],
+  [[C, 'claim', A], [MOLE, 'claim', B]],
+  [[MOLE, 'accuse', C], [C, 'accuse', MOLE]],
+];
+const PLAYS = [DRAWN, Array<Mine>(5).fill(stay(EASY)), [slip(EXTRA, MOLE, A), slip(EXTRA, MOLE, A), stay(GOAL, 'slip'), slip(EXTRA, B, C), stay(EASY)]];
+/** Every evening of a tutorial as Table Talk opens. `say` is what you do before it closes. */
+function evenings(game: Trip, days: Mine[], say: (open: Trip) => Trip = (open) => open): { talks: Trip[]; end: Trip } {
+  const talks: Trip[] = [];
+  let trip = game;
+  for (const mine of days) {
+    const day = playDay(trip, mine);
+    assert.equal(day.phase, 'talk');
+    const open = openTalk(day, 0);
+    talks.push(open);
+    const closed = pastTalk(say(open));
+    assert.equal(closed.phase, closed.day === 5 ? 'vote' : 'night');
+    trip = closed.phase === 'night' ? act(closed, { type: 'done', seat: YOU }) : closed;
+  }
+  return { talks, end: vote(trip, 1) };
+}
+const tonight = (trip: Trip) => (trip.said ?? []).filter(({ night }) => night === trip.day);
+
+test('the tutorial has Table Talk each evening, and the bots open it from the script, whatever you did', () => {
+  for (const game of tutorials) {
+    for (const days of PLAYS) {
+      const { talks } = evenings(game, days);
+      talks.forEach((trip, night) => {
+        const part = (seat: Seat) => trip.parts!.indexOf(seat);
+        assert.deepEqual(tonight(trip).map(({ seat, line, to }) => [part(seat), line.type, 'who' in line && part(line.who), to]), OPENING[night]!.map((one) => [...one, null]));
+        assert.equal(openTalk(trip, 0), trip);
+      });
+    }
+  }
+});
+
+test('every opening line about a day is what the speaker really saw that day', () => {
+  for (const game of tutorials) {
+    const { end } = evenings(game, DRAWN);
+    const claims = (end.said ?? []).flatMap((one) => (one.line.type === 'claim' ? [{ ...one, line: one.line }] : []));
+    assert.equal(claims.length, 4);
+    for (const { night, seat, line } of claims) {
+      const { deeds } = end.history[line.day - 1]!;
+      assert.equal(line.day, night);
+      assert.equal(line.saw, deeds[line.who]!.move);
+      assert.ok(deeds[seat]!.follows.some(({ who }) => who === line.who));
+      assert.equal(deeds[seat]!.alibi, 'slip');
+    }
+  }
+});
+
+/** Everything you could say on an evening. */
+const sayable = (trip: Trip): Line[] =>
+  trip.players.flatMap((_, who): Line[] =>
+    who === YOU ? [] : [{ type: 'accuse', who }, { type: 'trust', who }, ...trip.history.flatMap((_, i): Line[] => [{ type: 'ask', who, day: i + 1 }, { type: 'claim', who, day: i + 1, saw: 'stay' }, { type: 'claim', who, day: i + 1, saw: 'slip' }])],
+  );
+
+test("the bots' answers to you never tell of anything that didn't happen", () => {
+  const heard = new Set<string>();
+  for (const game of tutorials) {
+    for (const days of PLAYS) {
+      evenings(game, days, (open) => {
+        for (const line of sayable(open)) {
+          const after = play(open, { type: 'say', seat: YOU, line, to: null }, 0);
+          for (const { seat, line: back } of after.said!.slice(open.said!.length + 1)) {
+            heard.add(back.type);
+            const moved = (day: number, who: Seat) => after.history[day - 1]!.deeds[who]!.move;
+            const innocent = seat !== after.mole;
+            // No tutorial has a trick.
+            assert.notEqual(back.type, 'trick');
+            if (back.type === 'claim') assert.equal(back.saw, moved(back.day, back.who));
+            if (back.type === 'errand') assert.ok('day' in line && back.move === moved(line.day, seat));
+            if (back.type === 'stayed' && innocent) assert.ok('day' in line && moved(line.day, seat) === 'stay');
+            if (back.type === 'notTrue' && innocent) assert.ok(line.type === 'claim' && line.saw !== moved(line.day, seat));
+          }
+        }
+        return open;
+      });
+    }
+  }
+  for (const type of ['claim', 'notMe', 'stayed', 'notTrue', 'believe', 'doubt']) assert.ok(heard.has(type), type);
+});
+
+/** Says all you can, and answers nothing back. */
+function chatter(open: Trip): Trip {
+  let trip = open;
+  for (const line of sayable(open)) {
+    if (!viewFor(trip, YOU).you.sayLeft) break;
+    trip = play(trip, { type: 'say', seat: YOU, line, to: null }, 0);
+  }
+  assert.ok(trip.said!.length > open.said!.length);
+  return trip;
+}
+
+test('Table Talk changes nothing in how the tutorial goes, so the check of every way to play stands', () => {
+  for (const game of tutorials) {
+    const quiet = vote(upToVote(game, DRAWN), 1);
+    const loud = evenings(game, DRAWN, chatter).end;
+    const rest = ({ said, log, ...trip }: Trip) => trip;
+    assert.deepEqual(rest(loud), rest(quiet));
+    assert.deepEqual(viewFor(loud, YOU).ending, viewFor(quiet, YOU).ending);
+  }
+});
+
+test('a tutorial saved at night before Table Talk goes straight on to the suspects, and finishes', () => {
+  const saved: Trip = { ...playDay(tutorials[0]!, DRAWN[0]!), phase: 'night' };
+  assert.equal(openTalk(saved, 0), saved);
+  const morning = act(saved, { type: 'done', seat: YOU });
+  assert.deepEqual([morning.phase, morning.day], ['day', 2]);
+  assert.equal(vote(upToVote(morning, DRAWN.slice(1)), 1).phase, 'over');
 });
