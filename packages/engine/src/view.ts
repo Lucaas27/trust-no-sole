@@ -2,13 +2,16 @@ import { GOAL, kmAdded } from './balance.ts';
 import { trackErrand } from './errand.ts';
 import { byNight, countPicks, hasFree, wasFollowed } from './headline.ts';
 import { openLine, statementsLeft, type Table } from './talk.ts';
-import type { Deed, Ending, Named, PrivateDay, PublicDay, ReplayDay, Seat, Trip, View } from './types.ts';
+import type { Deed, Ending, Named, PrivateDay, PublicDay, ReplayDay, Row, Seat, Trip, View } from './types.ts';
+
+/** What the mole did on a finished day: the row they chose, whether the sabotage happened, and whom a False Trail named. */
+export type OwnDay = { row: Row; sabotaged: boolean; trail: Seat | null };
 
 const lied = ({ move, alibi }: Deed) => move !== alibi;
 const progress = ({ history }: Trip) => history.reduce((km, day) => km + day.covered - day.lost, 0);
 
 /** Everything one player may know, and nothing else. It lists what is allowed, and never takes the truth and removes from it. */
-export function viewFor(trip: Trip, seat: Seat): View {
+export function viewFor(trip: Trip, seat: Seat): View & { you: { days: { own: OwnDay }[] } } {
   const { players, balance, light, day, phase, history, mole } = trip;
   const mine = trip.seats[seat]!;
   const table = tableOf(trip);
@@ -71,9 +74,9 @@ function publicDays({ history, balance, phase }: Trip): PublicDay[] {
 const namedNights = ({ history }: Trip) =>
   history.flatMap(({ suspects, picked }) => (suspects ? [suspects.map((whom, seat): Named | null => (whom === null ? null : { whom, tonight: picked?.[seat] ?? true }))] : []));
 
-function privateDay({ history, mole, seats, errands, balance, players }: Trip, seat: Seat, i: number): PrivateDay {
+function privateDay({ history, mole, seats, errands, balance, players }: Trip, seat: Seat, i: number): PrivateDay & { own: OwnDay } {
   const record = history[i]!;
-  const { move, follows, row, tenths } = record.deeds[seat]!;
+  const { move, follows, row, trail, tenths } = record.deeds[seat]!;
   const followed = wasFollowed(record, seat);
   return {
     day: i + 1,
@@ -85,6 +88,8 @@ function privateDay({ history, mole, seats, errands, balance, players }: Trip, s
     noSabotage: seat === mole && move === 'stay' && tenths >= GOAL && row !== 'nothing' ? row : null,
     errandDone: seats[seat]!.errandDone === i + 1 && !byNight(errands[seat]!),
     suspect: record.suspects?.[seat] ?? null,
+    // Empty in the same shape for everybody else: older saves can hold their guesses.
+    own: seat === mole ? { row, sabotaged: record.strike !== null, trail } : { row: 'nothing', sabotaged: false, trail: null },
   };
 }
 

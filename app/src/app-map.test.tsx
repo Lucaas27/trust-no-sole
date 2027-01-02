@@ -1,5 +1,6 @@
 /// <reference types="jest" />
 // The paces, the clips, the maps and the way Home.
+import { pictures } from '@trust-no-sole/art';
 import { castVote, KEY, PLAYER, button, daysShown, doubleTap, everyoneIs, gameAt, headline, launch, lib, mockDisk, mockFelt, mockLuck, noSecrets, path, phone, playing, press, put, saved, skipClip, stayed, words, paced } from './app-for-tests';
 
 import { quickGame } from '@trust-no-sole/engine';
@@ -184,6 +185,31 @@ test('the role reveal looks and feels the same for the mole, until the shoe is t
     seen.push([during, JSON.stringify(lib.screen.toJSON()), mockFelt.join()]);
   }
   expect(seen[1]).toEqual(seen[0]);
+});
+
+test("turned over, the shoe shows your own role: its words and its sole, and nothing of the other one's", async () => {
+  const ON_SOLE = { innocent: ['You are innocent', 'Reach Rome or name the mole.'], mole: ['You are the mole', "Stop them reaching Rome. Don't get named."] } as const;
+  const sole = (role: 'innocent' | 'mole') => (role === 'mole' ? pictures.roleMole : pictures.roleInnocent).shapes;
+  for (const role of ['innocent', 'mole'] as const)
+    for (const fontScale of [1, 1.6]) {
+      everyoneIs(role);
+      put(null);
+      await launch('/', undefined, fontScale);
+      await press(/^Quick game/);
+      await skipClip();
+      await doubleTap(/^Your role/);
+      const page = words().join('\n');
+      for (const line of ON_SOLE[role]) expect(page).toContain(line);
+      for (const line of ON_SOLE[role === 'mole' ? 'innocent' : 'mole']) expect(page).not.toContain(line);
+      const drawn = JSON.stringify(lib.screen.toJSON());
+      // The last shapes differ: the mole's face is only on the mole's sole.
+      expect(drawn).toContain(sole(role).at(-1)!.d);
+      expect(drawn.includes(sole('mole').find(({ fill }) => fill === '#FF9DB5')!.d)).toBe(role === 'mole');
+      await doubleTap(/^Your role/);
+      // The sole is only on the page while it can be seen.
+      await lib.act(async () => jest.advanceTimersByTime(1000));
+      noSecrets();
+    }
 });
 
 /** The morning of a day, with what each day so far moved the group. */
