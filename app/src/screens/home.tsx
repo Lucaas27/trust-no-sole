@@ -5,10 +5,12 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import type { Player, Seen } from '@/game/flow';
+import { practiceStore, usePractice } from '@/game/practice-store';
 import { useShow } from '@/game/show';
 import { tokens, useLayout } from '@/theme';
 import { LinkRow } from '@/ui/controls';
 import { startOver } from '@/ui/start-over';
+import { PRACTICE } from '@/words/practice';
 import { askNew, goOn, HOW_LONG, nameAndShoe, NEW_GAME, QUICK_GAME } from '@/words/words';
 
 // Only a picture: the same six for everyone, all in the plain mood, and nothing moves.
@@ -52,6 +54,11 @@ export function Home({ player, game }: { player: Player; game: Seen | null }) {
   const show = useShow();
   // Nothing is lost until Start on the next page.
   const choose = () => router.push('/new-game');
+  const practising = usePractice();
+  const practise = () => {
+    if (!practising || practising.at === 'reveal') practiceStore.start();
+    router.push('/practice');
+  };
   return (
     <ScrollView style={{ backgroundColor: tokens.colour.sceneDay.sky }} contentContainerStyle={{ flexGrow: 1 }} contentInsetAdjustmentBehavior="never" alwaysBounceVertical={false} showsVerticalScrollIndicator={false}>
       <View style={{ zIndex: 1, alignItems: 'center', paddingTop: insets.top + 2, paddingBottom: 8 }} accessible accessibilityRole="header" accessibilityLabel="Trust No Sole">
@@ -64,6 +71,7 @@ export function Home({ player, game }: { player: Player; game: Seen | null }) {
             <LinkRow title={NEW_GAME} about={HOW_LONG} onPress={() => startOver(game, askNew, choose)} />
           </>
         ) : <LinkRow title={QUICK_GAME} about={HOW_LONG} onPress={choose} />}
+        <LinkRow title={PRACTICE.title} about={practising && practising.at !== 'reveal' ? PRACTICE.resume : PRACTICE.about} onPress={practise} />
         <LinkRow title="How to play" about="All the rules on one page" onPress={() => router.push('/howto')} />
         {/* It moves to Settings in Milestone 4. */}
         <LinkRow title="Name and shoe" about={nameAndShoe(player)} onPress={() => router.push('/shoe')} />
