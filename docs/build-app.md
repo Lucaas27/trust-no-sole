@@ -40,7 +40,7 @@ Then a whole day on one page, approved on 1 January 2027. The pace, what you'll 
 
 Then Table Talk's screens, as approved on 30 December 2026, with the Last Headline's one button, "Talk before you vote". Every night of an ordinary quick game has them. The first game has none. That was pull request 33, merged as `c4d4e25`.
 
-Then the round table, approved on 1 January 2027. The morning after each Sole Suspect, the picks turn over one at a time, so everyone sees who suspects whom, and *Your notes* keeps the names. Bots pick their Sole Suspect by what they told everyone. The rules are pull request 37, and the screens the one after it.
+Then the round table, approved on 1 January 2027. The morning after each Sole Suspect, the picks turn over one at a time, so everyone sees who suspects whom, and *Your notes* keeps the names. Bots pick their Sole Suspect by what they told everyone. The rules are pull request 37, merged as `690498c`. The round table's screens are pull request 38, merged as `cb70473`.
 
 Then the tutorial, approved on 1 January 2027, in place of the first game that taught one new thing a day. Its script, with your errand and the bots' Sole Suspects, is pull request 39, and its pages and guides the one after it: the pages are those of a real game, and a dark layer lights one part at a time. Still to come: the guide for Table Talk, and Table Talk in the tutorial.
 
@@ -53,7 +53,7 @@ Designed with it, and not built until trips with friends:
 
 **Change in progress:** what the mole took on the last day gets a page of its own, between the vote and the unmasking, approved on 1 January 2027. It shows only after a sabotage that day, in every game.
 
-**Then:** "keep going" and "stop" in place of "stay" and "slip away" everywhere, and a new day page that asks one question at a time, with a distance bar on each pace card instead of km. Approved on 1 January 2027, in two pull requests. Screen tests pass; it hasn't been looked at on a simulator or phone yet.
+**Then:** "keep going" and "stop" in place of "stay" and "slip away" everywhere, and a new day page that asks one question at a time, with a distance bar on each pace card instead of km. Approved on 1 January 2027, in two pull requests. Screen tests pass. It was seen on both simulators before the merge with main, and on the small one after. Not on a phone.
 
 **Next:** playing as the mole, where the Verdict needs its line for both roles, and Home's lines.
 
