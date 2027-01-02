@@ -113,6 +113,27 @@ test('on the first night: the counts, then Your notes, then its tabs, which stay
   expect(showing()).toEqual([]);
 });
 
+test("Table Talk's first lines have their own guide", async () => {
+  const game = tutorial('talk', 1, before('talk'));
+  const lines = seen(game).view.said.map(({ seat }) => game.trip.players[seat]!.name);
+  await open(game);
+  expect(path()).toBe('/game/talk');
+  expect(showing()).toEqual(['talk']);
+  // The talk itself is lit, and nothing around it can be reached.
+  expect(lines).toHaveLength(3);
+  for (const name of lines) expect(lib.screen.queryAllByLabelText(new RegExp(`^${name}\\b`)).length).toBeGreaterThan(0);
+  gone(/^Say something/);
+  gone(/^Continue/);
+  gone(/^Your notes/);
+  button('Back');
+  await press('Next');
+  expect(done()).toContain('talk');
+  await moment();
+  expect(showing()).toEqual([]);
+  button(/^Say something/);
+  button(/^Continue/);
+});
+
 test('the first sabotage has its own guide', async () => {
   let night: Game | undefined;
   for (let day = 1; day <= 5 && !night; day++) {

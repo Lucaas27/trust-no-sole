@@ -31,7 +31,7 @@ function answersTo({ line, seat: speaker }: Said, seat: Seat, { days, balance }:
   const errand = (move: Move): Line[] => (line.day > 1 && line.day <= balance.errandsBy ? [{ type: 'errand', move }] : []);
   if (line.type === 'claim') {
     if (line.saw === told) return null;
-    return { lines: [{ type: 'notTrue' }, ...errand(line.saw), ...(line.saw === 'slip' && sabotage !== 'none' ? [{ type: 'trick' } as const] : [])], spied: null };
+    return { lines: [{ type: 'notTrue' }, ...errand(line.saw), ...(line.saw === 'slip' && sabotage !== 'none' && balance.bag.falseTrail > 0 ? [{ type: 'trick' } as const] : [])], spied: null };
   }
   return told === 'stay' ? { lines: [{ type: 'stayed' }, ...errand('slip'), { type: 'whyAsk' }], spied: null } : { lines: [{ type: 'ratherNot' }], spied: line.day };
 }

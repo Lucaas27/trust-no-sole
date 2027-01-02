@@ -152,8 +152,8 @@ function endDay(trip: Trip): Trip {
   const { strike } = today;
   return {
     ...trip,
-    // Walking trips have no Table Talk yet, and the first game never does.
-    phase: trip.schedule || trip.parts ? evening(trip) : 'talk',
+    // Walking trips have no Table Talk yet, and neither does a first game saved without errands.
+    phase: trip.schedule || (trip.parts && !trip.errands.length) ? evening(trip) : 'talk',
     history,
     bag: {
       sabotage: trip.bag.sabotage - (strike ? 1 : 0),

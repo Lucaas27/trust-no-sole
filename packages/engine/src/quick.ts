@@ -1,7 +1,7 @@
 import { balances } from './balance.ts';
 import { decide } from './bots.ts';
 import { type Offer, offers } from './chat.ts';
-import { scripted, tutorialErrands } from './first-game.ts';
+import { scripted, scriptedTalk, tutorialErrands } from './first-game.ts';
 import { mix, type Random, randomFrom } from './random.ts';
 import { apply, newTrip, settle } from './rules.ts';
 import type { Action, Line, Player, Seat, ShoeId, Trip } from './types.ts';
@@ -60,8 +60,8 @@ export function firstGame({ seed, light, tutorial, ...you }: You & { seed: numbe
 /** What the bot in this seat does next: from the script in a first game, or else from its own view and its own luck. */
 export const botActions = (trip: Trip, seat: Seat): Action[] => trip.parts ? scripted(trip, trip.parts, seat) : decide(viewFor(trip, seat), trip.luck[seat]!);
 
-/** Everything the bot in this seat would say now. */
-export const botOffers = (trip: Trip, seat: Seat): Offer[] => (trip.players[seat]!.bot && !trip.parts ? offers(viewFor(trip, seat), trip.luck[seat]!) : []);
+/** Everything the bot in this seat would say now. In a first game its opening lines are the script's, so only what it says back is left. */
+export const botOffers = (trip: Trip, seat: Seat): Offer[] => (trip.players[seat]!.bot ? offers(viewFor(trip, seat), trip.luck[seat]!).filter(({ to }) => !trip.parts || to !== null) : []);
 
 /** One tap in a quick game: your action, then the bots', then anything that is due. When you say something, they only answer: the talk goes on until you're done. */
 export function play(trip: Trip, action: Action, now: number): Trip {
@@ -77,16 +77,17 @@ export function play(trip: Trip, action: Action, now: number): Trip {
 
 /** The offer somebody wants most. The lowest seat goes first when two want it as much. */
 const best = (from: Offer[]) => from.reduce<Offer | null>((top, one) => (top && top.weight >= one.weight ? top : one), null);
-const speak = (trip: Trip, { seat, line, to }: Offer, now: number) => apply(trip, { type: 'say', seat, line, to }, now);
+const speak = (trip: Trip, { seat, line, to }: Omit<Offer, 'weight'>, now: number) => apply(trip, { type: 'say', seat, line, to }, now);
 const everyOffer = (trip: Trip) => trip.players.flatMap((_, seat) => botOffers(trip, seat));
 
 /**
- * The bots' lines before you speak: at most three, or five on the last night. Call it when Table Talk opens, and save what it gives back.
+ * The bots' lines before you speak: at most three, or five on the last night, and in the tutorial the script's. Call it when Table Talk opens, and save what it gives back.
  * It does nothing at any other time, or once anybody has spoken tonight. Without it nobody says anything, and `done` goes on to the suspects.
  */
 export function openTalk(trip: Trip, now: number): Trip {
   const { phase, day, balance, players } = trip;
   if (phase !== 'talk' || trip.said?.some(({ night }) => night === day)) return trip;
+  if (trip.parts) return scriptedTalk(day, trip.parts).reduce((next, one) => speak(next, { ...one, to: null }, now), trip);
   const lastNight = day === balance.days;
   const most = lastNight ? 5 : 3;
   const isPerson = (line: Line) => 'who' in line && !players[line.who]!.bot;

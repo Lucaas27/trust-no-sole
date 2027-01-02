@@ -732,7 +732,7 @@ Playing alone and innocent, `verdict1`, `unmask1` and `replay1` take the place o
 
 Approved on 1 January 2027, as a tutorial with the pages of a real game. It replaces the earlier first game, which showed one new thing a day; the `first…` screens listed here are pictures of that one and are no longer built. It also replaces Stage 1 `a4` to `a20`, and the rule about picking Otto's or Juno's shoe (**G25**): the script's five parts are dealt to the five bots by chance. GAMEPLAY.md, section 12, has the script. You're always innocent, and your choices are real.
 
-**The pages** are those of a quick game: *Your role*, the errand, the day's page with *Your role* and *Your notes* with its tabs, both Headlines, Sole Suspect, the round table each morning, the last day and the Verdict. There are no tricks and no Table Talk.
+**The pages** are those of a quick game: *Your role*, the errand, the day's page with *Your role* and *Your notes* with its tabs, both Headlines, Table Talk, Sole Suspect, the round table each morning, the last day and the Verdict. There are no tricks.
 
 **The guides** darken the page but for one part, which works for real. *Back* and *Home* stay lit. The words are the same for everyone and name nobody. Each shows once. *Next* finishes it, or, for the two questions, the answer. It comes half a second after the page, and with reduced motion it comes at once and the page jumps to it.
 
@@ -742,6 +742,7 @@ Approved on 1 January 2027, as a tutorial with the pages of a real game. It repl
 | Then | What you'll do | **Stop to spy on a player, or keep going.** If you stop, you see if they stopped too, but you travel less. |
 | Then | What you'll tell everyone | **Tonight everyone says if they stopped or kept going.** Anyone can lie, even you. Tap what you'll say. |
 | The first Headline | How many stopped and lied | **These numbers are always true.** What the players say below might not be. |
+| The first Table Talk | The first lines | **Here the players talk about the day.** Any of them can lie. You can say something too, or just listen. |
 | The first Headline once you've spied | *Your notes* | **What you found out by spying is in here.** Nobody else sees it. Tap twice to open. |
 | *Your notes* left open | Its tabs, and it doesn't shut by itself | **Everything so far is kept here.** What everyone said, your own days, and who the group suspects. |
 | The first sabotage | The orange box | **The mole had to stop to do this.** But innocent players stop too, so anyone who stopped is only a suspect. |

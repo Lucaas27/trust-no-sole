@@ -584,18 +584,6 @@ test('a game saved before Table Talk\'s rules opens where it was and ends', () =
   }
 });
 
-test('a first game has no Table Talk', () => {
-  let game = firstGame(LENA, 1, 99);
-  const steps: Step[] = [];
-  while (game.at !== 'again') {
-    steps.push(game.at);
-    if (game.at === 'energy') game = choosePace(game, GOAL);
-    game = next(game, 0, { skip: game.pick === null });
-  }
-  assert.ok(!steps.includes('talk'), steps.join(' '));
-  assert.deepEqual(game.trip.said, []);
-});
-
 // Made by the version from before your vote decided: one game on its last four pages, where you vote for the mole and the group names somebody else.
 const BEFORE_ONE_VOTE = JSON.parse(readFileSync(new URL('before-one-vote.json', import.meta.url), 'utf8')) as { votes: number[]; named: number; spare: number; result: string; saves: Record<string, Save> };
 const said = (parts: { text: string }[]) => parts.map(({ text }) => text).join('');
@@ -670,17 +658,35 @@ function playFirst(start: Game, paces: number[], knows = false) {
   return { steps, game };
 }
 
-test('a new first game is the tutorial: the pages of a real game, without tricks or Table Talk', () => {
+test('a new first game is the tutorial: the pages of a real game, Table Talk and all, without tricks', () => {
   for (const knows of [true, false]) {
     const { steps } = playFirst(firstGame(LENA, 5, 99), [GOAL, GOAL, GOAL, GOAL, GOAL], knows);
-    assert.deepEqual(steps.slice(0, 9), ['role', 'map', 'energy', 'headline', 'errand', 'suspect', 'morning', 'map', 'energy']);
+    assert.deepEqual(steps.slice(0, 9), ['role', 'map', 'energy', 'headline', 'errand', 'talk', 'suspect', 'morning', 'map']);
     assert.equal(steps.filter((one) => one === 'suspect').length, 4);
     assert.equal(steps.filter((one) => one === 'morning').length, 4);
-    assert.ok(!steps.includes('tricks') && !steps.includes('talk'), steps.join(' '));
+    assert.equal(steps.filter((one) => one === 'talk').length, 5);
+    assert.ok(!steps.includes('tricks'), steps.join(' '));
   }
   const start = firstGame(LENA, 5, 99);
   assert.equal(seen(start).tutorial, true);
   assert.equal(seen(newGame(LENA, 5, 99)).tutorial, false);
+});
+
+test('a tutorial saved before it had Table Talk, in the middle of a night, opens there and finishes', () => {
+  for (const page of ['headline', 'errand', 'suspect'] as const) {
+    let game = firstGame(LENA, 5, 99);
+    while (game.at !== page) {
+      if (game.at === 'energy') game = choosePace(game, EASY);
+      game = next(game, 0, { skip: true });
+    }
+    // Then the night began at once, with no talk in it.
+    const saved: Game = { ...game, trip: { ...game.trip, phase: 'night', said: [] } };
+    assert.equal(canResume(saved), true);
+    let on = unpack(pack({ version: 1, player: LENA, game: saved, tricks: false })).game!;
+    on = next(on, 0, { skip: true });
+    assert.notEqual(on.at, 'talk');
+    assert.equal(playFirst(on, [EASY, EASY, EASY, EASY, EASY]).game.at, 'again');
+  }
 });
 
 test('in the tutorial every choice is there from day 1, and you may lie', () => {
