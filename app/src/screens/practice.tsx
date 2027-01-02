@@ -13,7 +13,7 @@ import { tokens, useColours, useLayout } from '@/theme';
 import { Button, Tap, TextButton, Tick, TopBar, openLook, OPEN_EDGE } from '@/ui/controls';
 import { Content, Page } from '@/ui/page';
 import { Body, Display, Heading3, Small } from '@/ui/text';
-import { CHARACTERS, isMole, notThem, opening, PRACTICE, reasonTitle, recap, saw, suspectButton, watchButton, why, youSaid } from '@/words/practice';
+import { CHARACTERS, isMole, opening, PRACTICE, recap, saw, suspectButton, watchButton, why, youSaid } from '@/words/practice';
 
 /** A phone with little height, such as an iPhone SE: smaller pictures, so the news and the choice come sooner. */
 const SHORT_UNDER = 700;
@@ -237,12 +237,12 @@ function Reveal({ practice }: { practice: Practice }) {
           <View accessible style={{ backgroundColor: c.orange, borderRadius: tokens.radius.card, padding: 14, alignItems: 'center', gap: 4 }}>
             <Display size={tokens.size.h2} colour={c.ink} center accessibilityRole="header">{right ? words.right : words.wrong}</Display>
             <Picture drawing={travellers[pair[mole]].stand[right ? 'shocked' : 'laughing'] ?? travellers[pair[mole]].stand.neutral} width={size} height={size} />
-            <Body weight={800} size={18} colour={c.ink} center>{right ? isMole(moleName) : `${notThem(nameOf(innocent))} ${isMole(moleName)}`}</Body>
+            <Body weight={800} size={18} colour={c.ink} center>{isMole(moleName)}</Body>
           </View>
         </Rise>
-        <Box>{why(nameOf(pair[practice.watch!]), moleName, sawStop(practice))}</Box>
-        <Box label={reasonTitle(nameOf(innocent))}>{CHARACTERS[innocent].reason}</Box>
-        <Box label={words.full}>{words.promise}</Box>
+        <Body weight={700} center>{why(nameOf(pair[practice.watch!]), moleName, sawStop(practice))}</Body>
+        <Body center>{CHARACTERS[innocent].reason}</Body>
+        <Small center>{words.full}</Small>
       </Content>
     </Page>
   );

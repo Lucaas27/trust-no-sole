@@ -57,8 +57,9 @@ test.each([0, 1].flatMap((mole) => [0, 1].flatMap((watch) => [0, 1].map((vote) =
     const end = page();
     expect(end).toMatch(mole === vote ? 'You got the mole' : 'Not this time');
     expect(end).toMatch(`${NAMES[mole]} is the mole.`);
-    expect(end).toMatch(`Why ${NAMES[1 - mole]} stopped on night 1`);
-    expect(end).toMatch('Either one is enough.');
+    expect(end).toMatch(watch === mole ? `You saw ${NAMES[watch]} stop on night 2.` : `${NAMES[watch]} kept going on night 2, so it's ${NAMES[mole]}.`);
+    expect(end).toMatch(`${NAMES[1 - mole]} had stopped to`);
+    expect(end).toMatch('Full game: reach Rome or name the mole.');
     expect(end).not.toMatch(/journey is (over|lost)|you lose/i);
   },
 );

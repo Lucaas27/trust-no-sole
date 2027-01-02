@@ -23,8 +23,7 @@ export const PRACTICE = {
     title: 'The answer',
     right: 'You got the mole',
     wrong: 'Not this time',
-    full: 'The full game',
-    promise: 'Innocents win if the group reaches Rome or names the mole. Either one is enough.',
+    full: 'Full game: reach Rome or name the mole.',
     again: 'Play again',
     home: 'Home',
   },
@@ -38,32 +37,28 @@ export const youSaid = (name: string) => `You told everyone you suspect ${name}.
 export const saw = (name: string, stopped: boolean) => `You saw ${name} ${stopped ? 'stop' : 'keep going'}.`;
 export const isMole = (name: string) => `${name} is the mole.`;
 export const why = (watched: string, mole: string, stopped: boolean) =>
-  stopped
-    ? `On night 2 the mole struck again, and only one other traveller stopped with you. You saw ${watched} stop, so ${watched} is the mole.`
-    : `You saw ${watched} keep going, so ${watched} didn't blow up the bridge on night 2. The mole is one of the two from night 1, so it's ${mole}.`;
-export const notThem = (name: string) => `${name} wasn't the mole.`;
-export const reasonTitle = (name: string) => `Why ${name} stopped on night 1`;
+  stopped ? `You saw ${watched} stop on night 2.` : `${watched} kept going on night 2, so it's ${mole}.`;
 
 /** Each suspect: what they do when you suspect them, when you pick the other one, and why they stopped when they're innocent. */
 export const CHARACTERS: Record<Suspect, { suspected: string; spared: string; reason: string }> = {
   pip: {
     suspected: 'Pip drops the jam and hugs a bag tight. "Me? Don\'t look in here!"',
     spared: 'Pip breathes out so hard the napkins fly.',
-    reason: 'Pip was wrapping a present for you, and nearly gave it away at breakfast.',
+    reason: 'Pip had stopped to wrap your present.',
   },
   otto: {
     suspected: 'Otto stops buttering. "Oh. I saved you the good jam." Then Otto moves a chair away.',
     spared: 'Otto offers everyone more toast, as if nothing happened.',
-    reason: 'Otto was taking a lost duckling home, and feared nobody would believe it.',
+    reason: 'Otto had stopped to take a lost duckling home.',
   },
   juno: {
     suspected: 'Juno spins round mid-bite. "Suspect me all you like. Catch me first!"',
     spared: 'Juno grins and steals your last pancake.',
-    reason: "Juno lost a wheel nut, and would rather be suspected than admit it.",
+    reason: 'Juno had stopped to hide a lost wheel nut.',
   },
   magda: {
     suspected: 'Magda clutches her pearls. "Me! The shock! Wait until I tell everyone."',
     spared: 'Magda leans in, delighted. "Ooh, I always had doubts about that one."',
-    reason: 'Magda was posting postcards full of gossip, and some of it is about you.',
+    reason: 'Magda had stopped to post gossip about you.',
   },
 };
