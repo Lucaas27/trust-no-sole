@@ -525,8 +525,11 @@ test('what the mole can do, in an innocent\'s role panel: a list that opens a ro
   for (const [id, rows] of [['panel', list], ['panel5', list.replace('if the mole went Fast', 'with an extra mile')]] as const) {
     assert.ok(screen(id).includes(`${ROLE.moleCan} ${rows}`), id);
     const html = D.SCREENS.find((one) => one.id === id)!.html(false);
+    // Every row is a button that opens, and none is pressed or marked as chosen: an innocent has nothing to choose.
     assert.ok(html.includes('class="bag" data-one'), id);
-    assert.equal(html.includes('class="opt" aria-pressed="true"'), false, id);
+    assert.equal(html.split('<button class="opt" aria-pressed="false">').length - 1, ROWS.length, id);
+    assert.equal(html.split('class="opt"').length - 1, ROWS.length, id);
+    assert.doesNotMatch(html, /Chosen/, id);
   }
 });
 
