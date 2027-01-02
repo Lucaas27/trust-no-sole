@@ -100,7 +100,8 @@ export function RoundTable({ game, clip }: { game: Seen; clip: boolean }) {
       </Page>
       {!rest && (
         <>
-          <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom, 12) + (tight ? 10 : 18) }}>
+          {/* Under a list the hint takes room of its own, so that it never lies over a name. The drawn table leaves a place for it. */}
+          <View pointerEvents="none" style={list ? { paddingHorizontal: side, paddingTop: 8, paddingBottom: Math.max(insets.bottom, 12), backgroundColor: c.bg } : { position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom, 12) + (tight ? 10 : 18) }}>
             <Body weight={600} size={15} colour={c.mut} center>{TABLE.skip}</Body>
           </View>
           <Pressable onPress={skip} accessibilityRole="button" accessibilityLabel="Skip" style={StyleSheet.absoluteFill} />
