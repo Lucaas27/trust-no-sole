@@ -410,7 +410,7 @@ The choice needs a cost, or everyone would go Fast every day. There is no rest d
 - **Each pace shows how many soles it uses, how far it moves the group as a bar in proportion, and whether you can spy.** The distances in km are on *Keep going* and *Stop to spy*, because you add less if you spy. The seven soles show what the pace leaves.
 - **No pace is chosen for you,** and the day asks one question at a time.
 - **A plain warning** appears if a slower pace would leave more turns later: *"After this, only 1 more day of spying."*
-- **If you're the mole,** it adds: *"You can't sabotage on a Slow day."*
+- **If you're the mole,** *Your role* says so, inside its cover: *"You can't sabotage on a Slow day."* The page itself adds nothing.
 - **It never blocks you.** Spending everything early is a real strategy.
 - **Nothing is carried over.** If you have more soles than you can use and could go faster, it says so: *"Soles to spare. You can go Fast."*
 - You can change your pace until you end the day.
