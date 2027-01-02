@@ -77,7 +77,7 @@ const HOUSE = 'M3 11.5L12 4L21 11.5M6 10V20H18V10';
 
 /** `home` is for a page with nothing to go back to: a house in place of the arrow. `help` is the topic its question mark opens. */
 /** `onBack` is for a page inside a screen. */
-export function TopBar({ title, home, help, onBack, bare }: { title: string; home?: boolean; help?: string; onBack?: () => void; bare?: boolean }) {
+export function TopBar({ title, home, help, onBack, bare }: { title?: string; home?: boolean; help?: string; onBack?: () => void; bare?: boolean }) {
   const c = useColours();
   const { insets } = useLayout();
   return (
@@ -87,7 +87,7 @@ export function TopBar({ title, home, help, onBack, bare }: { title: string; hom
           <Svg width={22} height={22} viewBox="0 0 24 24"><Path d="M14 4L6 12L14 20" fill="none" stroke={c.t} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </Tap></Part>
       )}
-      <Part style={{ flex: 1 }}><Display size={tokens.size.bar} line={1.1} center accessibilityRole="header">{title}</Display></Part>
+      <Part style={{ flex: 1 }}>{title !== undefined && <Display size={tokens.size.bar} line={1.1} center accessibilityRole="header">{title}</Display>}</Part>
       {help === undefined ? <View style={{ width: tokens.height.tap }} /> : <Question topic={help} />}
     </View>
   );

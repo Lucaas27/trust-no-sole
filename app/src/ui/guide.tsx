@@ -21,8 +21,9 @@ import { Body } from './text';
 const AFTER_MS = 500;
 /** Again once the page has stopped moving. */
 const SETTLED_MS = 400;
-/** Room around the lit part, and between it and the words. */
+/** Room around the lit part, more at its sides, and between it and the words. */
 const ROOM = 6;
+const SIDE_ROOM = 10;
 const GAP = 14;
 
 /** Scrolls a lit part into view before the dark comes. */
@@ -113,8 +114,29 @@ function Guided({ done, children }: { done: readonly GuideId[]; children: ReactN
   }, [changes, showing, measure]);
 
   const finish = useCallback((id: GuideId) => store.guided(id), []);
-  const [tall, setTall] = useState(0);
-  const layout = useLayers(showing, found, tall);
+  const colours = useColours();
+  const [card, setCard] = useState<{ id: GuideId; tall: number } | null>(null);
+  const tall = card && card.id === showing ? card.tall : 0;
+  const onTall = useCallback((tall: number) => showing && setCard({ id: showing, tall }), [showing]);
+  // A lit part too tall to leave room for the words: they stay at the bottom, and the page stops above them.
+  const [squeezed, setSqueezed] = useState<GuideId | null>(null);
+  const squeeze = showing !== null && squeezed === showing;
+  const layout = useLayers(showing, found, tall, squeeze);
+  if (layout.over && tall && !squeeze) setSqueezed(showing);
+  const below = squeeze ? tall + GAP + Math.max(insets.bottom, 12) : 0;
+  useEffect(() => {
+    if (!showing || !below) return;
+    // The page is shorter now, so the lit part can be scrolled up above the words.
+    const first = setTimeout(() => {
+      for (const part of parts.current.values()) if (part.spot === showing) reveal(part, { top: insets.top, bottom: 0 });
+      measure();
+    }, 0);
+    const second = setTimeout(measure, SETTLED_MS);
+    return () => {
+      clearTimeout(first);
+      clearTimeout(second);
+    };
+  }, [showing, below, insets.top, measure]);
   const cutKeys = layout.cut.join();
   const cut = useMemo(() => new Set(cutKeys ? cutKeys.split(',') : []), [cutKeys]);
   const moved = useCallback(() => {
@@ -123,27 +145,29 @@ function Guided({ done, children }: { done: readonly GuideId[]; children: ReactN
   const guiding = useMemo<Guiding>(() => ({ showing, cut, join, finish, moved }), [showing, cut, join, finish, moved]);
 
   return (
-    <View ref={root} collapsable={false} style={{ flex: 1 }}>
-      <GuideContext value={guiding}>{children}</GuideContext>
-      {showing && <Layer id={showing} layout={layout} onTall={setTall} onNext={() => finish(showing)} />}
+    <View ref={root} collapsable={false} style={below ? { flex: 1, backgroundColor: colours.bg } : { flex: 1 }}>
+      <View style={below ? { flex: 1, marginBottom: below } : { flex: 1 }}>
+        <GuideContext value={guiding}>{children}</GuideContext>
+      </View>
+      {showing && <Layer id={showing} layout={layout} onTall={onTall} onNext={() => finish(showing)} />}
     </View>
   );
 }
 
 type Box = Rect & { spot?: GuideId; keep?: boolean; holder?: boolean };
 type Found = { width: number; height: number; boxes: ReadonlyMap<string, Box> };
-type Layout = { holes: readonly Rect[]; dark: readonly Rect[]; shape: string; top: number | null; cut: readonly string[] };
+type Layout = { holes: readonly Rect[]; dark: readonly Rect[]; shape: string; top: number | null; cut: readonly string[]; over: boolean };
 
 /** Where the dark and the words go. Nothing is dark until the lit part has been found. */
-function useLayers(showing: GuideId | null, found: Found | null, tall: number): Layout {
+function useLayers(showing: GuideId | null, found: Found | null, tall: number, squeeze: boolean): Layout {
   const { insets } = useLayout();
-  const none: Layout = { holes: [], dark: [], shape: '', top: null, cut: [] };
+  const none: Layout = { holes: [], dark: [], shape: '', top: null, cut: [], over: false };
   if (!showing || !found) return none;
   const lit: Rect[] = [];
   const kept: Rect[] = [];
   for (const box of found.boxes.values()) {
     const { spot, keep } = box;
-    if (spot === showing) lit.push({ x: box.x - ROOM, y: box.y - ROOM, width: box.width + 2 * ROOM, height: box.height + 2 * ROOM });
+    if (spot === showing) lit.push({ x: box.x - SIDE_ROOM, y: box.y - ROOM, width: box.width + 2 * SIDE_ROOM, height: box.height + 2 * ROOM });
     else if (keep) kept.push(box);
   }
   if (!lit.length) return none;
@@ -151,13 +175,17 @@ function useLayers(showing: GuideId | null, found: Found | null, tall: number): 
   const last = Math.max(...lit.map(({ y, height }) => y + height));
   const bottom = found.height - Math.max(insets.bottom, 8);
   // Under the lit part, or over it, and never over the way back. With room for neither, at the bottom.
-  const over = Math.max(insets.top, ...kept.map(({ y, height }) => y + height));
-  const top = last + GAP + tall <= bottom ? last + GAP : first - GAP - tall >= over ? first - GAP - tall : bottom - tall;
-  const words = { x: 0, y: top, width: found.width, height: tall };
+  const back = Math.max(insets.top, ...kept.map(({ y, height }) => y + height));
+  const under = !squeeze && last + GAP + tall <= bottom;
+  const above = !squeeze && !under && first - GAP - tall >= back;
+  const top = under ? last + GAP : above ? first - GAP - tall : bottom - tall;
+  // Then the light ends where the page does, above the words.
+  const holes = squeeze ? lit.map((one) => ({ ...one, height: Math.max(0, Math.min(one.height, top - ROOM - one.y)) })) : lit;
+  const words = { x: 0, y: squeeze ? top - GAP : top, width: found.width, height: squeeze ? tall + GAP : tall };
   const cut = [...found.boxes].filter(([, box]) => box.spot !== showing && !box.keep && !box.holder && halved(box, words)).map(([key]) => key);
   // The way back and Home get a round one.
-  const round: Lit[] = [...lit.map((one) => ({ ...one, radius: tokens.radius.card })), ...kept.map((one) => ({ ...one, radius: Math.min(one.width, one.height) / 2 }))];
-  return { holes: lit, dark: around(found, [...lit, ...kept]), shape: shade(found, round), top, cut };
+  const round: Lit[] = [...holes.map((one) => ({ ...one, radius: tokens.radius.card })), ...kept.map((one) => ({ ...one, radius: Math.min(one.width, one.height) / 2 }))];
+  return { holes, dark: around(found, [...holes, ...kept]), shape: shade(found, round), top, cut, over: !under && !above };
 }
 /** Part of it shows above or below the words, and part of it is under them. */
 const halved = (a: Rect, b: Rect) => a.height > 0 && a.y < b.y + b.height && b.y < a.y + a.height && (a.y < b.y || a.y + a.height > b.y + b.height);

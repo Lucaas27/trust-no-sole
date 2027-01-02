@@ -90,21 +90,59 @@ function asking() {
 }
 const NEXT_TIME = "Next time the mole also has tricks. What you see when you spy won't always be true.";
 
-test('someone new can skip the first game, once they have a name', async () => {
+/** Someone new, from Welcome to the page after Your shoe. */
+const meet = async () => {
   mockDisk.clear();
   await launch();
   await press('Play');
-  await press('Skip the first game');
-  lib.screen.getByText('Enter your name.');
-  expect([path(), playing()]).toEqual(['/shoe', undefined]);
   await lib.fireEvent.changeText(lib.screen.getByLabelText('Your name'), 'Lena');
-  mockLuck.push(1234, 99);
-  await press('Skip the first game');
-  expect(path()).toBe('/game/role');
-  expect(saved()).toEqual(JSON.parse(JSON.stringify(newGame({ name: 'Lena', shoe: 'rufus' }, 1234, 99))));
+  await press('Continue');
+};
+const CHOICE = ['Is this your first game?', 'Learn by playing, with a guide to help you.', 'Play the tutorial', 'Skip the tutorial', 'You can play it later from How to play.'];
+const stored = () => JSON.parse(mockDisk.get(KEY)!) as { newcomer?: boolean; game: Game | null };
+
+test('after Your shoe, someone new is asked whether this is their first game, and both buttons start one', async () => {
+  for (const [label, make] of [['Play the tutorial', firstGame], ['Skip the tutorial', newGame]] as const) {
+    await meet();
+    expect([path(), playing(), stored().game, stored().newcomer]).toEqual(['/tutorial', undefined, null, true]);
+    CHOICE.forEach((one) => lib.screen.getByText(one));
+    mockLuck.push(1234, 99);
+    await press(label);
+    expect(path()).toBe('/game/role');
+    expect(saved()).toEqual(JSON.parse(JSON.stringify(make({ name: 'Lena', shoe: 'rufus' }, 1234, 99))));
+    expect(stored().newcomer).toBeUndefined();
+  }
 });
 
-test('only someone new is offered to skip it: Name and shoe has just Save', async () => {
+test('Back goes to Your shoe, which still has Continue, and no button there skips anything', async () => {
+  await meet();
+  await press('Back');
+  expect(path()).toBe('/shoe');
+  expect(all()).not.toMatch(/Skip|first game/);
+  await press('Continue');
+  expect(path()).toBe('/tutorial');
+});
+
+test('closing the app on that page opens it again, with Your shoe behind it', async () => {
+  await meet();
+  await launch();
+  expect(path()).toBe('/tutorial');
+  await press('Back');
+  expect(path()).toBe('/shoe');
+  await press('Back');
+  lib.screen.getByText(/One of you is the mole/);
+});
+
+test('someone who has played is never asked: a saved file without the mark counts', async () => {
+  put(null);
+  await launch();
+  expect(path()).toBe('/');
+  lib.screen.getByText('Quick game');
+  await launch('/shoe');
+  button('Save');
+});
+
+test('only a phone that never started a game asks: Name and shoe has just Save', async () => {
   for (const game of [null, firstAt('energy', 2), gameAt('energy')]) {
     put(game);
     await launch('/shoe');
@@ -114,7 +152,7 @@ test('only someone new is offered to skip it: Name and shoe has just Save', asyn
 });
 
 test('Home says which game you go back to', async () => {
-  for (const [game, about] of [[firstAt('energy', 2), 'First game, day 2 of 5'], [firstAt('verdict', 5), 'First game, last day'], [gameAt('energy', 2), 'Quick game, day 2 of 5']] as const) {
+  for (const [game, about] of [[firstAt('energy', 2), 'Tutorial, day 2 of 5'], [firstAt('verdict', 5), 'Tutorial, last day'], [gameAt('energy', 2), 'Quick game, day 2 of 5']] as const) {
     put(game);
     await launch('/shoe');
     await press('Back');
@@ -135,7 +173,7 @@ test('leaving the first game for a new one asks first, and that one is ordinary'
 });
 
 test('How to play starts the first game, at once without a game and after a question with one', async () => {
-  const row = 'Play the first game. Learn one new thing a day';
+  const row = 'Play the tutorial. Learn by playing, with a guide';
   for (const over of [null, gameAt('again'), firstOver()]) {
     put(over);
     await launch('/shoe');
@@ -160,7 +198,7 @@ test('How to play starts the first game, at once without a game and after a ques
     const disk = mockDisk.get(KEY);
     await press(row);
     const [title, message, buttons, options] = ask.mock.calls[0]!;
-    expect([title, message]).toEqual(['Start the first game?', `Your game ${day} will end. You can't get it back.`]);
+    expect([title, message]).toEqual(['Start the tutorial?', `Your game ${day} will end. You can't get it back.`]);
     expect(buttons!.map(({ text, style }) => [text, style])).toEqual([['Keep playing', 'cancel'], ['Start', 'destructive']]);
     // Android's Back is Keep playing.
     expect(options).toEqual({ cancelable: true });
