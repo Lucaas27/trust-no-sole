@@ -86,9 +86,9 @@ test('screens never get the trip, the seed or the mole before the end', () => {
   }
 });
 
-test('a smaller pace drops the second pick, and Slow changes nothing you chose', () => {
+test("a smaller pace drops the second pick, and Slow changes nothing you chose but the mole's sabotage", () => {
   let game = choosePace({ ...start(), at: 'energy' }, EXTRA);
-  game = chooseTurn(game, { move: 'slip', alibi: 'stay', follow: [1, 2], row: 'sabotage' });
+  game = chooseTurn(game, { move: 'slip', alibi: 'stay', follow: [1, 2] });
   assert.deepEqual(choosePace(game, GOAL).turn.follow, [1]);
   assert.deepEqual(choosePace(game, EASY).turn, game.turn);
   // Slow and then another pace is as if Slow had never been tapped.
@@ -611,7 +611,7 @@ test('the same last day in a new game: your vote alone wins it or loses it, and 
   const old = unpack(JSON.stringify(saves.verdict)).game!;
   const { mole, players, balance } = old.trip;
   const today = { ...old, trip: { ...old.trip, balance: { ...balance, oneVote: start().trip.balance.oneVote! } } };
-  assert.equal(verdictAbout(seen(today).view), "Your vote decides. Name the mole and you win, even if you don't reach Rome.");
+  assert.equal(verdictAbout(seen(today).view), "If you're innocent, your vote decides. If you're the mole, the most votes decide.");
   for (const pick of [1, 2, 3, 4, 5]) {
     const { ending } = seen(next({ ...today, pick }, 0)).view;
     const name = players[pick]!.name;
@@ -765,6 +765,21 @@ test('the last day has a page for what the mole took, only after a sabotage that
     }
     assert.deepEqual(seen, pages);
   }
+});
+
+test("a Slow day drops the mole's choice, and it doesn't come back with another pace", () => {
+  const chosen = chooseTurn(choosePace(newGame({ name: 'Lena', shoe: 'rufus' }, 11, 5), GOAL), { row: 'falseTrail', trail: 2 });
+  assert.deepEqual([chosen.turn.row, chosen.turn.trail], ['falseTrail', 2]);
+  const slow = choosePace(chosen, EASY);
+  assert.deepEqual([slow.turn.row, slow.turn.trail], ['nothing', null]);
+  const back = choosePace(slow, GOAL);
+  assert.deepEqual([back.turn.row, back.turn.trail], ['nothing', null]);
+  assert.deepEqual([chooseTurn(slow, { row: 'sabotage' }).turn.row], ['nothing']);
+});
+
+test('only a False Trail keeps a player to frame', () => {
+  const chosen = chooseTurn(choosePace(newGame({ name: 'Lena', shoe: 'rufus' }, 11, 5), GOAL), { row: 'falseTrail', trail: 2 });
+  assert.equal(chooseTurn(chosen, { row: 'sabotage' }).turn.trail, null);
 });
 
 test('only a phone that never started a game is marked new: a save without the mark has played', () => {

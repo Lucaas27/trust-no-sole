@@ -75,7 +75,7 @@ test('Your shoe says that a game in progress keeps the old name and shoe, and on
   expect(lib.screen.queryByText(line)).toBeNull();
 });
 
-test('what the mole can do is only something to read, and an old guess shows nowhere', async () => {
+test('opening what the mole can do guesses nothing, and an old guess shows nowhere', async () => {
   const saves = require('./game/old-guesses.json') as Record<'turn' | 'replay', object>;
   mockDisk.set(KEY, JSON.stringify(saves.turn));
   await launch();
@@ -85,10 +85,10 @@ test('what the mole can do is only something to read, and an old guess shows now
     noSecrets();
     await doubleTap(/^Your role\. Hold/);
     lib.screen.getByText('What the mole can do');
-    // A screen reader hears each row in one go, as text.
-    for (const row of ['No sabotage. The mole does nothing today', 'Sabotage, 3 uses. Blows up the bridge. The group loses most of the day\'s distance, or all of it if the mole went Fast', 'Sabotage + False Trail, 1 use. Someone else looks as if they stopped', 'Sabotage + Cover Story, 1 use. The mole looks as if they kept going']) {
-      const { props } = lib.screen.getByLabelText(row);
-      expect([props.accessibilityRole, props.accessibilityState, props.onClick, props.onResponderGrant]).toEqual([undefined, undefined, undefined, undefined]);
+    // An innocent's rows open to be read. Nothing in them is ever chosen.
+    for (const row of ['No sabotage.', 'Sabotage, 3 uses.', 'Sabotage + False Trail, 1 use.', 'Sabotage + Cover Story, 1 use.']) {
+      await press(row);
+      expect(lib.screen.getByLabelText(row).props.accessibilityState).toEqual({ expanded: true, selected: false, disabled: false });
     }
     expect(lib.screen.queryAllByRole('radio')).toHaveLength(0);
     expect(words().join('\n')).not.toMatch(/guess/i);

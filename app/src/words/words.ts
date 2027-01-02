@@ -232,9 +232,9 @@ export function newDay({ day, balance, days, left: to }: Pick<View, 'day' | 'bal
 
 /* ---------- the vote ---------- */
 
-/** Under the Verdict's title. Nobody can be the mole alone yet, so this can speak to an innocent. Once they can, it needs the line for both roles in design/handoff/README.md: two different lines would give the role away. */
+/** Under the Verdict's title. One line for both roles: two different lines would give the role away. */
 export const verdictAbout = (view: Pick<View, 'balance' | 'players'>) =>
-  oneVoteDecides(view) ? "Your vote decides. Name the mole and you win, even if you don't reach Rome." : 'Whoever gets the most votes is named. A tie names nobody.';
+  oneVoteDecides(view) ? "If you're innocent, your vote decides. If you're the mole, the most votes decide." : 'Whoever gets the most votes is named. A tie names nobody.';
 
 /** How to play as it was, for a game saved when the most votes still decided: today's line, then the line from before. */
 export const BEFORE_ONE_VOTE: Readonly<Record<string, string>> = {

@@ -8,6 +8,7 @@ import { NOTES_CLOSE_AFTER_MS } from '@/holding';
 import { tokens, useColours, useLayout } from '@/theme';
 import { useHolding } from '@/use-holding';
 import { daysOf, hintFor, NOTES_ADD } from '@/words/hint';
+import { NO_SPY } from '@/words/mole';
 import { TRICKS } from '@/words/tricks';
 import { OTHERS_MAY_NOT, whatYouKnow, type Box } from '@/words/what-you-know';
 import { A_TRICK, DID, EVERYONE, GROUP_SUSPECTS, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, placeBoxes, SABOTAGE, suspectsSoFar, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line, type Mark, type Row, type Square } from '@/words/your-notes';
@@ -406,7 +407,7 @@ function Days({ view, why }: { view: Seen; why: () => void }) {
   return (
     <>
       {words ? <DaysInWords days={days} waits={waits} /> : <DaysTable days={days} waits={waits} />}
-      {saw.length > 0 && <WhatYouSaw saw={saw} why={why} words={words} />}
+      {view.you.mole ? <MoleDays days={days} saw={saw} why={why} /> : saw.length > 0 && <WhatYouSaw saw={saw} why={why} words={words} />}
       {tip && <Tip>{tip}</Tip>}
     </>
   );
@@ -422,7 +423,8 @@ function Tip({ children }: { children: string }) {
 function DaysTable({ days, waits }: { days: readonly Day[]; waits: string | null }) {
   const c = useColours();
   const { beside, fit } = useTable(days.length);
-  const names = beside ? 112 : 62;
+  // No wider than its labels need, or two "Sabotage" headings touch.
+  const names = beside ? 96 : 62;
   const size = (beside ? 14 : 13) * fit;
   /** A screen reader hears a whole day at its first square, so the next two rows stay silent. */
   const row = (label: string, square: (day: Day) => React.ReactNode, { height = 40, aloud }: { height?: number; aloud?: (day: Day) => string } = {}) => (
@@ -485,6 +487,25 @@ function WhatYouSaw({ saw, why, words }: { saw: readonly Line[]; why: () => void
       ))}
     </View>
   );
+}
+
+/** For the mole, day by day: what your sabotage did, then who you saw and whether they're any use to blame. */
+function MoleDays({ days, saw, why }: { days: readonly Day[]; saw: readonly Line[]; why: () => void }) {
+  const c = useColours();
+  const { stacked } = useLayout();
+  const size = stacked ? 16 : 15;
+  return days.map(({ day, mine }) => {
+    const seen = saw.filter((line) => line.day === day);
+    return (
+      <View key={day} style={{ gap: 3, borderTopWidth: 2, borderColor: c.soft, paddingTop: 9, paddingHorizontal: stacked ? 0 : 5 }}>
+        <Body size={16} line={1.3} weight={800} accessibilityRole="header">{`Day ${day}`}</Body>
+        {mine && <Body size={size} line={1.3} weight={800}>{mine.title}</Body>}
+        {mine?.lines.map((line) => <Body key={line} size={size} line={1.3}>{line}</Body>)}
+        {seen.map((line) => <SawLine key={line.text} line={line} why={why} size={size} />)}
+        {!seen.length && <Body size={size} line={1.3} colour={c.mut}>{NO_SPY}</Body>}
+      </View>
+    );
+  });
 }
 
 /* ---------- who the group suspects ---------- */

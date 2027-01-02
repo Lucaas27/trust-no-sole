@@ -120,8 +120,8 @@ const isTutorial = (trip: Trip) => isFirst(trip) && trip.errands.length > 0;
 export const mostFollows = (pace: number) => (pace === EXTRA ? 2 : 1);
 
 export function choosePace(game: Game, pace: number): Game {
-  // On a Slow day everyone stays, and the rules never hear of a turn. What was chosen waits for another pace.
-  return pace === EASY ? { ...game, pace } : { ...game, pace, turn: fit(game.turn, pace) };
+  // On a Slow day everyone stays, and the rules never hear of a turn. What was chosen waits for another pace, apart from the mole's sabotage: that is dropped.
+  return { ...game, pace, turn: pace === EASY ? { ...game.turn, row: 'nothing', trail: null } : fit(game.turn, pace) };
 }
 
 export function chooseTurn(game: Game, change: Partial<Turn>): Game {
@@ -132,7 +132,11 @@ export function chooseTurn(game: Game, change: Partial<Turn>): Game {
   return { ...game, turn };
 }
 
-const fit = (turn: Choices, pace: number): Choices => ({ ...turn, follow: turn.move === 'slip' ? turn.follow.slice(0, mostFollows(pace)) : [] });
+const fit = (turn: Choices, pace: number): Choices => {
+  const row = pace === EASY ? 'nothing' : turn.row;
+  // Only a False Trail frames someone.
+  return { ...turn, row, trail: row === 'falseTrail' ? turn.trail : null, follow: turn.move === 'slip' ? turn.follow.slice(0, mostFollows(pace)) : [] };
+};
 
 /** Did the group get to Rome at this Headline, and not before? */
 const justArrived = ({ trip }: Game) => {

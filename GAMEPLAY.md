@@ -303,9 +303,11 @@ Day 5 ends an hour early, to leave time for the vote. With a 9pm Headline:
 
 During the day the map moves forward without showing numbers, and updates only a few times, so nobody can tell who just went for a walk. It shows movement only. Stopping and sabotage are taken off at the Headline.
 
-**Turn screens look the same for everyone.** Each has a panel you hold to open. Inside are the player's role and four rows: nothing, a sabotage, a sabotage with a False Trail, and a sabotage with a Cover Story. The mole picks one to use it.
+**Turn screens look the same for everyone.** Each has a panel you hold to open. Inside are the player's role and four rows: nothing, a sabotage, a sabotage with a False Trail, and a sabotage with a Cover Story. The rows open with a tap for everyone, one at a time. The mole picks one to use it, and for a False Trail picks whom to frame.
 
-**An innocent's panel never reacts to the game.** It shows the same four rows with the fixed rules ("3 uses", "1 use"), and is identical on every day of every trip. It never shows how many are left, and nothing in it is ever switched off, hidden or restyled. Only the mole sees what is left.
+**An innocent's panel never reacts to the game.** It shows the same four rows with the fixed rules ("3 uses", "1 use"), and is identical on every day of every trip. Opening a row only shows what it does. It never shows how many are left, and nothing in it is ever switched off, hidden or restyled. Only the mole sees what is left.
+
+**On a Slow day the mole can't sabotage.** The panel says "You can't sabotage on a Slow day.", inside the cover. A sabotage chosen before picking Slow is dropped, and has to be chosen again if the pace changes back.
 
 **Anything that gives away your turn is covered,** on every screen: your set turn, what you saw (in Your notes, on every page that has it), your errand, and in a walking trip your free extra mile. In a quick game nobody else is playing, so the day's page shows the errand's reward openly.
 
@@ -313,7 +315,7 @@ During the day the map moves forward without showing numbers, and updates only a
 
 **Your notes adds what only you know:** your own days and what you saw. It works out what is certain even if a trick was used, says why, and never names the last player left. It's behind the green cover. The mole's own notes have only what everybody can work out. *(Decided on 31 December 2026.)* It names whoever you saw stop on a day with a sabotage while they said they kept going, and a day you saw them keep going never clears them. It says that someone looks the most suspicious only when others are ruled out for certain. It also keeps who suspected whom on every night, which everybody saw at the round table. *(Decided on 1 January 2027.)*
 
-**An innocent has nothing to choose there.** *(Decided on 30 December 2026.)* Their four rows are a plain explanation, under "What the mole can do". An earlier version let them guess the mole's move, but the guess had no effect and nobody else saw it.
+**An innocent has nothing to choose there.** *(Decided on 30 December 2026.)* Their four rows only explain, under "What the mole can do". An earlier version let them guess the mole's move, but the guess had no effect and nobody else saw it.
 
 **A missed goal stays private, always.** Only the player sees it, and only on their own phone.
 
