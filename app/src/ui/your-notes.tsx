@@ -423,7 +423,8 @@ function Tip({ children }: { children: string }) {
 function DaysTable({ days, waits }: { days: readonly Day[]; waits: string | null }) {
   const c = useColours();
   const { beside, fit } = useTable(days.length);
-  const names = beside ? 112 : 62;
+  // No wider than its labels need, or two "Sabotage" headings touch.
+  const names = beside ? 96 : 62;
   const size = (beside ? 14 : 13) * fit;
   /** A screen reader hears a whole day at its first square, so the next two rows stay silent. */
   const row = (label: string, square: (day: Day) => React.ReactNode, { height = 40, aloud }: { height?: number; aloud?: (day: Day) => string } = {}) => (
