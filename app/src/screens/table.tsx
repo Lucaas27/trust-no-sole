@@ -168,7 +168,7 @@ function Table({ players, you, night, order, n, rest, small }: Shown & { rest: b
               <View key={seat} style={{ position: 'absolute', left: x - u / 2, top: y - u / 2, width: u, alignItems: 'center', gap: 4 }}>
                 <View style={{ width: u, height: u }}>
                   {/* Faded, not a brightness filter: on an iPhone that shades the empty corners into a square. */}
-              <View style={dim && { opacity: 0.5 }}>
+                  <View style={dim && { opacity: 0.5 }}>
                     <Portrait player={one} size={u} mood={mood} short />
                   </View>
                   {on && <Ring size={u} by={3} gap={3} colour={c.on} />}
