@@ -364,3 +364,17 @@ test('a name may be a little wider than its face, so Bramble in bold stays on on
     expect(wider).toBeLessThan(6.5);
   }
 });
+
+// The top bar scrolls away with the page, and what follows it must not show behind the clock.
+test('a scrolled page has its own colour behind the clock, and a page at rest has nothing there', async () => {
+  put(gameAt('energy', 2));
+  await launch('/', undefined, 1);
+  const strip = () => lib.screen.queryByTestId('under-clock', { includeHiddenElements: true });
+  expect(strip()).toBeNull();
+  let page = lib.screen.getAllByRole('header')[0]!.parent;
+  while (page && !/ScrollView/.test(String(page.type))) page = page.parent;
+  await lib.fireEvent.scroll(page!, { nativeEvent: { contentOffset: { x: 0, y: 40 } } });
+  expect(strip()).not.toBeNull();
+  await lib.fireEvent.scroll(page!, { nativeEvent: { contentOffset: { x: 0, y: 0 } } });
+  expect(strip()).toBeNull();
+});

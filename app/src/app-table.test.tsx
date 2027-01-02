@@ -2,6 +2,7 @@
 // The round table: who picked whom, after each night's Sole Suspect.
 import { doubleTap, everyoneIs, gameAt, launch, lib, noSecrets, path, press, put, tab, words, playing } from './app-for-tests';
 import { revealOrder, type Named } from '@trust-no-sole/engine';
+import { StyleSheet } from 'react-native';
 
 import type { Game } from './game/flow';
 
@@ -154,4 +155,22 @@ test('coming back to the morning shows the settled table', async () => {
   await launch('/');
   expect(playing()).toBeUndefined();
   lib.screen.getByRole('button', { name: 'Continue' });
+});
+
+// A hint laid over the list would print over the names.
+test('with a list, the hint has room of its own', async () => {
+  const floats = () => {
+    // As far up as the part that holds the page too.
+    for (let up: ReturnType<typeof lib.screen.getByText> | null = lib.screen.getByText('Tap to see them all'); up && !up.queryAll((one) => /ScrollView/.test(String(one.type))).length; up = up.parent) {
+      if (StyleSheet.flatten(up.props.style)?.position === 'absolute') return true;
+    }
+    return false;
+  };
+  await show(morning(CLEAR), undefined, 3.5);
+  expect(floats()).toBe(false);
+  await press('Skip');
+  expect(lib.screen.queryByText('Tap to see them all')).toBeNull();
+
+  await show(morning(CLEAR), undefined, 1);
+  expect(floats()).toBe(true);
 });
