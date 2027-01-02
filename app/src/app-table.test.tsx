@@ -142,12 +142,12 @@ test('Sole Suspect says everyone will see, and Your notes keep the names night b
   await show(game, 'isReduceMotionEnabled', 1);
   await doubleTap(/^Your notes/);
   await lib.fireEvent.press(tab(2));
-  const page = said();
-  expect(page).toContain(`${who[1]}: ${who[2]}, ${who[3]} and ${who[5]}`);
-  expect(page).toContain(`${who[2]}: ${who[1]} and you`);
-  expect(page).toContain(`You: ${who[4]}`);
-  expect(page).toContain(`You: ${who[1]} and ${who[4]}`);
-  expect(page.indexOf('Night 2')).toBeLessThan(page.indexOf('Night 1'));
+  // A row for each player, you first, then each night's top suspect, each said as one line.
+  lib.screen.getByLabelText(`You suspected ${who[2]} on night 1.`);
+  lib.screen.getByLabelText(`${who[1]} suspected ${who[2]} on night 1, and you on night 2.`);
+  lib.screen.getByLabelText(`${who[2]} suspected ${who[1]} on nights 1 and 2.`);
+  lib.screen.getByLabelText(`Night 1. Top suspect: ${who[1]}, 3 picks.`);
+  lib.screen.getByLabelText(`Night 2. Top suspect: ${who[1]}, 3 picks.`);
 });
 
 test('coming back to the morning shows the settled table', async () => {
