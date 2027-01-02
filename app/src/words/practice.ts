@@ -1,64 +1,66 @@
 // Every word of the practice mystery.
-import type { Suspect } from '../game/practice';
+import type { Face, Night } from '../game/practice';
 
 export const PRACTICE = {
   title: 'Practice mystery',
-  about: 'Two nights, about 90 seconds',
+  about: 'Find the mole in two nights',
   resume: 'Carry on where you left off',
   skip: 'Skip practice',
-  confirmed: 'Confirmed for everyone',
+  next: 'Continue',
+  confirmed: 'Confirmed',
   onlyYou: 'Only you saw this',
-  intro: "Six travel to Rome. One is the mole, who secretly sabotages. You're innocent.",
-  sabotage: 'The mole blew up the bridge',
-  again: 'The mole blew up the bridge again',
-  notProof: "Stopping isn't proof: innocents stop too.",
-  choose: 'Choose a suspect',
-  chooseWatch: 'Choose who to watch',
-  chooseAccused: 'Choose who to accuse',
-  night1: { title: 'Night 1', ask: 'Who do you suspect?', about: 'Everyone will hear your answer.', label: 'Suspect' },
-  breakfast: { title: 'Breakfast', ask: 'Who will you watch tonight?', about: 'To watch someone, you stop too. Then you see if they stop or keep going.', label: 'Watch' },
-  night2: { title: 'Night 2', claims: 'What they say', claim: 'I kept going.', stopped: 'Two travellers stopped: you and one other.', next: 'Continue' },
-  vote: { title: 'Your accusation', ask: 'Who is the mole?', about: 'One name, and no taking it back.', button: 'Cast my vote', label: 'Accuse' },
+  claims: 'What they say',
+  opinions: 'Opinions, not proof',
+  road: { title: 'Road to Rome: 5 days', rome: 'Rome', today: 'Most of today lost.', lost: 'Most of today lost. Earlier days are safe.' },
+  intro: { title: 'The trip', mole: 'One of us is the mole.', you: "You're innocent.", next: 'Start night 1' },
+  night1: { title: 'Night 1', ask: 'Who will you spy on?', note: 'In a real trip, stopping costs you distance.', choose: 'Choose who to spy on' },
+  news: { title: 'The Headline', sabotage: 'The mole blew up the bridge', again: 'The mole blew it up again', you: 'You stopped, and said so.', spied: 'Someone spied on you today.', trick: "In a real trip a mole's trick can make a sighting wrong. Not here." },
+  talk: { title: 'Table Talk', lie: 'Anyone can lie.', keep: 'Keep it private', denied: "That's not true!", kept: 'Nobody learns your clue.' },
+  morning: { title: 'Morning', picks: 'Sole Suspects', ask: 'Spy on two tonight', note: 'In a real trip you only spy on two if you walk double your goal. Today it’s given.', choose: 'Choose two to spy on' },
+  vote: { title: 'Your accusation', ask: 'Who is the mole?', choose: 'Choose who to accuse', sightings: 'Green: only you saw it', none: 'Not seen' },
   reveal: {
     title: 'The answer',
     right: 'You got the mole',
+    good: 'Good guess',
     wrong: 'Not this time',
-    full: 'Full game: reach Rome or name the mole.',
+    youSaw: 'You saw',
+    notSeen: "You didn't see",
+    both: 'Both nights',
+    hide: 'Hide both nights',
+    full: 'Real trips: 5 days, lies and mole tricks.',
     again: 'Play again',
     home: 'Home',
   },
+  night: (night: Night) => `Night ${night}`,
+  stopped: 'Stopped',
+  went: 'Kept going',
+  lie: 'Lied',
+  sabotaged: 'Sabotaged',
+  you: 'You',
 } as const;
 
-export const opening = (a: string, b: string) => `Only ${a} and ${b} stopped last night. Sabotage means stopping, so the mole is one of them.`;
-export const recap = (a: string, b: string) => `Night 1: only ${a} and ${b} stopped.\nNight 2: only you and one other stopped.`;
-export const suspectButton = (name: string) => `Suspect ${name}`;
-export const watchButton = (name: string) => `Watch ${name}`;
-export const youSaid = (name: string) => `You told everyone you suspect ${name}.`;
+const and = (names: readonly string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+
+export const spyButton = (names: readonly string[]) => `Spy on ${and(names)}`;
+export const accuseButton = (name: string) => `Accuse ${name}`;
+export const shareLine = (name: string, stopped: boolean) => `I spied on ${name}. ${name} ${stopped ? 'stopped too' : 'kept going'}.`;
+export const keptGoing = 'I kept going.';
+export const trustLine = (name: string) => `I trust ${name}.`;
+export const thinkLine = (name: string) => `I think it's ${name}.`;
+export const relieved = (name: string) => `${name} looks relieved.`;
+export const suspects = (by: string, about: string) => `${by} suspects ${about === PRACTICE.you ? 'you' : about}.`;
+export const counted = (stopped: number, lied: number) => `${stopped} stopped. ${lied} lied.`;
 export const saw = (name: string, stopped: boolean) => `You saw ${name} ${stopped ? 'stop' : 'keep going'}.`;
 export const isMole = (name: string) => `${name} is the mole.`;
-export const why = (watched: string, mole: string, stopped: boolean) =>
-  stopped ? `You saw ${watched} stop on night 2.` : `${watched} kept going on night 2, so it's ${mole}.`;
 
-/** Each suspect: what they do when you suspect them, when you pick the other one, and why they stopped when they're innocent. */
-export const CHARACTERS: Record<Suspect, { suspected: string; spared: string; reason: string }> = {
-  pip: {
-    suspected: 'Pip drops the jam and hugs a bag tight. "Me? Don\'t look in here!"',
-    spared: 'Pip breathes out so hard the napkins fly.',
-    reason: 'Pip had stopped to wrap your present.',
-  },
-  otto: {
-    suspected: 'Otto stops buttering. "Oh. I saved you the good jam." Then Otto moves a chair away.',
-    spared: 'Otto offers everyone more toast, as if nothing happened.',
-    reason: 'Otto had stopped to take a lost duckling home.',
-  },
-  juno: {
-    suspected: 'Juno spins round mid-bite. "Suspect me all you like. Catch me first!"',
-    spared: 'Juno grins and steals your last pancake.',
-    reason: 'Juno had stopped to hide a lost wheel nut.',
-  },
-  magda: {
-    suspected: 'Magda clutches her pearls. "Me! The shock! Wait until I tell everyone."',
-    spared: 'Magda leans in, delighted. "Ooh, I always had doubts about that one."',
-    reason: 'Magda had stopped to post gossip about you.',
-  },
-};
+/** What each face says, as on every trip. */
+export const FACE: Record<Face, string> = { shocked: 'What?!', suspicious: 'Hmm.', laughing: 'Nice try.', nervous: 'Why are you looking at me?', smug: 'I knew it.', innocent: 'Who, me?' };
+
+// The reveal. It never claims more than the counts and your own sightings show.
+export const caughtStopping = (mole: string) => `You saw ${mole} stop on night 2, when only you and one other did.`;
+export const leftOver = (cleared: readonly string[], mole: string) => `The mole stopped both nights. You saw ${and(cleared)} keep going, so only ${mole} was left.`;
+export const leftTwo = (two: readonly string[]) => `Your clues left ${and(two)}. Either could have done it.`;
+export const pointed = (mole: string) => `Your clues did point to ${mole}.`;
+export const fibbed = (name: string, spied: string) => `${name} stopped on night 1 to spy on ${spied}, then lied.`;
+export const fibberCleared = (name: string, spied: string) => `${name} stopped on night 1 to spy on ${spied}, then lied. ${name} kept going on night 2, so could not have sabotaged that night.`;
+export const alwaysWent = (name: string) => `${name} kept going both nights. A mole has to stop to sabotage.`;

@@ -2,6 +2,7 @@ export { balances, costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, PACES } from
 export { certain } from './certain.ts';
 export type { Certain, Reason, Sighting } from './certain.ts';
 export { apply, newTrip, RuleError, settle } from './rules.ts';
+export { mix, randomFrom, type Random } from './random.ts';
 export type { NewTrip } from './rules.ts';
 export { revealOrder } from './reveal.ts';
 export type * from './types.ts';

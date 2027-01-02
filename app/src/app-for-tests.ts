@@ -78,8 +78,8 @@ export const noSecrets = () => {
   SECRETS.forEach((secret) => expect(page.join('\n')).not.toMatch(secret));
 };
 
-export const button = (name: string | RegExp, role: 'button' | 'radio' | 'switch' = 'button') => lib.screen.getAllByRole(role, { name }).at(-1)!;
-export const press = (name: string | RegExp, role?: 'radio' | 'switch') => lib.fireEvent.press(button(name, role));
+export const button = (name: string | RegExp, role: 'button' | 'checkbox' | 'radio' | 'switch' = 'button') => lib.screen.getAllByRole(role, { name }).at(-1)!;
+export const press = (name: string | RegExp, role?: 'checkbox' | 'radio' | 'switch') => lib.fireEvent.press(button(name, role));
 /** Start on "Which role?", as an innocent unless a test says who you are. */
 export async function startInnocent() {
   await press(/^Innocent/, 'radio');
