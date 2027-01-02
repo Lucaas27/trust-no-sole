@@ -1,7 +1,8 @@
 // What each tab of Your notes says. Only for inside its green cover: it has what you did, what you saw and what it could mean.
-import type { Move, Seat, View } from '@trust-no-sole/engine';
+import type { Move, OwnDay, PrivateDay, Seat, View } from '@trust-no-sole/engine';
 
 import { daysOf, list } from './hint.ts';
+import { moleDay, moleSight } from './mole.ts';
 import { whatYouKnow, type Seen } from './what-you-know.ts';
 import { claimed } from './talk.ts';
 
@@ -85,14 +86,29 @@ export function whatEveryoneSaid(view: View) {
   };
 }
 
+/** The engine's view has what only the mole is told about each day. The shared type doesn't list it. */
+type WithOwn = Omit<View, 'you'> & { you: Omit<View['you'], 'days'> & { days: (PrivateDay & { own?: OwnDay })[] } };
+const NO_OWN: OwnDay = { row: 'nothing', sabotaged: false, trail: null };
+
 /** The second tab: your own days, from day 1. "Spied on you" is true even after a trick. Never add what they saw: a False Trail can change it, and you aren't told. */
-export function yourDays(view: View) {
+export function yourDays(view: WithOwn) {
   const all = days(view);
-  const { seat, you } = view;
+  const { seat, you, players } = view;
+  /** What you saw, for the mole: you know who blew up the bridge, so it's about who could take the blame. */
+  const blame = () =>
+    you.days.flatMap(({ day, saw, own = NO_OWN }) =>
+      saw.map(({ who, saw: one }): Line => ({
+        day,
+        text: moleSight({ name: players[who]!.name, saw: one, said: all.find((other) => other.day === day)!.alibis[who]!, sabotaged: own.sabotaged, framed: own.trail === who }),
+        trick: false,
+        end: '',
+      })),
+    );
   const hidden = all.find(({ covered }) => covered === null);
   return {
     days: all.map(({ day, struck: sabotage, alibis, slippedAway, lied, covered: of }) => {
-      const { move: did, followed: spied, km } = you.days.find((one) => one.day === day)!;
+      const { move: did, followed: spied, km, noSabotage, own = NO_OWN } = you.days.find((one) => one.day === day)!;
+      const mine = you.mole ? moleDay({ ...own, trail: own.trail === null ? null : players[own.trail]!.name, followed: spied, noSabotage }) : null;
       const said = alibis[seat]!;
       const lie = did !== said;
       return {
@@ -102,17 +118,19 @@ export function yourDays(view: View) {
         said,
         lie,
         spied,
+        /** Only for the mole: what your sabotage did. */
+        ...(you.mole && { mine }),
         /** What you added, of what the whole group did before any loss. Null until the vote is over. */
         km,
         of,
         added: of === null ? `You added ${km} kilometres. ${afterTheVote(day, 'kilometres')}` : `You added ${km} of the group's ${of} kilometres.`,
         slippedAway,
         lied,
-        spoken: `Day ${day}. You ${low(did)} and said you ${low(said)}${lie ? ', a lie' : ''}. ${spied ? 'Someone' : 'Nobody'} spied on you.`,
+        spoken: `Day ${day}. You ${low(did)} and said you ${low(said)}${lie ? ', a lie' : ''}. ${spied ? 'Someone' : 'Nobody'} spied on you.${mine ? ` ${mine.title}.` : ''}`,
         counted: { slippedAway: `Day ${day}: ${slippedAway || 'nobody'} stopped.`, lied: `Day ${day}: ${lied || 'nobody'} lied.` },
       };
     }),
-    saw: whatYouKnow(view).saw.map((one) => lineOf(one)),
+    saw: you.mole ? blame() : whatYouKnow(view).saw.map((one) => lineOf(one)),
     waits: hidden ? afterTheVote(hidden.day) : null,
     tip: all.length === 1 && !all[0]!.saw.length ? SPY_ONE_DAY : null,
   };

@@ -1,6 +1,8 @@
 // What the mole took on the last day has a page of its own, between the Verdict and the unmasking's clip.
 import { button, gameAt, KEY, launch, lib, mockDisk, path, playing, press, put, saved, words } from './app-for-tests';
+import { viewFor } from '@trust-no-sole/engine';
 import type { Game } from './game/flow';
+import { moleEnding } from './words/mole';
 
 /** The Verdict of a game whose last day went like this. */
 function verdict(lost: number, covered = 820): Game {
@@ -78,4 +80,18 @@ test('a game saved between the vote and the clip, before this page, stays past i
   if (path() === '/') await press(/^Continue/);
   expect(path()).toBe('/game/unmask');
   lib.screen.getByText(/^It was /);
+});
+
+test('a mole who is unmasked reads their own ending, short of Rome and in Rome', async () => {
+  for (const covered of [0, 5000]) {
+    const game = verdict(0, covered);
+    game.trip.mole = 0;
+    await open(game);
+    await lib.fireEvent.press(button(/^Cast my vote/));
+    await lib.fireEvent.press(playing()!);
+    const { heading, title, about } = moleEnding(viewFor(saved()!.trip, 0).ending!, saved()!.trip.players, 0);
+    for (const line of [heading, title, about]) lib.screen.getByText(line);
+    expect(all()).not.toMatch(/It was Lena|you blamed|the mole\./);
+    expect(about).toMatch(covered ? /^They reached Rome/ : /they were .* short|They were .* short|They fell short/);
+  }
 });
