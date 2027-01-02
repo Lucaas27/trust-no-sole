@@ -1,5 +1,7 @@
 /// <reference types="jest" />
 // The tutorial's guides: a dark layer with one part lit.
+import { StyleSheet, View } from 'react-native';
+
 import { PLAYER, button, doubleTap, launch, lib, mockDisk, path, press, put, saved, skipClip, words } from './app-for-tests';
 
 import { firstGame as engineFirstGame } from '@trust-no-sole/engine';
@@ -87,6 +89,8 @@ test('on the first night: the counts, then Your notes, then its tabs, which stay
   await open(tutorial('headline', 1, before('numbers')));
   expect(showing()).toEqual(['numbers']);
   gone(/^Continue/);
+  // Dark by night too: the bubble is lilac then, and so is a plain button.
+  expect(StyleSheet.flatten(button('Next').props.style)).toMatchObject({ backgroundColor: '#2A1238' });
   await press('Next');
   await moment();
   expect(showing()).toEqual(['notes']);
@@ -97,6 +101,12 @@ test('on the first night: the counts, then Your notes, then its tabs, which stay
   expect(done()).toContain('notes');
   await lib.act(() => jest.advanceTimersByTime(60_000));
   expect(lib.screen.getAllByRole('tab').length).toBeGreaterThan(1);
+  // Another tab can be taller, which moves the tabs, so the light looks for them again.
+  const looks = (View as unknown as { prototype: { measureInWindow: jest.Mock } }).prototype.measureInWindow;
+  looks.mockClear();
+  await lib.fireEvent.press(lib.screen.getByRole('tab', { name: 'Your days' }));
+  await moment();
+  expect(looks).toHaveBeenCalled();
   await press('Next');
   expect(done()).toContain('tabs');
   expect(showing()).toEqual([]);

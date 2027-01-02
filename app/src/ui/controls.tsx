@@ -17,16 +17,17 @@ export function Tap({ style, ...rest }: Omit<PressableProps, 'style'> & { style?
 
 /** `short` is for a page that needs the room on a phone with little height. */
 /** `under` is a smaller second line. */
+/** `ink` is dark by night too, for on a lilac card. */
 /** `pale`: something is still to be chosen. It can be tapped all the same, and says what. */
-export function Button({ label, under, second, pale, short, onPress }: { label: string; under?: string; second?: boolean; pale?: boolean; short?: boolean; onPress?: () => void }) {
+export function Button({ label, under, second, pale, short, ink, onPress }: { label: string; under?: string; second?: boolean; pale?: boolean; short?: boolean; ink?: boolean; onPress?: () => void }) {
   const c = useColours();
   const { small } = useLayout();
   const inFoot = use(FootContext);
   const button = (
     <Tap
       onPress={onPress}
-      style={{ minHeight: small || short ? tokens.height.buttonSmallPhone : tokens.height.button, borderRadius: tokens.radius.button, backgroundColor: second || pale ? c.soft : c.main, justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 8 }}>
-      <Body weight={700} size={tokens.size.button} line={tokens.lineHeight.button} colour={pale ? c.mut : second ? c.t : c.maint} center>{label}</Body>
+      style={{ minHeight: small || short ? tokens.height.buttonSmallPhone : tokens.height.button, borderRadius: tokens.radius.button, backgroundColor: ink ? c.ink : second || pale ? c.soft : c.main, justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 8 }}>
+      <Body weight={700} size={tokens.size.button} line={tokens.lineHeight.button} colour={ink ? c.white : pale ? c.mut : second ? c.t : c.maint} center>{label}</Body>
       {under !== undefined && <Body size={14} line={1.2} colour={second ? c.t : c.maint} center>{under}</Body>}
     </Tap>
   );

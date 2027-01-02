@@ -99,6 +99,17 @@ function Guided({ done, children }: { done: readonly GuideId[]; children: ReactN
     };
   }, [showing, measure, width, height]);
 
+  // A part came or went, as when the notes change tab, so the lit one may be somewhere else now.
+  useEffect(() => {
+    if (!showing) return;
+    const first = setTimeout(measure, 0);
+    const second = setTimeout(measure, SETTLED_MS);
+    return () => {
+      clearTimeout(first);
+      clearTimeout(second);
+    };
+  }, [changes, showing, measure]);
+
   const finish = useCallback((id: GuideId) => store.guided(id), []);
   const [tall, setTall] = useState(0);
   const layout = useLayers(showing, found, tall);
@@ -172,7 +183,7 @@ function Layer({ id, layout: { holes, dark, top }, onTall, onNext }: { id: Guide
           <View accessible accessibilityLabel={`${bold} ${text}`}>
             <Body size={tight ? 15 : undefined} line={1.3} colour={c.ink}><Body size={tight ? 15 : undefined} line={1.3} weight={800} colour={c.ink}>{bold}</Body>{` ${text}`}</Body>
           </View>
-          {!ANSWERED.includes(id) && <Button label="Next" short onPress={onNext} />}
+          {!ANSWERED.includes(id) && <Button label="Next" short ink onPress={onNext} />}
         </View>
       </View>
     </Animated.View>
