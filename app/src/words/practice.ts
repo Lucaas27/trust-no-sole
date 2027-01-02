@@ -6,7 +6,7 @@ import { SHOES } from './words.ts';
 
 export const PRACTICE = {
   title: 'Practice mystery',
-  about: 'Find the mole in two nights',
+  about: 'Find the mole in two days',
   resume: 'Carry on where you left off',
   leave: 'Leave practice',
   skip: 'Skip practice',
@@ -36,7 +36,8 @@ const and = (names: readonly string[]) => names.join(' and ');
 export const spyButton = (names: readonly string[]) => `Spy on ${and(names)}`;
 export const sayButton = (kept: boolean) => `Say “${kept ? PRACTICE.say.kept : PRACTICE.say.stopped}”`;
 export const accuseButton = (name: string) => `Accuse ${name}`;
-export const says = (name: string, line: string) => `${name} says: ${line}`;
+/** What a screen reader hears: a space that only keeps words together on the screen is read as any other. */
+export const says = (name: string, line: string) => `${name} says: ${line.replace(/\u00A0/g, ' ')}`;
 
 // On the road.
 export function roadLines(p: Practice): { seat: Seat; line: string }[] {
@@ -94,7 +95,8 @@ export function replies(p: Practice): Reply[] {
   const random = randomFrom(mix(p.seed, 1));
   const seen = p.one!;
   const admits = p.deal.admits;
-  const first = p.deal.talk[0];
+  // The second to speak has named the first already, so the opinions and the doubting are left to others.
+  const second = p.deal.talk[1];
   const taken: Seat[] = [admits];
   const reply = (seat: Seat, kind: Reply['kind'], line: string): Reply => ({ seat, kind, line, mood: MOOD[kind] });
   const someone = (not: readonly Seat[] = []) => {
@@ -103,7 +105,7 @@ export function replies(p: Practice): Reply[] {
     return seat;
   };
   const opinion = (about: Seat, not: readonly Seat[] = []) => {
-    const seat = someone([about, ...not]);
+    const seat = someone([about, second, ...not]);
     return reply(seat, 'opinion', OPINION[shoeOf(p, seat)](nameOf(p, about)));
   };
   const admission = () => reply(admits, 'admits', `I stopped too! ${admittedSight(p)}`);
@@ -113,7 +115,7 @@ export function replies(p: Practice): Reply[] {
     const asker = magda ?? someone();
     taken.push(asker);
     const ask = reply(asker, 'asks', p.lie1 ? 'Three of us stopped. Who?' : magda === undefined ? 'What did you see?' : 'Ooh, a secret! Who was it?');
-    return [ask, opinion(first), reply(admits, 'admits', 'I did stop. I’m not the mole!')];
+    return [ask, opinion(admits), reply(admits, 'admits', 'I did stop. I’m not the mole!')];
   }
 
   const truly = stopped(p, seen, 'yesterday');
@@ -121,11 +123,11 @@ export function replies(p: Practice): Reply[] {
   if (truly && seen === admits) {
     const own = reply(seen, 'admits', `All right, I stopped. ${admittedSight(p)}`);
     const heard = p.lie1 ? how() : opinion(seen);
-    const doubt = reply(someone([seen]), 'proof', 'Stopping isn’t proof.');
+    const doubt = reply(someone([seen, second]), 'proof', 'Stopping isn’t proof.');
     return p.lie1 ? [heard, own, doubt] : [own, heard, doubt];
   }
   taken.push(seen);
-  const own = truly ? reply(seen, 'denial', 'That’s not true!') : reply(seen, 'thanks', 'Thank you! I did.');
+  const own = truly ? reply(seen, 'denial', 'That’s not true!') : reply(seen, 'thanks', 'Thank you! I\u00A0did.');
   if (p.lie1) return [how(), own, admission()];
   const about = truly ? seen : random.pick(SEATS.filter((seat) => seat !== seen));
   return [own, opinion(about), admission()];

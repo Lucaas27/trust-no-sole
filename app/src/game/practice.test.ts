@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import type { ShoeId } from '@trust-no-sole/engine';
 
 import { SHOES } from '../words/words.ts';
-import { claim, clueRows, happened, nameOf, newsRows, replies, roadLines, sawYesterday, shareButton, shoeOf, talkOpening, verdict, type Reply } from '../words/practice.ts';
+import { claim, clueRows, says, happened, nameOf, newsRows, PRACTICE, replies, roadLines, sawYesterday, shareButton, shoeOf, talkOpening, verdict, type Reply } from '../words/practice.ts';
 import { advance, candidates, counts, newPractice, readPractice, SEATS, type Deal, type Pair, type Practice, type Seat, type Step } from './practice.ts';
 
 const PAIRS: Pair[] = SEATS.flatMap((a) => SEATS.filter((b) => b > a).map((b) => [a, b] as const));
@@ -67,6 +67,8 @@ function checkTalk(p: Practice) {
   const [A] = d.talk;
   const rows = replies(p);
   assert.equal(rows.length, 3);
+  // The second to speak has already named the first, so they give no other opinion and don't wave it away.
+  for (const row of rows) if (row.kind === 'opinion' || row.kind === 'proof') assert.notEqual(row.seat, d.talk[1], row.line);
   assert.equal(new Set(rows.map((row) => row.seat)).size, 3, 'three different shoes');
   for (const row of rows) assert.ok(SEATS.includes(row.seat));
   const stoppedP = halted(d, P, 'yesterday');
@@ -93,7 +95,7 @@ function checkTalk(p: Practice) {
     // The voice is the speaker's.
     const voice: Partial<Record<ShoeId, string>> = { bramble: 'I knew', pip: 'Or is it', otto: 'believe', magda: 'I heard', rufus: 'did it', juno: 'Obviously', stan: 'I’d watch', duchess: 'naturally' };
     assert.ok(row.line.includes(voice[shoeOf(p, row.seat)]!), row.line);
-    if (!p.share) assert.equal(about, A);
+    if (!p.share) assert.equal(about, D, 'about the one who then answers');
     else if (stoppedP) assert.equal(about, P);
     else assert.notEqual(about, P);
   }
@@ -119,7 +121,7 @@ function checkTalk(p: Practice) {
     } else {
       assert.deepEqual(rows.map((row) => row.kind), [p.lie1 ? 'how' : stoppedP ? 'denial' : 'thanks', p.lie1 ? (stoppedP ? 'denial' : 'thanks') : 'opinion', 'admits']);
       const theirs = rows.find((row) => row.seat === P)!;
-      assert.equal(theirs.line, stoppedP ? 'That’s not true!' : 'Thank you! I did.');
+      assert.equal(theirs.line, stoppedP ? 'That’s not true!' : 'Thank you! I\u00A0did.');
       // Only someone who really kept going thanks you, and only the mole or the other liar can be caught stopping.
       assert.equal(theirs.kind === 'thanks', !stoppedP);
       assert.ok(own[0]!.line.startsWith('I stopped too! '));
@@ -144,7 +146,12 @@ test('every Table Talk: whatever you saw, said and shared', () => {
       for (const deal of deals()) {
         // The other liar's target is never said at Table Talk when someone else admits.
         if (targetOf(deal, deal.admits === deal.mole ? deal.liar : deal.mole) !== (deal.admits === 0 ? 1 : 0)) continue;
-        for (const one of SEATS) for (const lie1 of BOOLS) for (const share of BOOLS) paths += checkTalk({ ...mine, seed, deal, one, lie1, share });
+        for (const one of SEATS) for (const lie1 of BOOLS) for (const share of BOOLS) {
+          const p = { ...mine, seed, deal, one, lie1, share };
+          // One shoe and seed also tries every other second speaker.
+          const seconds = you === 'rufus' && seed === 1 ? SEATS.filter((seat) => seat !== deal.talk[0]) : [deal.talk[1]];
+          for (const second of seconds) paths += checkTalk({ ...p, deal: { ...deal, talk: [deal.talk[0], second] } });
+        }
       }
     }
   }
@@ -316,4 +323,9 @@ test('anything else that was saved, such as an older practice, counts as not the
   const d = p.deal;
   const bad = [old, {}, { ...p, version: 2 }, { ...p, at: 'breakfast' }, { ...p, you: 'slipper' }, { ...p, deal: { ...d, liar: d.mole } }, { ...p, deal: { ...d, admits: 9 } }, { ...p, deal: { ...d, talk: [d.admits, d.mole] } }, { ...p, deal: undefined }, { ...p, two: [1, 1] }, { ...p, vote: 7 }, { ...p, lie1: undefined }];
   for (const text of [null, '', '{', 'null', ...bad.map((one) => JSON.stringify(one))]) assert.equal(readPractice(text), null, String(text));
+});
+
+test('the words never speak of nights, and a screen reader hears plain spaces', () => {
+  assert.doesNotMatch(JSON.stringify(PRACTICE), /\bnights?\b/i);
+  assert.equal(says('Juno', 'Thank you! I\u00A0did.'), 'Juno says: Thank you! I did.');
 });

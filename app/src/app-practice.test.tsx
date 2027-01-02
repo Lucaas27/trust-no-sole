@@ -66,11 +66,11 @@ const play = async (c: Choices, upTo = 14) => { for (const step of steps(c).slic
 
 const C: Choices = { one: 0, lie1: false, share: true, two: [1, 2], lie2: false, vote: 3 };
 const SEED = 3;
-const BANNED = /night \d|\b\d(st|nd|rd|th) night|both nights|calais|paris|lyon|geneva|turin|florence/i;
+const BANNED = /\bnights?\b|calais|paris|lyon|geneva|turin|florence/i;
 
 beforeEach(() => put(null));
 
-test('every page says what the path says, with no numbered nights or town names', async () => {
+test('every page says what the path says, with no nights or town names', async () => {
   mockLuck.push(SEED);
   await open();
   const p = () => practice();
