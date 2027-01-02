@@ -12,6 +12,7 @@ import { tokens, useColours, useLayout } from '@/theme';
 import { Group, useAsking, type Asked } from '@/ui/asking';
 import { Button, OPEN_EDGE, openLook, Pair, Tap, Tick, TopBar } from '@/ui/controls';
 import { StayCover } from '@/ui/cover';
+import { Part, useGuide } from '@/ui/guide-part';
 import { Content, Page } from '@/ui/page';
 import { others, Picker } from '@/ui/players';
 import { RoadBar } from '@/ui/road';
@@ -177,6 +178,7 @@ export function Day({ game }: { game: Seen }) {
   const { close, tight } = useLayout();
   const role = useHolding('stay');
   const notes = useNotes();
+  const guide = useGuide();
   useOneOpen(role, notes);
   const next = useNext('energy');
   const show = useShow();
@@ -218,6 +220,9 @@ export function Day({ game }: { game: Seen }) {
   const whole = !out && !chosen ? false : !choosing || missing(turn) === null;
   const change = (to: Parameters<typeof store.turn>[0]) => {
     answered();
+    // Answering is what finishes these two guides.
+    if (to.move) guide?.finish('stop');
+    if (to.alibi) guide?.finish('say');
     store.turn(to);
   };
   const choosePace = (to: number) => {
@@ -259,14 +264,14 @@ export function Day({ game }: { game: Seen }) {
         }>
         <TopBar title={dayTitle(day, balance)} help="energy" />
         <Content gap={close ? 8.5 : undefined}>
-          <RoadBar road={roadNow(view)} rome={balance.rome} plan={shut || !chosen ? 0 : kmFor(balance, players.length, pace, move)} />
-          <StayCover label="Your role" holding={role} short={close}><RolePanel /></StayCover>
+          <Part><RoadBar road={roadNow(view)} rome={balance.rome} plan={shut || !chosen ? 0 : kmFor(balance, players.length, pace, move)} /></Part>
+          <Part><StayCover label="Your role" holding={role} short={close}><RolePanel /></StayCover></Part>
           {!shut && (
             <>
               {out ? (
-                <Soles game={game} short={short} />
+                <Part><Soles game={game} short={short} /></Part>
               ) : (
-                <Group title={<Heading3>{HOW_FAR}</Heading3>} {...group('far')}>
+                <Part spot="pace"><Group title={<Heading3>{HOW_FAR}</Heading3>} {...group('far')}>
                   <Soles game={game} short={short} />
                   <Paces game={game} onChoose={choosePace} />
                   {/* With no choices to show it on, as on Slow. */}
@@ -276,43 +281,45 @@ export function Day({ game }: { game: Seen }) {
                       <Km km={kmFor(balance, players.length, pace, 'stay')} size={20} line={1.25} />
                     </View>
                   )}
-                </Group>
+                </Group></Part>
               )}
             </>
           )}
           {!shut && choosing && (
             <>
-              <View ref={doView} collapsable={false} style={{ gap }}>
+              <View ref={doView} collapsable={false}>
+                <Part spot="stop" when={turn.move === null} style={{ gap }}>
                 {/* A tap on what's already on changes nothing. */}
                 <Group title={<Heading3>{STOP_AT_ALL.ask}</Heading3>} {...group('do')}>
                   <Small>{STOP_AT_ALL.why}</Small>
                   <Moves chosen={turn.move} pace={pace} view={view} spied={turn.follow.map((seat) => players[seat]!.name)} onChoose={(to) => to !== turn.move && change({ move: to })} />
                 </Group>
+                </Part>
               </View>
               {slip && (
-                <View ref={whoView} collapsable={false} style={{ gap }}>
+                <View ref={whoView} collapsable={false}><Part style={{ gap }}>
                   <Group title={<Heading3>{whom}</Heading3>} {...group('who')}>
                     {/* Room for the antennas. */}
                     <View style={{ paddingTop: 6 }}>
                       <Picker choices={others(players, seat)} chosen={turn.follow} max={mostFollows(pace)} onChoose={(follow) => change({ follow })} />
                     </View>
                   </Group>
-                </View>
+                </Part></View>
               )}
               {says && (
-                <View ref={sayView} collapsable={false} style={{ gap }}>
+                <View ref={sayView} collapsable={false}><Part spot="say" when={turn.alibi === null} style={{ gap }}>
                   <Group title={<Heading3>{"What you'll tell everyone"}</Heading3>} {...group('say')}>
                     <Pair short={close} options={['I kept going', 'I stopped']} chosen={turn.alibi && MOVES.indexOf(turn.alibi)} onChoose={(i) => MOVES[i] !== turn.alibi && change({ alibi: MOVES[i] })} />
                   </Group>
-                </View>
+                </Part></View>
               )}
             </>
           )}
           {!shut && slow && (
             <>
-              <View accessible accessibilityLabel={stays} style={{ backgroundColor: c.soft, borderRadius: tokens.radius.card, paddingVertical: 11, paddingHorizontal: 16 }}>
+              <Part><View accessible accessibilityLabel={stays} style={{ backgroundColor: c.soft, borderRadius: tokens.radius.card, paddingVertical: 11, paddingHorizontal: 16 }}>
                 <Body weight={600}><Body weight={800}>{bold}</Body>{` ${YOU_STAY.text}`}</Body>
-              </View>
+              </View></Part>
             </>
           )}
         </Content>

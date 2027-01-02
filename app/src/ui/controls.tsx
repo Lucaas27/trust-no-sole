@@ -1,12 +1,13 @@
 import { pictures } from '@trust-no-sole/art';
 import { Picture } from '@trust-no-sole/art/svg';
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { use, type ReactNode } from 'react';
 import { Pressable, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { tokens, useColours, useLayout, type Colours } from '@/theme';
 
+import { FootContext, Part } from './guide-part';
 import { Body, Display, Small } from './text';
 
 /** Anything you can tap. It shrinks a little while the finger is down. */
@@ -20,7 +21,8 @@ export function Tap({ style, ...rest }: Omit<PressableProps, 'style'> & { style?
 export function Button({ label, under, second, pale, short, onPress }: { label: string; under?: string; second?: boolean; pale?: boolean; short?: boolean; onPress?: () => void }) {
   const c = useColours();
   const { small } = useLayout();
-  return (
+  const inFoot = use(FootContext);
+  const button = (
     <Tap
       onPress={onPress}
       style={{ minHeight: small || short ? tokens.height.buttonSmallPhone : tokens.height.button, borderRadius: tokens.radius.button, backgroundColor: second || pale ? c.soft : c.main, justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 8 }}>
@@ -28,6 +30,7 @@ export function Button({ label, under, second, pale, short, onPress }: { label: 
       {under !== undefined && <Body size={14} line={1.2} colour={second ? c.t : c.maint} center>{under}</Body>}
     </Tap>
   );
+  return inFoot ? <Part>{button}</Part> : button;
 }
 
 export function TextButton({ label, onPress }: { label: string; onPress: () => void }) {
@@ -44,12 +47,14 @@ export const QUESTION_MARK = 'M7.5 8.2a4.5 4.5 0 1 1 6.7 3.9Q12 13.3 12 15.2M12 
 export function Question({ topic = '', round }: { topic?: string; round?: boolean }) {
   const c = useColours();
   return (
-    <Tap
-      onPress={() => router.push({ pathname: '/howto', params: { topic, from: 'game' } })}
-      accessibilityLabel="How to play"
-      style={[{ width: tokens.height.tap, height: tokens.height.tap, alignItems: 'center', justifyContent: 'center' }, round && { borderRadius: 22, backgroundColor: c.card }]}>
-      <Svg width={26} height={26} viewBox="0 0 24 24"><Path d={QUESTION_MARK} fill="none" stroke={c.t} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
-    </Tap>
+    <Part>
+      <Tap
+        onPress={() => router.push({ pathname: '/howto', params: { topic, from: 'game' } })}
+        accessibilityLabel="How to play"
+        style={[{ width: tokens.height.tap, height: tokens.height.tap, alignItems: 'center', justifyContent: 'center' }, round && { borderRadius: 22, backgroundColor: c.card }]}>
+        <Svg width={26} height={26} viewBox="0 0 24 24"><Path d={QUESTION_MARK} fill="none" stroke={c.t} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+      </Tap>
+    </Part>
   );
 }
 
@@ -57,12 +62,14 @@ export function Question({ topic = '', round }: { topic?: string; round?: boolea
 export function HomeButton({ round, colour }: { round?: boolean; colour?: string }) {
   const c = useColours();
   return (
-    <Tap
-      onPress={() => router.dismissTo('/')}
-      accessibilityLabel="Home"
-      style={[{ width: tokens.height.tap, height: tokens.height.tap, alignItems: 'center', justifyContent: 'center' }, round && { borderRadius: 22, backgroundColor: colour ?? c.card }]}>
-      <Svg width={round ? 24 : 22} height={round ? 24 : 22} viewBox="0 0 24 24"><Path d={HOUSE} fill="none" stroke={c.t} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
-    </Tap>
+    <Part keep>
+      <Tap
+        onPress={() => router.dismissTo('/')}
+        accessibilityLabel="Home"
+        style={[{ width: tokens.height.tap, height: tokens.height.tap, alignItems: 'center', justifyContent: 'center' }, round && { borderRadius: 22, backgroundColor: colour ?? c.card }]}>
+        <Svg width={round ? 24 : 22} height={round ? 24 : 22} viewBox="0 0 24 24"><Path d={HOUSE} fill="none" stroke={c.t} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+      </Tap>
+    </Part>
   );
 }
 const HOUSE = 'M3 11.5L12 4L21 11.5M6 10V20H18V10';
@@ -75,11 +82,11 @@ export function TopBar({ title, home, help, onBack, bare }: { title: string; hom
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingTop: insets.top + 2, paddingHorizontal: 10, paddingBottom: 8 }}>
       {bare ? <View style={{ width: tokens.height.tap, height: tokens.height.tap }} /> : home ? <HomeButton /> : (
-        <Tap onPress={onBack ?? (() => router.back())} accessibilityLabel="Back" style={{ width: tokens.height.tap, height: tokens.height.tap, alignItems: 'center', justifyContent: 'center' }}>
+        <Part keep><Tap onPress={onBack ?? (() => router.back())} accessibilityLabel="Back" style={{ width: tokens.height.tap, height: tokens.height.tap, alignItems: 'center', justifyContent: 'center' }}>
           <Svg width={22} height={22} viewBox="0 0 24 24"><Path d="M14 4L6 12L14 20" fill="none" stroke={c.t} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
-        </Tap>
+        </Tap></Part>
       )}
-      <Display size={tokens.size.bar} line={1.1} center accessibilityRole="header" style={{ flex: 1 }}>{title}</Display>
+      <Part style={{ flex: 1 }}><Display size={tokens.size.bar} line={1.1} center accessibilityRole="header">{title}</Display></Part>
       {help === undefined ? <View style={{ width: tokens.height.tap }} /> : <Question topic={help} />}
     </View>
   );

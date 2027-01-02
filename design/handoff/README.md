@@ -253,7 +253,7 @@ A screen reader hears them in one go: "130 kilometres closer today. 610 kilometr
 
 Two Headlines have no clip of their own in Stage 4 (**G9**):
 - **The Last Headline.** Same clip, same length, same cues. At 2.5 "Did you make it?" fades in over 0.2 s where the distance would be. **Today's distance may not appear or be read out,** and nothing on the bar moves: it stays at this morning's place, in fog, the same whether or not the mole struck. The counts still appear. The sabotage box doesn't mention the loss, because the bar already says "Today: after the vote". On a quiet day the plain card says only "No sabotage today", with the quiet sound.
-- **The Headlines of a first game,** days 1 to 4. The same clip and length, but what isn't taught yet doesn't come in, and its sound and vibration go with it. Day 1 has only the distance: nothing at 3.7, 4.3 or 5.8, and no faces. Day 2 adds the slam at 3.7. Day 3 adds 4.3 and the faces, and still has no box at 5.8. Day 4 is the sabotage clip, whole. The new line of the day comes in at 6.95, with what everyone said. Words that have nothing to make room for stay where they are.
+- **The Headlines of a first game** are the ordinary ones.
 
 **Stopping, in order.** Your choices vanish at the first frame · 0.36 two green halves close · 0.75 laces cross · 0.95 your shoe looks left, right, and ducks · 2.5 the eyelet shuts · 2.7 a bow · 2.85 "Your plan is tied up. Nobody can see it. You can still change it." In a quick game leave out the last sentence, because saving ends the day (**G10**).
 
@@ -301,7 +301,7 @@ Two Headlines have no clip of their own in Stage 4 (**G9**):
 - **The role reveal is silent unless you turn its sound on.** The other three follow *Sound and vibration* in Settings, which starts on.
 - **There are no sounds outside the four clips.** No tap sounds.
 - Vibration uses the phone's own styles. The same names on Android are lengths: light 12 ms, medium 22, heavy 40, soft 8, rigid 16. Outside the clips there is one: *light* when a cover opens (**G13**), whatever is inside.
-- **Cue lists are fixed.** `role` and `slip` have one list each. `headline` has two, chosen by whether there was a sabotage. On days 1 to 3 of a first game the app leaves out the cues of what isn't on the page yet, as in section 9. `unmask` has two, chosen by whether Rome was reached. The code that plays them must not be given a role, a plan or a name.
+- **Cue lists are fixed.** `role` and `slip` have one list each. `headline` has two, chosen by whether there was a sabotage. `unmask` has two, chosen by whether Rome was reached. The code that plays them must not be given a role, a plan or a name.
 - `role.wav` can't be used as it is, because the clip waits for a finger in the middle. See ASSETS.md.
 
 ## 11. Privacy
@@ -392,7 +392,7 @@ From top to bottom:
 1. The bar, with your own piece, as under **The road to Rome bar**.
 2. *Your role*.
 3. *How far will you go today?*: the seven soles, with "**Make 6 soles last 4 days.**" beside them. On the last day it's "**3 soles for today.**", and with none "**You have no soles left.**"
-4. The three paces, as under **Pace card**. None is chosen when the day opens, also when only one costs nothing. At *Slow*, and at any pace on day 1 of a first game, which has no choices to show it on, "You add **40 km**" (or 80, or 160) goes under them.
+4. The three paces, as under **Pace card**. None is chosen when the day opens, also when only one costs nothing. At *Slow*, "You add **40 km**" (or 80, or 160) goes under them.
 5. Once a pace is chosen, *Will you stop to spy?*, with "Stop, and see if someone stopped too.", then "Keep going", "You add **80 km**", and "Stop to spy", "You add **60 km**".
 6. After *Stop to spy*: *Who will you spy on?*, and the faces. "Spy on one or two players" at *Fast*, and one at *Steady*.
 7. After *Keep going*, or a pick: *What you'll tell everyone*.
@@ -514,7 +514,7 @@ The words beside them are above, under **A quick game's day** (soles instead of 
 - **A line for each suspected player,** with who picked them: "Magda: Otto, Bramble and you". The most suspected first, and you first among equals.
 - Before the first morning: "Who the group suspects will show here each morning." A night with no picks says "Nobody picked a suspect." A night saved without picks is left out.
 
-**The round table** (approved 1 January 2027; `app/src/screens/table.tsx`). In a quick game it takes the place of *Who the group suspects* on the mornings after nights 1 to 4. The first practice game has no Sole Suspect, so it has none.
+**The round table** (approved 1 January 2027; `app/src/screens/table.tsx`). In a quick game it takes the place of *Who the group suspects* on the mornings after nights 1 to 4. The first game has it too.
 - **Everyone at one table,** you at the bottom. A card with "?" lies by each player for everyone who picked them.
 - **The picks turn over one at a time:** face down for 1 s, 1.5 s for each, and 2.5 s for the last. The picker looks suspicious and their small face moves beside the player they suspect, who looks nervous. Everyone else is dimmed. The line above says "Pip suspects you", or "Jonah still suspects Elif" with "From last night." under it.
 - **Then it settles:** a number on everyone suspected, the most suspected looking shocked, and "Magda is the top suspect", "Magda and Pip are the top suspects", "You are the top suspect" or "Nobody agrees yet". Under it, how many suspect you, and "You haven't picked anyone." if you never have. Before the vote, "The vote is tomorrow."
@@ -731,33 +731,23 @@ Playing alone and innocent, `verdict1`, `unmask1` and `replay1` take the place o
 
 ### The first game
 
-Approved on 1 January 2027. It replaces Stage 1 `a4` to `a20`, and the rule about picking Otto's or Juno's shoe (**G25**): the script's five parts are dealt to the five bots by chance. GAMEPLAY.md, section 12, has the script. You're always innocent, and your choices are real.
+Approved on 1 January 2027, as a tutorial with the pages of a real game. It replaces the earlier first game, which showed one new thing a day; the `first…` screens listed here are pictures of that one and are no longer built. It also replaces Stage 1 `a4` to `a20`, and the rule about picking Otto's or Juno's shoe (**G25**): the script's five parts are dealt to the five bots by chance. GAMEPLAY.md, section 12, has the script. You're always innocent, and your choices are real.
 
-**One new thing a day, and one line that teaches it.** The line is a tip, as in section 5. It has no label: its own first sentence is in bold. It comes in this order:
+**The pages** are those of a quick game: *Your role*, the errand, the day's page with *Your role* and *Your notes* with its tabs, both Headlines, Sole Suspect, the round table each morning, the last day and the Verdict. There are no tricks and no Table Talk.
 
-| Day | Where | The line |
+**The guides** darken the page but for one part, which works for real. *Back* and *Home* stay lit. The words are the same for everyone and name nobody. Each shows once. *Next* finishes it, or, for the two questions, the answer. It comes half a second after the page, and with reduced motion it comes at once and the page jumps to it.
+
+| When | Lit | The words |
 |---|---|---|
-| 1 | `firstpace`, between the bar and the soles | **Choose how far you go today.** Going faster uses soles, and 7 have to last all 5 days. |
-| 2 | `firstturn2`, above *Will you stop to spy?* | **Spying helps you find the mole.** But stopping takes time, so you travel less. Tap one. |
-| 3 | `firstturn3`, above *What you'll tell everyone* | **Tonight everyone says if they stopped or kept going.** Anyone can lie, even you. Tap what you'll say. |
-| 4 | `firstnews4`, under the orange box | **One of the 3 who stopped did it.** Anyone who kept going isn't the mole. |
-| 5 | `firstverdict`, in place of the line under the title | **Your vote decides.** Name the mole and you win, even if you don't reach Rome. |
+| The day's page, first | How far you go | **Choose how far you go today.** Going faster uses more soles. Make them last all 5 days. |
+| Then | What you'll do | **Stop to spy on a player, or keep going.** If you stop, you see if they stopped too, but you travel less. |
+| Then | What you'll tell everyone | **Tonight everyone says if they stopped or kept going.** Anyone can lie, even you. Tap what you'll say. |
+| The first Headline | How many stopped and lied | **These numbers are always true.** What the players say below might not be. |
+| The first Headline once you've spied | *Your notes* | **What you found out by spying is in here.** Nobody else sees it. Tap twice to open. |
+| *Your notes* left open | Its tabs, and it doesn't shut by itself | **Everything so far is kept here.** What everyone said, your own days, and who the group suspects. |
+| The first sabotage | The orange box | **The mole had to stop to do this.** But innocent players stop too, so anyone who stopped is only a suspect. |
 
-The number on day 4 is 2 if you kept going. **Each line is always on its own day,** also when you go *Slow*: there, day 3's line is above the box (`firstslow3`).
-
-**What isn't taught yet is absent, never grey,** and a screen reader doesn't find it either:
-
-| Comes in | What |
-|---|---|
-| Day 2 | Spying on the pace cards, the sentences about soles, *What you'll do*, and how many stopped. From that Headline on, *Your notes* |
-| Day 3 | *What you'll tell everyone*, how many lied, and who said what. On day 2 the app tells the truth for you, and *Slow* says only "On a Slow day there's no time to stop." |
-| Day 4 | The sabotage box, with only "The mole blew up the bridge", because the new line says the rest. Days 1 to 3 have no "No sabotage today" |
-| Day 5 | "The mole must stop to blow up the bridge." under *Stop to spy*, alone. The Last Headline is the ordinary one |
-| Second game | Errands, tricks, *Sole Suspect*, the round table, the button for *Your role*, and the tabs in *Your notes* |
-
-**The order of the pages:** role reveal → `role` → `newday1` → `firstpace` → Headline clip → `first` → `newday` → `firstpace2`, then `firstturn2` once you stop → lacing clip → Headline clip → `firstnews2` → the same for days 3 and 4 → `newdayfog` → `firstturn5` → Last Headline clip → `last` → `firstverdict` → what the mole took, if they sabotaged → the unmasking, `replay` and `again`, as ever. There is nothing to do at night, so the next morning's map follows each Headline. The question mark stays, and opens all the rules. The first game never counts as having shown *The mole's tricks*.
-
-***Your notes* in a first game** has no tabs and no table. *What you saw* is the only heading, in green, with a row for each day you spied: "Juno stopped". From day 4 a box above it says what the numbers and what you saw prove, in the ordinary words (`firstnotes4`, `firstnotes5`). Nothing can be a trick, so it never says "or a trick" or "really". Someone you saw keep going on a day with a sabotage: "Magda kept going. Can't be the mole". If you haven't spied on anyone: "You haven't spied on anyone. Stop one day to spy on someone.", and only the first sentence once the last day is over.
+A game of the earlier first game, saved before this, carries on with the full pages and no guides or round table.
 
 **Around it** (approved 1 January 2027):
 
@@ -766,7 +756,7 @@ The number on day 4 is 2 if you kept going. **Each line is always on its own day
 | `shoe`, the first time only, under *Continue* | "Skip the first game", as a text button. It needs a name too, and starts an ordinary game. *Name and shoe* (`myshoe`) doesn't have it |
 | Home, while it's on (`firsthome`) | "First game, day 2 of 5" under *Continue*. *New game* leaves it for an ordinary one, and asks first, as ever |
 | *How to play*, under the first card | "Play the first game", "Learn one new thing a day". Absent until you have a name and shoe |
-| The last page (`firstagain`) | "Next time the mole also has tricks. What you see when you spy won't always be true.", under the title. *Play again* starts an ordinary game |
+| The last page (`firstagain`) | "Next time the mole also has tricks. What you see when you spy won't always be true.", under the title, after every first game. *Play again* starts an ordinary game |
 
 With a game on, the row in *How to play* asks first, in the phone's own box: "Start the first game?", "Your game on day 3 will end. You can't get it back.", with "Keep playing" and "Start", red on an iPhone. Without one, or once the game has reached *When are we playing again?*, it starts at once.
 

@@ -12,6 +12,7 @@ import type { Seen } from '@/game/flow';
 import { useNext } from '@/game/show';
 import { tokens, useColours, useLayout, useNight } from '@/theme';
 import { Button, HomeButton, Question } from '@/ui/controls';
+import { Part } from '@/ui/guide-part';
 import { Page } from '@/ui/page';
 import { Portrait, spoken } from '@/ui/players';
 import { RoadBar } from '@/ui/road';
@@ -117,7 +118,7 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
           spills={clip.on}
           buttons={
             <Timed id="foot" style={{ gap: small ? 7 : tokens.space.list }}>
-              <YourNotes game={game} holding={notes} />
+              <YourNotes game={game} holding={notes} spot={!clip.on} />
               <Button label={!last ? 'Continue' : view.phase === 'talk' ? TALK.beforeVote : 'Vote now'} onPress={() => next()} />
             </Timed>
           }>
@@ -125,7 +126,7 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
             <View style={{ position: 'absolute', top: 0, left: 0, width, height: clip.on ? large : tall, backgroundColor: scene.sky, overflow: 'hidden' }}>
               <View style={{ position: 'absolute', top, left: 0 }}>{withClip ? <SvgScene layers={parts} frame={frame} width={width} height={large - top} spills /> : <Picture drawing={still} width={width} height={tall - top} fit="slice-top" />}</View>
             </View>
-            <Display size={tokens.size.bar} line={1.1} center accessibilityRole="header" style={{ paddingTop: insets.top, paddingHorizontal: stacked ? 14 : 0, paddingLeft: narrow ? 58 : undefined }}>{last ? 'The Last Headline' : `The Headline, day ${today.day}`}</Display>
+            <Part><Display size={tokens.size.bar} line={1.1} center accessibilityRole="header" style={{ paddingTop: insets.top, paddingHorizontal: stacked ? 14 : 0, paddingLeft: narrow ? 58 : undefined }}>{last ? 'The Last Headline' : `The Headline, day ${today.day}`}</Display></Part>
             {!clip.on && <View style={{ position: 'absolute', left: 10, top: insets.top + 2 }}><HomeButton round /></View>}
             {!clip.on && <View style={{ position: 'absolute', right: 12, bottom: 12 }}><Question topic="headline" round /></View>}
           </View>
@@ -133,21 +134,21 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
             {clip.on && <Timed id="panel" style={{ position: 'absolute', top: 0, left: 0, right: 0, height, backgroundColor: c.bg }} />}
             {/* Two items for a screen reader: what the day came to, then the bar's button, with how far is left and what was lost. */}
             <View ref={distance} style={{ gap: 10 }}>
-              <Timed id="distance">
+              <Part><Timed id="distance">
                 <View accessible accessibilityLabel={last ? lastTitle : closerSpoken(today.covered! - today.lost!)}>
                 {last ? <Timed id="question"><Display size={31} line={1.05} spacing={-0.03}>{lastTitle}</Display></Timed> : <Closer covered={today.covered!} lost={today.lost!} clip={clip} size={big} />}
                 </View>
-              </Timed>
-              <Timed id="bar"><RoadBar road={road} rome={view.balance.rome} news={news} bare={last && !road.left} /></Timed>
+              </Timed></Part>
+              <Part><Timed id="bar"><RoadBar road={road} rome={view.balance.rome} news={news} bare={last && !road.left} /></Timed></Part>
             </View>
             <View ref={counts} style={{ marginTop: -3 }}>
-              <Timed id="counts" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 26, rowGap: 2 }}>
+              <Part spot="numbers" when={!clip.on && !notes.open}><Timed id="counts" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 26, rowGap: 2 }}>
                 <Timed id="slipped"><Count n={today.slippedAway} what="stopped" /></Timed>
                 <Timed id="lied"><Count n={today.lied} what="lied" /></Timed>
-              </Timed>
+              </Timed></Part>
             </View>
             <View ref={box}>
-              <Timed id="boxPlace">
+              <Part spot={struck ? 'sabotage' : undefined} when={!clip.on && !notes.open}><Timed id="boxPlace">
                 <Timed id="box">
                   {struck ? (
                     <View style={{ backgroundColor: c.orange, borderRadius: tokens.radius.box, paddingVertical: 7, paddingHorizontal: 15, transform: [{ rotate: '-1.5deg' }] }}>
@@ -158,10 +159,10 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
                     <View style={{ backgroundColor: c.card, borderRadius: tokens.radius.box, paddingVertical: 7, paddingHorizontal: 15 }}><Body weight={700}>No sabotage today</Body></View>
                   )}
                 </Timed>
-              </Timed>
+              </Timed></Part>
             </View>
             {/* An open cover hides what everyone said, so the two are never read together. */}
-            <View style={{ flexDirection: stacked ? 'column' : 'row', flexWrap: stacked ? 'nowrap' : 'wrap', columnGap: 16, rowGap: snug ? 10 : 16, paddingTop: 5, opacity: notes.open && !stacked ? 0 : 1 }}>
+            <Part><View style={{ flexDirection: stacked ? 'column' : 'row', flexWrap: stacked ? 'nowrap' : 'wrap', columnGap: 16, rowGap: snug ? 10 : 16, paddingTop: 5, opacity: notes.open && !stacked ? 0 : 1 }}>
               {groups.map(({ title, seats }) => (
                 <View key={title} style={{ gap: 12 }}>
                   <Timed id="said"><Heading3>{title}</Heading3></Timed>
@@ -181,7 +182,7 @@ export function Headline({ game, clip: plays, last = false }: { game: Seen; clip
                   </View>
                 </View>
               ))}
-            </View>
+            </View></Part>
           </View>
         </Page>
       </Timed>

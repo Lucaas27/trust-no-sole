@@ -1,4 +1,5 @@
 import type { Seen, Step } from '@/game/flow';
+import { Guides } from '@/ui/guide';
 
 import { Day } from './day';
 import { Early } from './early';
@@ -15,6 +16,9 @@ import { Vote } from './vote';
 
 /** The screen for each step. With `clip` its clip plays first. The game is already saved by then. */
 export function GameScreen({ step, game, clip }: { step: Step; game: Seen; clip: boolean }) {
+  return <Guides game={game}><Screen step={step} game={game} clip={clip} /></Guides>;
+}
+function Screen({ step, game, clip }: { step: Step; game: Seen; clip: boolean }) {
   switch (step) {
     case 'role': return <Role game={game} clip={clip} />;
     case 'energy': return <Day game={game} />;

@@ -1,5 +1,5 @@
 import type { Move, View as Seen } from '@trust-no-sole/engine';
-import { Fragment, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
@@ -9,24 +9,35 @@ import { tokens, useColours, useLayout } from '@/theme';
 import { useHolding } from '@/use-holding';
 import { daysOf, hintFor, NOTES_ADD } from '@/words/hint';
 import { TRICKS } from '@/words/tricks';
-import { OTHERS_MAY_NOT, type Box } from '@/words/what-you-know';
+import { OTHERS_MAY_NOT, whatYouKnow, type Box } from '@/words/what-you-know';
 import { A_TRICK, DID, EVERYONE, GROUP_SUSPECTS, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, placeBoxes, SABOTAGE, suspectsSoFar, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line, type Mark, type Row, type Square } from '@/words/your-notes';
 
 import { Tap } from './controls';
 import { Panel, PeekCover } from './cover';
 import { ErrandLines, trackerLine } from './errand';
+import { Part, useGuide } from './guide-part';
 import { Portrait, spoken } from './players';
 import { Body, Lie } from './text';
 import { Tricks } from './tricks';
 
 /** For the page that has the button. It stays open longer than the other covers. */
-export const useNotes = () => useHolding('peek', { closeAfterMs: NOTES_CLOSE_AFTER_MS });
+export function useNotes() {
+  // While a guide points at the tabs, they don't shut by themselves.
+  return useHolding('peek', { closeAfterMs: NOTES_CLOSE_AFTER_MS, stays: useGuide()?.showing === 'tabs' });
+}
 
 /** The green button on nearly every page: what everyone said, your own days, who the group suspects, and your errand. */
-export function YourNotes({ game, holding, short }: { game: Game; holding: ReturnType<typeof useNotes>; short?: boolean }) {
+export function YourNotes({ game, holding, short, spot }: { game: Game; holding: ReturnType<typeof useNotes>; short?: boolean; spot?: boolean }) {
+  const guide = useGuide();
+  // Opening it the way its guide asks is what finishes that guide.
+  useEffect(() => {
+    if (holding.kept && guide?.showing === 'notes') guide.finish('notes');
+    // Only as it is left open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [holding.kept]);
   return (
-    <PeekCover label="Your notes" holding={holding} errand={trackerLine(game)} short={short}>
-      <Notes game={game} touched={holding.touched} />
+    <PeekCover label="Your notes" holding={holding} errand={trackerLine(game)} short={short} spot={spot && whatYouKnow(game.view).saw.length > 0}>
+      <Notes game={game} kept={holding.kept} touched={holding.touched} />
     </PeekCover>
   );
 }
@@ -66,7 +77,7 @@ function useTable(days: number) {
   return { beside, fit: beside ? 1 : fit, words: stacked || (!beside && fit < SHRINKS_TO) };
 }
 
-function Notes({ game, touched }: { game: Game; touched: () => void }) {
+function Notes({ game, kept, touched }: { game: Game; kept: boolean; touched: () => void }) {
   const { view, tracker } = game;
   const { tight, stacked } = useLayout();
   const [tab, setTab] = useState(0);
@@ -89,11 +100,13 @@ function Notes({ game, touched }: { game: Game; touched: () => void }) {
   const edge = tight && !words && !tab ? { paddingTop: 6, paddingBottom: 1 } : null;
   return (
     <Panel key={tab} foot={foot} look={{ gap, ...edge }} atLeast={atLeast} onHeight={(now) => void (height.current = now)}>
-      <Tabs chosen={tab} onChoose={(to) => and(() => {
-        setAtLeast(height.current);
-        setTab(to);
-      })()} />
-      {tab === 0 ? <Everyone view={view} why={why} touched={touched} /> : tab === 1 ? <Days view={view} why={why} /> : <Suspects view={view} />}
+      <Part spot="tabs" when={kept}>
+        <Tabs chosen={tab} onChoose={(to) => and(() => {
+          setAtLeast(height.current);
+          setTab(to);
+        })()} />
+      </Part>
+      <Part>{tab === 0 ? <Everyone view={view} why={why} touched={touched} /> : tab === 1 ? <Days view={view} why={why} /> : <Suspects view={view} />}</Part>
     </Panel>
   );
 }
