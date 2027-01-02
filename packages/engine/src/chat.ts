@@ -57,6 +57,8 @@ type Sighting = { who: Seat; saw: Move };
 function story({ view, luck, habits, others }: Self, day: number): Sighting[] {
   const { move, saw } = view.you.days[day - 1]!;
   const { alibis, sabotage } = view.days[day - 1]!;
+  // The tutorial's bots never get wrong what they saw. Only their script's own lies are told there.
+  if (view.firstGame) return alibis[view.seat] === 'slip' ? saw : [];
   const random = randomFrom(mix(luck, 6, day));
   const untrue = random.chance(habits.fudges * (view.you.mole ? LIES_AS_MOLE : 1));
   const told = stance(view, day);

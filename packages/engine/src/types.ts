@@ -237,7 +237,7 @@ export type View = {
   players: Player[];
   balance: Balance;
   light: number;
-  /** The scripted first game, or the tutorial on the same script: no tricks and no Table Talk. Only the tutorial has errands and suspects. */
+  /** The scripted first game, or the tutorial on the same script: no tricks. Only the tutorial has errands, Table Talk and suspects. */
   firstGame: boolean;
   day: number;
   phase: Phase;
