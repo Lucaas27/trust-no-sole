@@ -1,194 +1,141 @@
-// The practice mystery: one short puzzle over two nights. It is no part of a game, and is saved apart from it.
-// Four travellers and you. Each play, chance gives the four their parts, and everything said follows from one saved number.
-import { mix, randomFrom, type Random, type ShoeId } from '@trust-no-sole/engine';
+// The practice mystery: one short puzzle over two days, yesterday and today. It is no part of a game, and is saved apart from it.
+// Seven suspects and you. Chance, from one saved number, decides who the mole is and what the others did and say.
+import { mix, randomFrom, type ShoeId } from '@trust-no-sole/engine';
 
-/** One of the four, by place. The places never say anything about the parts. */
-export type Seat = 0 | 1 | 2 | 3;
+/** A suspect, by place among the seven. The places never say anything about the parts. */
+export type Seat = number;
 export type Who = Seat | 'you';
-export type Night = 1 | 2;
-export type Face = 'shocked' | 'suspicious' | 'laughing' | 'nervous' | 'smug' | 'innocent';
-export type PracticeStep = 'intro' | 'night1' | 'news1' | 'talk' | 'said' | 'morning' | 'news2' | 'vote' | 'reveal';
-/** The mole, the innocent who lies on night 1, and two who keep going. */
-export type Parts = readonly [mole: Seat, fibber: Seat, c: Seat, d: Seat];
+export type Day = 'yesterday' | 'today';
+export type Pair = readonly [Seat, Seat];
+export type Deal = {
+  mole: Seat;
+  /** The one other suspect who stopped yesterday: to spy, and then lied about it. */
+  liar: Seat;
+  /** Whom each of those two spied on yesterday. */
+  spied: readonly [byMole: Seat, byLiar: Seat];
+  /** Which of those two admits stopping at Table Talk. Either, half the time each. */
+  admits: Seat;
+  /** Who speaks on the road. */
+  road: readonly [Seat, Seat, Seat];
+  /** Whom one of them claims to know something about. */
+  rumour: Seat;
+  /** Who speaks first at Table Talk, and who says they think it's them. Never the one who admits. */
+  talk: readonly [first: Seat, second: Seat];
+};
+export const STEPS = ['meet', 'road', 'spy1', 'say1', 'news1', 'saw1', 'talk', 'replies', 'gift', 'spy2', 'say2', 'news2', 'saw2', 'vote', 'reveal'] as const;
+export type Step = (typeof STEPS)[number];
 export type Practice = {
-  version: 2;
-  four: readonly [ShoeId, ShoeId, ShoeId, ShoeId];
-  parts: Parts;
+  version: 3;
+  /** Your shoe. */
+  you: ShoeId;
   seed: number;
-  at: PracticeStep;
-  /** Whom you spied on on night 1. */
+  deal: Deal;
+  at: Step;
+  /** Whom you spied on yesterday. */
   one?: Seat;
-  /** Whether you told the table what you saw. */
+  /** Whether you said "I kept going" yesterday, which is a lie. */
+  lie1?: boolean;
+  /** Whether you told the others what you saw. */
   share?: boolean;
-  /** Whom you spied on on night 2. */
-  two?: readonly [Seat, Seat];
+  /** Whom you spied on today. */
+  two?: Pair;
+  lie2?: boolean;
   vote?: Seat;
 };
 
-export const SEATS: readonly Seat[] = [0, 1, 2, 3];
-const CAST: readonly ShoeId[] = ['pip', 'otto', 'juno', 'magda', 'bramble', 'rufus'];
-const FACES: readonly Face[] = ['shocked', 'suspicious', 'laughing', 'nervous', 'smug', 'innocent'];
+export const SEATS: readonly Seat[] = [0, 1, 2, 3, 4, 5, 6];
+/** In the order they stand on the choosing pages. Rufus takes the place of whoever's shoe is yours. */
+const CAST: readonly ShoeId[] = ['juno', 'otto', 'magda', 'stan', 'pip', 'bramble', 'duchess'];
+export const suspectsOf = (you: ShoeId): ShoeId[] => CAST.map((shoe) => (shoe === you ? 'rufus' : shoe));
 
-/** Nobody else has your shoe, or a name like yours. `seed` is any whole number from chance. */
-export function newPractice(you: { shoe: ShoeId; name: string }, seed: number): Practice {
-  const four = CAST.filter((shoe) => shoe !== you.shoe && shoe !== you.name.trim().toLowerCase()).slice(0, 4) as unknown as Practice['four'];
-  const parts = randomFrom(mix(seed)).shuffle(SEATS) as unknown as Parts;
-  return { version: 2, four, parts, seed, at: 'intro' };
+function dealFrom(seed: number, you: ShoeId): Deal {
+  const random = randomFrom(mix(seed));
+  const [mole, liar] = random.shuffle(SEATS) as [Seat, Seat];
+  const target = (by: Seat) => random.pick(SEATS.filter((seat) => seat !== by));
+  const spied = [target(mole), target(liar)] as const;
+  // The first to speak says they kept going, so they aren't the one who admits stopping. Picked before the admitter, so it says nothing about the mole.
+  const first = random.pick(SEATS);
+  const admits = first === mole ? liar : first === liar ? mole : random.chance(50) ? mole : liar;
+  const second = random.pick(SEATS.filter((seat) => seat !== first));
+  const road = random.shuffle(SEATS).slice(0, 3) as unknown as Deal['road'];
+  const magda = suspectsOf(you).indexOf('magda');
+  const rumour = random.pick(SEATS.filter((seat) => seat !== magda));
+  return { mole, liar, spied, admits, road, rumour, talk: [first, second] };
 }
 
-export const moleOf = (p: Practice) => p.parts[0];
-export const fibberOf = (p: Practice) => p.parts[1];
-export const stopped = (p: Practice, seat: Seat, night: Night) => seat === p.parts[0] || (night === 1 && seat === p.parts[1]);
-/** Whom each of the four spied on that night: a seat, you, or nobody. */
-export const spiedOn = (p: Practice, seat: Seat, night: Night): Who | null => {
-  const [mole, fibber, c, d] = p.parts;
-  if (night === 2) return seat === mole ? 'you' : null;
-  return seat === mole ? c : seat === fibber ? d : null;
-};
+/** `seed` is any whole number from chance. */
+export const newPractice = (you: ShoeId, seed: number): Practice => ({ version: 3, you, seed, deal: dealFrom(seed, you), at: 'meet' });
 
-export type Sighting = { seat: Seat; night: Night; stopped: boolean };
-/** What your own spying has told you so far. */
-export function sightings(p: Practice): Sighting[] {
-  const look = (seat: Seat, night: Night) => ({ seat, night, stopped: stopped(p, seat, night) });
-  return [...(p.one === undefined ? [] : [look(p.one, 1)]), ...(p.two ?? []).map((seat) => look(seat, 2))];
-}
-/**
- * Who could still be the mole, from the Headlines' counts and what you saw. Seeing someone keep going clears them.
- * Seeing a stop proves something only on night 2, when you and one other stopped.
- */
-export function candidates(p: Practice): Seat[] {
-  const seen = sightings(p);
-  const caught = seen.find((one) => one.night === 2 && one.stopped);
-  return caught ? [caught.seat] : SEATS.filter((seat) => !seen.some((one) => one.seat === seat && !one.stopped));
-}
+export const stopped = (p: Practice, who: Who, day: Day) => who === 'you' || who === p.deal.mole || (day === 'yesterday' && who === p.deal.liar);
+/** Did they say they kept going? All seven do, both days. */
+export const saidKept = (p: Practice, who: Who, day: Day) => who !== 'you' || (day === 'yesterday' ? p.lie1 : p.lie2) === true;
+/** Whom the mole or the other liar spied on yesterday. */
+export const spiedBy = (p: Practice, seat: Seat) => p.deal.spied[seat === p.deal.mole ? 0 : 1];
 
-/** What the reveal may claim. `certain`: the counts and your sightings leave only the mole. */
-export const verdict = (p: Practice) => ({ right: p.vote === moleOf(p), certain: candidates(p).length === 1 });
-
-/** Nobody names themself, or someone they saw keep going. */
-const canName = (p: Practice, by: Seat, about: Who) => {
-  if (about === by) return false;
-  return about === 'you' || spiedOn(p, by, 1) !== about || stopped(p, about, 1);
-};
-
-export type Line = { by: Seat; about: Seat };
-export type Look = { by: Seat; face: Face };
-/** Who speaks first and second as the trip starts. Chance only, whatever their part. */
-export const intro = (p: Practice) => randomFrom(mix(p.seed, 4)).shuffle(SEATS).slice(0, 2) as [Seat, Seat];
-
-/** The two lines before you speak: one trusts, one accuses. */
-export function opening(p: Practice): { trust: Line; think: Line } {
-  const random = randomFrom(mix(p.seed, 1));
-  const [a, b] = random.shuffle(SEATS) as [Seat, Seat];
+const EVERYONE: readonly Who[] = ['you', ...SEATS];
+/** What the Headline counts: how many stopped, and how many said other than they did. Never who. */
+export function counts(p: Practice, day: Day) {
   return {
-    trust: { by: a, about: random.pick(SEATS.filter((seat) => seat !== a)) },
-    think: { by: b, about: random.pick(SEATS.filter((seat) => canName(p, b, seat))) },
+    stopped: EVERYONE.filter((who) => stopped(p, who, day)).length,
+    lied: EVERYONE.filter((who) => saidKept(p, who, day) === stopped(p, who, day)).length,
   };
 }
 
-export type Answer =
-  /** You said they stopped: they deny it, someone accuses them, and a third pulls a face. */
-  | { kind: 'stop'; about: Seat; accuses: Line; faces: Look[] }
-  /** You said they kept going: they are pleased, and someone else is accused. */
-  | { kind: 'went'; about: Seat; accuses: Line }
-  /** You said nothing: someone asks about it, and another pulls a face. */
-  | { kind: 'kept'; asks: Seat; face: Look };
-
-export function answer(p: Practice): Answer {
-  const random = randomFrom(mix(p.seed, 2));
-  const face = (by: Seat): Look => ({ by, face: random.pick(FACES) });
-  const { trust, think } = opening(p);
-  if (!p.share || p.one === undefined) {
-    const asks = random.pick(SEATS.filter((seat) => seat !== think.by));
-    return { kind: 'kept', asks, face: face(random.pick(SEATS.filter((seat) => seat !== asks && seat !== think.by))) };
-  }
-  const about = p.one;
-  // Someone who hasn't spoken yet, so that nobody takes back what they just said.
-  const by = random.pick(SEATS.filter((seat) => seat !== about && seat !== trust.by && seat !== think.by));
-  if (stopped(p, about, 1)) {
-    const third = random.pick(SEATS.filter((seat) => seat !== about && seat !== by));
-    return { kind: 'stop', about, accuses: { by, about }, faces: [face(third)] };
-  }
-  const named = random.pick(SEATS.filter((seat) => seat !== about && canName(p, by, seat)));
-  return { kind: 'went', about, accuses: { by, about: named } };
+export type Sighting = { seat: Seat; day: Day; stopped: boolean };
+/** What your own spying has told you so far. */
+export function sightings(p: Practice): Sighting[] {
+  const look = (seat: Seat, day: Day) => ({ seat, day, stopped: stopped(p, seat, day) });
+  return [...(p.one === undefined ? [] : [look(p.one, 'yesterday')]), ...(p.two ?? []).map((seat) => look(seat, 'today'))];
 }
 
-/** Whom each of the four suspects in the morning. Opinions: they follow the talk, never anything hidden. */
-export function picks(p: Practice): { by: Seat; about: Who }[] {
-  const random: Random = randomFrom(mix(p.seed, 3));
-  const { trust, think } = opening(p);
-  const said = answer(p);
-  const leans: Seat[] = [];
-  if (said.kind === 'stop') {
-    // The accuser and one more, not the one who said they trust them.
-    const others = SEATS.filter((seat) => seat !== said.about && seat !== said.accuses.by);
-    const free = others.filter((seat) => !(trust.by === seat && trust.about === said.about));
-    leans.push(said.accuses.by, random.pick(free));
-  }
-  return SEATS.map((by) => {
-    if (said.kind === 'stop' && by === said.about) return { by, about: 'you' as const };
-    // Silence has a price, whoever the mole is.
-    if (said.kind === 'kept' && by === said.asks) return { by, about: 'you' as const };
-    if (said.kind !== 'kept' && leans.includes(by)) return { by, about: said.about };
-    if (said.kind === 'went' && by === said.accuses.by) return { by, about: said.accuses.about };
-    const may = ([...SEATS, 'you'] as Who[]).filter((about) =>
-      canName(p, by, about) && !(said.kind !== 'kept' && about === said.about) && !(trust.by === by && trust.about === about));
-    return { by, about: think.by === by && may.includes(think.about) ? think.about : random.pick(may) };
-  });
-}
-
-/** What the reveal may point at, one sighting a person: the stop that caught them, or those seen to keep going. */
-export function clues(p: Practice): { kind: 'caught' | 'others' | 'two'; left: Seat[]; shown: Sighting[] } {
-  const left = candidates(p);
+/**
+ * Who could still be the mole, from what you know for certain: what you did and said, both Headlines and your own sightings.
+ * Every possible mole and other liar is tried against them. What the others claim and admit never counts.
+ */
+export function candidates(p: Practice): Seat[] {
   const seen = sightings(p);
-  const caught = seen.find((one) => one.night === 2 && one.stopped);
-  if (caught) return { kind: 'caught', left, shown: [caught] };
-  const shown = seen.filter((one, i) => !one.stopped && seen.findIndex((other) => !other.stopped && other.seat === one.seat) === i);
-  return { kind: left.length > 1 ? 'two' : 'others', left, shown };
+  const news = (world: Practice) => JSON.stringify([counts(world, 'yesterday'), counts(world, 'today')]);
+  const real = news(p);
+  const fits = (mole: Seat, liar: Seat) => {
+    const world = { ...p, deal: { ...p.deal, mole, liar } };
+    return news(world) === real && seen.every((one) => stopped(world, one.seat, one.day) === one.stopped);
+  };
+  return SEATS.filter((mole) => SEATS.some((liar) => liar !== mole && fits(mole, liar)));
 }
 
-/** The one innocent the reveal explains: whom you accused wrongly, or the one who stopped on night 1. `spied`: on whom, if they stopped. */
-export function aside(p: Practice): { seat: Seat; spied: Seat | null } {
-  const seat = p.vote === undefined || p.vote === moleOf(p) ? fibberOf(p) : p.vote;
-  return { seat, spied: seat === fibberOf(p) ? (spiedOn(p, seat, 1) as Seat) : null };
-}
-
-/** What the Headline counts. Your own turn is one of each night's stops. */
-export function counts(p: Practice, night: Night) {
-  const stops = SEATS.filter((seat) => stopped(p, seat, night)).length;
-  // All four say they kept going, and you say you stopped.
-  return { stopped: 1 + stops, lied: stops };
-}
+const isSeat = (one: unknown): one is Seat => SEATS.includes(one as Seat);
+const isPair = (one: unknown): one is Pair => Array.isArray(one) && one.length === 2 && one.every(isSeat) && one[0] !== one[1];
+const isBool = (one: unknown): one is boolean => typeof one === 'boolean';
 
 /** One step on, with the choice that step asks for. From any other step, or without it, nothing happens, so nothing can be said twice. */
-export function advance(p: Practice, from: PracticeStep, choice?: Seat | boolean | readonly [Seat, Seat]): Practice {
+export function advance(p: Practice, from: Step, choice?: Seat | boolean | Pair): Practice {
   if (p.at !== from) return p;
+  const to = (change: Partial<Practice> = {}): Practice => ({ ...p, ...change, at: STEPS[STEPS.indexOf(from) + 1] ?? 'reveal' });
   switch (from) {
-    case 'intro': return { ...p, at: 'night1' };
-    case 'night1': return isSeat(choice) ? { ...p, at: 'news1', one: choice } : p;
-    case 'news1': return { ...p, at: 'talk' };
-    case 'talk': return typeof choice === 'boolean' ? { ...p, at: 'said', share: choice } : p;
-    case 'said': return { ...p, at: 'morning' };
-    case 'morning': return isTwo(choice) ? { ...p, at: 'news2', two: choice } : p;
-    case 'news2': return { ...p, at: 'vote' };
-    case 'vote': return isSeat(choice) ? { ...p, at: 'reveal', vote: choice } : p;
+    case 'spy1': return isSeat(choice) ? to({ one: choice }) : p;
+    case 'say1': return isBool(choice) ? to({ lie1: choice }) : p;
+    case 'talk': return isBool(choice) ? to({ share: choice }) : p;
+    case 'spy2': return isPair(choice) ? to({ two: choice }) : p;
+    case 'say2': return isBool(choice) ? to({ lie2: choice }) : p;
+    case 'vote': return isSeat(choice) ? to({ vote: choice }) : p;
     case 'reveal': return p;
+    default: return to();
   }
 }
 
-const STEPS: readonly PracticeStep[] = ['intro', 'night1', 'news1', 'talk', 'said', 'morning', 'news2', 'vote', 'reveal'];
-const isSeat = (one: unknown): one is Seat => SEATS.includes(one as Seat);
-const isTwo = (one: unknown): one is readonly [Seat, Seat] => Array.isArray(one) && one.length === 2 && one.every(isSeat) && one[0] !== one[1];
-const fourOf = (list: unknown, from: readonly unknown[]) => Array.isArray(list) && new Set(list).size === 4 && list.length === 4 && list.every((one) => from.includes(one));
+const dealt = (d: Deal | undefined) =>
+  !!d && isPair([d.mole, d.liar]) && Array.isArray(d.spied) && d.spied.length === 2 && d.spied.every(isSeat) && d.spied[0] !== d.mole && d.spied[1] !== d.liar
+  && (d.admits === d.mole || d.admits === d.liar) && isPair(d.talk) && d.talk[0] !== d.admits && Array.isArray(d.road) && d.road.length === 3 && new Set(d.road.filter(isSeat)).size === 3 && isSeat(d.rumour);
 
 /** Anything this version can't read counts as not there, also an older practice. */
 export function readPractice(text: string | null): Practice | null {
   try {
     const p = JSON.parse(text ?? '') as Practice;
     const at = STEPS.indexOf(p.at);
-    const after = (step: PracticeStep) => at >= STEPS.indexOf(step);
-    const ok = p.version === 2 && at >= 0 && fourOf(p.four, CAST) && fourOf(p.parts, SEATS) && Number.isInteger(p.seed)
-      && (!after('news1') || isSeat(p.one)) && (!after('said') || typeof p.share === 'boolean') && (!after('news2') || isTwo(p.two)) && (!after('reveal') || isSeat(p.vote));
+    const after = (step: Step) => at > STEPS.indexOf(step);
+    const ok = p.version === 3 && at >= 0 && (CAST.includes(p.you) || p.you === 'rufus') && Number.isInteger(p.seed) && dealt(p.deal)
+      && (!after('spy1') || isSeat(p.one)) && (!after('say1') || isBool(p.lie1)) && (!after('talk') || isBool(p.share))
+      && (!after('spy2') || isPair(p.two)) && (!after('say2') || isBool(p.lie2)) && (!after('vote') || isSeat(p.vote));
     return ok ? p : null;
   } catch {
     return null;
