@@ -10,15 +10,15 @@ import { pack, unpack, type Save } from './save';
 
 const KEY = 'trust-no-sole';
 
-type Open = { player: Player | null; game: Seen | null };
+type Open = { player: Player | null; game: Seen | null; newcomer?: true };
 let save: Save = unpack(Storage.getItemSync(KEY));
 let open: Open = show(save);
 /** The screen the game has just moved on to, until it shows. Only then does its clip play: it isn't saved, so opening the app again goes to the page itself. */
 let arriving: Step | null = null;
 const listeners = new Set<() => void>();
 
-function show({ player, game }: Save): Open {
-  return { player, game: game && seen(game) };
+function show({ player, game, newcomer }: Save): Open {
+  return { player, game: game && seen(game), newcomer };
 }
 
 /** Saved before the screen changes, so closing the app can never lose a tap. */
@@ -44,7 +44,7 @@ const chance = () => getRandomValues(new Uint32Array(1))[0]!;
 
 function begin(make: typeof newGame) {
   if (!save.player) return;
-  write({ game: make(save.player, chance(), chance()) });
+  write({ game: make(save.player, chance(), chance()), newcomer: undefined });
   arriving = 'role';
 }
 

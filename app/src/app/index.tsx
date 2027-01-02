@@ -5,11 +5,11 @@ import { NightContext } from '@/theme';
 import { StatusBar } from '@/ui/status-bar';
 
 export default function Index() {
-  const { player, game } = useSaved();
+  const { player, game, newcomer } = useSaved();
   return (
     <NightContext value={false}>
       <StatusBar />
-      {player ? <Home player={player} game={game} /> : <Welcome />}
+      {player && !newcomer ? <Home player={player} game={game} /> : <Welcome />}
     </NightContext>
   );
 }

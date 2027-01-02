@@ -479,6 +479,7 @@ test('there is no way Home while a clip plays, nor before the shoe has been turn
   await launch('/shoe');
   await lib.fireEvent.changeText(lib.screen.getByLabelText('Your name'), 'Lena');
   await press('Continue');
+  await press('Play the tutorial');
   expect(playing()).toBeDefined();
   expect(house()).toHaveLength(0);
   await skipClip();

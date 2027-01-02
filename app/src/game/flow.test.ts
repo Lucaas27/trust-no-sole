@@ -760,3 +760,9 @@ test('the last day has a page for what the mole took, only after a sabotage that
     assert.deepEqual(seen, pages);
   }
 });
+
+test('only a phone that never started a game is marked new: a save without the mark has played', () => {
+  assert.equal(unpack(null).newcomer, true);
+  assert.equal(unpack(JSON.stringify({ version: 1, player: LENA, game: null, tricks: false })).newcomer, undefined);
+  assert.equal(unpack(pack({ ...EMPTY, player: LENA })).newcomer, true);
+});
