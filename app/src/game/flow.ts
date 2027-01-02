@@ -1,6 +1,6 @@
 // A quick game from one screen to the next. The rules decide what happened, and this decides which screen comes after it.
 // Nothing here draws, saves or picks by chance, so a whole game can be played in a test.
-import { EASY, EXTRA, firstGame as scripted, openTalk, play, quickGame, RuleError, viewFor, type Action, type Line, type Seat, type ShoeId, type Trip, type Turn, type View } from '@trust-no-sole/engine';
+import { EASY, EXTRA, firstGame as scripted, openTalk, play, quickGame, RuleError, viewFor, type Action, type Line, type Role, type Seat, type ShoeId, type Trip, type Turn, type View } from '@trust-no-sole/engine';
 
 export type Player = { name: string; shoe: ShoeId };
 /** What you'll do and say today, as far as you've chosen it. The rules only ever get a whole one. */
@@ -105,9 +105,8 @@ export const UNCHOSEN = 0;
 /** A new day opens with no pace chosen. With no soles left there's only Slow. */
 const fresh = (trip: Trip) => ({ trip, pace: trip.seats[YOU]!.energy ? UNCHOSEN : EASY, turn: NOTHING, pick: trip.seats[YOU]!.suspect });
 
-export function newGame(player: Player, seed: number, light: number): Game {
-  // You always play as an innocent for now.
-  return { ...fresh(quickGame({ seed, light, ...player, role: 'innocent' })), at: 'role', turned: false, told: false, cheered: false, asks: true };
+export function newGame(player: Player, seed: number, light: number, role: Role = 'innocent'): Game {
+  return { ...fresh(quickGame({ seed, light, ...player, role })), at: 'role', turned: false, told: false, cheered: false, asks: true };
 }
 
 /** The tutorial: a first game with the pages of a real one and guides on top. The bots follow a script. */

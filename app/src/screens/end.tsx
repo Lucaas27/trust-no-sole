@@ -1,6 +1,7 @@
 import { burstLayers, chaseLayers, DARK, lightOrder, moleLayers, moleScale, unmaskFrame, unmasking } from '@trust-no-sole/art';
 import { SvgScene } from '@trust-no-sole/art/svg';
 import type { Ending, Player, ReplayDay } from '@trust-no-sole/engine';
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useDerivedValue } from 'react-native-reanimated';
@@ -189,7 +190,7 @@ export function Again({ game: { view } }: { game: Seen }) {
     <Page
       buttons={
         <>
-          <Button label="Play again" onPress={then(store.start)} />
+          <Button label="Play again" onPress={() => router.push('/new-game')} />
           <TextButton label="Done" onPress={then(store.finish)} />
         </>
       }>

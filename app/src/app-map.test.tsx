@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 // The paces, the clips, the maps and the way Home.
 import { pictures } from '@trust-no-sole/art';
-import { castVote, KEY, PLAYER, button, daysShown, doubleTap, everyoneIs, gameAt, headline, launch, lib, mockDisk, mockFelt, mockLuck, noSecrets, path, phone, playing, press, put, saved, skipClip, stayed, words, paced } from './app-for-tests';
+import { castVote, KEY, PLAYER, button, daysShown, doubleTap, everyoneIs, gameAt, headline, launch, lib, mockDisk, mockFelt, mockLuck, noSecrets, path, phone, playing, press, put, saved, skipClip, stayed, words, paced, startInnocent } from './app-for-tests';
 
 import { quickGame } from '@trust-no-sole/engine';
 import { newGame, next, type Game, type Step } from './game/flow';
@@ -48,6 +48,7 @@ test('Name and shoe changes the next game and never the one you are in, from Hom
     mockDisk.set(KEY, JSON.stringify({ ...(JSON.parse(mockDisk.get(KEY)!) as object), game: null }));
     await launch();
     await press(/^Quick game/);
+    await startInnocent();
     const [you, ...bots] = saved()!.trip.players;
     expect(you).toEqual({ name: 'Pip', shoe: 'otto', bot: false });
     expect(bots.map(({ name }) => name)).not.toContain('Pip');
@@ -175,6 +176,7 @@ test('the role reveal looks and feels the same for the mole, until the shoe is t
     put(null);
     await launch();
     await press(/^Quick game/);
+    await startInnocent();
     expect(saved()!.trip.mole === 0).toBe(role === 'mole');
     expect(path()).toBe('/game/role');
     expect(playing()).toBeDefined();
@@ -196,6 +198,7 @@ test("turned over, the shoe shows your own role: its words and its sole, and not
       put(null);
       await launch('/', undefined, fontScale);
       await press(/^Quick game/);
+      await startInnocent();
       await skipClip();
       await doubleTap(/^Your role/);
       const page = words().join('\n');
@@ -233,6 +236,7 @@ test('with large text, the words show on both turns, and Continue is out of sigh
     put(null);
     await launch('/', undefined, 1.6);
     await press(/^Quick game/);
+    await startInnocent();
     await skipClip();
     for (const turn of [1, 2]) {
       await doubleTap(/^Your role/);
@@ -563,6 +567,7 @@ test('Home asks before a new game ends the one you are in, and Cancel changes no
 
     mockLuck.push(1234, 99);
     await lib.act(async () => buttons![1]!.onPress!());
+    await startInnocent();
     expect(path()).toBe('/game/role');
     expect(playing()).toBeDefined();
     expect(saved()).toEqual(JSON.parse(JSON.stringify(newGame(PLAYER, 1234, 99))));
@@ -582,5 +587,6 @@ test('Home without a game has no New game, and once a game is over it asks nothi
   const ask = jest.spyOn((require('react-native') as typeof import('react-native')).Alert, 'alert').mockImplementation(() => {});
   await press(/^New game/);
   expect(ask).not.toHaveBeenCalled();
+  await startInnocent();
   expect(path()).toBe('/game/role');
 });

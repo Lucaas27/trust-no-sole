@@ -80,6 +80,11 @@ export const noSecrets = () => {
 
 export const button = (name: string | RegExp, role: 'button' | 'radio' | 'switch' = 'button') => lib.screen.getAllByRole(role, { name }).at(-1)!;
 export const press = (name: string | RegExp, role?: 'radio' | 'switch') => lib.fireEvent.press(button(name, role));
+/** Start on "Which role?", as an innocent unless a test says who you are. */
+export async function startInnocent() {
+  await press(/^Innocent/, 'radio');
+  await press('Start');
+}
 /** A screen reader's double tap, which opens or shuts a cover. */
 export const doubleTap = (name: RegExp) => lib.fireEvent(button(name), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
 export const saved = () => (JSON.parse(mockDisk.get(KEY)!) as { game: Game | null }).game;

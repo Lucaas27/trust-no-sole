@@ -202,14 +202,14 @@ function SawLine({ line: { text, trick, end, mark }, why, size, weight, colour }
 
 const QUIET = '#6F5E84';
 /** Staying is the usual thing, so it's quiet. */
-const What = ({ move, size, dim, mark, under }: { move: Move; size: number; dim?: boolean; mark?: Mark | null; /** The mark goes under "Kept going", where days are too narrow for it beside. */ under?: boolean }) => {
+const What = ({ move, size, dim, mark, under }: { move: Move; size: number; dim?: boolean; mark?: Mark | null; /** The mark goes under the words, where days are too narrow for it beside. */ under?: boolean }) => {
   const c = useColours();
   const { body, tight } = useLayout();
   const look = { size, line: 1.15, weight: move === 'slip' && !dim ? 700 : 500, colour: move === 'stay' ? QUIET : dim ? c.mut : c.t, center: true } as const;
   if (!mark) return <Body {...look}>{DID[move]}</Body>;
   const wide = MARK * size * body;
   const sign = <SawMark mark={mark} size={wide} />;
-  if (move === 'stay' && under) return <><Body {...look}>{DID.stay}</Body><View style={{ marginTop: tight ? 0 : 1 }}>{sign}</View></>;
+  if (under) return <><Body {...look}>{DID[move]}</Body><View style={{ marginTop: tight ? 0 : 1 }}>{sign}</View></>;
   // It hangs off the last word, so the words stay where they'd be without it.
   const words = DID[move].split(' ');
   return (

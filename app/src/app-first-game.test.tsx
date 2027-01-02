@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 // The tutorial on its pages: the pages of a real game. Its guides are in app-guides.test.tsx.
-import { KEY, PLAYER, button, doubleTap, gameAt, launch, lib, mockDisk, mockLuck, path, playing, press, put, saved, skipClip, words } from './app-for-tests';
+import { KEY, PLAYER, button, doubleTap, gameAt, launch, lib, mockDisk, mockLuck, path, playing, press, put, saved, skipClip, words, startInnocent } from './app-for-tests';
 
 import { firstGame as engineFirstGame } from '@trust-no-sole/engine';
 
@@ -169,6 +169,7 @@ test('leaving the first game for a new one asks first, and that one is ordinary'
   await press(/^New game/);
   expect(ask.mock.calls[0]!.slice(0, 2)).toEqual(['Start a new game?', "Your game on day 2 will end. You can't get it back."]);
   await lib.act(async () => ask.mock.calls[0]![2]![1]!.onPress!());
+  await startInnocent();
   expect(saved()!.trip.parts).toBeUndefined();
 });
 
@@ -223,6 +224,7 @@ test('the last page says what comes next after a first game only, and Play again
     await open(game);
     expect(lib.screen.queryAllByText(NEXT_TIME)).toHaveLength(first ? 1 : 0);
     await press('Play again');
+    await startInnocent();
     expect(path()).toBe('/game/role');
     expect(saved()!.trip.parts).toBeUndefined();
   }
