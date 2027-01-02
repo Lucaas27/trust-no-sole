@@ -4,6 +4,7 @@ import { test } from 'node:test';
 
 import { EASY, EXTRA, GOAL, quickGame, type Trip } from '@trust-no-sole/engine';
 
+import { firstGame as engineFirstGame } from '@trust-no-sole/engine';
 import { back, canResume, choosePace, chooseTurn, firstGame, isNight, missing, newGame, next as nextStep, say, seen, UNCHOSEN, type Game, type Step } from './flow.ts';
 import { endingWords, newDay, replayVotes, verdictAbout, votesTitle, yourVote } from '../words/words.ts';
 import { mapNow, roadNow } from '../words/road.ts';
@@ -79,7 +80,7 @@ test('a save this version cannot read counts as empty', () => {
 test('screens never get the trip, the seed or the mole before the end', () => {
   for (const game of walk(3, [GOAL, GOAL, GOAL, GOAL, GOAL]).games) {
     const { view, ...rest } = seen(game);
-    assert.deepEqual(Object.keys(rest).sort(), ['asks', 'at', 'cheered', 'pace', 'pick', 'told', 'tracker', 'turn', 'turned']);
+    assert.deepEqual(Object.keys(rest).sort(), ['asks', 'at', 'cheered', 'pace', 'pick', 'told', 'tracker', 'turn', 'turned', 'tutorial']);
     if (game.trip.phase !== 'over') assert.equal(view.ending, null);
     assert.ok(!('mole' in view) && !('luck' in view));
   }
@@ -644,58 +645,68 @@ test('in Rome your vote decides only between a win and a perfect win', () => {
   }
 });
 
-test('the first game goes straight from page to page, without errands, tricks, suspects or a morning page', () => {
-  const play = (paces: number[], knows = false) => {
-    let game = firstGame(LENA, 5, 99);
-    const steps: Step[] = [];
-    while (game.at !== 'again') {
-      steps.push(game.at);
-      // Saving and opening it again changes nothing.
-      assert.deepEqual(unpack(pack({ version: 1, player: LENA, game, tricks: knows })).game, game);
-      assert.equal(canResume(game), true);
-      assert.equal(seen(game).tracker, null);
-      if (game.at === 'energy') {
-        assert.equal(game.pace, game.trip.seats[0]!.energy ? UNCHOSEN : EASY);
-        game = choosePace(game, paces[game.trip.day - 1]!);
-        if (game.trip.day > 1) game = chooseTurn(game, { move: 'stay', ...(game.trip.day > 2 && { alibi: 'stay' }) });
-      }
-      if (game.at === 'verdict') game = { ...game, pick: 1 };
-      game = nextStep(game, 0, { knows });
+/** A first game as saved before it became the tutorial: no errands and no suspects. */
+function oldFirst(seed: number, light: number): Game {
+  const game = firstGame(LENA, seed, light);
+  return { ...game, trip: engineFirstGame({ seed, light, ...LENA }) };
+}
+/** A whole first game. From day 1 you keep going and say so, unless the day is Slow. */
+function playFirst(start: Game, paces: number[], knows = false) {
+  let game = start;
+  const steps: Step[] = [];
+  while (game.at !== 'again') {
+    assert.ok(steps.length < 80, steps.join(' '));
+    steps.push(game.at);
+    // Saving and opening it again changes nothing.
+    assert.deepEqual(unpack(pack({ version: 1, player: LENA, game, tricks: knows })).game, game);
+    assert.equal(canResume(game), true);
+    if (game.at === 'energy') {
+      game = choosePace(game, paces[game.trip.day - 1]!);
+      if (game.pace !== EASY) game = chooseTurn(game, { move: 'stay', alibi: 'stay' });
     }
-    return steps;
-  };
-  const day = ['map', 'energy', 'headline'];
-  const end = ['map', 'energy', 'last', 'verdict', 'loss', 'unmask', 'replay'];
-  for (const paces of [[EXTRA, GOAL, GOAL, GOAL, GOAL], [EASY, EASY, EASY, GOAL, EASY]]) for (const knows of [true, false]) assert.deepEqual(play(paces, knows), ['role', ...day, ...day, ...day, ...day, ...end]);
+    if (game.at === 'verdict') game = { ...game, pick: 1 };
+    game = nextStep(game, 0, { knows, skip: game.pick === null });
+  }
+  return { steps, game };
+}
+
+test('a new first game is the tutorial: the pages of a real game, without tricks or Table Talk', () => {
+  for (const knows of [true, false]) {
+    const { steps } = playFirst(firstGame(LENA, 5, 99), [GOAL, GOAL, GOAL, GOAL, GOAL], knows);
+    assert.deepEqual(steps.slice(0, 9), ['role', 'map', 'energy', 'headline', 'errand', 'suspect', 'morning', 'map', 'energy']);
+    assert.equal(steps.filter((one) => one === 'suspect').length, 4);
+    assert.equal(steps.filter((one) => one === 'morning').length, 4);
+    assert.ok(!steps.includes('tricks') && !steps.includes('talk'), steps.join(' '));
+  }
+  const start = firstGame(LENA, 5, 99);
+  assert.equal(seen(start).tutorial, true);
+  assert.equal(seen(newGame(LENA, 5, 99)).tutorial, false);
 });
 
-test('on day 2 of the first game the app tells the truth for you, also when you change your mind', () => {
+test('in the tutorial every choice is there from day 1, and you may lie', () => {
   let game = firstGame(LENA, 5, 99);
-  while (game.at !== 'energy' || game.trip.day < 2) game = next(game, 0);
+  while (game.at !== 'energy') game = nextStep(game, 0);
   game = choosePace(game, GOAL);
+  assert.equal(nextStep(game, 0).at, 'energy');
   assert.equal(missing(game.turn), 'do');
   game = chooseTurn(game, { move: 'stay' });
-  assert.deepEqual([missing(game.turn), game.turn.alibi], [null, 'stay']);
-  game = chooseTurn(game, { move: 'slip' });
-  assert.equal(missing(game.turn), 'who');
-  game = chooseTurn(game, { follow: [3] });
-  assert.deepEqual([missing(game.turn), game.turn.alibi], [null, 'slip']);
-  game = nextStep(game, 0);
-  const today = seen(game).view.days.at(-1)!;
-  assert.deepEqual([today.alibis[0], today.lied, today.slippedAway], ['slip', 0, 2]);
-  // From day 3 you choose it yourself.
-  while (game.at !== 'energy') game = nextStep(game, 0);
-  assert.equal(missing(chooseTurn(choosePace(game, GOAL), { move: 'stay' }).turn), 'say');
+  assert.equal(missing(game.turn), 'say');
+  game = nextStep(chooseTurn(game, { alibi: 'slip' }), 0);
+  assert.deepEqual([game.at, seen(game).view.days[0]!.lied > 0], ['headline', true]);
 });
 
-test('on day 1 of the first game everyone keeps going, whatever your pace', () => {
-  for (const pace of [EASY, GOAL, EXTRA]) {
-    let game = firstGame(LENA, 5, 99);
-    while (game.at !== 'energy') game = nextStep(game, 0);
-    game = nextStep(choosePace(game, pace), 0);
-    const { view } = seen(game);
-    assert.deepEqual([game.at, view.days[0]!.slippedAway, view.days[0]!.lied, view.you.days[0]!.km], ['headline', 0, 0, pace * 8]);
+test('a first game saved without errands goes straight from page to page, and finishes', () => {
+  assert.equal(seen(oldFirst(5, 99)).tutorial, false);
+  const day = ['map', 'energy', 'headline'];
+  const end = ['map', 'energy', 'last', 'verdict', 'loss', 'unmask', 'replay'];
+  for (const paces of [[EXTRA, GOAL, GOAL, GOAL, GOAL], [EASY, EASY, EASY, GOAL, EASY]]) {
+    for (const knows of [true, false]) assert.deepEqual(playFirst(oldFirst(5, 99), paces, knows).steps, ['role', ...day, ...day, ...day, ...day, ...end]);
   }
+});
+
+test('a finished guide is saved with the game', () => {
+  const game = { ...firstGame(LENA, 5, 99), guides: ['pace' as const] };
+  assert.deepEqual(unpack(pack({ version: 1, player: LENA, game, tricks: false })).game!.guides, ['pace']);
 });
 
 // Real saves, made by the last version with a page for the pace and another for your turn.
@@ -729,19 +740,6 @@ test('Done sends the pace and the turn together', () => {
   // Nothing chosen on the day's page is known to the rules before that.
   assert.deepEqual(whole.trip, evening('energy').trip);
   assert.equal(night.at, 'headline');
-});
-
-test('the first game ends day 1 with only a pace, and days 2 and 3 need what they teach', () => {
-  const day = (n: number) => {
-    let game = firstGame(LENA, 3, 9);
-    while (game.at !== 'energy' || game.trip.day < n) game = next(game, 0);
-    return choosePace(game, GOAL);
-  };
-  assert.equal(nextStep(day(1), 0).at, 'headline');
-  assert.equal(nextStep(day(2), 0).at, 'energy');
-  assert.equal(nextStep(chooseTurn(day(2), { move: 'stay' }), 0).at, 'headline');
-  assert.equal(nextStep(chooseTurn(day(3), { move: 'stay' }), 0).at, 'energy');
-  assert.equal(nextStep(chooseTurn(day(3), { move: 'stay', alibi: 'slip' }), 0).at, 'headline');
 });
 
 test('the last day has a page for what the mole took, only after a sabotage that day', () => {

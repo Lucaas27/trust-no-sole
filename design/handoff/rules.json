@@ -28,7 +28,7 @@
 ["5","Three sabotages, one False Trail, one Cover Story, one a day, tricks only with a sabotage","fits","One choice from four rows makes a wrong mix impossible"],
 ["5","Nobody is told when a trick was used until the reveal","fits",""],
 ["6","Order: distance, stopped, lied, sabotage, alibis, then private","fits","Screen and clip both"],
-["6","The Headline always says when there was a sabotage","fits","Except days 1 to 3 of the first game, which never have one"],
+["6","The Headline always says when there was a sabotage","fits",""],
 ["6","Suspicion: totals only, never who picked whom","fits","Sole Suspect, morning"],
 ["6","If you skip, your last pick stands","gap","True, but the screen doesn't say so. The picker opens on your last pick"],
 ["7","An errand each, after the first Headline, done by day 4","fits","Inside the panel. Left out before the first Headline. Its page comes before the first Sole Suspect"],

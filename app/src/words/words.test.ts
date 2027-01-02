@@ -7,15 +7,14 @@ import vm from 'node:vm';
 import { balances, costOf, EASY, energyAfter, EXTRA, GOAL, kmAdded, viewFor, type Ending, type ErrandView, type Move, type Player, type View } from '@trust-no-sole/engine';
 import { examples } from '@trust-no-sole/engine/examples';
 
-import { choosePace, chooseTurn, firstGame, newGame, next, seen } from '../game/flow.ts';
-import { lessons, notesOf, type Lessons } from './first-game.ts';
+import { choosePace, chooseTurn, newGame, next } from '../game/flow.ts';
 import { mixedGame, playThrough } from '../../../packages/engine/src/random-games.ts';
 import { hintFor, NOTES_ADD } from './hint.ts';
 import { OTHERS_MAY_NOT } from './what-you-know.ts';
 import { TRICKS } from './tricks.ts';
 import { AFTER_THE_VOTE, closerToday, lostWords, mapNow, roadNow, type Road } from './road.ts';
 import { A_TRICK, CANT_BE, EVERYONE, GROUP_SUSPECTS, NO_DAYS, NO_NIGHTS, SPY_ONE_DAY, TABS, WHAT_THEY_SAID, whatEveryoneSaid, YOU_SAW, yourDays, type Line } from './your-notes.ts';
-import { alibiGroups, ASKS, askFirst, askNew, FIRST_ROW, NEXT_TIME, SKIP_FIRST, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, endingWords, besideSoles, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, kmFor, nowSpying, planSpoken, spyingShort, YOU_ADD, YOU_STAY, NEXT_MILE, notEnough, soleSpoken, trackerWords, MOLE_MUST, moveSpoken, NO_SABOTAGE, BEFORE_ONE_VOTE, verdictAbout, votesTitle, yourVote, paceSpoken, PACES, paceWorth, replayDay, replayVotes, suspectYou, toRome, uses, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, thousands, HOW_FAR, SPY_ON, STOP_AT_ALL, youGoSlow, type Said } from './words.ts';
+import { alibiGroups, ASKS, askFirst, askNew, FIRST_ROW, NEXT_TIME, SKIP_FIRST, HOW_LONG, NEW_GAME, goOn, BEFORE_ERRAND, endingWords, besideSoles, energyBox, energyLine, errandReward, errandStatus, errandTask, EVERYONE_STAYED, KEEPS_OLD, kmFor, nowSpying, planSpoken, spyingShort, YOU_ADD, YOU_STAY, NEXT_MILE, notEnough, soleSpoken, trackerWords, moveSpoken, NO_SABOTAGE, BEFORE_ONE_VOTE, verdictAbout, votesTitle, yourVote, paceSpoken, PACES, paceWorth, replayDay, replayVotes, suspectYou, toRome, uses, whoDid, LEFT_TO_ROME, newDay, nameAndShoe, ROLE, ROWS, thousands, HOW_FAR, SPY_ON, STOP_AT_ALL, youGoSlow, type Said } from './words.ts';
 
 const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, import.meta.url), 'utf8');
 /** A made-up game in the design: what the Headlines said, and what only you know. */
@@ -29,7 +28,6 @@ const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'ch
   PACE: [string, string][];
   CARDS: [string, string, string, string][];
   STAYS: [string, string];
-  MOLE_MUST: string;
   whoDid: (slippedAway: number) => string;
   yourNotes: (game: Sample, days: number, errands: string, o?: { more?: boolean }) => string;
   erLines: (what: string, bold: string, rest: string) => string;
@@ -177,7 +175,7 @@ test('what you\'ll do: the buttons have the distances, and the page says the res
   assert.deepEqual(STOP_AT_ALL, { ask: 'Will you stop to spy?', why: 'Stop, and see if someone stopped too.' });
   assert.deepEqual(SPY_ON, ['Who will you spy on?', 'Spy on one or two players']);
   assert.equal(youGoSlow(40), 'Today you go Slow and add 40 km.');
-  assert.deepEqual([HOW_FAR, STOP_AT_ALL.ask, STOP_AT_ALL.why, ...SPY_ON, youGoSlow(40), MOLE_MUST], [D.HOW_FAR, D.STOP_AT_ALL.ask, D.STOP_AT_ALL.why, ...D.SPY_ON, D.youGoSlow(40), D.MOLE_MUST]);
+  assert.deepEqual([HOW_FAR, STOP_AT_ALL.ask, STOP_AT_ALL.why, ...SPY_ON, youGoSlow(40)], [D.HOW_FAR, D.STOP_AT_ALL.ask, D.STOP_AT_ALL.why, ...D.SPY_ON, D.youGoSlow(40)]);
   assert.ok(screen('dayslip').includes(`${HOW_FAR} `));
   assert.ok(screen('dayslip').includes(`${STOP_AT_ALL.ask} ${STOP_AT_ALL.why} Keep going ${YOU_ADD} 160 km Stop to spy ${YOU_ADD} 120 km ${SPY_ON[1]}`));
   assert.deepEqual([YOU_STAY.bold, YOU_STAY.text], Array.from(D.STAYS));
@@ -623,42 +621,4 @@ test('What really happened in the approved words, for the example game in the de
   const named = replayVotes({ votes, counts: expected.votes, mole }, players, 0).map(({ said }) => flat(said));
   const letters = (text: string) => text.replace(/\s+/g, '');
   assert.equal(letters(['What really happened', "You're in Rome", '1,280 km lost to the mole', ...cards, 'Who voted for whom', ...named, 'Continue'].join('')), letters(screen('replay')));
-});
-
-test('the first game: its new lines and its notes say what the design says', () => {
-  // The design's own game: you go Fast, then spy on the parts that Juno, Pip, Magda, and Otto and Magda have there.
-  const spied = [[], [1], [4], [3], [0, 3]];
-  const play = (slow: readonly number[] = []) => {
-    let game = firstGame({ name: 'Lena', shoe: 'rufus' }, 3, 9);
-    const views = new Map<string, View>();
-    while (game.at !== 'unmask') {
-      const { day, parts } = game.trip;
-      views.set(`${game.at} ${day}`, seen(game).view);
-      if (game.at === 'energy') game = choosePace(game, slow.includes(day) ? EASY : day === 1 || day === 5 ? EXTRA : GOAL);
-      if (game.at === 'energy' && day > 1) game = chooseTurn(chooseTurn(game, { move: 'slip' }), { follow: spied[day - 1]!.map((part) => parts![part]!), ...(day > 2 && { alibi: 'slip' }) });
-      game = next({ ...game, pick: 1 }, 0);
-    }
-    return (at: string) => views.get(at)!;
-  };
-  const view = play();
-  const says = (at: string, place: keyof Lessons) => { const { bold, text } = lessons(view(at))[place]!; return `<b>${bold}</b> ${text}`; };
-  const { pace, spying: spies, saying, sabotage, vote } = D.NEW_IDEA;
-  assert.deepEqual([says('energy 1', 'pace'), says('energy 2', 'spying'), says('energy 3', 'saying'), says('headline 4', 'news'), says('verdict 5', 'vote')], [pace, spies, saying, sabotage, vote]);
-
-  const page = (id: string) => plain(D.SCREENS.find((one) => one.id === id)!.html(true));
-  const notes = (at: string) => {
-    const { box, saw } = notesOf(view(at));
-    const named = (text: string) => ['Otto', 'Juno', 'Bramble', 'Magda', 'Pip'].reduce((words, name, part) => words.replaceAll(view(at).players[partsOf[part]!]!.name, `<${name}>`), text).replace(/<|>/g, '');
-    return { box: box && named(`${box.bold} ${box.text}`), saw: saw.map(({ day, lines }) => `Day ${day} ${[...lines].map(named).sort().reverse().join(' ')}`) };
-  };
-  const partsOf = firstGame({ name: 'Lena', shoe: 'rufus' }, 3, 9).trip.parts!;
-  for (const [at, id] of [['headline 2', 'firstnews2'], ['headline 4', 'firstnotes4'], ['verdict 5', 'firstnotes5']] as const) {
-    const { box, saw } = notes(at);
-    // The names come in the order of the seats, which the deal changes.
-    if (box) for (const word of box.split(/[ ,.]+/)) assert.ok(page(id).includes(word), word);
-    for (const line of saw) assert.ok(page(id).includes(line), `${id}: ${line}`);
-    assert.ok(page(id).includes(YOU_SAW));
-  }
-  for (const id of ['firstpace', 'first', 'firstpace2', 'firstturn2', 'firstnews2', 'firstturn3', 'firstnews3', 'firstslow3', 'firstnews4', 'firstturn5', 'firstverdict']) assert.doesNotMatch(page(id), /[Ee]rrand|trick|[Ss]uspect|Your role|No sabotage/);
-  assert.doesNotMatch(page('firstpace') + page('first'), /[Ss]py|slip/);
 });

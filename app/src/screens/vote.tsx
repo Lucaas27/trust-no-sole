@@ -10,9 +10,7 @@ import { Content, Page } from '@/ui/page';
 import { others, Picker } from '@/ui/players';
 import { RoadBar } from '@/ui/road';
 import { Body, Display } from '@/ui/text';
-import { Tip } from '@/ui/tip';
 import { HintBox, useNotes, YourNotes } from '@/ui/your-notes';
-import { lessons } from '@/words/first-game';
 import { roadNow } from '@/words/road';
 import { verdictAbout } from '@/words/words';
 
@@ -27,8 +25,6 @@ export function Vote({ step, game }: { step: 'suspect' | 'verdict'; game: Seen }
   const { page, ask, answered, group } = useAsking();
   const faces = group('pick');
   const { bar, title, about, button } = step === 'suspect' ? SUSPECT : { ...VERDICT, about: verdictAbout(view) };
-  // In a first game the new line says it instead.
-  const { vote } = lessons(view);
   const done = () => {
     if (pick !== null) return next();
     // An open panel would cover the message.
@@ -49,7 +45,7 @@ export function Vote({ step, game }: { step: 'suspect' | 'verdict'; game: Seen }
       <Content><RoadBar road={roadNow(view)} rome={view.balance.rome} /></Content>
       <Content middle>
         <Display size={tokens.size.h1}>{title}</Display>
-        {vote ? <Tip lesson={vote} /> : <Body>{about}</Body>}
+        <Body>{about}</Body>
         <HintBox view={view} />
         <View style={{ paddingTop: faces.message === null ? 10 : 0 }}>
           <Group {...faces} gap={tokens.space.block}>

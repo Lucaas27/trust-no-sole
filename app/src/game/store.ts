@@ -5,7 +5,7 @@ import { getRandomValues } from 'expo-crypto';
 import Storage from 'expo-sqlite/kv-store';
 import { useSyncExternalStore } from 'react';
 
-import { back, choosePace, chooseTurn, firstGame, type Game, newGame, next, type Player, say, seen, type Seen, type Step } from './flow';
+import { back, choosePace, chooseTurn, firstGame, type Game, newGame, next, type Player, say, seen, type Seen, type Step, type GuideId } from './flow';
 import { pack, unpack, type Save } from './save';
 
 const KEY = 'trust-no-sole';
@@ -60,6 +60,8 @@ export const game = {
   pace: (pace: number) => change((one) => choosePace(one, pace)),
   turn: (turn: Partial<Turn>) => change((one) => chooseTurn(one, turn)),
   pick: (pick: Seat | null) => change((one) => ({ ...one, pick })),
+  /** A guide of the tutorial is done with, and won't come again. */
+  guided: (id: GuideId) => change((one) => (one.guides?.includes(id) ? one : { ...one, guides: [...(one.guides ?? []), id] })),
   /** Said once and saved at once: it can't be taken back. */
   say: (line: Line, to: number | null) => change((one) => say(one, line, to, Date.now())),
   /** Only from the screen you're on, so a double tap can't jump over one. */

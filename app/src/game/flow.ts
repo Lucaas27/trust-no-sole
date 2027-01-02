@@ -24,11 +24,16 @@ export type Game = {
   told?: boolean;
   /** The page for your finished errand has been shown. Missing in games saved before it existed. */
   cheered?: boolean;
+  /** The tutorial's guides you've finished. */
+  guides?: GuideId[];
 };
+/** The tutorial's guides, in the order they come when two could show at once. */
+export const GUIDES = ['pace', 'stop', 'say', 'numbers', 'notes', 'tabs', 'sabotage'] as const;
+export type GuideId = (typeof GUIDES)[number];
 /** What the green buttons say about errands. Null until they're given out. Only 'done' is about yours, and only once its page has been shown. */
 export type Tracker = 'open' | 'done' | 'up' | null;
 /** All a screen may know. */
-export type Seen = Omit<Game, 'trip'> & { view: View; tracker: Tracker };
+export type Seen = Omit<Game, 'trip'> & { view: View; tracker: Tracker; tutorial: boolean };
 
 const YOU: Seat = 0;
 const NOTHING: Choices = { move: null, follow: [], alibi: null, row: 'nothing', trail: null, free: false };
@@ -59,7 +64,7 @@ export const isNight = (at: Step) => at !== 'map' && at !== 'energy';
 
 export function seen({ trip, ...rest }: Game): Seen {
   const view = viewFor(trip, YOU);
-  return { ...rest, view, tracker: tracker(rest, view) };
+  return { ...rest, view, tracker: tracker(rest, view), tutorial: isTutorial(trip) };
 }
 function tracker({ told, cheered }: Omit<Game, 'trip'>, { day, you: { errand } }: View): Tracker {
   if (!errand || !(told || day > 1)) return null;
@@ -105,9 +110,11 @@ export function newGame(player: Player, seed: number, light: number): Game {
   return { ...fresh(quickGame({ seed, light, ...player, role: 'innocent' })), at: 'role', turned: false, told: false, cheered: false, asks: true };
 }
 
-/** The first game, which teaches one new thing a day. */
-export const firstGame = (player: Player, seed: number, light: number): Game => ({ ...fresh(scripted({ seed, light, ...player })), at: 'role', turned: false, told: false, cheered: false, asks: true });
+/** The tutorial: a first game with the pages of a real one and guides on top. The bots follow a script. */
+export const firstGame = (player: Player, seed: number, light: number): Game => ({ ...fresh(scripted({ seed, light, ...player, tutorial: true })), at: 'role', turned: false, told: false, cheered: false, asks: true });
 const isFirst = ({ parts }: Trip) => parts !== undefined;
+/** Only the tutorial has errands. A first game saved before it has none, and no guides, suspects or round table. */
+const isTutorial = (trip: Trip) => isFirst(trip) && trip.errands.length > 0;
 
 /** How many players a turn can follow. */
 export const mostFollows = (pace: number) => (pace === EXTRA ? 2 : 1);
@@ -122,8 +129,7 @@ export function chooseTurn(game: Game, change: Partial<Turn>): Game {
   // Someone who changes their mind says it again. The old words could be a lie nobody meant.
   const switched = move !== null && change.move !== undefined && change.move !== move;
   const turn = fit({ ...game.turn, ...(switched && { alibi: null }), ...change }, game.pace);
-  // Until the first game teaches that anyone can lie, on day 3, the app tells the truth for you.
-  return { ...game, turn: isFirst(game.trip) && game.trip.day < 3 ? { ...turn, alibi: turn.move } : turn };
+  return { ...game, turn };
 }
 
 const fit = (turn: Choices, pace: number): Choices => ({ ...turn, follow: turn.move === 'slip' ? turn.follow.slice(0, mostFollows(pace)) : [] });
@@ -153,7 +159,7 @@ export function next(game: Game, now: number, { skip = false, knows = true } = {
   const done: Action = { type: 'done', seat: YOU };
   const finished = game.trip.seats[YOU]!.errandDone !== null && !game.cheered;
   const first = isFirst(game.trip);
-  /** The night of a first game has nothing to do, so the next day opens at once. */
+  /** The night of an old first game has nothing to do, so the next day opens at once. */
   const morning = (): Game => ({ ...game, ...fresh(act(game.trip, done)), at: 'map' });
   const lastDay = game.trip.day === game.trip.balance.days;
   const talking = game.trip.phase === 'talk';
@@ -162,7 +168,7 @@ export function next(game: Game, now: number, { skip = false, knows = true } = {
   /** What's done in Table Talk is done once you pick. */
   const picked = (trip: Trip) => (trip.phase === 'talk' ? act(trip, done) : trip);
   // The errand comes first on day 1, because one of them starts with that night's suspect.
-  const evening = () => first ? morning() : go(game.trip.day === 1 ? 'errand' : finished ? 'finished' : night());
+  const evening = () => (first && !isTutorial(game.trip) ? morning() : go(game.trip.day === 1 ? 'errand' : finished ? 'finished' : night()));
   const afterHeadline = () => (lastDay ? go(night()) : justArrived(game) ? go('early') : evening());
   const endDay = (trip: Trip): Game => {
     const evening = act(trip, done);
@@ -177,14 +183,14 @@ export function next(game: Game, now: number, { skip = false, knows = true } = {
       const { pace, turn } = game;
       if (pace === UNCHOSEN) return game;
       const travel: Action = { type: 'pace', seat: YOU, tenths: pace };
-      // Everyone stays on a Slow day, and on day 1 of a first game.
-      if (pace === EASY || (first && game.trip.day === 1)) return endDay(act(game.trip, travel));
+      // Everyone stays on a Slow day.
+      if (pace === EASY) return endDay(act(game.trip, travel));
       return isWhole(turn) ? endDay(act(game.trip, travel, { type: 'turn', seat: YOU, turn })) : game;
     }
     // The first Headline with a sabotage explains the tricks, to everyone alike. It never looks at whether one was used.
     case 'headline':
     case 'last':
-      // A first game has no tricks to explain.
+      // A first game has no tricks to explain, and doesn't count as having been shown them.
       return !first && !knows && viewFor(game.trip, YOU).days.at(-1)!.sabotage !== 'none' ? go('tricks') : afterHeadline();
     case 'tricks':
       return afterHeadline();

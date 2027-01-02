@@ -335,14 +335,19 @@ test('a game saved on either of the two old pages opens on this one with its cho
     const { pace, turn, trip } = save.game;
     const first = /^first/.test(what);
     expect(button([/^Slow, /, /^Steady, /, /^Fast, /][[5, 10, 20].indexOf(pace)]!, 'radio').props.accessibilityState).toEqual({ checked: true });
-    if (pace === 5 || (first && trip.day === 1)) expect(checked()).toEqual([]);
+    if (pace === 5) expect(checked()).toEqual([]);
     else {
       // What you'll say waits for what you'll do, and for who you'll spy on. It's kept all the same.
-      const says = !(first && trip.day === 2) && (turn.move === 'stay' || (turn.move === 'slip' && turn.follow.length > 0));
+      const says = turn.move === 'stay' || (turn.move === 'slip' && turn.follow.length > 0);
       expect(checked()).toEqual([turn.move === 'stay', turn.move === 'slip', ...(says ? [turn.alibi === 'stay', turn.alibi === 'slip'] : [])]);
       if (turn.move === 'slip') for (const [i, who] of turn.follow.entries()) button(pace === 20 ? `${trip.players[who]!.name}, bot, pick ${i + 1}` : `${trip.players[who]!.name}, bot`);
     }
     if (!/all chosen|last day|Slow|pace 1|pace, back|turn [23]$/.test(what)) continue;
+    // Day 1 of a saved first game had nothing to choose. Its full page now asks.
+    if (first && trip.day === 1) {
+      await press(/^Keep going/, 'radio');
+      await press('I kept going', 'radio');
+    }
     await press('Done');
     await skipClip();
     expect([what, saved()!.trip.history.length]).toEqual([what, trip.history.length + 1]);
