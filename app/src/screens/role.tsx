@@ -136,7 +136,8 @@ function Shoe({ shoe: mine, mole, holding, height, first, settled }: { shoe: Sho
               <Animated.View style={[middle(width, height), styles.face, back]}>
                 <Picture drawing={mole ? pictures.roleMole : pictures.roleInnocent} width={width} height={height} />
                 {!stacked && (
-                  <View style={{ position: 'absolute', top: '49%', left: small ? '24%' : '26%', right: small ? '24%' : '26%', gap: 6 }}>
+                  // The mole's line is longer, so it starts higher to stay clear of the tread.
+                  <View style={{ position: 'absolute', top: mole ? '45%' : '49%', left: small ? '24%' : '26%', right: small ? '24%' : '26%', gap: 6 }}>
                     <Display size={small ? 13.5 : words * 1.14} line={1.12} colour="#FFFFFF" center>{role.title}</Display>
                     <Body size={words} line={1.28} colour="#FFFFFF" center>{role.onSole}</Body>
                   </View>
