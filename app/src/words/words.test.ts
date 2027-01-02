@@ -10,6 +10,7 @@ import { examples } from '@trust-no-sole/engine/examples';
 import { choosePace, chooseTurn, newGame, next } from '../game/flow.ts';
 import { mixedGame, playThrough } from '../../../packages/engine/src/random-games.ts';
 import { hintFor, NOTES_ADD } from './hint.ts';
+import { MOLE_ROLE } from './mole.ts';
 import { OTHERS_MAY_NOT } from './what-you-know.ts';
 import { TRICKS } from './tricks.ts';
 import { AFTER_THE_VOTE, closerToday, lostWords, mapNow, roadNow, type Road } from './road.ts';
@@ -20,7 +21,7 @@ const file = (path: string) => readFileSync(new URL(`../../../design/${path}`, i
 /** A made-up game in the design: what the Headlines said, and what only you know. */
 type Sample = { names: string[]; sus: number[][]; hint: Record<number, [string, string, number[]?]>; days: { day: number; sabotage: number; slippedAway: number; lied: number; away: number[]; did: Move; me: number; all: number | null; spied: number; saw: [number, Move][] }[] };
 const D = vm.runInNewContext(`${['characters/cast.js', 'characters/mole.js', 'characters/soles.js', 'brand/brand.js', 'scenes/scenes.js', 'screens/screens.js'].map(file).join('\n')};({ paceNote, er, ways, howTo, solesLeft, uses, PACE, CARDS, STAYS, MOLE_MUST, whoDid, yourNotes, erLines, molesTricks, GAME1, GAME2, GAME3, NO_DAYS, NO_NIGHTS, NOBODY_PICKED, suspectsTab, HOW_FAR, STOP_AT_ALL, SPY_ON, youGoSlow, SPY_ONE_DAY, NEW_IDEA, SCREENS })`, {}) as {
-  paceNote: (left: number, days: number, pace: number, mole?: boolean, reward?: boolean) => string;
+  paceNote: (left: number, days: number, pace: number, reward?: boolean) => string;
   er: (what: string, bold: string, rest: string) => string;
   howTo: (o: { rules: number; open: 'all' }) => string;
   solesLeft: (left: number, days: number) => string;
@@ -86,7 +87,7 @@ test('the sentence beside the soles is true, and only there when a different pac
           const where = `${energy} energy on day ${day}, ${PACES[i]!.name}${reward ? ', with the reward' : ''}`;
           const days = 5 - day;
           const box = energyBox(energy, day, pace, quick, reward);
-          assert.equal(box ?? '', plain(D.paceNote(energy, days, i, false, reward)), `the design: ${where}`);
+          assert.equal(box ?? '', plain(D.paceNote(energy, days, i, reward)), `the design: ${where}`);
           const best = later(after.left, days, reward && pace !== EXTRA);
           const spare = after.left - best.used;
           assert.equal(spare, after.wasted, where);
@@ -463,7 +464,6 @@ test('a quick game never uses the old names of the paces', () => {
   assert.doesNotMatch(readFileSync(new URL('how-to-play.json', import.meta.url), 'utf8'), old);
   for (const id of ['energy', 'energyr', 'panel', 'panelm', 'errand', 'finished', 'finished4', 'finished0', 'headline', 'found', 'suspect', 'suspects', 'notes', 'notes5', 'notesdays', 'tricks', 'last', 'verdict', 'replay', 'howto', 'mybag']) assert.doesNotMatch(screen(id), old, id);
   assert.equal(errandTask(8), 'Stop to spy on a Fast day.');
-  assert.match(plain(D.paceNote(3, 2, 0, true)), /You can't sabotage on a Slow day\.$/);
 });
 
 test('nothing a player reads says "follow", or "spy" as a person outside the explanation of the tricks', () => {
@@ -512,6 +512,18 @@ test('what the mole can do, in an innocent\'s role panel: a list, with nothing t
     assert.ok(screen(id).includes(`${ROLE.moleCan} ${rows}`), id);
     assert.equal(D.SCREENS.find((one) => one.id === id)!.html(false).includes('class="opt" aria-pressed'), false);
   }
+});
+
+test("the mole's role panel is drawn as it is built", () => {
+  const { title, goal, can, slow, needsStop } = MOLE_ROLE;
+  const left = ['2 left', '1 left', '1 left'];
+  const rows = ROWS.map(({ name }, i) => (i ? `${name} ${left[i - 1]}` : name));
+  const drawn = screen('panelm');
+  assert.ok(drawn.includes(`${title} ${goal} ${can} ${slow} ${rows[0]}`), drawn);
+  for (const words of [...rows, needsStop]) assert.ok(drawn.includes(words), words);
+  assert.doesNotMatch(drawn, /Nothing today|Save it for later|nothing is used up/);
+  // The Slow day line is drawn inside Your role, and nowhere outside it.
+  assert.doesNotMatch(plain(D.paceNote(3, 2, 0)), /sabotage/);
 });
 
 test('every ending of a hundred games has words, and none says undefined', () => {

@@ -171,15 +171,16 @@ const molesTricks = () => { const tile = (who, away, spy, tall) => `<div class="
 
 // The panel behind "Your role". The same four kinds of row, in the same order and colours, for all.
 const MOVES = [['Sabotage', 'Blows up the bridge. The group loses most of the day\'s distance, or all of it if the mole went Fast'], ['Sabotage + False Trail', 'Someone else looks as if they stopped'], ['Sabotage + Cover Story', 'The mole looks as if they kept going']];
-// Choosing a sabotage never moves Keep going: people nearby could see that. One line inside the panel says so instead.
-const bagLine = (sel, stay) => sel && stay ? 'This only works if you stop.' : 'Miss your goal and nothing is used up.';
-// An innocent only reads them. The mole's are buttons.
+// Choosing a sabotage never moves Keep going: people nearby could see that. One line inside the open row says so instead.
+// The mole's words for each row. A Fast day says "all" instead of "most".
+const MOLE_ROWS = [['No sabotage', 'Nothing happens today.'], ['Sabotage', "Blows up the bridge. The group loses most of today's distance."], ['Sabotage + False Trail', 'Blows up the bridge. Who should look guilty? Anyone spying on them sees them stop.'], ['Sabotage + Cover Story', 'Blows up the bridge. Anyone spying on you sees you keep going.']];
+// An innocent only reads them. The mole's are buttons, one open at a time. With nothing chosen, all are shut.
 const bag = (mole, sel = 0, left = [3, 1, 1], stay) => !mole ? `<div class="bag"><h3>What the mole can do</h3>${[['No sabotage', 'The mole does nothing today'], ...MOVES].map(([name, what], i) => `<div class="opt"><b>${name}</b><i>${['', '3 uses', '1 use', '1 use'][i]}</i><span>${what}</span></div>`).join('')}</div>`
-  : `<div class="bag" data-one data-mb><h3>Sabotage</h3><p class="sub">${bagLine(sel, stay)}</p>${[['Nothing today', 'Save it for later', ''], ...MOVES.map((m, i) => [...m, `${left[i]} left`])].map((q, i) => `<button class="opt" aria-pressed="${i === sel}"><b>${q[0]}</b><i>${q[2]}</i><span>${q[1]}</span></button>${sel === 2 && i === 2 ? `<div class="trail"><b>Who should look as if they stopped?</b>${pick(LENA, ['Pip'])}</div>` : ''}`).join('')}</div>`;
+  : `<div class="bag" data-one data-mb><h3>What you can do today</h3><p data-slow hidden>You can't sabotage on a Slow day.</p>${MOLE_ROWS.map(([name, what], i) => { const n = i ? left[i - 1] : null; return `<div class="mrow"><button class="opt" aria-pressed="${i > 0 && i === sel}"${n === 0 ? ' disabled' : ''}><b>${name}</b><i>${n === null ? '' : n ? `${n} left` : 'None left'}</i><span>${what}</span></button>${i ? `<div class="more">${i === 2 ? `<b>Who should look guilty?</b>${pick(LENA, sel === 2 ? ['Pip'] : [])}` : ''}<small data-stop${stay ? '' : ' hidden'}>This only works if you stop.</small></div>` : ''}</div>`; }).join('')}</div>`;
 const FINISH = 'Finish by day 4 and your next Fast day uses 1 sole instead of 2.';
 const errand = `${LIE} ${FINISH}</p><p><b>Not done yet.</b> 2 days left.`;
 // Your errand is in Your notes. Only a walking trip still has it here too, until its screens are designed again.
-const roleSec = (mole, e, sel, left, stay) => `<h2>${mole ? 'You are the mole' : 'You are innocent'}</h2><p>${mole ? 'Don\'t let the group reach Rome, and don\'t get named.' : 'Reach Rome together, or name the mole. Either wins.'}</p>${e ? `<h3>Your errand</h3><p>${e}</p>` : ''}${bag(mole, sel, left, stay)}`;
+const roleSec = (mole, e, sel, left, stay) => `<h2>${mole ? 'You are the mole' : 'You are innocent'}</h2><p>${mole ? 'Stop the group reaching Rome, and don\'t get named. You need both.' : 'Reach Rome together, or name the mole. Either wins.'}</p>${e ? `<h3>Your errand</h3><p>${e}</p>` : ''}${bag(mole, sel, left, stay)}`;
 // Walking trips keep the old names until their screens are designed again, before Milestone 5. Then this goes.
 const onFoot = html => html.replaceAll('next Fast day', 'next Extra mile').replaceAll('if the mole went Fast', 'with an extra mile');
 const RULE = 'Your turn counts once you reach your goal. If you don\'t, there\'s no time to stop, and that\'s what everyone is told.';
@@ -503,7 +504,7 @@ function mount(root, go) {
     const pk = b.closest('.pick'); if (pk) { const max = +pk.dataset.max; let on = [...pk.querySelectorAll('[data-n]')].sort((x, y) => (x.dataset.n > y.dataset.n) - (x.dataset.n < y.dataset.n)); on = on.includes(b) ? on.filter(x => x !== b) : max === 1 ? [b] : [...on.slice(0, max - 1), b]; pk.querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed', on.includes(x)); x.ariaLabel = x.ariaLabel.replace(/, pick \d/, '') + (max > 1 && on.includes(x) ? `, pick ${on.indexOf(x) + 1}` : ''); on.includes(x) ? x.dataset.n = max > 1 ? on.indexOf(x) + 1 : '✓' : delete x.dataset.n; }); const day = pk.closest('[data-energy]'); if (day) paint(day); return; }
     if (b.matches('.tq')) { const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); b.closest('.topic').querySelector('.ta').hidden = !o; return; }
     if (b.matches('.sw')) return b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true');
-    const one = b.closest('[data-one]'); if (one && b.hasAttribute('aria-pressed')) { one.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (b.closest('.moves')) { const s = b.closest('.turnpart')?.querySelector('.slip'); if (s) { s.hidden = b === b.parentNode.firstElementChild; const t = s.parentNode.querySelector('.stln'); if (t) t.hidden = !s.hidden; } } const day = b.closest('[data-energy]'); if (day) { if (b.closest('.moves')) day.querySelectorAll('.tell [aria-pressed]').forEach(x => x.setAttribute('aria-pressed', false)); return paint(day); } const m = b.closest('.scr')?.querySelector('[data-mb]'), sl = b.closest('.scr')?.querySelector('.slip'); if (m) m.querySelector('.sub').textContent = bagLine([...m.querySelectorAll('.opt')].findIndex(x => x.getAttribute('aria-pressed') === 'true'), sl ? sl.hidden : true); return; }
+    const one = b.closest('[data-one]'); if (one && b.hasAttribute('aria-pressed')) { one.querySelectorAll('button').forEach(x => x.closest('.pick') || x.setAttribute('aria-pressed', x === b)); if (b.closest('.moves')) { const s = b.closest('.turnpart')?.querySelector('.slip'); if (s) { s.hidden = b === b.parentNode.firstElementChild; const t = s.parentNode.querySelector('.stln'); if (t) t.hidden = !s.hidden; } } const day = b.closest('[data-energy]'); if (day) { if (b.closest('.moves')) day.querySelectorAll('.tell [aria-pressed]').forEach(x => x.setAttribute('aria-pressed', false)); return paint(day); } const m = b.closest('.scr')?.querySelector('[data-mb]'), sl = b.closest('.scr')?.querySelector('.slip'); m?.querySelectorAll('[data-stop]').forEach(x => x.hidden = !!sl && !sl.hidden); return; }
     if (b.dataset.to) go?.(b.dataset.to, b);
   });
   root.querySelectorAll('[data-energy]').forEach(paint);
@@ -521,11 +522,11 @@ function paint(el) {
   if (faces && at > 0) { faces.dataset.max = at; faces.querySelectorAll('[data-n]').forEach(f => { const drop = at === 1 && f.dataset.n === '2'; f.setAttribute('aria-pressed', !drop); drop ? delete f.dataset.n : f.dataset.n = at === 1 ? '✓' : f.dataset.n === '2' ? 2 : 1; }); }
   const c = at < 0 ? 0 : costs(rw)[at], done1 = moved && (!slip || !!faces?.querySelector('[data-n]'));
   pips.innerHTML = Array.from({ length: 7 }, (_, i) => i < left - c ? sole1(1) : i < left ? print('rufus', { sole: 'var(--line)', tread: 'var(--bg)' }) : sole1(0)).join(''); pips.setAttribute('aria-label', `${left} of 7 soles left.${at < 0 ? '' : ` This pace uses ${c}.`}`);
-  el.querySelector('.el').innerHTML = (at < 0 || !left ? '' : paceNote(left, days, at, el.hasAttribute('data-mole'), rw)) || solesLeft(left, days);
+  el.querySelector('.el').innerHTML = (at < 0 || !left ? '' : paceNote(left, days, at, rw)) || solesLeft(left, days);
   const road = el.querySelector('.road'); road.outerHTML = roadBar({ left: +road.dataset.km, right: road.dataset.right, plan: at < 0 ? 0 : parseInt(CARDS[at][at && slip ? 2 : 1]) });
   const show = (sel, is) => { const x = el.querySelector(sel); if (x) x.hidden = !is; };
   const alone = at === 0 || (at > 0 && !el.querySelector('.choose'));
-  show('.sum', alone); if (alone) { const km = el.querySelector('.sum strong'); if (km) km.textContent = CARDS[at][1]; } show('.slow', at === 0); show('.choose', at > 0); show('.choose .slip', slip); show('.tell', done1);
+  show('.sum', alone); if (alone) { const km = el.querySelector('.sum strong'); if (km) km.textContent = CARDS[at][1]; } show('.slow', at === 0); show('[data-slow]', at === 0); show('.choose', at > 0); show('.choose .slip', slip); show('.tell', done1);
   if (at > 0) el.querySelectorAll('.moves .x b').forEach((b, i) => { b.textContent = CARDS[at][i + 1]; });
   const whom = el.querySelector('.whom'); if (whom) whom.textContent = SPY_ON[at === 2 ? 1 : 0];
   const said = !el.querySelector('.tell') || !!el.querySelector('.tell [aria-pressed=true]');
@@ -533,11 +534,11 @@ function paint(el) {
 }
 // What takes the place of the words beside the soles, only when a different pace helps. Without it they're back. r is what's left after this choice, d the days after today.
 // With an errand's reward, the next Fast day costs 1, so the later days can use 1 less if it still waits.
-function paceNote(left, d, at, mole, rw) {
+function paceNote(left, d, at, rw) {
   const c = costs(rw), r = left - c[at], most = 2 * d - (rw && at < 2 && d ? 1 : 0), top = c[2] <= left ? 2 : 1;
   const x = r > most ? (at < top ? `${left === 1 ? 'A sole' : 'Soles'} to spare. You can go ${PACE[top][0]}.` : '')
     : !at || r >= d ? ''
     : r ? `After this, only ${r} more day${r > 1 ? 's' : ''} of spying.`
     : d === 1 ? 'After this, no spying tomorrow.' : `After this, no spying for ${d} days.`;
-  return [x, mole && !at ? '<b>You can\'t sabotage on a Slow day.</b>' : ''].filter(Boolean).join(' ');
+  return x;
 }

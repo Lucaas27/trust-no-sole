@@ -50,7 +50,7 @@ const SPEC = N => [
   ['Soles: more than you can use', energy(5, 1, 'Steady'), 'No sentence on Fast, because nothing is faster.'],
   ['Stay and Slip away in a quick game', moves(1, 1) + moves(2), 'Chosen, and not chosen yet.'],
   ['Soles: running short', energy(3, 2, 'Fast'), ''],
-  ['Soles: the mole picks Slow', energy(5, 2, 'Slow', { mole: 1 }), 'Only the mole sees the last sentence.'],
+  ['Soles: the mole picks Slow', energy(5, 2, 'Slow', { mole: 1 }), 'Only the mole is told, inside Your role.'],
   ['Table Talk messages', say('Otto', 'I stayed yesterday.', 'Lena:' + Object.keys(MOOD).find(m => m !== 'neutral')) + say('Lena', 'I think Magda lied.', '', { me: 1 }) + say('Magda', 'Where were you on day 2?', '', { ask: 1 }), 'Plain, yours, and asking you.'],
   ['The Headline\'s facts', facts(2, 2) + part('headline', '.hl .boom', N) + '<div class="calm"><b>No sabotage today</b></div>', 'Orange only after the mole strikes.'],
   ['Alibis', said(all(SIXN, ['Pip', 'Otto'])), ''],
