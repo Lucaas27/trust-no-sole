@@ -586,9 +586,11 @@ function SuspectsTable({ view, nights, rows, tops }: SoFar & { view: Seen }) {
         <View {...HIDDEN} style={{ width: names, paddingLeft: 5 }}><Body size={text} line={1.2} weight={800}>{TOP_SUSPECT}</Body></View>
         {tops.map(({ night, seats, picks, said }) => {
           const many = seats.length > 2;
-          const [size, badge, at] = many ? [18, 15, { right: -3, top: -11 }] : seats.length > 1 ? [Math.round(face * 0.66), small ? 16 : 17, { right: -6, top: -8 }] : [face, small ? 18 : 21, { right: -9, top: -7 }];
+          // With all four nights the columns are narrow: tied faces shrink and close up, so each night's tie stays its own group.
+          const crowded = tops.length > 3;
+          const [size, badge, at] = many ? (crowded ? [small ? 14 : 16, small ? 14 : 15, { right: -2, top: -11 }] : [18, 15, { right: -3, top: -11 }]) : seats.length > 1 ? (crowded ? [small ? 18 : 21, small ? 14 : 15, { right: small ? -2 : -3, top: -8 }] : [Math.round(face * 0.66), small ? 16 : 17, { right: -6, top: -8 }]) : [face, small ? 18 : 21, { right: -9, top: -7 }];
           return (
-            <View key={night} accessible accessibilityLabel={said} style={[column, across, { justifyContent: named ? 'flex-start' : 'center', columnGap: many ? 3 : small ? 9 : 10, minHeight: face }]}>
+            <View key={night} accessible accessibilityLabel={said} style={[column, across, { justifyContent: named ? 'flex-start' : 'center', columnGap: crowded ? (many ? 2 : small ? 4 : 5) : many ? 3 : small ? 9 : 10, minHeight: face }]}>
               {seats.map((seat) => <TopFace key={seat} view={view} seat={seat} picks={picks} size={size} badge={badge} at={at} />)}
               {!seats.length && <Body size={17} line={1.2} weight={800} colour={QUIET}>–</Body>}
             </View>
