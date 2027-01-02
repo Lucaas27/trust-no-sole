@@ -1,12 +1,13 @@
 // The practice mystery, one page for each step. The step is saved before the page changes.
-import { bridgeWhole, pictures, travellers, type Mood, type ShoeId } from '@trust-no-sole/art';
-import { Picture } from '@trust-no-sole/art/svg';
+import { bridgeWhole, lightOrder, moleLayers, moleScale, pictures, travellers, unmaskFrame, unmasking, type Mood, type ShoeId } from '@trust-no-sole/art';
+import { Picture, SvgScene } from '@trust-no-sole/art/svg';
 import { router } from 'expo-router';
-import { useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, useDerivedValue, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { buzz } from '@/clips/buzz';
+import { isCalm } from '@/clips/calm';
 import { other, sawStop, type Practice, type Which } from '@/game/practice';
 import { practiceStore } from '@/game/practice-store';
 import { tokens, useColours, useLayout } from '@/theme';
@@ -221,6 +222,24 @@ function Vote({ practice }: { practice: Practice }) {
   );
 }
 
+/** The part of the unmasking clip where the mole climbs out, in its seconds. */
+const OUT = { from: 10, to: 10.65 };
+const ANY_ORDER = lightOrder(0, 0, 6);
+
+/** The unmasking's mole, out of its shoe. With reduced motion it is already out. */
+function ClimbingOut({ shoe, tall }: { shoe: ShoeId; tall: number }) {
+  const [, , w, h] = unmasking.who[shoe].shoe.box;
+  const wide = (tall * w) / h;
+  const art = moleScale(shoe, wide, tall);
+  const [calm] = useState(isCalm);
+  const t = useSharedValue(calm ? OUT.to : OUT.from);
+  // The card comes in first.
+  useEffect(() => t.set(withDelay(320, withTiming(OUT.to, { duration: (OUT.to - OUT.from) * 1000, easing: Easing.linear }))), [t]);
+  const frame = useDerivedValue(() => unmaskFrame(t.get(), { w: wide, h: tall, short: false, order: ANY_ORDER, art }));
+  const layers = useMemo(() => moleLayers(shoe, wide, tall), [shoe, wide, tall]);
+  return <SvgScene layers={layers} frame={frame} width={wide} height={tall} spills />;
+}
+
 function Reveal({ practice }: { practice: Practice }) {
   const c = useColours();
   const { height, stacked } = useLayout();
@@ -228,7 +247,7 @@ function Reveal({ practice }: { practice: Practice }) {
   const words = PRACTICE.reveal;
   const right = practice.vote === mole;
   const [moleName, innocent] = [nameOf(pair[mole]), pair[other(mole)]];
-  const size = stacked || height < SHORT_UNDER ? 100 : 150;
+  const tall = stacked || height < SHORT_UNDER ? 170 : 230;
   return (
     <Page buttons={<><Button label={words.again} onPress={practiceStore.start} /><TextButton label={words.home} onPress={skip} /></>}>
       <TopBar title={words.title} home />
@@ -236,7 +255,7 @@ function Reveal({ practice }: { practice: Practice }) {
         <Rise>
           <View accessible style={{ backgroundColor: c.orange, borderRadius: tokens.radius.card, padding: 14, alignItems: 'center', gap: 4 }}>
             <Display size={tokens.size.h2} colour={c.ink} center accessibilityRole="header">{right ? words.right : words.wrong}</Display>
-            <Picture drawing={travellers[pair[mole]].stand[right ? 'shocked' : 'laughing'] ?? travellers[pair[mole]].stand.neutral} width={size} height={size} />
+            <ClimbingOut shoe={pair[mole]} tall={tall} />
             <Body weight={800} size={18} colour={c.ink} center>{isMole(moleName)}</Body>
           </View>
         </Rise>
